@@ -3239,7 +3239,8 @@ function updRat6Extras(dt){const b=boss,L=ARENA_X;
 function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
   const L=ARENA_X+WALL6L+16,Rr=ARENA_X+WALL6R-16,G0=GROUND_Y;
   const hitP=()=>{if(Math.abs(p.x-b.x)<b.hw+p.hw-4&&p.y>b.y-b.h+4&&p.y-p.h<b.y)ratHurtCat(b.x);};
-  const go=s=>ratSet(s),A=RAT6;b.spr=null;b.hold=null;if(b.state!=='toss')p.spin=0;
+  const go=s=>ratSet(s),A=RAT6;b.spr=null;b.hold=null;if(/^e_|gone|intro|toss|collapse/.test(b.state))p.idleT=0; // never doze off during its cutscenes (user)
+  if(b.state!=='toss')p.spin=0;
   if(b.state!=='intro')updRat6Extras(dt);updFx6(dt);if(b.crater>0&&b.state!=='intro')b.crater=Math.max(0,b.crater-dt*.4);
   switch(b.state){
     case 'intro':{b.t-=dt*.3; // played at 70% speed so it is easy to follow (user)
@@ -3891,7 +3892,12 @@ const armTopY=(A,x)=>{const d=(x-scPiv(A.s))*A.s;if(d<4.5||d>Math.cos(A.a)*A.len
 function scareCollide3(){if(LV!==3||!SC3||p.vy<0)return;const was=p.onArm;p.onArm=0;for(const A of SC3.arms){if(A.st!=='down'&&A.st!=='lift')continue;
     if(was===A.s){const lim=scPiv(A.s)+A.s*5;if((p.x-lim)*A.s<0){p.x=lim;p.vx=0;}}
     const y=armTopY(A,p.x);if(y===null)continue;if(p.prevY<=y+4&&p.y>=y-2){p.y=y;p.vy=0;p.onGround=true;p.onArm=A.s;const lim=scPiv(A.s)+A.s*5;if((p.x-lim)*A.s<0){p.x=lim;p.vx=0;p.y=armTopY(A,p.x)??p.y;}}}}
+// extra straw heaps out on the field (user, v218), clear of where the scarecrow's arms slam down: more springboards in phase 2
+const HAY3=[62,258],hayWob3=[0,0];
 function crowSpring(){ // the straw bales at the scarecrow's feet are a springboard
+  for(let i=0;i<HAY3.length;i++){const hx=ARENA_X+HAY3[i];if(p.vy>0&&p.prevY<=SCARE_TOP+1&&p.y>=SCARE_TOP&&Math.abs(p.x-hx)<9){
+    if(!(boss&&boss.kind==='crow2'&&!/^s_|gone/.test(boss.state)&&state==='play'&&p.ctrl)){p.y=SCARE_TOP;p.vy=0;p.onGround=true;p.launch=0;return;}
+    p.y=SCARE_TOP;p.vy=-440;p.jumping=false;p.launch=1.1;p.onGround=false;hayWob3[i]=.6;tone(260,620,.18,'triangle',.06);puff(hx,SCARE_TOP,6,'#e8c070',40,20,.4);return;}}
   const sx=SCARE_X();if(p.vy>0&&p.prevY<=SCARE_TOP+1&&p.y>=SCARE_TOP&&Math.abs(p.x-sx)<9){
     // once the fight is over (rescue cutscene, outro) the heap is just a heap: the cat lands on it instead of bouncing forever (user bug)
     if(!(boss&&boss.kind==='crow2'&&!/^s_|gone/.test(boss.state)&&state==='play'&&p.ctrl)){p.y=SCARE_TOP;p.vy=0;p.onGround=true;p.launch=0;return;}
@@ -3939,7 +3945,7 @@ function updScare3(dt){const S=SC3,b=boss;if(!S)return;S.shake=Math.max(0,S.shak
   S.proj=S.proj.filter(q=>!q.land||q.t<(q.k==='wire'?2.6:1.8));}
 function crowPhase2(){const b=boss;b.phase=2;scTear3();b.hits=0;b.fth=[];bossSet('soar');SFX.caw();tone(500,1400,.5,'sawtooth',.05);bossBar();}
 function updCrowBoss(dt){
-  const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);b.ivT=Math.max(0,(b.ivT||0)-dt);scareWob=Math.max(0,scareWob-dt);if(p.launch>0)p.launch-=dt;
+  const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);b.ivT=Math.max(0,(b.ivT||0)-dt);scareWob=Math.max(0,scareWob-dt);hayWob3[0]=Math.max(0,hayWob3[0]-dt);hayWob3[1]=Math.max(0,hayWob3[1]-dt);if(p.launch>0)p.launch-=dt;
   const L=POLE_L()+14,Rx=POLE_R()-14,SX=SC_X();
   if(state==='play'&&b.phase===2&&b.state!=='intro')crowSpring();
   updScare3(dt);
@@ -4186,6 +4192,9 @@ function drawScare3(cx){scBuild();const S=SC3,b=boss&&boss.kind==='crow2'?boss:n
   // the straw heap at its feet: a springboard (it squashes and springs back when the cat bounces on it)
   const sx=R(SCARE_X()-cx),sq=scareWob>0?Math.max(0,Math.sin((.6-scareWob)/.6*Math.PI*3))*3*scareWob/.6:0,sp=strawPile(36,16,31);
   ctx.drawImage(sp,sx-18-R(sq*.6),GROUND_Y-16+R(sq)-3+1,36+R(sq*1.2),20-R(sq));
+  for(let i=0;i<HAY3.length;i++){const w=hayWob3[i],q=w>0?Math.max(0,Math.sin((.6-w)/.6*Math.PI*3))*3*w/.6:0,hp=strawPile(36,16,47+i*13),hx=R(ARENA_X+HAY3[i]-cx);
+    ctx.drawImage(hp,hx-18-R(q*.6),GROUND_Y-16+R(q)-3+1,36+R(q*1.2),20-R(q));
+    if(w>.3)parts.push({x:ARENA_X+HAY3[i]+(Math.random()-.5)*24,y:GROUND_Y-12,vx:(Math.random()-.5)*50,vy:-60-Math.random()*50,life:.6,max:.6,c:Math.random()<.5?'#e8c870':'#c8a050',g:300});}
   if(scareWob>.3)for(let i=0;i<2;i++)parts.push({x:SCARE_X()+(Math.random()-.5)*24,y:GROUND_Y-12,vx:(Math.random()-.5)*50,vy:-60-Math.random()*50,life:.6,max:.6,c:Math.random()<.5?'#e8c870':'#c8a050',g:300});
   if(!S)return;
   // fire: licks up from the bale along the post toward the belly
