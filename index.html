@@ -1259,47 +1259,83 @@ function frogFrame(k){return shapeSprite(18,14,'#11301a',m=>{ // faces right; fe
   m.px(13,7+up,'#f29ab8');
 });}
 const FROG={sit:frogFrame('sit'),puff:frogFrame('puff'),open:frogFrame('open'),hop:frogFrame('hop'),flat:frogFrame('flat')};
-// big frog boss, 48x36, faces right, transformed for squash / stretch
-function bigFrog(k){return shapeSprite(48,38,'#0f2a16',m0=>{
-  const sx=k==='crouch'?1.1:k==='jump'?.9:1,sy=k==='crouch'?.82:k==='jump'?1.12:1;const ox=22,oy=37;
-  const X=x=>ox+(x-ox)*sx,Y=y=>oy+(y-oy)*sy;
-  const m={cap:(a,b,c,d,r,col)=>m0.cap(X(a),Y(b),X(c),Y(d),r*(sx+sy)/2,col),disc:(x,y,r,col)=>m0.disc(X(x),Y(y),r*(sx+sy)/2,col),px:(x,y,col)=>m0.px(Math.round(X(x)),Math.round(Y(y)),col),
+// big frog boss rig: one pose = squash/stretch, legs, arms, gape, throat sac, head bob, eyes.
+// Drawn into a 56x46 canvas (art coords shifted +4,+7), faces right; the feet sit on the bottom.
+function bigFrogP(o){const sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.arm??0,gp=o.mouth??0,sac=o.sac??0,hd=o.head??0,cr=o.crown??0,ey=o.eye||'n',lean=o.lean??0;
+ let meta;const sp=shapeSprite(56,46,'#0f2a16',m0=>{
+  const ox=22,oy=37,X=x=>4+ox+(x-ox)*sx,Y=y=>7+oy+(y-oy)*sy,s=(sx+sy)/2;
+  // anything on the head follows the head bob / lean
+  const HX=x=>x+lean,HY=y=>y+hd;
+  const m={cap:(a,b,c,d,r,col)=>m0.cap(X(a),Y(b),X(c),Y(d),r*s,col),disc:(x,y,r,col)=>m0.disc(X(x),Y(y),r*s,col),px:(x,y,col)=>m0.px(Math.round(X(x)),Math.round(Y(y)),col),
     rect:(x,y,w,h,col)=>m0.rect(Math.round(X(x)),Math.round(Y(y)),Math.max(1,Math.round(w*sx)),Math.max(1,Math.round(h*sy)),col)};
-  const G='#4ea83c',D='#2f7a30',DD='#235e26',B='#dfe48a',BB='#c4c86a',HI='#8fd463';
-  // back leg (folded haunch or kicked back when leaping)
-  if(k==='jump'){m.cap(12,26,2,34,3,D);m.cap(2,34,-1,36,1.6,D);m.cap(28,30,36,35,2,D);}
-  else{m.disc(12,27,8,D);m.cap(4,35,19,35,2,D);m0.recolor((x,y,c)=>c===D&&x<X(9)&&y<Y(26),G);}
+  const h={cap:(a,b,c,d,r,col)=>m.cap(HX(a),HY(b),HX(c),HY(d),r,col),disc:(x,y,r,col)=>m.disc(HX(x),HY(y),r,col),px:(x,y,col)=>m.px(HX(x),HY(y),col),rect:(x,y,w,h2,col)=>m.rect(HX(x),HY(y),w,h2,col)};
+  const G='#4ea83c',D='#2f7a30',DD='#235e26',B='#dfe48a',BB='#c4c86a',HI='#8fd463',SH='#3d9233';
+  const L=(a,b,t)=>a+(b-a)*t,P=(A,B2,t)=>[L(A[0],B2[0],t),L(A[1],B2[1],t)];
+  // back leg: folded haunch (0) -> kicked straight back (1); tucked forward under the belly (-1)
+  const fold={k:[6,32],f:[19,35],r:8},ext={k:[3,33],f:[-2,37],r:3},tuck={k:[9,30],f:[20,31],r:6};
+  const q=lg>=0?{k:P(fold.k,ext.k,lg),f:P(fold.f,ext.f,lg),r:L(fold.r,ext.r,lg)}:{k:P(fold.k,tuck.k,-lg),f:P(fold.f,tuck.f,-lg),r:L(fold.r,tuck.r,-lg)};
+  m.disc(12,27,q.r,D);m.cap(12,26,q.k[0],q.k[1],2.6,D);m.cap(q.k[0],q.k[1],q.f[0],q.f[1],1.8,D);
+  // webbed toes
+  for(const d of [-1.5,0,1.5])m.cap(q.f[0],q.f[1],q.f[0]+(lg>.5?-3:3),q.f[1]+d*(lg>.5?1:.4),.7,DD);
+  if(lg<.4)m0.recolor((x,y,c)=>c===D&&x<X(9)&&y<Y(26),G);
   // body + head
-  m.cap(15,24,27,22,11.5,G);m.cap(27,19,35,21,9,G);
-  // eyes on top
-  m.disc(25,9,5.2,G);m.disc(35,10,4.4,G);
-  // belly
+  m.cap(15,24,27,22,11.5,G);h.cap(27,19,35,21,9,G);
+  h.disc(25,9,5.2,G);h.disc(35,10,4.4,G);
+  // belly, soft shading under the flank
   m0.recolor((x,y,c)=>c===G&&y>=Y(26)&&x>=X(19),B);m0.recolor((x,y,c)=>c===B&&y>=Y(33),BB);
-  // rim light along the top
+  m0.recolor((x,y,c)=>c===G&&y>=Y(29)&&x<X(19),SH);
   m0.recolor((x,y,c)=>c===G&&m0.get(x,y-1)===null,HI);
   m0.recolor((x,y,c)=>c===G&&m0.get(x,y-2)===null&&x<X(24),HI);
-  // spots
   for(const [x,y,r] of [[11,17,2.2],[17,14,1.6],[7,24,1.6],[15,21,1.2],[21,16,1.1]])m.disc(x,y,r,DD);
-  // front arm
-  if(k!=='jump'){m.cap(33,27,34,34,2.2,G);m.cap(31,35,38,35,1.4,D);m0.recolor((x,y,c)=>c===G&&x>=X(31)&&y>=Y(29),D);}
+  // front arm: planted (0), reaching forward/down (1), pulled back to the chest (-1)
+  const sh=[33,26],pl={e:[34,34],h:[38,35]},rc={e:[39,31],h:[44,34]},bk={e:[30,30],h:[34,32]};
+  const A=ar>=0?{e:P(pl.e,rc.e,ar),h:P(pl.h,rc.h,ar)}:{e:P(pl.e,bk.e,-ar),h:P(pl.h,bk.h,-ar)};
+  m.cap(sh[0],sh[1],A.e[0],A.e[1],2.2,G);m.cap(A.e[0],A.e[1],A.h[0],A.h[1],1.3,D);m.cap(A.e[0]-1,A.e[1]+1,A.h[0]-4,A.h[1],1.1,D);
+  m0.recolor((x,y,c)=>c===G&&x>=X(Math.min(31,A.e[0]-3))&&y>=Y(Math.min(29,A.e[1]-3))&&Math.hypot(x-X(A.e[0]),y-Y(A.e[1]))<4,D);
   // eyes
-  if(k==='daze'){for(const [ex,ey] of [[25,9],[35,10]]){m.disc(ex,ey,3,'#fff3c4');m.px(ex-1,ey-1,'#14111b');m.px(ex+1,ey+1,'#14111b');m.px(ex+1,ey-1,'#14111b');m.px(ex-1,ey+1,'#14111b');m.px(ex,ey,'#14111b');}}
-  else{m.disc(25,9,3.6,'#8a1c16');m.disc(35,10,3,'#8a1c16');m.disc(25,9,3,'#f0d23a');m.disc(35,10,2.4,'#f0d23a');m.disc(25.5,9.5,1.6,'#ff8a20');m.disc(35.5,10.5,1.2,'#ff8a20');
-    m.rect(26,6,1,7,'#14111b');m.rect(36,8,1,5,'#14111b');m.px(24,7,'#ffffff');m.px(34,8,'#ffffff');
-    // angry brows, always
-    m.cap(20,4,28,6.5,.9,'#14111b');m.cap(32,6.5,39,6,.9,'#14111b');}
-  // warts
+  const eyes=[[25,9,3.6],[35,10,3]];
+  if(ey==='daze'){const f=o.ph||0;for(const [ex,ey2] of eyes){h.disc(ex,ey2,3,'#fff3c4');const r=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<4;i++){const [dx,dy]=r[(i+f)%4];if(i<3)h.px(ex+dx,ey2+dy,'#14111b');}h.px(ex,ey2,'#14111b');}}
+  else if(ey==='shut'||ey==='squeeze'){for(const [ex,ey2,r] of eyes){h.disc(ex,ey2,r*.9,G);h.cap(ex-r+.5,ey2+(ey==='squeeze'?-.5:.5),ex+r-.5,ey2+(ey==='squeeze'?.5:.5),.6,'#14111b');if(ey==='squeeze')h.cap(ex-r+.5,ey2-1.5,ex+r-1,ey2+.2,.5,'#14111b');}
+    h.cap(20,4.5,28,6.5,.9,'#14111b');h.cap(32,6.5,39,6,.9,'#14111b');}
+  else{const pu=o.pupil??1;h.disc(25,9,3.6,'#8a1c16');h.disc(35,10,3,'#8a1c16');h.disc(25,9,3,'#f0d23a');h.disc(35,10,2.4,'#f0d23a');h.disc(25.5,9.5,1.6,'#ff8a20');h.disc(35.5,10.5,1.2,'#ff8a20');
+    const pw=pu>1.3?2:1;h.rect(26-(pw-1)*.5,6+(pu<.7?2:0),pw,pu<.7?3:7,'#14111b');h.rect(36,8+(pu<.7?1:0),1,pu<.7?3:5,'#14111b');h.px(24,7,'#ffffff');h.px(34,8,'#ffffff');
+    h.cap(20,4,28,6.5,.9,'#14111b');h.cap(32,6.5,39,6,.9,'#14111b');}
   for(const [x,y] of [[13,13],[19,19],[9,20],[23,14],[6,28],[16,26],[27,15],[14,30]]){m.px(x,y,DD);m.px(x+1,y,DD);m.px(x,y-1,HI);}
-  // throat sac / mouth
-  if(k==='puff'){m.disc(37,27,6,'#f4eebc');m.px(35,24,'#ffffff');m.px(36,24,'#ffffff');}
-  if(k==='open'){m.cap(30,21,43,19,1.8,'#6a1a2e');m.cap(31,22,42,20,.7,'#e86a8a');for(const x of [32,35,38,41]){m.px(x,19.8-(x-30)*.05,'#fff6d8');m.px(x+1,22.2-(x-30)*.1,'#fff6d8');}}
-  else if(k==='daze'){m.cap(30,21,42,20,.6,'#1d4a22');m.cap(38,21,40,26,1.2,'#e86a8a');}
-  else m.cap(30,21,43,19.4,.6,'#1d4a22');
-  m.px(40,16,'#244f28');m.disc(31,17,1.4,'#e98aa6');
-  // crown
-  m.rect(28,2,6,3,'#f2c43a');m.px(28,1,'#f2c43a');m.px(31,0,'#f2c43a');m.px(31,1,'#f2c43a');m.px(33,1,'#f2c43a');m.rect(28,2,6,1,'#ffe58a');m.px(31,3,'#e5484d');
-});}
-const BIGFROG={};for(const k of ['sit','crouch','jump','puff','open','daze'])BIGFROG[k]=bigFrog(k);
+  // throat sac, swelling out under the chin
+  if(sac>.12){const r=6*sac,cy=27+sac*.8;m.disc(37,cy,r+.6,BB);m.disc(37,cy,r,'#f4eebc');m.disc(36-r*.3,cy-r*.35,Math.max(.6,r*.28),'#ffffff');if(sac>.8)m.cap(33,cy+r*.5,41,cy+r*.5,.5,'#d8d29a');}
+  // mouth: the lower jaw drops open, wide and dark, a fat pink tongue on its floor
+  const lipY=x=>21-(x-30)*(1.6/13);
+  if(gp>.05){const jaw=gp*8,front=44+gp*2.5;
+    for(let x=30;x<=front;x+=.5){const t=(x-30)/(front-30),top=lipY(Math.min(x,43)),bot=top+jaw*(.3+.7*t);h.cap(x,top,x,bot,.6,'#4a1020');if(bot-top>2)h.cap(x,bot-1.2,x,bot-.6,.6,'#d8587a');if(bot-top>3.5)h.px(x,top+.8,'#6a1a2e');}
+    h.cap(30,lipY(30)+.2,front,lipY(43)+jaw+.4,.7,'#1d4a22');h.cap(30,lipY(30),43,lipY(43),.6,'#1d4a22');
+    h.cap(31,lipY(31)+1,front-1,lipY(43)+jaw+1.2,.5,B);
+    if(gp>.5)h.disc(36+gp*3,lipY(40)+jaw*.7,1.3+gp*.6,'#ee7898');}
+  else if(ey==='daze'){h.cap(30,21,42,20,.6,'#1d4a22');h.cap(38,21,40,26,1.2,'#e86a8a');h.px(39,25,'#ffa8bc');}
+  else h.cap(30,21,43,19.4,.6,'#1d4a22');
+  h.px(40,16,'#244f28');h.disc(31,17,1.4,'#e98aa6');
+  // crown (lags a beat behind the head)
+  h.rect(28,2+cr,6,3,'#f2c43a');h.px(28,1+cr,'#f2c43a');h.px(31,cr,'#f2c43a');h.px(31,1+cr,'#f2c43a');h.px(33,1+cr,'#f2c43a');h.rect(28,2+cr,6,1,'#ffe58a');h.px(31,3+cr,'#e5484d');h.px(33,4+cr,'#c89a2a');
+  meta={eyes:eyes.map(([x,y,r])=>[X(HX(x+.5)),Y(HY(y+.5)),r]),mouth:[X(HX(43)),Y(HY(lipY(43)+gp*3))]};
+ });return Object.assign(sp,meta);}
+// every pose the frog boss goes through, as frame strips
+const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c,f)=>{F[k]=[];for(let i=0;i<c;i++){const u=c>1?i/(c-1):0;F[k].push(bigFrogP(f(u,i)));}};
+  n('idle',12,(u,i)=>{const a=S(i/12*PI*2);return {sy:1+.025*a,sx:1-.015*a,sac:.3+.18*a,head:-a*.6,crown:a>0?0:-.6};});
+  n('blink',3,(u,i)=>({eye:i===1?'shut':'n',pupil:i===1?1:.6}));
+  n('tell',10,(u,i)=>{const k=Math.min(1,u*1.4);return {sac:.3+k*.95+(u>.7?S(i*2.4)*.06:0),sy:1+k*.05,sx:1-k*.02,head:-k*1.4,crown:-k*.6+(i%2?0:.6),pupil:1.5};});
+  n('crouch',8,u=>{const e=u*u*(3-2*u);return {sx:1+e*.13,sy:1-e*.22,head:e*1.2,arm:-e*.6,leg:-e*.25,eye:u>.7?'squeeze':'n',crown:e*.8};});
+  n('launch',6,u=>({sx:L2(1.13,.86,u),sy:L2(.78,1.2,u),leg:L2(-.25,1,u),arm:L2(-.6,-.9,u),head:L2(1.2,-1.5,u),crown:L2(.8,1.4,u),eye:'n',pupil:1.4}));
+  n('air',10,u=>({sx:L2(.88,.96,Math.min(1,u*2))*(u>.6?1+(u-.6)*.1:1),sy:L2(1.16,1.02,Math.min(1,u*2))*(u>.6?1+(u-.6)*.12:1),leg:u<.45?L2(1,.3,u/.45):L2(.3,-1,(u-.45)/.55),arm:u<.5?L2(-.9,0,u/.5):L2(0,1,(u-.5)/.5),head:L2(-1.5,.6,u),crown:u<.5?1:L2(1,-1.6,(u-.5)/.5),pupil:1.6,mouth:u>.75?(u-.75)*.6:0}));
+  n('land',9,u=>{const sq=u<.3?u/.3:u<.65?1-(u-.3)/.35*1.35:-.35+(u-.65)/.35*.35;return {sx:1+sq*.2,sy:1-sq*.3,arm:L2(1,0,Math.min(1,u*1.6)),leg:L2(-1,0,Math.min(1,u*2)),head:sq*2,crown:u<.4?L2(-1.6,1.4,u/.4):L2(1.4,0,(u-.4)/.6),eye:u<.45?'squeeze':'n',mouth:u<.3?.15:0};});
+  n('open',7,u=>({mouth:u,head:-u*1.6,lean:u*.6,sy:1+u*.04,sac:.2*(1-u),arm:u*.2,pupil:1.5,crown:-u*.5}));
+  n('tug',8,(u,i)=>{const a=S(i/8*PI*2);return {mouth:.85,head:-1+a*.8,lean:-1.2-a*1.2,sx:1-.03*a,sy:1+.04*Math.abs(a),leg:.15+.15*Math.max(0,a),arm:-.4-.4*Math.max(0,-a),eye:'squeeze',crown:a*.8};});
+  n('hurt',5,u=>{const e=S(u*PI);return {sx:1+e*.18,sy:1-e*.25,eye:'squeeze',mouth:.35*e,head:e*1.5,crown:-e*2,arm:e*.5,leg:-e*.3};});
+  n('daze',8,(u,i)=>{const a=S(i/8*PI*2);return {eye:'daze',ph:i%4,head:a*.8+.6,lean:S(i/8*PI*2+1)*1,sy:.98+.02*a,crown:-a*.8+.4,arm:.15};});
+  n('choke',8,(u,i)=>{const a=S(i/8*PI*2);return {eye:i%4<2?'squeeze':'n',pupil:.5,sac:.95+.25*Math.abs(a),mouth:i%4===3?.25:0,head:a*.6,lean:a*.8,sx:1+.03*Math.abs(a),crown:a};});
+  n('cough',6,u=>{const e=S(u*PI);return {sx:1-e*.05,sy:1+e*.1-(u<.25?.08:0),mouth:e,head:-e*2+(u<.25?1.5:0),lean:e*1.5,eye:e>.5?'squeeze':'n',sac:.5*(1-e),crown:-e*1.5};});
+  n('swim',8,(u,i)=>{const a=S(i/8*PI*2);return {head:a*.7,lean:a*.4,arm:a*.9,leg:a>0?a:a*.8,sy:1+.02*a,crown:-a*.6};});
+  function L2(a,b,t){return a+(b-a)*t;}
+  return F;})();
+const BIGFROG={sit:BF.idle[0],puff:BF.tell[9],open:BF.open[6],crouch:BF.crouch[7],jump:BF.air[2],daze:BF.daze[0]};
 const BOULDER=shapeSprite(34,30,'#1c1a22',m=>{m.cap(9,20,25,20,10,'#7a7486');m.disc(17,12,9,'#7a7486');m.recolor((x,y,c)=>y<11||x<9&&y<20,'#9e98aa');m.recolor((x,y,c)=>y>=24||x>=27,'#5a5566');
   for(let i=0;i<40;i++){const x=Math.floor(hash(i*7+1)*34),y=Math.floor(hash(i*13+5)*30);if(m.get(x,y)&&m.get(x,y-1)===null)m.px(x,y,'#6cbf50');}
   m.cap(4,8,10,5,1.2,'#5aa64a');m.cap(12,4,20,3,1.2,'#6cbf50');m.cap(22,4,27,7,1.1,'#4f9a3f');m.px(14,16,'#c4bfcc');m.px(15,16,'#c4bfcc');m.px(22,18,'#4a4656');});
@@ -1536,7 +1572,7 @@ function fbCatHop(dt){const c=boss.cat;if(!c)return false;c.t+=dt;const u=clamp(
 function fbWaterX(x){for(const q of fbPlats()){if(x>q.x0-6&&x<q.x1+6){const l=q.x0-7,r=q.x1+7;return Math.abs(x-l)<Math.abs(x-r)&&l>ARENA_X+FB_LB+4?l:r<ARENA_X+FB_RB-4?r:l;}}return x;}
 function fbItemNear(x){const b=boss;for(const it of b.items)if(!it.gone&&Math.abs(it.x-x)<17)return it;return null;}
 function updFrogBoss(dt){
-  const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);if(b.frags)updFx6(dt);
+  const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);b.lt=Math.max(0,(b.lt||0)-dt);if(b.frags)updFx6(dt);
   const AX=ARENA_X,CX=AX+W/2,go=fbSet;if(b.state!=='intro'&&!/^e_|gone/.test(b.state))p.idleT=0;
   // waves of the belly flops travel along the water and heave the rafts
   for(const w of b.ww){w.x+=w.dir*w.spd*dt;w.t+=dt;if(Math.random()<.5)puff(w.x,WATER_Y-1,1,'#e6f6fa',20,30,.4,300);
@@ -1583,7 +1619,7 @@ function updFrogBoss(dt){
       break;}
     // ---- phase 1: on the lotus leaf ----
     case 'toleaf':{const u=clamp(b.t/1.1,0,1);b.x=lerp(b.sx,AX+LEAF_C,u);b.y=lerp(b.sy,LEAF_TOP,u)-110*4*u*(1-u);b.dir=-1;
-      if(u>=1){b.x=AX+LEAF_C;b.y=LEAF_TOP;shakeT=.4;shakeA=2.5;SFX.slam();puff(b.x,WATER_Y-2,14,'#cfeef7',70,60,.5,300);b.ww.push({x:AX+LEAF_C-LEAF_HW,dir:-1,spd:70,a:3,t:0},{x:AX+LEAF_C+LEAF_HW,dir:1,spd:70,a:3,t:0});bossBar();go('idle1');}break;}
+      if(u>=1){b.lt=.55;b.x=AX+LEAF_C;b.y=LEAF_TOP;shakeT=.4;shakeA=2.5;SFX.slam();puff(b.x,WATER_Y-2,14,'#cfeef7',70,60,.5,300);b.ww.push({x:AX+LEAF_C-LEAF_HW,dir:-1,spd:70,a:3,t:0},{x:AX+LEAF_C+LEAF_HW,dir:1,spd:70,a:3,t:0});bossBar();go('idle1');}break;}
     case 'idle1':{b.dir=p.x<b.x?-1:1;b.y=LEAF_TOP;if(b.t>Math.max(.5,1.1-b.tears*.2)){const sq=['tell','tell','flopC','tell','flopC'];go(sq[b.seq++%sq.length]);if(b.state==='tell'){b.ax=clamp(p.x,AX+40,AX+300);SFX.croak();}}break;}
     case 'tell':{b.dir=b.ax<b.x?-1:1;b.y=LEAF_TOP;if(b.t>.75){go('lick');b.ldir=b.dir;SFX.lick();const [mx]=fbMouth();b.reach=Math.abs(b.ax-mx);}break;}
     case 'lick':{const u=clamp(b.t/.2,0,1),[mx,my]=fbMouth();b.tg=b.reach*u;const tipX=mx+b.ldir*b.tg,sy=fbSurf(b.ax),ty=lerp(my,(sy??WATER_Y)-3,u);b.tipX=tipX;b.tipY=ty;
@@ -1596,7 +1632,7 @@ function updFrogBoss(dt){
       if(Math.random()<dt*3)tone(160+Math.random()*60,90,.1,'sawtooth',.02);if(b.t>3.4){go('retract');tone(400,900,.15,'square',.03);}break;}
     case 'retract':{const [mx,my]=fbMouth(),u=clamp(b.t/.3,0,1);b.tg*=Math.max(0,1-dt*12);b.tipX=mx+b.ldir*b.tg;b.tipY=lerp(b.tipY,my,u);b.shake=0;if(u>=1){b.tg=0;go('idle1');}break;}
     case 'flopC':{b.dir=p.x<b.x?-1:1;b.y=LEAF_TOP;if(b.t>.55){b.sx=b.x;b.sy=b.y;go('flopJ');SFX.leap();}break;}
-    case 'flopJ':{const u=clamp(b.t/1,0,1);b.y=LEAF_TOP-120*4*u*(1-u);if(u>=1){b.y=LEAF_TOP;shakeT=.5;shakeA=3;SFX.slam();puff(b.x,WATER_Y-2,18,'#cfeef7',90,90,.6,300);
+    case 'flopJ':{const u=clamp(b.t/1,0,1);b.y=LEAF_TOP-120*4*u*(1-u);if(u>=1){b.lt=.55;b.y=LEAF_TOP;shakeT=.5;shakeA=3;SFX.slam();puff(b.x,WATER_Y-2,18,'#cfeef7',90,90,.6,300);
         const sp=85+b.tears*15;b.ww.push({x:AX+LEAF_C-LEAF_HW,dir:-1,spd:sp,a:5,t:0},{x:AX+LEAF_C+LEAF_HW,dir:1,spd:sp,a:5,t:0});go('flopL');}break;}
     case 'flopL':{if(b.t>.7)go('idle1');break;}
     case 'hit1':{b.y=LEAF_TOP;b.tg=0;if(b.t>1.2){if(b.tears>=3){go('tear');tone(300,60,1.2,'sawtooth',.05);hiss(1,.08,1500);}else go('idle1');}break;}
@@ -1669,7 +1705,7 @@ function drawFrogHorror(b,cx){const PX=R(ARENA_X+FROG_PILE-cx),H=b.H,gy=GROUND_Y
   // glowing slit eyes open in the sludge
   if(b.eyes>0){const op=b.eyes,ey=gy-5;const bl=Math.sin(gt*2.3)>.94;for(const ex of [PX-10,PX+5]){glow(ex+3,ey,16,'rgb(220,255,80)',.6*op);const h=bl?1:Math.max(1,Math.round(4*op));rect(ex-1,ey-h+2,9,h*2-2,'#1a2a08');rect(ex,ey-h+2,7,h*2-2,'#e8ff5a');rect(ex+1,ey-h+2,5,1,'#fff9c8');rect(ex+3,ey-h+2,1,h*2-2,'#120a04');}}
   // the body rising, twisting row by row
-  if(b.grow>0){const g=b.grow,fr=g>.96&&b.ring>=0?BIGFROG.open:g>.9?BIGFROG.puff:BIGFROG.sit,im=fr.l,w=im.width,h=im.height,rise=Math.round((1-ease(g))*(h+4)),dx=PX-24,dy=gy-37+rise,cut=gy-1;
+  if(b.grow>0){const g=b.grow,fr=g>.96&&b.ring>=0?BIGFROG.open:g>.9?BIGFROG.puff:BIGFROG.sit,im=fr.l,w=im.width,h=im.height,rise=Math.round((1-ease(g))*(h+4)),dx=PX-28,dy=gy-44+rise,cut=gy-1;
     const tw=b.ring>=0?Math.max(0,1-b.ring*2):1,amp=(2+4*Math.sin(g*Math.PI))*tw;
     for(let j=0;j<h;j+=2){const y=dy+j;if(y>=cut)break;const o=Math.round(Math.sin(gt*17+j*.55)*amp*(.4+.6*Math.sin(j*.3+gt*3)**2)),bul=1+.18*tw*Math.max(0,Math.sin(gt*9-j*.25))*Math.sin(g*Math.PI),ww=w*bul;
       ctx.drawImage(im,0,j,w,2,R(dx+o-(ww-w)/2),y,R(ww),2);}
@@ -1685,6 +1721,29 @@ function drawFrogHorror(b,cx){const PX=R(ARENA_X+FROG_PILE-cx),H=b.H,gy=GROUND_Y
   // roar shockwave
   if(b.ring>=0&&b.ring<1){const r=10+b.ring*170;ctx.save();ctx.globalAlpha=(1-b.ring)*.8;ctx.strokeStyle='#d4ff9a';ctx.lineWidth=3*(1-b.ring)+1;ctx.beginPath();ctx.ellipse(PX,gy-22,r,r*.6,0,0,Math.PI*2);ctx.stroke();ctx.restore();if(b.ring<.12)alpha(.5*(1-b.ring/.12),()=>rect(0,0,W,176,'#eaffd0'));}
 }
+// which frame of the frog boss to show now: every state plays its own little animation
+function fbFrame(b){const S=b.state,t=b.t,c=(k,u)=>{const A=BF[k],f=A[clamp(Math.floor(u*A.length),0,A.length-1)];f._k=k;return f;},cyc=(k,fps)=>{const A=BF[k],f=A[Math.floor(gt*fps)%A.length];f._k=k;return f;};
+  const jump=(u)=>u<.14?c('launch',u/.14):c('air',(u-.14)/.86);
+  if(b.lt>0)return c('land',1-b.lt/.55);
+  switch(S){
+    case 'toleaf':return jump(t/1.1);
+    case 'flopC':return c('crouch',t/.55);
+    case 'flopJ':return jump(t/1);
+    case 'tell':return c('tell',t/.75);
+    case 'lick':return c('open',t/.08);
+    case 'reel':case 'stuck':return cyc('tug',S==='reel'?14:10);
+    case 'retract':return c('open',1-t/.3);
+    case 'snap':return t<.22?c('open',t/.12):t<.5?c('open',1-(t-.22)/.15):cyc('idle',8);
+    case 'spit':{let k=0;for(const at of [.5,.85,1.2]){const d=t-at;if(d>-.25&&d<.15)k=Math.max(k,d<0?1+d/.25:1-d/.15);}if(k>0){const f=c('open',k*.8);return f;}return c('tell',Math.min(1,t/.5)*.7);}
+    case 'hit1':case 'hit2':return t<.3?c('hurt',t/.3):cyc('daze',8);
+    case 'tear':return t<.5?cyc('daze',10):c('hurt',.5);
+    case 'choke':return cyc('choke',10);
+    case 'e_cough':{let best=9;for(const at of [.6,1.3,2,2.6])if(t>at-.25&&t<at+.35)best=Math.min(best,t-at);return best<9?c('cough',(best+.25)/.6):cyc('choke',6);}
+    case 'e_eggs':case 'e_leave':return cyc('swim',10);
+    case 'dive':return c('crouch',Math.min(1,t/.3));
+  }
+  if(Math.sin(gt*1.1+b.x*.01)>.985)return c('blink',(gt*8)%1);
+  return cyc('idle',9);}
 function drawFrogBoss(cx){
   const b=boss;if(b.state==='intro'){const f=b.fr;if(f&&f.k){const s=f.k==='hop'?FROG.hop:f.k==='puff'?FROG.puff:FROG.sit;blit(s,f.x-cx,f.y+1,f.dir);}
     if(b.dark>0)drawFrogHorror(b,cx);
@@ -1693,20 +1752,24 @@ function drawFrogBoss(cx){
   // a dark shape gliding under the surface
   if(b.under){alpha(.28*(1-b.oil*.5),()=>{ctx.fillStyle='#0a1a10';ctx.beginPath();ctx.ellipse(R(b.x-cx),WATER_Y+7,18,4,0,0,Math.PI*2);ctx.fill();});return;}
   if(b.flash>0&&Math.floor(b.flash*20)%2)return;
-  const S=b.state,k=S==='jump'||S==='toleaf'||S==='flopJ'?((S==='flopJ'?b.t/1:S==='toleaf'?b.t/1.1:.5)<.8?'jump':'sit'):S==='flopC'?'crouch':S==='tell'?(Math.floor(b.t*12)%2?'puff':'sit'):S==='lick'||S==='reel'||S==='snap'||S==='stuck'||S==='spit'||(S==='e_cough'&&Math.floor(b.t*5)%2)?'open':S==='choke'||S==='hit1'||S==='hit2'||S==='tear'?'daze':(Math.sin(gt*2.5)>.85?'puff':'sit');
-  const fr=BIGFROG[k],sh=Math.round(b.shake||0);
+  const S=b.state,fr=fbFrame(b),sh=Math.round(b.shake||0),k=fr._k;
   if(b.y<LEAF_TOP-2&&b.phase===1){const s=clamp(1-(LEAF_TOP-b.y)/140,.35,1);alpha(.25,()=>rect(b.x-cx-16*s,LEAF_TOP-1,32*s,2,'#000'));}
   const wet=b.phase===2||/^e_/.test(S);if(wet){ctx.save();ctx.beginPath();ctx.rect(0,0,W,WATER_Y+1);ctx.clip();}
-  ctx.drawImage(b.dir>0?fr.r:fr.l,R(b.x-cx-24)+sh,R(b.y-37));
-  if(wet){ctx.restore();const rr=22+Math.sin(gt*4)*2;rect(R(b.x-cx-rr),WATER_Y,R(rr*2),1,'#e6f6fa');rect(R(b.x-cx-rr-4),WATER_Y+1,4,1,'#b8e4ee');rect(R(b.x-cx+rr),WATER_Y+1,4,1,'#b8e4ee');}
+  const X0=R(b.x-cx-28)+sh,Y0=R(b.y-44);
+  ctx.drawImage(b.dir>0?fr.r:fr.l,X0,Y0);
+  if(wet){ctx.restore();const sw=S==='e_eggs'||S==='e_leave',rr=22+Math.sin(gt*(sw?8:4))*2;rect(R(b.x-cx-rr),WATER_Y,R(rr*2),1,'#e6f6fa');rect(R(b.x-cx-rr-4),WATER_Y+1,4,1,'#b8e4ee');rect(R(b.x-cx+rr),WATER_Y+1,4,1,'#b8e4ee');
+    if(sw){for(let i=0;i<3;i++){const x=R(b.x-cx-b.dir*(26+i*7+((gt*20)%7)));rect(x,WATER_Y+1+(i&1),4-i,1,'#cfeef7');}}}
   // the tongue: thick, wet and pink, from the mouth to its tip (stuck fast in a raft, or wrapped round the cat)
   if(b.tg>1&&(S==='lick'||S==='reel'||S==='stuck'||S==='retract')){const [mx,my]=fbMouth(),x0=R(mx-cx),y0=R(my),x1=R(b.tipX-cx),y1=R(b.tipY),n=Math.max(1,Math.abs(x1-x0));
-    for(let i=0;i<=n;i++){const u=i/n,x=R(lerp(x0,x1,u)),y=R(lerp(y0,y1,u)+(S==='stuck'?Math.sin(u*Math.PI)*Math.sin(gt*30)*1.2:0));rect(x,y-1,1,3,'#d8587a');rect(x,y-1,1,1,'#ffa8bc');rect(x,y+1,1,1,'#a83a5a');}
-    disc(x1,y1,2.6,'#c8406a');rect(x1-1,y1-1,1,1,'#ffd0dc');}
-  if(b.state!=='dead'){const X0=R(b.x-cx-24),Y0=R(b.y-37),fx=v=>b.dir>0?X0+v:X0+47-v,pl=.5+.5*Math.sin(gt*6);
-    if(k!=='daze')for(const [ex,ey,r] of [[25.5,9.5,7],[35.5,10.5,6]])glow(fx(ex)+sh,Y0+ey,r+pl*3,'rgb(255,90,20)',.22+pl*.2);
-    if(k!=='jump'&&Math.random()<(k==='open'?.6:.25))parts.push({x:fx(40+Math.random()*3)+cx,y:Y0+21,vx:(Math.random()-.5)*4,vy:4,life:.8,max:.8,c:Math.random()<.5?'#a8e048':'#d0f070',g:260});}
-  if(S==='choke'||S==='hit1'||S==='hit2'){for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,b.x-cx+b.dir*6+Math.cos(a)*10,b.y-36+Math.sin(a)*2,1);}}
+    const th=S==='stuck'?3:S==='lick'?2+Math.round(1-clamp(b.t/.2,0,1)):3;
+    for(let i=0;i<=n;i++){const u=i/n,x=R(lerp(x0,x1,u)),wob=S==='stuck'?Math.sin(u*Math.PI)*Math.sin(gt*30)*1.2:S==='lick'?Math.sin(u*Math.PI)*-3*(1-clamp(b.t/.2,0,1)):S==='retract'?Math.sin(u*Math.PI*2+gt*20)*1:0,y=R(lerp(y0,y1,u)+wob);
+      rect(x,y-1,1,th,'#d8587a');rect(x,y-1,1,1,'#ffa8bc');rect(x,y+th-2,1,1,'#a83a5a');if((i+Math.floor(gt*8))%9===0)rect(x,y-1,1,1,'#ffe0e8');}
+    disc(x1,y1,3,'#c8406a');disc(x1,y1-.5,2,'#e05a80');rect(x1-1,y1-2,1,1,'#ffd0dc');
+    if(S==='stuck'&&Math.random()<.3)parts.push({x:b.tipX+(Math.random()*4-2),y:b.tipY,vx:0,vy:10,life:.5,max:.5,c:'#f0a0b8',g:200});}
+  if(b.state!=='dead'){const fx=v=>b.dir>0?X0+v:X0+55-v,pl=.5+.5*Math.sin(gt*6);
+    if(k!=='daze'&&k!=='hurt'&&k!=='choke'&&k!=='blink')for(const [ex,ey,r] of fr.eyes)glow(fx(ex),Y0+ey,r+2+pl*3,'rgb(255,90,20)',.22+pl*.2);
+    if(k!=='air'&&k!=='launch'&&Math.random()<(k==='open'||k==='tug'?.6:.25))parts.push({x:fx(fr.mouth[0]-3+Math.random()*3)+cx,y:Y0+fr.mouth[1]+2,vx:(Math.random()-.5)*4,vy:4,life:.8,max:.8,c:Math.random()<.5?'#a8e048':'#d0f070',g:260});}
+  if(S==='choke'||S==='hit1'||S==='hit2'){for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,b.x-cx+b.dir*6+Math.cos(a)*11,b.y-38+Math.sin(a)*2.5,1);}}
 }
 // everything at the water's surface in the arena, drawn in front of the near water: leaf, rafts, eggs, floating plastic, slime, waves, oil
 function drawFrogFront(cx){const b=boss;if(LV!==2||!b||b.kind!=='frog')return;const AX=ARENA_X;
