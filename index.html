@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.9</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.10</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -843,6 +843,12 @@ const CAT_HEADBOX=Object.assign({},CAT_HEADBOX_);for(let i=0;i<6;i++)CAT_HEADBOX
 (()=>{const S=k=>CAT_FR[k].map(r=>r.split(''));const J=a=>a.map(r=>r.join(''));
   for(let i=0;i<8;i++){const A=S('walk'+i),B=S('walk'+((i+1)%8));const o=A.map((r,y)=>y<12?r.slice():r.map((c,x)=>x<12?c:B[y][x]));
     for(let y=12;y<o.length;y++)for(let x=11;x<14;x++)if(A[y][x]!=='.'&&o[y][x]==='.')o[y][x]=A[y][x];CAT_FR['walkm'+i]=J(o);CAT_HEADBOX['walkm'+i]=CAT_HEADBOX.walk;}
+  // (user: 24 frames for every character animation) run: run k, run k lifted a pixel (legs pushing off), runm k lifted, then runm k with the tail of run k+1 -> 4 steps per key, 24 in all
+  //  walk: walk k, walkm k, walkm k lifted a pixel -> 3 steps per key, 24 in all
+  const lift=(o,j)=>{o=o.map(r=>r.slice());o.splice(j,0,o[j].slice());return o;};
+  for(let i=0;i<6;i++){const A=S('run'+i),M=S('runm'+i),B=S('run'+((i+1)%6));CAT_FR['runa'+i]=J(lift(A,A.length-5));CAT_FR['runb'+i]=J(lift(M,M.length-5));
+    const n=M.map((r,y)=>y<8?r.map((c,x)=>x<19?c:B[y][x]):r.slice());CAT_FR['runn'+i]=J(n);}
+  for(let i=0;i<8;i++){const M=S('walkm'+i);CAT_FR['walkn'+i]=J(lift(M,M.length-5));CAT_HEADBOX['walkn'+i]=CAT_HEADBOX.walk;}
   const sit=S('sit'),yw=S('yawn');const st=k=>{const o=sit.map(r=>r.slice());
     if(k===1){o[7][5]='m';o[7][6]='m';}
     if(k===2){for(let x=4;x<8;x++)o[7][x]='m';}
@@ -889,9 +895,9 @@ function catVar(rows,k,i){const lie=/^(sleep|curl)/.test(k),H=rows.length,Wd=row
 const SIT_TAIL12=[0,1,2,3,4,5,5,4,3,2,1,0];
 function catFrameKey(P,t){
   switch(P.k){
-    case 'run':{const ph=((P.ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2);if(P.spd!==undefined&&P.spd<78){const f=Math.floor(ph/(Math.PI*2)*16)%16;return f%2?'walkm'+((f-1)/2):'walk'+(f/2);} // starting off / slowing down: the 16-step walk
-      const f=Math.floor(ph/(Math.PI*2)*12)%12;return f%2?'runm'+((f-1)/2):'run'+(f/2);}
-    case 'walk':{const ph=(((P.ph||0)%(Math.PI*2))+Math.PI*2)%(Math.PI*2),f=Math.floor(ph/(Math.PI*2)*16)%16;return f%2?'walkm'+((f-1)/2):'walk'+(f/2);} // (user bug: the ending cutscene's walk froze the legs) the 16-step walk
+    case 'run':{const ph=((P.ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2);if(P.spd!==undefined&&P.spd<78){const f=Math.floor(ph/(Math.PI*2)*AF)%AF;return ['walk','walkm','walkn'][f%3]+Math.floor(f/3);} // starting off / slowing down: the 16-step walk
+      const f=Math.floor(ph/(Math.PI*2)*AF)%AF;return ['run','runa','runb','runn'][f%4]+Math.floor(f/4);}
+    case 'walk':{const ph=(((P.ph||0)%(Math.PI*2))+Math.PI*2)%(Math.PI*2),f=Math.floor(ph/(Math.PI*2)*AF)%AF;return ['walk','walkm','walkn'][f%3]+Math.floor(f/3);} // (user bug: the ending cutscene's walk froze the legs) the 16-step walk
     case 'stand':return Math.sin(t*2.4)>.35?'standB':'stand'; // breathing: the chest rises a pixel
     case 'up':case 'jumpup':return 'jumpup';
     case 'apex':return 'apex';
