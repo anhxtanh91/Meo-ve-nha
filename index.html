@@ -2063,7 +2063,7 @@ const BINS5=[70,160,250];
 const PUDDLES5=[[36,20],[128,16],[196,22],[262,14]];
 const LAMPS5=[{x:112,d:1},{x:236,d:-1},{x:3520,d:1},{x:3702,d:1},{x:3958,d:-1}];
 const CAMMIN5=24*16,START5=[26*16+8,6*16];let streak5=null,throws5=[],bags5=[],throwT5=3,fadeIn5=0,drains5=[];
-let SMOKE5=null,HAZE5=null,FAC5=[],ROOF5=[],WALL5=[],STREET5=null,CITY5L=null,SKY5=null,FOG5=null,walkers5=[],bins5=[],rats5=[],arr5=null;
+let SMOKE5=null,HAZE5=null,FAC5=[],ROOF5=[],STREET5=null,CITY5L=null,SKY5=null,FOG5=null,walkers5=[],bins5=[],rats5=[],arr5=null;
 function buildCity5(ground,plat){
   ground(0,23); // the street and its alley (cutscene only)
   plat(25,28,6);plat(31,34,5);plat(37,40,6);
@@ -2198,11 +2198,6 @@ function getFac5(i){if(!FAC5[i]){const [c0,c1,top,kind]=CITY_BLD[i];const X0=c0*
 function drawBalc5(cx){
   for(let i=0;i<CITY_BLD.length;i++){const [c0,c1,top,kind]=CITY_BLD[i];const x=c0*T-6-cx,w=(c1-c0+1)*T+12;if(x>W||x+w<0)continue;ctx.drawImage(getFac5(i),R(x),top*T);}
   for(let i=0;i<CITY_ROOFS.length;i++){const [c0,c1,top]=CITY_ROOFS[i];const x=c0*T-cx,w=(c1-c0+1)*T;if(x>W||x+w<0)continue;if(!ROOF5[i])ROOF5[i]=makeFacade(w,162-(top+1)*T,(i+1)%3,i*11+5,{noCornice:1,winY:6});ctx.drawImage(ROOF5[i],R(x),(top+1)*T);
-    // a taller building rises behind the roof; the downpipes are bolted to its wall (user: pipes belong on a house, not hanging from the sky)
-    {const ds=DRAIN5.filter(c=>c>=c0&&c<=c1);if(ds.length){const a=Math.max(c0*T,ds[0]*T+8-24),b=Math.min((c1+1)*T,ds[ds.length-1]*T+8+20),ww=b-a,hh=top*T;
-      if(!WALL5[i])WALL5[i]=makeFacade(ww,hh,(i+2)%3,i*7+3,{noCornice:1,winY:10});const wx=R(a-cx);ctx.drawImage(WALL5[i],wx,0);
-      alpha(.28,()=>rect(wx,0,ww,hh,'#0a0c12'));rect(wx,0,1,hh,'#0e1014');rect(wx+ww-1,0,1,hh,'#0e1014');rect(wx+1,0,1,hh,'#6a5a50');
-      rect(wx,hh-2,ww,2,'#14161a');rect(wx-1,hh-3,ww+2,1,'#4a4e54');}}
     // rooftop clutter: water tank, vents, an antenna
     const tx=x+18+hashD(i*5)*(w-60);rect(tx,top*T-14,14,14,'#3a3c40');rect(tx,top*T-14,14,2,'#5a5e62');rect(tx+2,top*T-4,2,4,'#2a2c30');rect(tx+10,top*T-4,2,4,'#2a2c30');
     const vx=x+w-20;rect(vx,top*T-6,6,6,'#4a4e52');rect(vx-1,top*T-7,8,1,'#6a6e72');rect(x+8,top*T-26,1,26,'#2a2c30');rect(x+5,top*T-22,7,1,'#2a2c30');}
@@ -2331,17 +2326,21 @@ function updThrows5(dt){if(LV!==5||state!=='play'||fadeIn5>.3)return;
   bags5=bags5.filter(g=>!g.dead);}
 /* rooftop drains (user): a downpipe from the roof gutter pours dirty rainwater across the cat's path.
    Touching the stream costs a heart and throws the cat back; the flow stops for a while, then the cat can pass. */
-const DRAIN5=[46,79,85,115,121,160,166,198,204],DR_ON=2.8,DR_OFF=2.4,DR_WARN=.8,DR_DROP=56;
+const DRAIN5=[],DR_ON=2.8,DR_OFF=2.4,DR_WARN=.8,DR_DROP=56;
+// downpipes run straight down both side walls of the buildings next to each rooftop (user's sketch): the stream falls past the roof edge,
+// so the cat has to time its jump between the roof and the building's balconies
+function drainSpots5(){const out=[];for(const [r0,r1,top] of CITY_ROOFS){let L=null,Rb=null;for(const b of CITY_BLD){if(b[1]<r0&&(!L||b[1]>L[1]))L=b;if(b[0]>r1&&(!Rb||b[0]<Rb[0]))Rb=b;}
+    const oy=top*T-40;if(L)out.push({x:(L[1]+1)*T+6-4,oy});if(Rb)out.push({x:Rb[0]*T-6+4,oy});}return out.sort((a,b)=>a.x-b.x);}
 function drainPh5(d){const c=d.t%(DR_ON+DR_OFF);return c<DR_ON?'on':c>DR_ON+DR_OFF-DR_WARN?'warn':'off';}
 function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;const ph=drainPh5(d),near=Math.abs(d.x-p.x)<W*.7;
     if(near&&ph!==was){if(ph==='on'){hiss(.6,.05,700);tone(120,70,.4,'sawtooth',.03);}else if(ph==='warn')tone(220,140,.25,'sine',.025);}
     if(near&&ph==='on'&&Math.random()<dt*3)hiss(.35,.025,900);
-    if(ph==='on'&&state==='play'){const top=d.gy-DR_DROP+4;if(Math.abs(p.x-d.x)<p.hw+4&&p.y>top&&p.y-p.h<d.gy){
+    if(ph==='on'&&state==='play'){const top=d.oy+4;if(Math.abs(p.x-d.x)<p.hw+4&&p.y>top&&p.y-p.h<d.gy){
         const back=p.vx>8?-1:p.vx<-8?1:(p.x<d.x?-1:1);
         if(p.inv<=0&&!(p.safe>0))hurt(p.x-back*10,false);
         p.x=d.x+back*(p.hw+6);p.vx=back*170;if(p.onGround){p.vy=-150;p.onGround=false;}
         puff(d.x,p.y-6,8,'#9ab8d0',70,50,.4,300);}}}}
-function drawDrains5(cx){for(const d of drains5){const x=R(d.x-cx);if(x<-30||x>W+30)continue;const oy=d.gy-DR_DROP,ph=drainPh5(d),c=d.t%(DR_ON+DR_OFF);
+function drawDrains5(cx){for(const d of drains5){const x=R(d.x-cx);if(x<-30||x>W+30)continue;const oy=d.oy,ph=drainPh5(d),c=d.t%(DR_ON+DR_OFF);
     // a straight downpipe from the gutter, bracketed to the wall, pouring straight down onto the path
     rect(x-3,-2,7,oy+4,'#3a4048');rect(x-2,-2,1,oy+4,'#6a7480');rect(x-1,-2,1,oy+4,'#4a525c');rect(x+3,-2,1,oy+4,'#262a30');
     for(let y=6;y<oy-4;y+=20){rect(x-4,y,9,3,'#2a2e34');rect(x-4,y,9,1,'#5a6470');rect(x-5,y+1,1,1,'#1a1d22');rect(x+5,y+1,1,1,'#1a1d22');}
@@ -2449,7 +2448,7 @@ function drawCity5Light(cx){
   if(boss&&boss.kind==='stray'&&!boss.hidden){const b=boss,sc=1.25;glow(b.x-cx+b.dir*7*sc,b.y-10*sc,3,'rgb(200,255,80)',.22);}
 }
 function reset5(){arr5=null;rats5=[];
-  walkers5=[{x:236,y:GROUND_Y+1,dir:-1,sp:24,ph:0,v:0,lead:1},{x:-30,y:GROUND_Y+1,dir:1,sp:20,ph:1,v:1},{x:150,y:GROUND_Y+1,dir:1,sp:22,ph:2,v:0},{x:250,y:GROUND_Y+1,dir:-1,sp:26,ph:3,v:1}];throws5=[];bags5=[];throwT5=3;fadeIn5=0;drains5=DRAIN5.map((c,i)=>{const pr=i>0&&groundY(DRAIN5[i-1])===groundY(c);return {x:c*T+8,gy:groundY(c),t:pr?(i-1)*1.7+(DR_ON+DR_OFF)/2:i*1.7};});
+  walkers5=[{x:236,y:GROUND_Y+1,dir:-1,sp:24,ph:0,v:0,lead:1},{x:-30,y:GROUND_Y+1,dir:1,sp:20,ph:1,v:1},{x:150,y:GROUND_Y+1,dir:1,sp:22,ph:2,v:0},{x:250,y:GROUND_Y+1,dir:-1,sp:26,ph:3,v:1}];throws5=[];bags5=[];throwT5=3;fadeIn5=0;drains5=drainSpots5().map((q,i)=>({x:q.x,oy:q.oy,gy:H+24,t:i*1.3+(i%2)*(DR_ON+DR_OFF)/2}));
   bins5=BINS5.map(dx=>({x:ARENA_X+dx,rat:0,eyes:0,lid:0,dent:0}));}
 /* the arrival: the cat pads in off a busy street, dodges hurrying feet, turns into the alley and climbs to the balconies */
 function updArrive5(dt){const t=st;if(!arr5){arr5={ph:'walk1',t:0,fade:0};if(!p.woke)p.x=8;p.y=GROUND_Y;p.onGround=true;}const a=arr5;a.t+=dt;
