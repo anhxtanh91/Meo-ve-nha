@@ -543,13 +543,13 @@ function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<
 const EXT5=161,EXT5_C=206,UNIT5=37; // the city is EXTENDED by 161 columns after col 205; the old layout is untouched
 const unit5=k=>EXT5_C+k*UNIT5;
 var CHIM5=[{c:50,top:7},{c:86,top:8},{c:124,top:6},{c:168,top:7},...[0,1,2,3].map(k=>({c:unit5(k)+9,top:8}))];
-var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.2,.4,.6,.8]:k===1?[.25,.55,.82]:k===2?[.18,.4,.62,.85]:[.3,.6,.86]}));
+var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.3,.72]:k===1?[.2,.55,.88]:k===2?[.28,.68]:[.2,.55,.88]}));
 var BIRDS5=null,SLOW5=1,DT5=1/60; // (user) pigeons on the wires: hop over them; near one, time slows down and a hint says jump
 const birds5=()=>BIRDS5||(BIRDS5=CABLES5.flatMap((C,ci)=>C.us.map((u,i)=>({ci,u,st:'sit',t:0,ph:i*1.7+ci*.9,x:0,y:0,vx:0,vy:0}))));
 const obX5=(C,u)=>C.ax+(C.bx-C.ax)*u;
 const cabY5=(C,x)=>{const u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
 function chimOn5(c){if(c.on===undefined){c.on=Math.random()<.5;c.t=0;c.dur=.6+Math.random()*1.6;c.k=c.on?1:0;}return c.on;}
-function nearBird5(){if(!p.onCable)return null;const C=CABLES5[p.cab];for(const b of birds5())if(b.ci===p.cab&&b.st==='sit'&&b.u===C.us[0]){const d=obX5(C,b.u)-p.x;if(d>0&&d<78){b.dd=d;return b;}}return null;}
+function nearBird5(){if(!p.onCable)return null;const C=CABLES5[p.cab];for(const b of birds5())if(b.ci===p.cab&&b.st==='sit'&&b.u===C.us[0]){const d=obX5(C,b.u)-p.x;if(d>0&&d<110){b.dd=d;return b;}}return null;}
 function city5Collide(){if(LV!==5)return;const d=DT5;
   for(const c of CHIM5){chimOn5(c);c.t+=d;if(c.t>c.dur){c.on=!c.on;c.t=0;c.dur=c.on?1.4+Math.random()*1.8:.9+Math.random()*1.6;
       if(c.on&&Math.abs((c.c+.5)*T-p.x)<W*.7)hiss(.5,.035,700);}
@@ -566,12 +566,12 @@ function city5Collide(){if(LV!==5)return;const d=DT5;
     if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
   if(p.onCable){const C=CABLES5[p.cab];p.x+=150*d;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
     if(Math.random()<d*16){const a=cabAng5(C,p.x);parts.push({x:p.x+7*Math.cos(a),y:p.y+7*Math.sin(a),vx:-40-Math.random()*50,vy:-20-Math.random()*40,life:.22,max:.22,c:Math.random()<.5?'#ffd070':'#ff8a3a',g:240});} // paw-on-wire friction sparks
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-240:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-255:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
   p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
   if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
     if(p.y>cy-9&&p.y<cy+18){p.onCable=1;p.cab=ci;p.cabAir=0;p.mountY=p.y-cy;p.y=cy;p.vy=0;p.slideT=0;tone(1400,900,.08,'triangle',.03);break;}}}}
 // slow motion while a pigeon sits just ahead on the wire (eased, real time)
-function slow5Upd(rdt){const tg=LV===5&&state==='play'&&nearBird5()?.32:1;SLOW5+=(tg-SLOW5)*Math.min(1,rdt*(tg<1?9:6));if(Math.abs(SLOW5-tg)<.01)SLOW5=tg;}
+function slow5Upd(rdt){const tg=LV===5&&state==='play'&&nearBird5()?.15:1;SLOW5+=(tg-SLOW5)*Math.min(1,rdt*(tg<1?9:6));if(Math.abs(SLOW5-tg)<.01)SLOW5=tg;}
 // (user: not hanging, SLIDING ON the wire) the cat crouches on top of the cable like a surfer, paws braced fore and aft,
 // ears flattened by the wind, eyes narrowed, tail streaming behind (12 frames); the wire runs along the bottom row
 function catHead5(m,x0,y0,eye){const P=CAT_PAL,rows=CAT_FR.stand;for(let j=1;j<=8;j++)for(let i=2;i<=10;i++){let ch=rows[j][i];if(ch==='.'||ch==='l')continue;if(ch==='E'&&eye==='slit'&&j===5)ch='y';m.px(x0+(10-i),y0+j-1,P[ch]||P.y);}}
