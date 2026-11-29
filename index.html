@@ -1970,7 +1970,7 @@ function drawBack2(cx){
   wrapDraw(REEDS,cx*.55,0);
   {const dk=decayAt(cx+W/2);if(dk>0){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=mixHex('#ffffff','#a8c070',dk*.5);ctx.fillRect(0,100,W,76);ctx.restore();}}
   ctx.save();ctx.globalCompositeOperation='multiply';{const gr=ctx.createLinearGradient(0,20,0,64);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,clearK>0?mixHex('#c8d0dc','#ffffff',clearK):'#c8d0dc');ctx.fillStyle=gr;}ctx.fillRect(0,20,W,H);ctx.restore(); // ramped in, so no hard line crosses the sky
-  ctx.save();ctx.beginPath();ctx.rect(0,0,W,20);ctx.clip();wil(WILLOW_T,128);ctx.restore();
+  // (the willow tops above the multiply ramp stay untinted; the ramp fades the tint in smoothly)
   // dark water behind the gaps
   rect(0,150,W,26,'#2a5f78');
 }
