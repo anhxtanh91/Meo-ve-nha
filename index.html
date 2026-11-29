@@ -3318,7 +3318,9 @@ function paintHeap6(h){const wd=(h.c1-h.c0+1)*T,hd=(h.bot-h.top+1)*T,[c,g]=mkCan
   const inside=(x,y)=>x>=0&&x<wd+4&&y>=prof[Math.max(0,Math.min(wd+3,Math.round(x)))]+1;
   const IT=Z?[['#6a3a24','#8a5232','#a86a3a'],['#3a4048','#5a626c','#8a929c'],['#5a2a1e','#7a3a26','#9a4a30'],['#2a3a2a','#3a5a3a','#5a7a5a'],['#7a6a3a','#9a8a4a','#c8b060']]
     :[['#16141c','#24222e','#3a3848'],['#16141c','#24222e','#3a3848'],['#5a4428','#8a6a42','#b08a5a'],['#1e3a22','#2a5a32','#4a8a52'],['#a8a498','#d8d4c8','#f4f0e8'],['#7a1e1a','#a83a2a','#d85a48'],['#1e3a6a','#2a5aa0','#5a8ad0'],['#4a4a52','#6a6a74','#9a9aa4']];
-  const n=Math.round(wd*hd/22);
+  // (user) real junk, like the left heap at the rat clearing, over a lighter scatter of small scraps
+  junkPile(F,rnd,(x,y)=>inside(x,y),x=>prof[Math.max(0,Math.min(wd+3,Math.round(x)))],2,wd+2,3,hd+2,Math.round(wd*hd/30),Z?.3:0,'#6a3a24');
+  const n=Math.round(wd*hd/70);
   for(let i=0;i<n;i++){const P=IT[Math.floor(rnd()*IT.length)],x=Math.floor(rnd()*(wd+2)),y=Math.floor(rnd()*(hd+2)),k=rnd();let w=3+Math.floor(rnd()*4),hh=2+Math.floor(rnd()*3);
     if(k<.35&&!Z){w=5+Math.floor(rnd()*3);hh=4+Math.floor(rnd()*2);} // bags: round lumps
     for(let yy=0;yy<hh;yy++)for(let xx=0;xx<w;xx++){const X=x+xx,Y=y+yy;if(!inside(X,Y))continue;if(k<.35&&!Z&&((xx===0||xx===w-1)&&(yy===0||yy===hh-1)))continue;
@@ -3378,6 +3380,26 @@ function g6clear(P,x,h){/* irregular heap top: carve with transparent pixels */ 
 /* ---- background ---- */
 // wrecked car from the user's reference, sitting half-buried in the scrap mounds
 const CAR6=strSprite(["....................eeeeeeeee...eeeee...........", "...................gcccccbgag...gbccbg..........", "....................gbaccgbg.....gcaccg.........", "..............ee.eeebaaagcea.....gcaaace........", "............egaegcbaaaagcgbg..gg.gaaaaaag.......", ".....gggga.ggggggggggggggcbg.geg.ggggggggg......", ".deeebbbbeebbbdbbggggbbbggeg.gegebbbbbbgbbee....", ".dbbbbbbbbbbbccggbbccbbcgeegggeeegcbcdggccbcg...", "..gdbbcbbcbbcggbbbdddccgeeeeeeddeegcbcdcgccdcg..", "eebcdcbbccbbebbccegggccgedeeddeeeeeecddcgccddce.", "ecgggcdcdccgcbccgeeeegdgeeeeeeeeeegcddggggggddg.", ".ddbbggggggggcceeeggegdgegeeeeeeegddggeeeggegdcg", ".dgecddgccgcgccgegeegegdgcgeeeeeegdgcgedgegeegcg", "..gegggaaeeggggeegedgegdcccggggggggcggegeedgegg.", ".ddgeeggggggeegedgdgedgggggbbbbcddccgedgddggdgg.", ".dgaggddeeeegdgddgedgdgcccceeeeggggegedeggeedga.", ".....gdggggggg.edegggdggggg..........gddeeddgg..", ".....gg........edddddddg..............ggddgg....", "................gggggggg.......gg..gg...gg......"],{"a": "#bcb2a3", "b": "#b19e8b", "c": "#887760", "d": "#564a3c", "e": "#2a241e", "g": "#0e0b09"});
+// (user) every rubbish heap gets the same detailed junk: bin bags, tyres, crates, white goods, cans, bottles, cardboard, with things poking out of the top
+// P: pixel painter, rnd: seeded random, ins(x,y): inside the heap's silhouette, top(x): top y at column x, x0/x1: span, hz: haze mix (0 = full colour)
+function junkPile(P,rnd,ins,top,x0,x1,yMin,yMax,n,hz,hzc){const m=c=>hz>0?mixHex(c,hzc,hz):c;
+  const px=(x,y,c)=>{if(ins(x,y))P(x,y,1,1,c);};
+  const KIND=['bag','bag','bag','tyre','crate','fridge','card','can','bottle','bagB','tv'];
+  for(let i=0;i<n;i++){const k=KIND[Math.floor(rnd()*KIND.length)],x=x0+rnd()*(x1-x0),y=yMin+rnd()*(yMax-yMin);if(!ins(Math.round(x),Math.round(y)))continue;
+    if(k==='bag'||k==='bagB'){const rw=3+Math.floor(rnd()*3),rh=2+Math.floor(rnd()*2),C=k==='bag'?['#121216','#26262c','#4a4a56']:rnd()<.5?['#16243a','#2a4268','#5a7ab0']:['#1e3a22','#2a5a32','#5a8a5a'];
+      for(let j=-rh;j<=rh;j++)for(let ii=-rw;ii<=rw;ii++){const q=ii*ii/(rw*rw)+j*j/(rh*rh);if(q>1)continue;px(x+ii,y+j,m(q>.72?C[0]:(ii>0&&j<0&&q>.15&&q<.5)?C[2]:C[1]));}px(x,y-rh-1,m(C[0]));}
+    else if(k==='tyre'){const rw=4+Math.floor(rnd()*2),rh=2+Math.floor(rnd()*2);for(let a=0;a<36;a++){const q=a/36*Math.PI*2;px(x+Math.cos(q)*rw,y+Math.sin(q)*rh,m('#141416'));px(x+Math.cos(q)*(rw-1.3),y+Math.sin(q)*(rh-.8),m(Math.sin(q)<0?'#3a3a40':'#1c1c20'));}}
+    else if(k==='crate'){const w=6+Math.floor(rnd()*4),h=4+Math.floor(rnd()*3);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)px(x+xx,y+yy,m(yy===0?'#a87a48':xx===0||xx===w-1?'#3a2614':yy%3===2?'#5a3c22':'#8a5e34'));}
+    else if(k==='fridge'||k==='tv'){const w=k==='tv'?5:5+Math.floor(rnd()*3),h=k==='tv'?4:6+Math.floor(rnd()*3);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)px(x+xx,y+yy,m(k==='tv'?(xx>0&&xx<w-1&&yy>0&&yy<h-1?(xx===1&&yy===1?'#5a6a72':'#1a2228'):'#4a4440'):(yy===0?'#e8e0d0':xx===w-1||yy===h-1?'#7a7468':yy===2?'#8a8478':'#b8b0a0')));}
+    else if(k==='card'){const w=5+Math.floor(rnd()*4);for(let xx=0;xx<w;xx++){px(x+xx,y,m('#c89a60'));px(x+xx,y+1,m('#a07848'));px(x+xx,y+2,m(xx===2?'#7a5a34':'#a07848'));}}
+    else if(k==='can'){const C=[['#c84a3a','#e8e0d0'],['#3a6a3a','#8ac08a'],['#d8b048','#f0d070'],['#3a5a8a','#6a8ac0']][Math.floor(rnd()*4)];for(let yy=0;yy<3;yy++){px(x,y+yy,m(C[0]));px(x+1,y+yy,m(C[0]));}px(x,y,m(C[1]));}
+    else {const C=rnd()<.5?['#2a6a4a','#5aa07a']:['#6a4a1e','#a8823a'];for(let yy=0;yy<5;yy++){px(x,y+yy,m(C[0]));px(x+1,y+yy,m(yy<4?C[1]:C[0]));}px(x+1,y-1,m('#c8c0a8'));}}
+  // things poking out of the top: bent pipes, chair legs, wheel rims, a bottle neck
+  for(let x=x0+6;x<x1-6;x+=12+Math.floor(rnd()*22)){const t=top(Math.round(x));if(t==null||t>=yMax)continue;const k=Math.floor(rnd()*4);
+    if(k===0){for(let j=0;j<6;j++)P(Math.round(x+j*.45),t-6+j,1,1,m('#6a6e70'));P(Math.round(x)-1,t-7,2,1,m('#8a9092'));}
+    else if(k===1){P(x,t-4,1,5,m('#5a3c22'));P(x+3,t-3,1,4,m('#5a3c22'));P(x,t-4,4,1,m('#8a5e34'));}
+    else if(k===2){for(let a=0;a<24;a++){const q=a/24*Math.PI*2,yy=t-1+Math.sin(q)*4;if(yy<t)P(Math.round(x+Math.cos(q)*4),Math.round(yy),1,1,m('#8a9092'));}}
+    else{P(x,t-3,2,4,m('#2a6a4a'));P(x,t-3,1,3,m('#5aa07a'));}}}
 let SKY6=null,FAR6=null,MOUNT6=null,MID6=null,SCRAP6=null,CRANE6=null;
 function initBack6(){if(SKY6)return;
   {const [c,g]=mkCanvas(W,H);const C=['#8a96a4','#a4aab0','#c0bcb0','#d8ccb0','#e6d6b4'].map(hex);ditherFill(g,W,H,(x,y)=>{const t=clamp(y/130,0,1)*(C.length-1);const i=Math.min(C.length-2,Math.floor(t));return [C[i],C[i+1],t-i];});SKY6=c;}
@@ -3386,13 +3408,15 @@ function initBack6(){if(SKY6)return;
     const hill=(x0,w,h,base,c1,c2)=>{for(let x=0;x<w;x++){const u=x/w,hh=Math.round(h*Math.pow(Math.sin(u*Math.PI),.9)+Math.sin(x*.35+x0)*1.2+Math.sin(x*.09)*2);P(x0+x,base-hh,1,hh+60,c1);if(hh>3&&rnd()<.18)P(x0+x,base-hh+1+Math.floor(rnd()*(hh-2)),2,1,c2);}};
     for(let x=-60;x<LWID;x+=90+Math.floor(rnd()*70))hill(x,140+Math.floor(rnd()*80),40+Math.floor(rnd()*30),118,'#b4b6ba','#c2c2c2');
     for(let x=-30;x<LWID;x+=70+Math.floor(rnd()*60))hill(x,100+Math.floor(rnd()*60),24+Math.floor(rnd()*20),122,'#a6a8ae','#b6b6b8');});
-  const mound=(P,rnd,x0,w,h,base,cols,spk)=>{for(let x=0;x<w;x++){const u=x/w,hh=Math.round(h*Math.sin(u*Math.PI)**.8+Math.sin(x*.7+rnd())*1.4);for(let y=0;y<hh;y++){const c=y>hh-2?cols[2]:y>hh*.6?cols[1]:cols[0];P(x0+x,base-y,1,1,c);if(rnd()<spk*.3&&y<hh-2&&x<w-2){const cl=['#b8b0a0','#7a6060','#5a6a80','#8a8a64','#a09888'][Math.floor(rnd()*5)];P(x0+x,base-y,2,1,cl);P(x0+x,base-y+1,2,1,cols[0]);}}}};
+  const mound=(P,rnd,x0,w,h,base,cols,spk,jk)=>{for(let x=0;x<w;x++){const u=x/w,hh=Math.round(h*Math.sin(u*Math.PI)**.8+Math.sin(x*.7+rnd())*1.4);for(let y=0;y<hh;y++){const c=y>hh-2?cols[2]:y>hh*.6?cols[1]:cols[0];P(x0+x,base-y,1,1,c);if(rnd()<spk*.3&&y<hh-2&&x<w-2){const cl=['#b8b0a0','#7a6060','#5a6a80','#8a8a64','#a09888'][Math.floor(rnd()*5)];P(x0+x,base-y,2,1,cl);P(x0+x,base-y+1,2,1,cols[0]);}}}
+    if(jk){const hs=[];for(let x=0;x<w;x++){const u=x/w;hs.push(Math.round(h*Math.sin(u*Math.PI)**.8));}const top=X=>{const i=Math.round(X)-x0;return i>=0&&i<w?base-hs[i]+1:null;},ins=(X,Y)=>{const t=top(X);return t!=null&&Y>=t+1&&Y<=base;};
+      junkPile(P,rnd,ins,top,x0,x0+w,base-h*.85,base-2,Math.round(w*h/jk[0]),jk[1],jk[2]);}};
   MOUNT6=L(62,(P,g,rnd)=>{for(let x=-40;x<LWID;x+=60+Math.floor(rnd()*50))mound(P,rnd,x,110+Math.floor(rnd()*60),30+Math.floor(rnd()*24),132,['#8a8070','#968c7a','#a89e88'],.12);P(0,132,LWID,44,'#8a8070');});
-  MID6=L(63,(P,g,rnd)=>{for(let x=-30;x<LWID;x+=70+Math.floor(rnd()*60)){mound(P,rnd,x,60+Math.floor(rnd()*40),18+Math.floor(rnd()*14),146,['#5a5244','#6a6050','#7a705c'],.3);
+  MID6=L(63,(P,g,rnd)=>{for(let x=-30;x<LWID;x+=70+Math.floor(rnd()*60)){mound(P,rnd,x,60+Math.floor(rnd()*40),18+Math.floor(rnd()*14),146,['#5a5244','#6a6050','#7a705c'],.3,[70,.45,'#7a705c']);
       if(rnd()<.6){const tx=x+20+Math.floor(rnd()*20);for(let k=0;k<3;k++){P(tx,140-k*5,10,5,'#2a2a2e');P(tx+3,141-k*5,4,3,'#5a5244');}}  // stacked tyres
       if(rnd()<.5){const bx=x+50;P(bx,128,10,18,'#4a5a4a');P(bx,128,10,2,'#6a7a6a');P(bx+2,124,6,4,'#3a4a3a');} // a bin
       if(rnd()<.4){const sx=x+8;P(sx,134,22,8,'#6a3a3a');P(sx,130,4,12,'#5a2a2a');P(sx+18,130,4,12,'#5a2a2a');P(sx+2,134,18,2,'#8a5050');}}}); // an old sofa
-  SCRAP6=L(64,(P,g,rnd)=>{for(let x=-30;x<LWID;x+=80+Math.floor(rnd()*40)){mound(P,rnd,x,90+Math.floor(rnd()*40),40+Math.floor(rnd()*26),146,['#4a3430','#5a4038','#6a4c40'],.22);
+  SCRAP6=L(64,(P,g,rnd)=>{for(let x=-30;x<LWID;x+=80+Math.floor(rnd()*40)){mound(P,rnd,x,90+Math.floor(rnd()*40),40+Math.floor(rnd()*26),146,['#4a3430','#5a4038','#6a4c40'],.22,[75,.34,'#6a4c40']);
       for(let k=0;k<3;k++){rnd();rnd();rnd();}
       {const u=rnd();if(u<.75){rnd();rnd();}} // no cars on the heaps (user: leave them bare)
       if(rnd()<.5){const bx=x+60;for(let k=0;k<4;k++)P(bx-k*2,146-40+k*10,30,2,'#3a2a26');}}});
@@ -3767,6 +3791,7 @@ const MOUND6=270;let WALL6C=null;function wallArt6(){if(WALL6C)return WALL6C;con
   const J=[['#1e1e22','#3a3a42'],['#3a5a8a','#6a8ac0'],['#8a2a22','#c84a3a'],['#2a5a2a','#4a8a4a'],['#a07848','#c89a60'],['#d8d0bc','#f4ecd8'],['#d8b048','#f0d070']];
   for(let i=0;i<46;i++){const x=1+r()*(w-4),t0=top(Math.round(x));const y=t0+2+r()*(h-t0-4);const j=J[Math.floor(r()*J.length)],ww=2+Math.floor(r()*4),hh=1+Math.floor(r()*3);P(x,y,ww,hh,j[0]);P(x,y,ww,1,j[1]);P(x,y+hh,ww,1,'#1a1612');}
   for(let a=0;a<30;a++){const q=a/30*Math.PI*2;P(12+Math.cos(q)*4,30+Math.sin(q)*3,1,1,a<15?'#2a2a2e':'#141416');}
+  junkPile(P,r,(x,y)=>x>=0&&x<w&&y>top(Math.round(x))&&y<h,x=>x>=0&&x<w?top(Math.round(x)):null,0,w,h-42,h-3,22,0,'#000');
   for(let x=0;x<w;x++){const t0=top(x);P(x,t0,1,1,'#a8987a');}
   return WALL6C=c;}
 // (user) the left heap, redrawn as a natural pile of junk: tall at the screen edge, sliding down into the yard, with a round concrete culvert set in its foot
