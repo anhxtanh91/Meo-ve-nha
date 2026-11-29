@@ -2307,7 +2307,7 @@ const WALKER=[0,1].map(v=>[0,1,2,3].map(f=>walkerFrame(f,v)));
 function updCity5(dt){if(LV!==5)return;
   for(const w of walkers5){w.x+=w.dir*w.sp*dt;w.ph+=w.sp*dt*.13;if(w.x>420){w.x=-50;w.dir=1;w.sp=19+Math.random()*9;}else if(w.x<-60){w.x=410;w.dir=-1;w.sp=19+Math.random()*9;}}
   if(streak5){streak5.t+=dt;if(streak5.t>.3)streak5=null;}
-  updThrows5(dt);updDrains5(dt);fadeIn5=Math.max(0,fadeIn5-dt);
+  updThrows5(dt);updDrains5(dt);updLitter5(dt);fadeIn5=Math.max(0,fadeIn5-dt);
   if(state==='play'&&p.x<CAMMIN5+8){p.x=CAMMIN5+8;p.vx=Math.max(0,p.vx);}
   for(const bn of bins5){bn.rat=Math.max(0,bn.rat-dt);bn.eyes=Math.max(0,bn.eyes-dt);bn.lid=Math.max(0,bn.lid-dt*2.2);bn.dent=Math.max(0,bn.dent-dt);}
   for(const r of rats5){r.t+=dt;r.x+=r.dir*120*dt;}rats5=rats5.filter(r=>r.t<2.5);
@@ -2386,6 +2386,26 @@ function drainSpots5(){const out=[];CITY_ROOFS.forEach(([r0,r1,top],i)=>{let L=n
     // the old rooftop drain: a straight pipe down the wall of the building beside the roof (its wall reaches the roof's edge), pouring onto the path
     if(Rb){const wx=Rb[0]*T-6;out.push({x:(r1+1)*T-5,wx,oy:top*T-DR_DROP,gy:top*T});}});return out.sort((a,b)=>a.x-b.x);}
 function drainPh5(d){const c=d.t%(DR_ON+DR_OFF);return c<DR_ON?'on':c>DR_ON+DR_OFF-DR_WARN?'warn':'off';}
+// litter all over the roofs and balconies (user): crushed cans, rubbish bags, crumpled paper, bottles, foam takeaway boxes, newspapers.
+// Cans and bottles roll when the cat runs through them.
+let litter5=[];
+function buildLitter5(){litter5=[];const K=['can','can','bag','paper','box','bottle','news','paper','can'];
+  const add=(x,y,i)=>{const k=K[Math.floor(hashD(i*7+3)*K.length)];litter5.push({k,x,y,bx:x,vx:0,rot:0,c:Math.floor(hashD(i*11)*4),fl:hashD(i*5)<.5?1:-1});};
+  CITY_ROOFS.forEach(([r0,r1,top],ri)=>{const n=4+Math.floor(hashD(ri*3)*4);for(let j=0;j<n;j++){const x=r0*T+10+hashD(ri*37+j*13)*((r1-r0+1)*T-28);add(x,top*T,ri*50+j);}});
+  balcRects5().forEach((b,i)=>{if(hashD(i*19)<.55)add(b.x+6+hashD(i*23)*(b.w-12),b.y,500+i);});
+  for(let c=1;c<23;c+=4)add(c*T+hashD(c)*8,groundY(c),900+c);}
+function updLitter5(dt){for(const l of litter5){if(l.k!=='can'&&l.k!=='bottle')continue;
+    if(state==='play'&&Math.abs(p.x-l.x)<7&&Math.abs(p.y-l.y)<4&&Math.abs(p.vx)>30&&Math.abs(l.vx)<10){l.vx=p.vx*.9+(Math.random()-.5)*20;if(Math.abs(p.x-cam-W/2)<W)tone(l.k==='can'?1400:900,l.k==='can'?900:600,.06,'square',.02);}
+    if(l.vx){const nx=l.x+l.vx*dt;if(top5(Math.floor(nx/T))!==l.y){l.vx=-l.vx*.4;}else l.x=nx;l.rot+=l.vx*dt*.4;l.vx*=Math.pow(.18,dt);if(Math.abs(l.vx)<3)l.vx=0;}}}
+function drawLitter5(cx){const CANS=[['#a02e2e','#c85a4a'],['#24589e','#4a7ac0'],['#7a828a','#a8b0b8'],['#2e7a3a','#5aa86a']];
+  for(const l of litter5){const x=R(l.x-cx),y=R(l.y);if(x<-12||x>W+12)continue;
+    switch(l.k){
+      case 'can':{const [a,b]=CANS[l.c],q=Math.floor(Math.abs(l.rot))%2;if(l.vx||l.c%2){rect(x-2,y-2,5,2,a);rect(x-2,y-2,5,1,b);rect(q?x-2:x+2,y-2,1,2,'#d8d8d8');}else{rect(x-1,y-4,3,4,a);rect(x-1,y-4,1,4,b);rect(x-1,y-4,3,1,'#d8d8d8');rect(x,y-3,1,1,'#2a2a2a');}break;}
+      case 'bottle':{rect(x-3,y-2,6,2,'#2a6a3a');rect(x-3,y-2,6,1,'#5aaa6a');rect(x+3*l.fl,y-2,1,1,'#c8c8b8');break;}
+      case 'bag':{rect(x-5,y-6,10,6,'#1e2228');rect(x-4,y-7,8,1,'#1e2228');rect(x-1,y-9,2,2,'#1e2228');rect(x-2,y-10,1,1,'#2a3038');rect(x+1,y-10,1,1,'#2a3038');rect(x-4,y-6,3,2,'#4a525c');rect(x+2,y-4,2,1,'#3a424c');rect(x,y-8,1,1,'#5a626c');rect(x-5,y-1,10,1,'#0c0e10');if(l.c===1){rect(x+3,y-2,2,2,'#d8d0b8');}break;}
+      case 'paper':{rect(x-2,y-3,4,3,'#a8a498');rect(x-1,y-3,2,1,'#c8c4b8');rect(x+1,y-2,1,1,'#7a7668');rect(x-2,y-1,1,1,'#8a8678');break;}
+      case 'box':{rect(x-4,y-4,8,4,'#b8b8b0');rect(x-4,y-4,8,1,'#d0d0c8');rect(x-4,y-1,8,1,'#8a8a84');if(l.c%2){rect(x-3,y-6,6,1,'#b8b8b0');rect(x+2,y-5,1,1,'#b8b8b0');}rect(x-1,y-3,2,1,'#a8603a');break;}
+      case 'news':{const f=Math.sin(gt*5+l.bx)>.6?1:0;rect(x-5,y-1,10,1,'#9a968a');rect(x-4,y-2,8,1,'#a8a498');rect(x-3,y-2,3,1,'#5a5a5a');rect(x+1,y-2,2,1,'#6a6a6a');if(f)rect(x+4*l.fl,y-3,2,1,'#a8a498');break;}}}}
 function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;const ph=drainPh5(d),near=Math.abs(d.x-p.x)<W*.7;
     if(near&&ph!==was){if(ph==='on'){hiss(.6,.05,700);tone(120,70,.4,'sawtooth',.03);}else if(ph==='warn')tone(220,140,.25,'sine',.025);}
     if(near&&ph==='on'&&Math.random()<dt*3)hiss(.35,.025,900);
@@ -2470,6 +2490,7 @@ function drawThrows5(cx){
 function drawBag5(x,y,r){ctx.save();ctx.translate(R(x),R(y));ctx.rotate(r);ctx.fillStyle='#08090c';ctx.fillRect(-6,-5,12,10);ctx.fillRect(-5,-6,10,12);ctx.fillStyle='#34404e';ctx.fillRect(-5,-4,10,8);ctx.fillRect(-4,-5,8,10);
   ctx.fillStyle='#6a7a90';ctx.fillRect(-3,-4,3,2);ctx.fillRect(-4,-2,1,2);ctx.fillStyle='#08090c';ctx.fillRect(-1,-9,2,4);ctx.fillStyle='#34404e';ctx.fillRect(-2,-10,1,2);ctx.fillRect(1,-10,1,2);ctx.fillStyle='#8a7a4a';ctx.fillRect(2,1,2,1);ctx.restore();}
 function drawWet5(cx){
+  drawLitter5(cx);
   // still puddles left on the roofs, mirroring the neon
   for(const [r0,r1,top] of CITY_ROOFS){for(let c=r0+1;c<r1;c+=3){if(hashD(c*17)<.45)continue;const x=R(c*T+hashD(c*5)*8-cx),y=top*T,w=10+R(hashD(c*3)*10);if(x>W+20||x+w<-20)continue;
       rect(x,y,w,2,'#121a24');rect(x+1,y,w-2,1,'#2a3a48');rect(x+2+R(hashD(c)*(w-6)),y,4,1,'#7a94a8');rect(x+3,y+1,w-6,1,'#1c2834');if(hashD(c*11)>.5){rect(x+w-6,y,3,1,'#e0a860');rect(x+w-5,y+1,1,1,'#8a6038');}}}
@@ -2488,9 +2509,10 @@ function drawWet5(cx){
 function top5(c){for(let r=0;r<ROWS;r++){const t=map[r][c];if(t==='G'||t==='D'||t==='p')return r*T;}return null;}
 function drawAmbient5(cx){
   // scraps of paper and a plastic bag tumbling past on the gusts
-  {const w=windNow();for(let i=0;i<3;i++){const s0=hashD(i*23+9),sp=30+s0*30+w*70,per=(W+80)/sp,k=((gt+s0*per*2)%per)/per;const x=k*(W+80)-40,baseY=i<3?GROUND_Y-2:30+hashD(i*5)*90;
+  {const w=windNow();for(let i=0;i<7;i++){const s0=hashD(i*23+9),sp=30+s0*30+w*70,per=(W+80)/sp,k=((gt+s0*per*2)%per)/per;const x=k*(W+80)-40,baseY=i<3?GROUND_Y-2:30+hashD(i*5)*90;
     const y=baseY-Math.abs(Math.sin(gt*3+i*2))*(i<3?6+w*10:8)+Math.sin(gt*1.3+i)*4,f=Math.floor(gt*8+i)%4;
-    if(i===2){alpha(.8,()=>{rect(x,y-3,5+(f%2),4,'#c8ccd0');rect(x+1,y-4,3,1,'#e8ecf0');rect(x+5,y-2,2,1,'#c8ccd0');});}
+    if(i===6){const fl=Math.sin(gt*9+i);rect(x,y,6,1,'#d8d4c4');rect(x,y-1-R(fl*1.5),6,1,'#c8c4b4');rect(x+1,y,3,1,'#7a7a7a');rect(x+1,y-R(fl*2),1,2,'#b8b4a4');}
+    else if(i===2||i===5){alpha(.8,()=>{rect(x,y-3,5+(f%2),4,i===5?'#e8e0d0':'#c8ccd0');rect(x+1,y-4,3,1,'#e8ecf0');rect(x+5,y-2,2,1,'#c8ccd0');});}
     else{const c=i%2?'#d8d0b8':'#b8b0a0';if(f===0)rect(x,y,4,1,c);else if(f===1){rect(x,y,3,2,c);rect(x+1,y,1,1,'#8a8270');}else if(f===2)rect(x+1,y-1,1,3,c);else{rect(x,y,2,2,c);rect(x+2,y+1,2,1,c);}}}}
   // moths around the lamps
   // steam from a manhole in the street
@@ -2523,7 +2545,7 @@ function drawCity5Light(cx){
   for(const bn of bins5)if(bn.eyes>0){const x=bn.x-cx;glow(x-3,GROUND_Y-21,6,'rgb(110,255,100)',.75);glow(x+3,GROUND_Y-21,6,'rgb(110,255,100)',.75);}
   if(boss&&boss.kind==='stray'&&!boss.hidden){const b=boss,sc=1.25;glow(b.x-cx+b.dir*7*sc,b.y-10*sc,3,'rgb(200,255,80)',.22);}
 }
-function reset5(){arr5=null;rats5=[];
+function reset5(){arr5=null;rats5=[];BR5=null;buildLitter5();
   walkers5=[{x:236,y:GROUND_Y+1,dir:-1,sp:24,ph:0,v:0,lead:1},{x:-30,y:GROUND_Y+1,dir:1,sp:20,ph:1,v:1},{x:150,y:GROUND_Y+1,dir:1,sp:22,ph:2,v:0},{x:250,y:GROUND_Y+1,dir:-1,sp:26,ph:3,v:1}];throws5=[];bags5=[];throwT5=3;fadeIn5=0;drains5=drainSpots5().map((q,i)=>({...q,t:i*1.3+(i%2)*(DR_ON+DR_OFF)/2}));
   bins5=BINS5.map(dx=>({x:ARENA_X+dx,rat:0,eyes:0,lid:0,dent:0}));}
 /* the arrival: the cat pads in off a busy street, dodges hurrying feet, turns into the alley and climbs to the balconies */
