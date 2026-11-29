@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.17</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.18</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4986,10 +4986,17 @@ function drawRice3(cx){const off=cx*.7;const x0=Math.floor(off/2)*2;
     for(let q=0;q<hh;q++){const k=q/hh;const o=Math.round(sway*k*k);rect(sx+o,146-q,1,1,q>hh-3?C[2]:h<.5?C[1]:C[0]);}
     const tip=Math.round(sway)+1;if(h>.3){if(dk<.5){rect(sx+tip,146-hh,2,1,C[3]);rect(sx+tip+1,146-hh+1,1,2,C[4]);}else{rect(sx+tip,146-hh+1,1,1,C[4]);rect(sx+tip+1,146-hh+2,1,2,C[3]);}}}
 }
-function drawBack3(cx){
+// (user: the sun sets gradually) dusk3(): 0 at the start of the sunset fields, .85 at the crow's arena, then on to 1 over a few seconds once
+//  the crow is beaten; the first firefly comes out after that to lead into the night forest of the next level
+let ko3At=null;
+function dusk3(){if(LV!==3)return 0;const b=boss,ko=state==='outro'||(b&&(b.state==='dead'||b.state==='gone'));
+  if(ko){if(ko3At===null)ko3At=gt;}else ko3At=null;const base=clamp(cam/Math.max(1,ARENA_X),0,1)*.85;return ko3At===null?base:Math.min(1,base+(gt-ko3At)/5*(1-base));}
+function drawBack3(cx){const du=dusk3();
   if(!MOUNT_SUN){MOUNT_SUN=hueCv(MOUNT,'#4a1420',.72);HILLS_SUN=hueCv(HILLS,'#6a2422',.66);CLOUDS_SUN=CLOUDS_DAY.map(c=>hueCv(c,'#d8603a',.55));TREE_SUN=BIGTREE.map(t=>hueCv(t,'#3a1a1a',.62));SNAG3=snag3();}
   const dk=decayAt(cx+W/2);
   ctx.drawImage(SKY_SUN,0,0);
+  if(du>0){ctx.save();ctx.globalCompositeOperation='multiply';ctx.globalAlpha=du*.85;const g=ctx.createLinearGradient(0,0,0,110);g.addColorStop(0,'#2a2c66');g.addColorStop(.6,'#7a5a8a');g.addColorStop(1,'#d89a88');ctx.fillStyle=g;ctx.fillRect(0,0,W,112);ctx.restore();
+    if(du>.45)for(let i=0;i<26;i++){const x=hash(i*13+1)*W,y=hash(i*7+5)*60,tw=.5+.5*Math.sin(gt*(1+hash(i)*2)+i);alpha(Math.min(1,(du-.45)*2.4)*(.35+.55*tw)*(1-y/80),()=>rect(R(x),R(y),1,1,'#fff4e0'));}} // the first stars
   alpha(.85,()=>{for(let i=0;i<CLOUDS_SUN.length;i++){const c=CLOUDS_SUN[i];const span=W+c.width+40;const x=((i*131-cx*.05-gt*2)%span+span)%span-c.width;ctx.drawImage(c,R(x),R(8+hash(i+3)*46));}});
   // a flock of crows heading for the boss's field
   for(let i=0;i<7;i++){const x=((W+40)-((gt*9+i*7)%(W+120)))+Math.abs(i-3)*7,y=46+Math.abs(i-3)*4+Math.sin(gt*2+i)*1;const f=Math.floor(gt*5+i)%2;const c='#240a12';rect(x,y,1,1,c);rect(x-1,y-f,1,1,c);rect(x+1,y-f,1,1,c);rect(x-2,y-1,1,1,c);rect(x+2,y-1,1,1,c);}
@@ -4997,7 +5004,7 @@ function drawBack3(cx){
   // dust hanging over the fields, drifting slowly
   for(let i=0;i<3;i++){const x=((gt*3+i*150-cx*.2)%(W+260)+W+260)%(W+260)-130;alpha(.09+dk*.05,()=>{ctx.fillStyle='#d88a5a';ctx.beginPath();ctx.ellipse(R(x),96+i*6,120,6+i*2,0,0,Math.PI*2);ctx.fill();});}
   // the low sun's rays fanning up through the dust
-  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const a=-2.6+i*.32+Math.sin(gt*.15+i)*.03,L=260;ctx.globalAlpha=.03+.015*Math.sin(gt*.5+i*1.3);ctx.fillStyle='#ffb070';
+  ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<6;i++){const a=-2.6+i*.32+Math.sin(gt*.15+i)*.03,L=260;ctx.globalAlpha=(.03+.015*Math.sin(gt*.5+i*1.3))*(1-du*.9);ctx.fillStyle='#ffb070';
     ctx.beginPath();ctx.moveTo(205,100);ctx.lineTo(205+Math.cos(a-.05)*L,100+Math.sin(a-.05)*L);ctx.lineTo(205+Math.cos(a+.05)*L,100+Math.sin(a+.05)*L);ctx.closePath();ctx.fill();}ctx.restore();
   wrapSway(FIELDS3,cx*.3,0,11,1.2*(1-dk*.6));
   if(dk<.9)alpha(1-dk,()=>drawBuffalo(cx)); // the grazing buffalo from the earlier backdrop (user); they thin out as the land dies toward the boss
@@ -8147,6 +8154,13 @@ function drawPost(){if(LV===4&&boss&&boss.kind==='dog'&&boss.blk>0)alpha(Math.mi
     for(let y=y0;y<H;y++){const r=y-y0,sy=y0-2-r*(LV===5?1.3:1),off=Math.round(Math.sin(gt*2.6+r*.8)*(.5+r*.12));if(sy<0)break;c.drawImage(c.canvas,0,sy,W,1,off,y,W,1);}c.restore();}
   // heat shimmer over the burning forest
   if(LV===4&&state==='play'){const k=fireAt(cam+W/2);if(k>.25){for(let y=40;y<GROUND_Y-4;y+=2){const off=Math.round(Math.sin(gt*7+y*.35)*k*.9);if(off)c.drawImage(c.canvas,0,y,W,2,off,y,W,2);}}}
+  // LV3 dusk: the whole scene dims toward blue-violet as the sun goes down; after the crow is beaten the first fireflies come out
+  if(LV===3){const du=dusk3();if(du>0){c.save();c.globalCompositeOperation='multiply';c.globalAlpha=du*.5;c.fillStyle='#4a4280';c.fillRect(0,0,W,H);c.restore();}
+    if(ko3At!==null){const t=gt-ko3At-1.5,n=t<0?0:Math.min(7,1+Math.floor(t/1.4));
+      for(let i=0;i<n;i++){const age=t-i*1.4,fa=Math.min(1,age/1.2),bx=(i===0?p.x+30:cam+W*(.15+.7*hash(i*31+7))),x=bx-cam+Math.sin(gt*.5+i*2.1)*18+Math.sin(gt*1.3+i)*4,y=GROUND_Y-14-hash(i*17+3)*34+Math.sin(gt*.8+i*1.7)*7;
+        const bl=(Math.sin(gt*2.2+i*1.9)+1)/2;if(bl<.15)continue;const a=fa*(.4+.6*bl);
+        c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y,0,x,y,7);g.addColorStop(0,`rgba(220,255,120,${.45*a})`);g.addColorStop(1,'rgba(220,255,120,0)');c.fillStyle=g;c.fillRect(x-7,y-7,14,14);c.restore();
+        alpha(a,()=>{rect(R(x),R(y),1,1,'#f8ffc0');rect(R(x)+1,R(y),1,1,'#c8e860');});}}}
   // soft vignette, cached per level
   if(!POSTG[LV]){const [gc,gx]=mkCanvas(W,H);let g=gx.createLinearGradient(0,0,0,H);g.addColorStop(0,P.top);g.addColorStop(1,P.bot);gx.fillStyle=g;gx.fillRect(0,0,W,H);
     const [vc,vx]=mkCanvas(W,H);g=vx.createRadialGradient(W/2,H*.55,H*.55,W/2,H*.55,W*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,10,.18)');vx.fillStyle=g;vx.fillRect(0,0,W,H);POSTG[LV]=[gc,vc];}
