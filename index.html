@@ -2547,7 +2547,8 @@ function momZone(len){let best=null;const c1=Math.floor(ARENA_X/T)-8;
     const n=e-c+1;if(n>=(LV===6?5:8)&&(!best||n>best.n))best={c0:c,c1:e,n,y};c=e+1;}
   if(!best)return null;if(best.n>len){const m=Math.floor((best.c0+best.c1)/2);best.c0=m-Math.floor(len/2);best.c1=best.c0+len-1;}return {x0:best.c0*T+4,x1:best.c1*T+12,y:best.y};}
 function buildMoment(){mom=null;const r=k=>hashD(k*31+LV*7);let z;
-  if(LV===5){const R0=CITY_ROOFS[2];z={x0:R0[0]*T+12,x1:R0[1]*T+4,y:R0[2]*T};}else if(LV===1)return;else z=momZone(LV===3?22:16);if(!z)return;
+  if(LV===5){const R0=CITY_ROOFS[2];z={x0:R0[0]*T+12,x1:R0[1]*T+4,y:R0[2]*T};}else if(LV===1)return;else if(LV===6)z={x0:219*T+6,x1:229*T+4,y:GROUND_Y}; // (user) the white butterflies live on the flat yard just before the rat's clearing
+  else z=momZone(LV===3?22:16);if(!z)return;
   mom={...z,it:[],fx:[]};const n=Math.floor((z.x1-z.x0)/(LV===5?9:LV===4?7:LV===2?14:LV===6?13:8));
   for(let i=0;i<n;i++){const x=z.x0+(i+.5)*(z.x1-z.x0)/n+(r(i)-.5)*6;
     if(LV===6)mom.it.push({k:'bot',x,y:z.y,b:[{x:x,y:z.y-4,st:0,t:r(i+50)*6},...(r(i+9)<.5?[{x:x+4,y:z.y-3,st:0,t:r(i+60)*6}]:[])]});
@@ -3954,10 +3955,14 @@ function drawArena6(cx){const b=boss&&boss.kind==='rat6'?boss:null,X=ARENA_X-cx,
     if(s===1){const C=wallArt6();if(b&&b.slab!=null){ctx.save();ctx.translate(x0,G0+1);ctx.rotate(-b.slab);ctx.drawImage(C,0,-C.height);ctx.restore();} // leaning, then toppling over
       else if(b&&b.buried)ctx.drawImage(C,0,C.height-12,C.width,12,x0,G0-11,C.width,12); // only a stump is left after it fell
       else ctx.drawImage(C,x0,G0+1-C.height);continue;}
+    // (user) no heap stands here before the fight: the left wall and its sewer pipe heave up out of the ground once the rat appears
+    if(!b)continue;const up=Math.min(1,(gt-(b.wT0!=null?b.wT0:(b.wT0=gt)))/1.4),ue=1-Math.pow(1-up,3),rise=Math.round((1-ue)*46),rj=up<1?Math.round(Math.sin(gt*70)*1.2):0;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,G0+1);ctx.clip();ctx.translate(rj,rise);
     const fall=0;
-    for(let x=0;x<w;x++){const hh=Math.round((40+Math.sin(x*.7)*3)*(s?(x<4?.6+x*.1:1):(x>w-5?.6+(w-x)*.1:1))-fall*12);for(let y=0;y<hh;y++){const c=y>hh-2?'#7a6a52':((x*7+y*13)%9===0)?['#c8c0a8','#8a3a2a','#3a5a8a','#d8b048'][(x+y)%4]:y>hh*.5?'#3e3830':'#2e2a24';rect(x0+x,G0-y,1,1,c);}}}
-  // the sewer pipe the babies pour out of
-  {const px=R(X+PIPE6);rect(px-8,G0-14,14,14,'#2a2e30');rect(px-7,G0-13,12,12,'#0a0c0c');rect(px-8,G0-14,14,1,'#5a6264');rect(px-9,G0-15,16,2,'#3a4244');for(let i=0;i<3;i++)rect(px-6+i*4,G0-2,2,1,'#3a5a2a');if(Math.floor(gt*2)%3===0){rect(px-3,G0-8,2,1,'#ffd84a');rect(px+1,G0-8,2,1,'#ffd84a');}}
+    for(let x=0;x<w;x++){const hh=Math.round((40+Math.sin(x*.7)*3)*(s?(x<4?.6+x*.1:1):(x>w-5?.6+(w-x)*.1:1))-fall*12);for(let y=0;y<hh;y++){const c=y>hh-2?'#7a6a52':((x*7+y*13)%9===0)?['#c8c0a8','#8a3a2a','#3a5a8a','#d8b048'][(x+y)%4]:y>hh*.5?'#3e3830':'#2e2a24';rect(x0+x,G0-y,1,1,c);}}
+    // the sewer pipe the babies pour out of, set in the wall's foot
+    {const px=R(X+PIPE6);rect(px-8,G0-14,14,14,'#2a2e30');rect(px-7,G0-13,12,12,'#0a0c0c');rect(px-8,G0-14,14,1,'#5a6264');rect(px-9,G0-15,16,2,'#3a4244');for(let i=0;i<3;i++)rect(px-6+i*4,G0-2,2,1,'#3a5a2a');if(Math.floor(gt*2)%3===0){rect(px-3,G0-8,2,1,'#ffd84a');rect(px+1,G0-8,2,1,'#ffd84a');}}
+    ctx.restore();if(up<1)for(let i=0;i<5;i++){const q=(gt*3+i*.37)%1;rect(R(X+3+i*5+Math.sin(i*9+gt*4)*2),G0-Math.round(q*10*(1-up)),2,1,i%2?'#5a4a38':'#7a6a52');}}
   // the trash mountain (phase 1), sinking as it collapses
   if(b&&b.state==='collapse'){const M=mtnArt6(),j=b.ct6==null?Math.round(Math.sin(gt*50)*b.cr*1.5):0;ctx.save();ctx.beginPath();ctx.rect(0,0,W,G0+1);ctx.clip();
     for(let x=0;x<M.width;x++){const k=mtnColK6(174+x);if(k<=0)continue;const d=Math.round((1-k)*M.height+(k<1?Math.sin(x*1.7+gt*30)*1.2:0));ctx.drawImage(M,x,0,1,M.height,R(X+174+x)+j,G0-M.height+1+d,1,M.height);}
