@@ -337,33 +337,44 @@ function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(
   if(M.got)return;const s=memSprite(m.id),bob=Math.round(Math.sin(gt*2.4)*1.5);blit(s,M.x-cx,M.y-2+bob,1);
   const g=(gt*.6+m.c0*.13)%2.2;if(g<.5){const k=g/.5,a=Math.sin(k*Math.PI),sx=R(M.x-cx-s.w/2+3),sy=R(M.y-s.h-1+bob);ctx.save();ctx.globalAlpha=a;rect(sx-2,sy,5,1,'#ffffff');rect(sx,sy-2,1,5,'#ffffff');rect(sx,sy,1,1,'#fff8c0');ctx.restore();}}
 
-/* ---- (user) the scrapyard machines, added on top of the existing flat stretches: conveyor belts running against the cat,
-   and compactors that slam down in a steady rhythm, so the cat has to time its dash under them ---- */
-var BELTS6=[{c0:144,c1:149,v:-44},{c0:193,c1:199,v:-50}];
-var PRESS6=[{c:168,ph:0},{c:196,ph:1.1}];
-const PR_CYC=2.6;var PR_UP=80; // GROUND_Y-64
-function pressY6(P){const u=((gt+P.ph)%PR_CYC+PR_CYC)%PR_CYC; // bottom edge of the ram
-  if(u<1.2)return [PR_UP,'up',u];if(u<1.7)return [PR_UP+2+Math.sin(u*90)*.8,'warn',u];if(u<1.82)return [lerp(PR_UP,GROUND_Y,(u-1.7)/.12),'slam',u];if(u<2.2)return [GROUND_Y,'down',u];return [lerp(GROUND_Y,PR_UP,ease((u-2.2)/.4)),'rise',u];}
-function updMachines6(dt){if(LV!==6||cutView)return;
-  if(p.onGround&&p.y>=GROUND_Y-1)for(const B of BELTS6){if(p.x>B.c0*T&&p.x<(B.c1+1)*T){moveX(p,B.v*dt);break;}}
-  for(const P of PRESS6){const x=(P.c+.5)*T,[yb,st,u]=pressY6(P);if(Math.abs(x-p.x)>W)continue;
-    if(st==='slam'&&!P.hit){P.hit=1;if(Math.abs(x-p.x)<W*.6){SFX.stomp();shakeT=.25;shakeA=2;}puff(x-12,GROUND_Y-2,6,'#8a8a94',60,30,.5);puff(x+12,GROUND_Y-2,6,'#8a8a94',60,30,.5);}
+/* ---- (user) the scrapyard sorting line, added on top of the existing map: one long conveyor raised on steel legs above the
+   sliding ridge, running against the cat, with six compactors in a row slamming in a rolling rhythm. Lumps of trash ride the
+   belt and come out of each press squashed into neat square bales ---- */
+var LINE6={x0:170*16,x1:194*16,y:56,v:-40,junk:[],sp:0};
+const PR_CYC=2.6;
+const lineP6=i=>LINE6.x0+32+i*64;
+function pressY6(i){const Y=LINE6.y,UP=Y-40,u=((gt+i*.38)%PR_CYC+PR_CYC)%PR_CYC;
+  if(u<1.2)return [UP,'up'];if(u<1.7)return [UP+2+Math.sin(u*90)*.8,'warn'];if(u<1.82)return [lerp(UP,Y,(u-1.7)/.12),'slam'];if(u<2.2)return [Y,'down'];return [lerp(Y,UP,ease((u-2.2)/.4)),'rise'];}
+function lineCollide6(){p.onBelt=0;if(LV!==6||p.vy<0)return;const L=LINE6;if(p.x>L.x0&&p.x<L.x1&&p.prevY<=L.y+3&&p.y>=L.y){p.y=L.y;p.vy=0;p.onGround=true;p.onBelt=1;}}
+function updMachines6(dt){if(LV!==6||cutView)return;const L=LINE6;if(Math.abs(p.x-(L.x0+L.x1)/2)>W*1.5&&L.junk.length)return;
+  if(p.onBelt&&p.onGround)moveX(p,L.v*dt);
+  L.sp-=dt;if(L.sp<=0){L.sp=1.5+Math.random()*.6;const pal=[['#c8282a','#6ac08a','#d8d0c0','#4a6ad0'],['#8a5a3a','#e0b020','#6a6a72','#d86a9a'],['#3a8ac8','#c8c8c0','#a83a2a','#5a9a4a']][Math.floor(Math.random()*3)];L.junk.push({x:L.x1-6,y:L.y,vy:0,cube:0,sq:0,pal,seed:Math.random()*99});}
+  for(const j of L.junk){if(j.x>L.x0){j.x+=L.v*dt;}else{j.vy+=G*dt;j.y+=j.vy*dt;j.x+=L.v*.6*dt;}j.sq=Math.max(0,j.sq-dt*3);}
+  L.junk=L.junk.filter(j=>j.y<H+20);
+  for(let i=0;i<6;i++){const x=lineP6(i),[yb,st]=pressY6(i),P=L['p'+i]||(L['p'+i]={});
+    if(st==='slam'&&!P.hit){P.hit=1;if(Math.abs(x-p.x)<W*.7){tone(110,50,.18,'square',.05);shakeT=.15;shakeA=1.2;}puff(x-11,L.y-2,4,'#8a8a94',50,25,.4);puff(x+11,L.y-2,4,'#8a8a94',50,25,.4);
+      for(const j of L.junk)if(Math.abs(j.x-x)<12&&j.x>L.x0){if(!j.cube)puff(j.x,L.y-4,5,j.pal[0],40,30,.35);j.cube=1;j.sq=1;}}
     if(st==='up')P.hit=0;
-    if(st==='warn'&&Math.random()<dt*14)puff(x+(Math.random()<.5?-14:14),PR_UP-8,1,'#d8d8e0',20,25,.5);
-    if(state==='play'&&Math.abs(p.x-x)<13+p.hw-3&&p.y-p.h<yb-2&&p.y>yb-30&&p.inv<=0&&!(p.safe>0))hurt(x,false);}}
-function drawMachines6(cx){if(LV!==6)return;
-  for(const B of BELTS6){const x0=B.c0*T-cx,x1=(B.c1+1)*T-cx;if(x1<-10||x0>W+10)continue;const y=GROUND_Y-4;
-    rect(x0,y,x1-x0,5,'#26262c');rect(x0,y,x1-x0,1,'#4a4a54');const o=((gt*B.v)%8+8)%8;for(let x=x0+o;x<x1;x+=8)rect(R(x),y+1,1,3,'#3c3c46');
-    for(const ex of [x0,x1]){ctx.fillStyle='#5a5a66';ctx.beginPath();ctx.arc(ex,y+2.5,3.5,0,7);ctx.fill();rect(R(ex)-1,y+1,2,2,'#9a9aa4');}
-    for(let i=0;i<2;i++){const k=((gt*-B.v/(x1-x0)+i*.5+B.c0*.07)%1+1)%1,jx=R(x1-k*(x1-x0)),c=['#c8282a','#6ac08a','#d8d0c0'][(i+B.c0)%3];rect(jx-2,y-3,4,3,c);rect(jx-2,y-3,4,1,'#ffffff55');} // junk riding along
-    // little arrows on the frame warn which way it runs
-    for(let x=x0+6;x<x1-6;x+=24){rect(R(x),y+6,3,1,'#c8a020');rect(R(x),y+5,1,3,'#c8a020');}}
-  for(const P of PRESS6){const x=R((P.c+.5)*T-cx);if(x<-40||x>W+40)continue;const [yb,st]=pressY6(P),top=PR_UP-26;
-    rect(x-19,top,4,GROUND_Y-top,'#4a4e56');rect(x+15,top,4,GROUND_Y-top,'#4a4e56');rect(x-18,top,1,GROUND_Y-top,'#6a707a');rect(x+16,top,1,GROUND_Y-top,'#6a707a');
-    rect(x-22,top-6,44,7,'#5a5e68');rect(x-22,top-6,44,1,'#8a909a');for(let i=0;i<5;i++)rect(x-19+i*9,top-4,2,2,'#2e3238');
-    const yy=R(yb);rect(x-3,top+1,6,yy-14-top,'#9aa0a8');rect(x-1,top+1,1,yy-14-top,'#d0d4da');
-    rect(x-13,yy-14,26,14,'#3a3e46');rect(x-13,yy-14,26,2,'#6a707a');for(let i=0;i<6;i++)rect(x-13+i*5,yy-5,3,4,i%2?'#e0b020':'#1e1e22');rect(x-13,yy-1,26,1,'#16161a');
-    if(st==='warn'){const on=Math.floor(gt*10)%2;rect(x-2,top-10,4,3,on?'#ff4030':'#6a2020');}else rect(x-2,top-10,4,3,'#3a2020');}}
+    if(st==='warn'&&Math.random()<dt*10)puff(x+(Math.random()<.5?-12:12),L.y-46,1,'#d8d8e0',16,22,.5);
+    if(state==='play'&&p.onBelt&&Math.abs(p.x-x)<12+p.hw-3&&p.y-p.h<yb-2&&p.inv<=0&&!(p.safe>0))hurt(x,false);}}
+function drawLine6Back(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;if(x1<-20||x0>W+20)return; // steel legs down to the ground, behind the heaps
+  for(let x=x0+8;x<x1;x+=56){rect(R(x),L.y+6,3,GROUND_Y-L.y-6,'#3e444c');rect(R(x),L.y+6,1,GROUND_Y-L.y-6,'#5e6670');for(let y=L.y+14;y<GROUND_Y;y+=16){rect(R(x)-5,y,13,1,'#2e3238');}}}
+function drawMachines6(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;if(x1<-20||x0>W+20)return;const y=L.y;
+  // the gantry carrying the six rams
+  const top=y-52;rect(R(x0)+20,top,R(x1-x0)-40,6,'#555a64');rect(R(x0)+20,top,R(x1-x0)-40,1,'#8a909a');for(let x=x0+24;x<x1-24;x+=10)rect(R(x),top+2,2,2,'#2e3238');
+  for(let i=0;i<=6;i++){const px=R(lineP6(i)-32-cx);rect(px-1,top,3,y-top,'#474c55');rect(px-1,top,1,y-top,'#6a707a');}
+  // the belt
+  rect(R(x0),y,R(x1-x0),6,'#26262c');rect(R(x0),y,R(x1-x0),1,'#4a4a54');rect(R(x0),y+5,R(x1-x0),1,'#16161a');const o=((gt*L.v)%8+8)%8;for(let x=x0+o;x<x1;x+=8)rect(R(x),y+1,1,4,'#3c3c46');
+  for(const ex of [x0,x1]){ctx.fillStyle='#5a5a66';ctx.beginPath();ctx.arc(ex,y+3,3.5,0,7);ctx.fill();rect(R(ex)-1,y+2,2,2,'#9a9aa4');}
+  for(let x=x0+12;x<x1-12;x+=40){rect(R(x),y+8,4,1,'#c8a020');rect(R(x),y+7,1,3,'#c8a020');} // arrows: which way it runs
+  // trash lumps and squashed bales
+  for(const j of L.junk){const jx=R(j.x-cx),jy=R(j.y);if(jx<-12||jx>W+12)continue;
+    if(j.cube){const s=1+j.sq*.25;const w=R(9*s),h=R(8/s);for(let k=0;k<4;k++)rect(jx-R(w/2),jy-h+k*2,w,2,j.pal[k]);rect(jx-R(w/2),jy-h,w,1,'#ffffff44');rect(jx-R(w/2)+2,jy-h,1,h,'#2a2a30');rect(jx+R(w/2)-3,jy-h,1,h,'#2a2a30');}
+    else{for(let k=0;k<9;k++){const a=hash(j.seed*7+k),b2=hash(j.seed*3+k*5);rect(jx-5+R(a*8),jy-3-R(b2*6),3,3,j.pal[k%4]);}}}
+  // the rams
+  for(let i=0;i<6;i++){const x=R(lineP6(i)-cx),[yb,st]=pressY6(i),yy=R(yb);rect(x-3,top+6,6,yy-12-top-6,'#9aa0a8');rect(x-1,top+6,1,yy-12-top-6,'#d0d4da');
+    rect(x-11,yy-12,22,12,'#3a3e46');rect(x-11,yy-12,22,2,'#6a707a');for(let k=0;k<5;k++)rect(x-11+k*5,yy-5,3,4,k%2?'#e0b020':'#1e1e22');rect(x-11,yy-1,22,1,'#16161a');
+    rect(x-2,top-4,4,3,st==='warn'?(Math.floor(gt*10)%2?'#ff4030':'#6a2020'):'#3a2020');}}
 
 /* (user) LV4 dark forest: guide fireflies drift along the path and hover over every pit edge, each one a small pool of light */
 var FF4=null;
@@ -5598,7 +5609,7 @@ function updPlayer(dt){
   p.vy=Math.min(p.vy+G*dt,FALLMAX);
   const wasGround=p.onGround,vyBefore=p.vy;
   p.prevY=p.y;
-  moveX(p,p.vx*dt);moveY(p,p.vy*dt);padCollide();frogPlatCollide();turtleCollide6();scareCollide3();mtnCollide6();logCollide4();
+  moveX(p,p.vx*dt);moveY(p,p.vy*dt);padCollide();frogPlatCollide();turtleCollide6();scareCollide3();mtnCollide6();logCollide4();lineCollide6();
   if(!wasGround&&p.onGround){p.landT=.14;if(vyBefore>200)puff(p.x,p.y,5,'#e9dcb8',35,12,.3);}
   p.landT=Math.max(0,p.landT-dt);
   p.ph+=Math.abs(p.vx)*dt*.19;
@@ -6658,7 +6669,7 @@ function drawFore(cx){
   const key=LV+':'+LW;if(foreKey!==key){foreKey=key;buildFore();}
   const fx=Math.max(0,R(cx*FK)),y0=H-FH;
   // keep pits and water gaps clear: fade the strip out over any column with no ground, so jumps can be judged
-  const bd=state!=='title'&&cx>ARENA_X-W?bedSpot():null;const pitAt=sx=>{const c=Math.floor((cx+sx)/T);if(LV===4&&TREES4.some(t=>c>=t.c-1&&c<=t.to+1))return true;if(LV===6&&(BELTS6.some(B=>c>=B.c0-1&&c<=B.c1+1)||PRESS6.some(P=>Math.abs(c-P.c)<=2)))return true;if(bd&&Math.abs(cx+sx-bd.x)<34)return true;if(boss&&boss.state==='intro'&&Math.abs(cx+sx-p.x)<16)return true;if(LV===4&&(ign4||Math.abs(cx+sx-(FIRE_X-30))<40)&&(Math.abs(cx+sx-p.x)<16||Math.abs(cx+sx-(FIRE_X-30))<40))return true;return c>=0&&c<COLS&&groundY(c)>H;}; // also keep the sleeping spot in view
+  const bd=state!=='title'&&cx>ARENA_X-W?bedSpot():null;const pitAt=sx=>{const c=Math.floor((cx+sx)/T);if(LV===4&&TREES4.some(t=>c>=t.c-1&&c<=t.to+1))return true;if(bd&&Math.abs(cx+sx-bd.x)<34)return true;if(boss&&boss.state==='intro'&&Math.abs(cx+sx-p.x)<16)return true;if(LV===4&&(ign4||Math.abs(cx+sx-(FIRE_X-30))<40)&&(Math.abs(cx+sx-p.x)<16||Math.abs(cx+sx-(FIRE_X-30))<40))return true;return c>=0&&c<COLS&&groundY(c)>H;}; // also keep the sleeping spot in view
   const SW=2,n=Math.ceil(W/SW),pit=[];for(let i=0;i<n;i++)pit.push(pitAt(i*SW+1));
   const fade=[];for(let i=0;i<n;i++){let d=99;if(pit[i])d=0;else for(let k=1;k<=6&&d===99;k++)if(pit[i-k]||pit[i+k])d=k;fade.push(lakeAt6(cx+i*SW+1)?-1:d>=6?1:d/6);} // the turtle's lake stays fully open
   for(let i=0;i<n;){const a=fade[i];let j=i+1;while(j<n&&fade[j]===a)j++;const x0=i*SW,ww=(j-i)*SW;if(a<0){i=j;continue;}if(a<1)ctx.drawImage(foreLow,fx+x0,0,ww,FH,x0,y0,ww,FH);if(a>0){if(a<1)ctx.globalAlpha=a;ctx.drawImage(foreCv,fx+x0,0,ww,FH,x0,y0,ww,FH);ctx.globalAlpha=1;}i=j;}
@@ -6680,7 +6691,7 @@ function drawWorld(){
   if(!bus.gone)drawBus(bus.x-cx,144,bus.door,bus.leaving,bus.dist);
   if(LV===2){drawDockPosts(cx);for(const d of pads)if(!padSolid(d))drawPad(d,cx);}else if(LV===5)drawBalc5(cx);else if(LV===6)drawGate6(cx);else drawCanopyTrees(cx);
   if(LV===4)drawLost4(cx);
-  drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);
+  drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);}
   drawDecay(cx);
   drawLife(cx);drawMoment(cx);drawProps(cx); // kickable apples, cans, pine cones, pebbles and dandelions
