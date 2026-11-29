@@ -406,7 +406,13 @@ function drawMachines6(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;
   for(let x=x0+12;x<x1-12;x+=40){rect(R(x),y+8,4,1,'#c8a020');rect(R(x),y+7,1,3,'#c8a020');} // arrows: which way it runs
   // trash lumps and squashed bales
   for(const j of L.junk){const jx=R(j.x-cx),jy=R(j.y);if(jx<-12||jx>W+12)continue;
-    if(j.cube){const s=1+j.sq*.25;const w=R(9*s),h=R(8/s);for(let k=0;k<4;k++)rect(jx-R(w/2),jy-h+k*2,w,2,j.pal[k]);rect(jx-R(w/2),jy-h,w,1,'#ffffff44');rect(jx-R(w/2)+2,jy-h,1,h,'#2a2a30');rect(jx+R(w/2)-3,jy-h,1,h,'#2a2a30');}
+    if(j.cube){const s=1+j.sq*.25;const w=R(27*s),h=R(24/s),l=jx-R(w/2),t0=jy-h; // (user) the pressed bales are three times bigger: crushed layers of junk bound with wire
+      rect(l-1,t0-1,w+2,h+1,'#16141a');
+      for(let y=0;y<h;y++)for(let x=0;x<w;x+=3){const q=hashD(Math.floor(j.seed*1000)+y*7+Math.floor(x/3)*131),band=Math.min(3,Math.floor(y/h*4+(q-.5)*.6));rect(l+x,t0+y,3,1,q<.12?'#2a2a30':q>.9?'#e8e4d8':j.pal[(band+(q<.3?1:0))%4]);}
+      for(let k=1;k<4;k++)rect(l,t0+R(h*k/4),w,1,'#00000033'); // seams between the squashed layers
+      rect(l,t0,w,1,'#ffffff55');rect(l,t0+h-1,w,1,'#0000004a');rect(l,t0,1,h,'#ffffff22');rect(l+w-1,t0,1,h,'#00000044');
+      for(const fx of [.25,.75]){const X=l+R(w*fx);rect(X,t0,1,h,'#8a8a94');rect(X+1,t0,1,h,'#3a3a42');rect(X-1,t0+R(h*.5)-1,3,2,'#b8b8c0');} // two wire straps with a twist knot
+      if(hash(j.seed)<.6){rect(l+R(w*.4),t0-2,2,2,j.pal[1]);rect(l+R(w*.6),t0-1,3,1,j.pal[2]);}} // a scrap poking out of the top
     else{for(let k=0;k<9;k++){const a=hash(j.seed*7+k),b2=hash(j.seed*3+k*5);rect(jx-5+R(a*8),jy-3-R(b2*6),3,3,j.pal[k%4]);}}}
   // the rams: a chipped yellow motor housing on the beam, a grimy hydraulic cylinder, a dirty chrome rod and a heavy rusted head
   for(let i=0;i<6;i++){const x=R(lineP6(i)-cx),[yb,st]=pressY6(i),yy=R(yb),rt=top+8,rb=yy-12;
@@ -565,7 +571,7 @@ const EXT5=161,EXT5_C=206,UNIT5=37; // the city is EXTENDED by 161 columns after
 const unit5=k=>EXT5_C+k*UNIT5;
 var CHIM5=[{c:50,top:7},{c:86,top:8},{c:124,top:6},{c:168,top:7},...[0,1,2,3].map(k=>({c:unit5(k)+9,top:8}))];
 var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.2,.52,.84]:k===1?[.22,.53,.84]:k===2?[.2,.51,.83]:[.22,.53,.85]}));
-const CSP5=130; // (user) slide speed on the wire
+const CSP5=95; // (user) slide speed on the wire
 var BIRDS5=null,SLOW5=1,DT5=1/60; // (user) pigeons on the wires: hop over them; near one, time slows down and a hint says jump
 const birds5=()=>BIRDS5||(BIRDS5=CABLES5.flatMap((C,ci)=>C.us.map((u,i)=>({ci,u,st:'sit',t:0,ph:i*1.7+ci*.9,x:0,y:0,vx:0,vy:0}))));
 const obX5=(C,u)=>C.ax+(C.bx-C.ax)*u;
@@ -635,7 +641,7 @@ function drawCat5(cx){ // returns true when the city's cable poses drew the cat
   if(p.cabAir&&p.cabJT<.5&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const f=Math.min(11,Math.floor(p.cabJT/.5*12)),s=HOP12f(f),rot=f<3||f>8?0:(f-2)/7*Math.PI*2;ctx.save();ctx.translate(R(p.x-cx),R(p.y-11));ctx.rotate(rot);ctx.drawImage(s.r,-15,-15);ctx.restore(); // spring, roll once, open out
     if(Math.random()<.5)parts.push({x:p.x-6,y:p.y-8,vx:-30,vy:0,life:.25,max:.25,c:'#4a4458',g:0});return true;}
   return false;}
-function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<46&&nb.dd>14,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
+function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<42&&nb.dd>18,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
   alpha(a,()=>{ctx.fillStyle='rgba(10,8,16,.75)';ctx.fillRect(X-17,Y-9,34,11);ctx.strokeStyle=bl?'#ffd84a':'#c8a020';ctx.lineWidth=1;ctx.strokeRect(X-16.5,Y-8.5,33,10);
     ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=bl?'#ffffff':'#ffd84a';ctx.fillText('NHẢY!',X,Y-3);ctx.textAlign='left';ctx.textBaseline='alphabetic';
     rect(X-1,Y+3,3,1,'#ffd84a');rect(X,Y+4,1,1,'#ffd84a');});
