@@ -438,6 +438,42 @@ function drawKoi(X,Y,dir,st){ctx.save();ctx.translate(R(X),R(Y));ctx.scale(dir,1
   ctx.fillStyle='#14100c';ctx.fillRect(-12,-2,2,2);ctx.fillStyle='#fff';ctx.fillRect(-12,-2,1,1);ctx.fillStyle='#8a3a14';ctx.fillRect(-17,1,4,1);ctx.fillRect(-17,2,1,2); // eye and whiskers
   ctx.restore();}
 
+/* (user) LV1 day forest: squirrels sitting on the leafy canopies pelt the cat with chestnuts. Each animation has 12 frames:
+   idle (the bushy tail swishes, the nose twitches) and throw (rear back with the nut, then fling it forward) */
+function sqF(k,ph){const T2=Math.PI*2;return shapeSprite(18,16,'#2a140a',m=>{const O='#b8642a',L='#e0954a',C='#f4e0c0',D='#7a3a16';
+  const sw=k==='idle'?Math.sin(ph*T2)*1.2:(ph<.5?-1:1.5);
+  // the tail: a big S-curl behind the back, swishing
+  m.cap(12,13,15+sw*.3,8,2.6,D);m.cap(15+sw*.3,8,14+sw,2.5,2.4,D);m.cap(14+sw,2.5,11.5+sw*.6,2,1.8,D);m.recolor((x,y,c)=>c===D&&m.get(x,y-1)===null,'#a05a2a');
+  m.disc(9,11,3.6,O);m.cap(9,13.5,12,14,1.6,O); // body and haunch
+  m.disc(9.5,12,2.2,C);
+  const arm=k==='throw'?(ph<.45?-ph/.45:-1+Math.min(1,(ph-.45)/.2)*2.2):0;const hx=6-arm*1.5,hy=9+arm*2.6;
+  m.disc(5.6,6.8,2.7,O);m.px(4,4,O);m.px(5,3,D);m.px(5,4,L);m.px(7,4,O);m.px(7,3,D); // head with ears
+  m.recolor((x,y,c)=>c===O&&m.get(x,y-1)===null,L);
+  m.px(4,6,'#18100a');m.px(4,5,'#ffffff');const tw=(k==='idle'&&Math.floor(ph*12)%4===1)?1:0;m.px(2+tw*0,7,'#3a1a0a');m.px(3,8,C);
+  m.cap(7,10,hx,hy,.8,L); // arm
+  if(k!=='throw'||ph<.6){m.disc(hx-.5,hy-.3,1.3,'#6a3a1a');m.px(Math.round(hx-1),Math.round(hy-1.4),'#3a5a1a');m.px(Math.round(hx-1),Math.round(hy-.8),'#a06a3a');} // the chestnut in its paws
+  m.cap(7,15,9,15,.7,D);});}
+const SQ_IDLE=[...Array(12)].map((_,i)=>sqF('idle',i/12)),SQ_THROW=[...Array(12)].map((_,i)=>sqF('throw',i/12));
+const NUT=shapeSprite(5,5,'#2a140a',m=>{m.disc(2.5,2.6,1.9,'#7a4220');m.px(2,1,'#4a6a1a');m.px(1,2,'#b0784a');});
+var SQ1=[],NUTS1=[];
+function buildSq1(){SQ1=[];NUTS1=[];if(LV!==1)return;for(const [c,r] of [[39,6],[76,5],[182,6],[215,4]])SQ1.push({x:c*T,y:r*T,st:'idle',t:Math.random()*2,cd:1+Math.random(),dir:-1,ph:Math.random()*12,gone:0});}
+function updSq1(dt){if(LV!==1||cutView)return;
+  for(const q of SQ1){if(q.gone){q.gone+=dt;continue;}q.t+=dt;q.cd-=dt;const dx=p.x-q.x;q.dir=dx<0?-1:1;
+    if(q.st==='idle'&&q.cd<=0&&Math.abs(dx)<130&&Math.abs(dx)>14&&p.y>q.y-10&&state==='play'){q.st='throw';q.t=0;}
+    if(q.st==='throw'){const k=q.t/.9;if(k>=.55&&!q.thrown){q.thrown=1;const Tf=.8,tx=p.x+p.vx*.35,ty=p.y-6,sx=q.x+q.dir*-1,sy=q.y-9;
+        NUTS1.push({x:sx,y:sy,vx:(tx-sx)/Tf,vy:(ty-sy-.5*G*.55*Tf*Tf)/Tf,b:0,life:3,spin:0});tone(900,500,.06,'square',.02);}
+      if(k>=1){q.st='idle';q.t=0;q.thrown=0;q.cd=1.8+Math.random()*1.2;}}
+    // a cat dropping on the squirrel scares it off up the tree
+    if(state==='play'&&p.vy>0&&Math.abs(p.x-q.x)<p.hw+6&&p.y>q.y-16&&p.y<q.y+2&&p.prevY<=q.y-10){q.gone=.01;p.vy=keys.J?-330:-230;p.safe=.5;SFX.stomp();stats.stomps++;addKill('Sóc');puff(q.x,q.y-8,8,'#e0954a',60,50,.4);}}
+  for(const n of NUTS1){n.vy+=G*.55*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.spin+=dt*12;n.life-=dt;const gy=Math.min(groundY(Math.floor(n.x/T)),H+40);
+    if(n.y>=gy&&n.vy>0){if(n.b<1){n.y=gy;n.vy*=-.4;n.vx*=.5;n.b++;tone(500,300,.04,'square',.015);}else{n.y=gy;n.vy=0;n.vx*=.9;}}
+    if(!n.done&&state==='play'&&Math.abs(n.x-p.x)<p.hw+2&&n.y>p.y-p.h&&n.y<p.y+2&&n.b===0){n.done=1;n.life=0;if(p.inv<=0&&!(p.safe>0))hurt(n.x,false);puff(n.x,n.y,5,'#7a4220',40,30,.3);}}
+  NUTS1=NUTS1.filter(n=>n.life>0&&n.y<H+30);SQ1=SQ1.filter(q=>!(q.gone>1.2));}
+function drawSq1(cx){if(LV!==1)return;for(const q of SQ1){const X=q.x-cx;if(X<-20||X>W+20)continue;
+    if(q.gone){const k=q.gone/1.2;alpha(1-k,()=>blit(SQ_IDLE[0],X+k*10*-q.dir,q.y+1-k*30,-q.dir));continue;}
+    const s=q.st==='throw'?SQ_THROW[Math.min(11,Math.floor(q.t/.9*12))]:SQ_IDLE[Math.floor(gt*9+q.ph)%12];blit(s,X,q.y+1,-q.dir);}
+  for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
+
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
 const CW=56,CH=44,OX=28,OY=40;
 const [catCv,cg]=mkCanvas(CW,CH);
@@ -2150,7 +2186,7 @@ let jumpPressed=0;
 let p,enemies,fishes,parts,flags,bus,cut,stats;
 
 function newPlayer(x,y){return {x,y,vx:0,vy:0,hw:5,h:10,face:1,onGround:true,coyote:0,inv:0,lives:3,spawnX:x,jumping:false,ph:0,blinkT:2,landT:0,ctrl:false,prevY:y,pose:poseStand(0),idleT:0};}
-function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();}
+function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();buildSq1();}
 function resetLevel0(){pic1(false);bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
   setGeom();if(LV===2){resetLevel2();return;}if(LV>2){resetLevelN();return;}
   buildMap();pads=[];waves=[];
@@ -6726,7 +6762,7 @@ function drawWorld(){
   if(!bus.gone)drawBus(bus.x-cx,144,bus.door,bus.leaving,bus.dist);
   if(LV===2){drawDockPosts(cx);for(const d of pads)if(!padSolid(d))drawPad(d,cx);}else if(LV===5)drawBalc5(cx);else if(LV===6)drawGate6(cx);else drawCanopyTrees(cx);
   if(LV===4)drawLost4(cx);
-  drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);
+  drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);drawSq1(cx);
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);}
   drawDecay(cx);
   drawLife(cx);drawMoment(cx);drawProps(cx); // kickable apples, cans, pine cones, pebbles and dandelions
@@ -7534,7 +7570,7 @@ function update(dt){
   else if(state==='arrive'){updArrive(dt);updBus(dt);updParts(dt);}
   else if(state==='play'){
     if(!p.ctrl&&LV===1&&bus.gone&&!boss)p.ctrl=true; // the cat waits until the bus has driven off screen
-    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updEnemies(dt);updHeaps6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
+    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updSq1(dt);updEnemies(dt);updHeaps6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
     const target=boss?ARENA_X:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
     if(bannerT>0){bannerT-=dt;if(bannerT<=0)show('banner',false);}
   }
