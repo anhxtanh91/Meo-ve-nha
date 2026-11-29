@@ -2549,13 +2549,16 @@ function momZone(len){let best=null;const c1=Math.floor(ARENA_X/T)-8;
 function buildMoment(){mom=null;const r=k=>hashD(k*31+LV*7);let z;
   if(LV===5){const R0=CITY_ROOFS[2];z={x0:R0[0]*T+12,x1:R0[1]*T+4,y:R0[2]*T};}else if(LV===1)return;else if(LV===6)z={x0:219*T+6,x1:229*T+4,y:GROUND_Y}; // (user) the white butterflies live on the flat yard just before the rat's clearing
   else z=momZone(LV===3?22:16);if(!z)return;
-  mom={...z,it:[],fx:[]};const n=Math.floor((z.x1-z.x0)/(LV===5?9:LV===4?7:LV===2?14:LV===6?13:8));
-  for(let i=0;i<n;i++){const x=z.x0+(i+.5)*(z.x1-z.x0)/n+(r(i)-.5)*6;
+  mom={...z,it:[],fx:[]};
+  // (user) LV3 gets a second rice patch with sparrows right at the start of the level, by the hay bales
+  const zs=LV===3?[{x0:6*T,x1:19*T+8,y:9*T,o:100},{...z,o:0}]:[{...z,o:0}];if(LV===3){mom.x0=zs[0].x0;}
+  for(const Z of zs){const z=Z,O=Z.o;const n=Math.floor((z.x1-z.x0)/(LV===5?9:LV===4?7:LV===2?14:LV===6?13:8));
+  for(let I=0;I<n;I++){const i=I+O;const x=z.x0+(I+.5)*(z.x1-z.x0)/n+(r(i)-.5)*6;
     if(LV===6)mom.it.push({k:'bot',x,y:z.y,b:[{x:x,y:z.y-4,st:0,t:r(i+50)*6},...(r(i+9)<.5?[{x:x+4,y:z.y-3,st:0,t:r(i+60)*6}]:[])]});
     if(LV===3){for(let j=0;j<3;j++)tufts.push({x:x+j*2.6-3,y:z.y,a:0,va:0,h:11+Math.floor(r(i*3+j)*4),ph:r(i+j)*6});if(r(i+20)<.55)mom.it.push({k:'spar',x:x+1,y:z.y-9,hx:x+1,hy:z.y-9,st:0,t:r(i)*3,ph:r(i+3)*6});}
     if(LV===4)for(let j=0;j<2;j++)mom.it.push({k:'ff',x:x+(r(i*5+j)-.5)*6,y:z.y-1-r(i+j*7)*3,hx:0,hy:0,st:0,t:0,ph:r(i*3+j)*6,gl:0});
     if(LV===2){mom.it.push({k:'lotus',x,y:z.y,o:0,st:0,t:0});if(r(i+40)<.6)mom.it.push({k:'reed',x:x+6,y:z.y,h:13+Math.floor(r(i+41)*5)});if(r(i+42)<.45)mom.it.push({k:'dfly',x:x+6,y:z.y-14-Math.floor(r(i+41)*5),hx:x+6,hy:0,st:0,t:0,ph:r(i)*6,c:r(i+43)<.5?0:1});}
-    if(LV===5)mom.it.push({k:'pig',x,y:z.y,hx:x,hy:z.y,st:0,t:r(i)*3,f:r(i+5)<.5?1:-1,ph:r(i+7)*6});}
+    if(LV===5)mom.it.push({k:'pig',x,y:z.y,hx:x,hy:z.y,st:0,t:r(i)*3,f:r(i+5)<.5?1:-1,ph:r(i+7)*6});}}
   for(const q of mom.it)if(q.k==='dfly')q.hy=q.y;}
 function momNear(q,d){return state==='play'&&Math.abs(p.x-q.x)<d&&Math.abs(p.y-(q.hy||q.y))<36;}
 function updMoment(dt){if(!mom)return;const run=Math.abs(p.vx)>15||Math.abs(p.vy)>60;
