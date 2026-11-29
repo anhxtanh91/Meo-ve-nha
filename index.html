@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.13</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.14</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3604,17 +3604,48 @@ const PIGEON={a:PIG12[0],b:PIG12[AF/2],f:PIG12};
 // small crow (faces left like the bee sprite)
 function crowS(up){return shapeSprite(15,11,'#0a0810',m=>{m.cap(4,6,11,6,2.4,'#1c1824');m.disc(3.5,4.5,2.3,'#1c1824');m.cap(11,6,14,7.5,1,'#1c1824');
   if(up)m.cap(6,5,10,0.5,1.3,'#2c2838');else m.cap(6,7,10,10,1.3,'#2c2838');m.px(0,5,'#e0a030');m.px(1,5,'#e0a030');m.px(2,4,'#f0e0a0');m.px(6,5,'#3a3448');});}
-function crowF(ph){const T=Math.PI*2,u=(1+Math.cos(ph*T))/2,bob=(u-.5)*.8;return shapeSprite(15,12,'#0a0810',m=>{
-  const ty=lerp(10.6,.6,u),tx=lerp(9.6,10.4,u);
-  m.cap(7,6+bob,tx+1.4,ty+.6,1.1,'#14101c'); // far wing
-  m.cap(4,6.4+bob,11,6.4+bob,2.4,'#1c1824');m.cap(11,6.4+bob,14.2,7.6+bob,1.1,'#1c1824');m.px(14,Math.round(8+bob),'#2c2838');m.px(14,Math.round(6.8+bob),'#2c2838');
-  m.disc(3.4,4.8+bob,2.3,'#1c1824');m.recolor((x,y,c)=>c==='#1c1824'&&m.get(x,y-1)===null,'#3a3450');
-  m.px(0,Math.round(5+bob),'#e0a030');m.px(1,Math.round(5+bob),'#e0a030');m.px(1,Math.round(6+bob),'#a87020');m.px(2,Math.round(4+bob),'#f0e0a0');m.px(2,Math.round(3.6+bob),'#ffffff');
-  m.cap(6,5.6+bob,tx,ty,1.4,'#2c2838');m.cap(tx,ty,tx+1.6,ty+(u>.5?.4:-.4),.6,'#3c3650');m.px(Math.round(tx-1),Math.round(lerp(ty,6+bob,.5)),'#4a4466'); // near wing with a sheen
-  m.cap(5.5,8.4+bob,6,9.6+bob,.35,'#a87020');
-});}
+// (user: redesign the small crow, lively and detailed) a glossy black crow, 22x26 canvas, facing left: heavy dark beak with a grey ridge, amber eye with a glint,
+//  ruffled throat, blue-purple sheen on the back, layered wing (coverts + 5 separate primaries that spread on the downstroke and fold back on the upstroke),
+//  a fanned wedge tail with feather lines and tucked grey feet. 24 flap phases; dive=1 gives the folded dive pose.
+function crowF(ph,dive){const T=Math.PI*2,u=dive?.5:(1-Math.cos(ph*T))/2,up=dive?0:Math.sin(ph*T),bob=dive?0:(u-.5)*-1.1,b=bob+8; // drawn 8px down a 24-tall canvas so the wings have room
+  const sp=shapeSprite(22,26,'#06050a',m=>{
+  const K='#15121c',K2='#1e1a28',K3='#282438',SH='#3c3a62',SH2='#56588a',FW='#0e0c14';
+  const sx=8.2,sy=7.4+b; // shoulder
+  const wing=(far)=>{const wy=dive?sy+1.2:lerp(sy-7.2,sy+6.4,u),wx=dive?sx+4.6:sx+1.4+Math.max(0,up)*1.8+u*2.2+(far?.9:0),
+      spread=dive?.15:up<0?1:.35+.25*(1-u); // downstroke (up<0 after the top): feathers fan out; upstroke: folded back
+    const col=far?FW:K2,ang=Math.atan2(wy-sy,wx-sx);
+    for(let k=4;k>=0;k--){const a=ang+(dive?.9:.15)+k*.34*spread,L=(dive?6:6.4)-k*.5;
+      m.cap(wx,wy,wx+Math.cos(a)*L,wy+Math.sin(a)*L,.5,far?FW:k%2?K:K3);}
+    // secondaries: a row of feathers along the arm's trailing edge, so the wing reads broad and flat, not a stick
+    const nx=Math.cos(ang+Math.PI/2),ny=Math.sin(ang+Math.PI/2),bk=nx<0?-1:1; // the side of the arm facing the tail (+x)
+    for(let t=.25;t<=1.01;t+=.15){const px=lerp(sx,wx,t),py=lerp(sy,wy,t),L=dive?1.6:2.6+t*.8;m.cap(px,py,px+nx*bk*L+.6,py+ny*bk*L,.55,far?FW:t>.6?K:K3);}
+    m.cap(sx,sy,wx,wy,far?1.3:1.5,col); // arm + coverts
+    if(!far){m.cap(sx+.4,sy+.2,lerp(sx,wx,.7),lerp(sy,wy,.7),.7,SH);m.px(Math.round(lerp(sx,wx,.45)),Math.round(lerp(sy,wy,.45)),SH2);}};
+  wing(true);
+  // tail: a fanned wedge with feather lines
+  const tb=dive?-.6:Math.sin(ph*T+1)*.35;
+  m.cap(13.5,8.6+b,19,9.4+b+tb,1.5,K);m.cap(13.5,8.6+b,18.6,7.6+b+tb,.9,K2);m.cap(14,9.4+b,18.4,10.6+b+tb,.8,K);
+  m.px(17,Math.round(9+b+tb),K3);m.px(16,Math.round(8.2+b+tb*.8),SH);
+  // body
+  m.cap(6.4,7.8+b,13.6,8.6+b,3.1,K);m.cap(7,9.6+b,12.6,9.8+b,2,FW); // belly in shade
+  m.cap(7.5,6+b,12.5,6.6+b,1,K3);m.cap(8.5,5.6+b,11.5,6+b,.6,SH); // glossy back
+  // feet tucked under the belly
+  if(!dive){m.px(9,Math.round(12.2+b),'#4a4654');m.px(10,Math.round(12.4+b),'#4a4654');m.px(11,Math.round(12.2+b),'#3a3644');}
+  // head, throat ruffle
+  m.disc(4.6,6+b,2.7,K);m.disc(5.6,8.4+b,1.6,K2);m.px(4,Math.round(9.2+b),K3);m.px(6,Math.round(9.6+b),K3);
+  m.cap(3.6,4+b,6.2,3.8+b,.7,SH);m.px(5,Math.round(3.6+b),SH2);
+  // beak: heavy, dark, with a grey ridge and an open-and-shut caw now and then
+  const caw=!dive&&Math.floor(ph*AF)%12>=9;
+  m.cap(2.4,6.2+b,-.2,7+b,1,'#24202c');m.px(0,Math.round(6.6+b),'#24202c');
+  if(caw){m.clear(0,Math.round(7.2+b));m.px(1,Math.round(7.4+b),'#24202c');m.px(2,Math.round(7+b),'#5a1a20');}
+  m.px(1,Math.round(5.8+b),'#6a6878');m.px(2,Math.round(5.6+b),'#4a4858');
+  // eye: amber ring, dark pupil, white glint
+  m.px(4,Math.round(5.2+b),'#d89030');m.px(3,Math.round(5.2+b),'#1a1008');m.px(4,Math.round(4.6+b),'#fff8e0');
+  m.recolor((x,y,c)=>c===K&&m.get(x,y-1)===null,K3); // rim light on top edges
+  wing(false);
+});sp.h=17;return sp;} // blit anchors at the bottom: h=17 keeps the body where the old 12px crow's was
 const CROW12=[...Array(AF)].map((_,i)=>crowF(i/AF));
-const CROW_S={a:CROW12[0],b:CROW12[AF/2],f:CROW12};
+const CROW_S={a:CROW12[0],b:CROW12[AF/2],f:CROW12,dv:crowF(0,1)};
 function batS(up){return shapeSprite(15,10,'#0a0610',m=>{m.disc(7,5,2.2,'#2a2032');m.px(6,2,'#2a2032');m.px(8,2,'#2a2032');
   if(up){m.cap(5,5,1,1,1,'#3e2c48');m.cap(9,5,13,1,1,'#3e2c48');m.cap(2,2,4,5,.8,'#3e2c48');m.cap(12,2,10,5,.8,'#3e2c48');}
   else{m.cap(5,5,1,8,1,'#3e2c48');m.cap(9,5,13,8,1,'#3e2c48');}
@@ -3934,7 +3965,7 @@ function drawTurtle6(cx){const t=turtle6;if(!t||t.st==='gone')return;const X=R(t
   if(mv)F(fs+18,-1,4,1,'#c8d0b8'); // a flipper splash breaking the surface
 }
 function drawDivers6(cx){for(const d of divers6){const x=d.x-cx,y=d.y;const face=d.st==='in'||d.st==='aim'?(p.x<d.x?1:-1):(d.vx>0?-1:1);
-  const fr=d.st==='dive'?CROW_S.b:CROW_S.f[Math.floor((gt*26+d.s*6)*AF/12)%AF];
+  const fr=d.st==='dive'?CROW_S.dv:CROW_S.f[Math.floor((gt*26+d.s*6)*AF/12)%AF];
   if(d.dead){ctx.save();ctx.translate(R(x),R(y));ctx.rotate(d.rot||0);blit(fr,0,5,face);ctx.restore();continue;}
   blit(fr,x,y+5,face);if(d.st==='aim'){bubble(x,y-8,GLY.ex);rect(R(x)+(face>0?-6:5),R(y)-1,1,1,'#ff4a3a');}
   if(d.st==='dive'&&Math.random()<.5)parts.push({x:d.x-d.vx*.03,y:d.y,vx:0,vy:0,life:.2,max:.2,c:'#2c2838',g:0});}}
