@@ -3939,7 +3939,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
               if(b.p1>=3){go('collapse');b.trash=[];b.ct6=null;b.thud=0;}else go('yelp');}}}}
       else if(b.state==='yelp'){if(b.frz){p.ctrl=false;keys.L=keys.R=keys.J=false;if(p.onGround)p.vx=0;p.idleT=0;}if(b.t<.05){tone(220,70,.9,'sawtooth',.05);}shakeT=Math.max(shakeT,.04);shakeA=1;if(b.t>1){if(b.frz){b.frz=0;p.ctrl=true;}go('top');}}
       // the cat lands on its head
-      const onTop6=p.onGround&&p.x>ARENA_X+240&&p.y<=G0-62; // (user) reaching the top of the heap is enough: the king grabs the cat and throws it down, and that counts as a hit
+      const onTop6=mtnOn6()&&p.x>ARENA_X+232&&p.y>=mtnSurf6(p.x-ARENA_X)-3&&p.vy>=0; // (user v260) the shoulder of the slope already counts as the top // (user) reaching the top of the heap is enough: the king grabs the cat and throws it down, and that counts as a hit
       if((b.state==='top'||b.state==='kick'||b.state==='yelp')&&state==='play'&&!b.frz&&(onTop6||p.vy>0&&p.prevY<=b.y-b.h+12&&Math.abs(p.x-b.x)<b.hw+10&&p.y>b.y-b.h-6)){
         b.p1++;b.flash=.5;bossBar();SFX.bossHit();tone(1800,500,.4,'sawtooth',.05);puff(p.x,p.y,10,'#fff3a0',60,50,.5);b.rel=0;b.landed=0;b.grab=0;go('toss');break;}
       if(b.state!=='toss')hitP();break;}
