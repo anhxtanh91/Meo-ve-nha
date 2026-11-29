@@ -564,28 +564,54 @@ function city5Collide(){if(LV!==5)return;const d=DT5;
     const mine=(p.onCable||p.cabAir)&&p.cab===b.ci;
     if(state==='play'&&mine&&Math.abs(p.x-ox)<4+p.hw&&p.y>oy-3&&p.y-p.h<oy+8){fly();if(p.inv<=0&&!(p.safe>0)){const was=p.onCable;hurt(ox,false);if(was){p.onCable=1;p.vx=150;}}continue;}
     if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
-  if(p.onCable){const C=CABLES5[p.cab];p.x+=150*d;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x)+15;p.face=1;p.slideT=(p.slideT||0)+d;
+  if(p.onCable){const C=CABLES5[p.cab];p.x+=150*d;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
+    if(Math.random()<d*16){const a=cabAng5(C,p.x);parts.push({x:p.x+7*Math.cos(a),y:p.y+7*Math.sin(a),vx:-40-Math.random()*50,vy:-20-Math.random()*40,life:.22,max:.22,c:Math.random()<.5?'#ffd070':'#ff8a3a',g:240});} // paw-on-wire friction sparks
     if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-240:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
   p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
   if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
-    if(Math.abs((p.y-15)-cy)<9){p.onCable=1;p.cab=ci;p.cabAir=0;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);break;}}}}
+    if(p.y>cy-9&&p.y<cy+18){p.onCable=1;p.cab=ci;p.cabAir=0;p.mountY=p.y-cy;p.y=cy;p.vy=0;p.slideT=0;tone(1400,900,.08,'triangle',.03);break;}}}}
 // slow motion while a pigeon sits just ahead on the wire (eased, real time)
 function slow5Upd(rdt){const tg=LV===5&&state==='play'&&nearBird5()?.32:1;SLOW5+=(tg-SLOW5)*Math.min(1,rdt*(tg<1?9:6));if(Math.abs(SLOW5-tg)<.01)SLOW5=tg;}
-// the cat on the wire: forelegs up round the cable, body swinging under it, tail streaming in the wind (12 frames)
-function hangF(ph){const TAU=Math.PI*2,sw=Math.sin(ph*TAU),k2=Math.sin(ph*TAU*2);return shapeSprite(26,26,'#0b0910',m=>{
-  const B='#2c2636',D='#221d2b',Cc='#3f394b';
-  m.cap(11,1,12.5,9,1.3,D);m.cap(15,1,15,8.5,1.3,B);m.px(11,1,Cc);m.px(15,1,Cc);m.px(16,1,Cc);                    // forelegs up, paws round the wire
-  const bx=6+sw*1.2,by=17;m.cap(13.5,10,bx,by,3.6,B);m.cap(13,10,bx+2,by-3,1.8,Cc);                               // body swinging back under the wire
-  m.cap(bx,by+1,bx-2+k2*.8,23.5,1.2,D);m.cap(bx+2.5,by+.5,bx+3+sw,24,1.2,B);                                      // hind legs dangling
-  m.cap(bx-2,by,bx-5,by-5+k2,1,B);m.cap(bx-5,by-5+k2,bx-4+sw*1.5,by-10,.9,B);                                      // tail streaming up behind
-  m.disc(18,10.5,3.5,B);m.cap(16.4,8,15.8,5.8,1,B);m.cap(20,8,20.8,5.8,1,B);m.px(16,6,Cc);m.px(21,6,Cc);           // head and ears, looking ahead
-  m.px(17,10,'#ffd84a');m.px(17,9,'#ffd84a');m.px(20,10,'#ffd84a');m.px(20,9,'#ffd84a');m.px(19,12,'#120e16');});}
-const HANG12=[...Array(12)].map((_,i)=>hangF(i/12));
+// (user: not hanging, SLIDING ON the wire) the cat crouches on top of the cable like a surfer, paws braced fore and aft,
+// ears flattened by the wind, eyes narrowed, tail streaming behind (12 frames); the wire runs along the bottom row
+function catHead5(m,x0,y0,eye){const P=CAT_PAL,rows=CAT_FR.stand;for(let j=1;j<=8;j++)for(let i=2;i<=10;i++){let ch=rows[j][i];if(ch==='.'||ch==='l')continue;if(ch==='E'&&eye==='slit'&&j===5)ch='y';m.px(x0+(10-i),y0+j-1,P[ch]||P.y);}}
+const cabAng5=(C,x)=>Math.atan2(cabY5(C,x+3)-cabY5(C,x-3),6);
+function slideF(ph){const TAU=Math.PI*2,s1=Math.sin(ph*TAU),s2=Math.sin(ph*TAU*2),c1=Math.cos(ph*TAU);return shapeSprite(30,22,'#0b0910',m=>{
+  const B='#2c2636',D='#221d2b',Cc='#3f394b',bob=s2*.35;
+  // far legs (darker), braced on the wire
+  m.cap(9.5,15+bob,8.6,20.2,1.15,D);m.cap(17.6,15.4+bob,19.6,20.2,1.1,D);
+  // tail streaming back and up in the wind, a wave running to the tip
+  let tx=6.2,ty=13.6+bob;for(let i=0;i<8;i++){const a=Math.PI+.42+i*.13+Math.sin(ph*TAU-i*.8)*.28*(i/7);const nx=tx+Math.cos(a)*1.75,ny=ty-Math.abs(Math.sin(a))*1.75+(i>4?.3:0);m.cap(tx,ty,nx,ny,1.45-i*.08,B);tx=nx;ty=ny;}
+  // low crouched body: haunch high at the back, chest low over the front paws
+  m.disc(8.6,13.6+bob,3.5,B);m.cap(8.6,13.4+bob,16.6,13.8+bob*.6,3.3,B);m.cap(9.5,11+bob,16,11.6+bob*.6,1.2,Cc); // rim light on the back
+  m.px(12+Math.round(c1*1.5),10+Math.round(bob),s1>0?Cc:B);                                                       // a tuft of fur flicking in the wind
+  // near legs: hind leg folded under the haunch, foreleg reaching forward onto the wire
+  m.cap(8.8,15+bob,7,17.6,1.5,B);m.cap(7,17.6,6.2,20.2,1.2,B);m.cap(16.2,15.2+bob*.6,18.6,17.8,1.3,B);m.cap(18.6,17.8,21.2,20.2,1.15,B);
+  m.px(5,20,D);m.px(6,20,D);m.px(7,20,D);m.px(20,20,D);m.px(21,20,D);m.px(22,20,D);                                 // paws gripping round the cable
+  // head forward, low, looking ahead; ears pressed back
+  const hy=R(3+bob*.5);m.cap(18,11,23.5,12.6,1.1,B);catHead5(m,17,hy,'slit');                                       // the cat's own face, eyes narrowed by the wind
+  if(s1>.3)m.px(27,hy+6,'#8a8698');m.px(26,hy+7,'#8a8698');                                                          // whiskers swept back
+});}
+let SLIDE12_=null;const SLIDE12f=i=>(SLIDE12_||(SLIDE12_=[...Array(12)].map((_,k)=>slideF(k/12))))[i];
+// the hop off the wire: spring up (stretched), tuck into a ball and roll once, open out ready to land (12 frames)
+function hopF(i){return shapeSprite(30,26,'#0b0910',m=>{const B='#2c2636',D='#221d2b',Cc='#3f394b',k=i/11;
+  if(i<3){const e=i/2; // stretching up off the wire
+    m.cap(9-e*2,17-e*3,17,12-e*4,3.1,B);m.cap(9-e*2,17-e*3,6-e*3,22-e*1,1.3,B);m.cap(10-e*2,17-e*3,8-e*2,22,1.1,D);m.cap(17,12-e*4,21+e,8-e*3,1.2,B);
+    catHead5(m,16,R(3-e*4)+1);
+    m.cap(7-e*2,17-e*3,2,15-e*5,1.3,B);m.cap(2,15-e*5,1,10-e*6,1.1,B);}
+  else if(i<9){const q=(i-3)/5; // tucked ball, legs folded in, tail wrapped round
+    m.disc(15,13,5.4,B);m.cap(11,10,18,9,1.2,Cc);catHead5(m,14,4);m.cap(12,17,16,18.2,1.1,D);m.cap(15,17.5,19,16.6,1.1,D);
+    const ta=q*1.2;m.cap(10,14,8.2,18+ta,1.2,B);m.cap(8.2,18+ta,12,20.4,1,B);}
+  else{const e=(i-9)/2; // opening out: forelegs reach down for the landing, tail out behind for balance
+    m.cap(9,13,17,13+e,3.2,B);m.disc(9,13.4,3.3,B);m.cap(17,14+e,20+e,19+e,1.2,B);m.cap(16,14+e,18,19+e,1.1,D);m.cap(9,15,7,19,1.3,B);m.cap(10,15,9,19.5,1.1,D);
+    catHead5(m,16,R(4+e));m.cap(6,12,2,9-e,1.3,B);m.cap(2,9-e,0.6,5,1.1,B);}});}
+let HOP12_=null;const HOP12f=i=>(HOP12_||(HOP12_=[...Array(12)].map((_,k)=>hopF(k))))[i];
 function drawCat5(cx){ // returns true when the city's cable poses drew the cat
   if(LV!==5)return false;
-  if(p.onCable){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const C=CABLES5[p.cab],wy=cabY5(C,p.x),s=HANG12[Math.floor((p.slideT||0)*14)%12];ctx.drawImage(s.r,R(p.x-cx-14),R(wy-1));return true;}
-  if(p.cabAir&&p.cabJT<.42&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const k=p.cabJT/.42,s=catSprite('crouch','open',0);ctx.save();ctx.translate(R(p.x-cx),R(p.y-7));ctx.rotate(k*Math.PI*2);ctx.drawImage(s.r,-12,-s.h+7);ctx.restore(); // a tucked front flip off the wire
-    if(Math.random()<.5)parts.push({x:p.x-6,y:p.y-6,vx:-30,vy:0,life:.25,max:.25,c:'#4a4458',g:0});return true;}
+  if(p.onCable){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const C=CABLES5[p.cab],wy=cabY5(C,p.x),s=SLIDE12f(Math.floor((p.slideT||0)*16)%12);
+    ctx.save();ctx.translate(R(p.x-cx),R(wy+(p.mountY||0)));ctx.rotate(cabAng5(C,p.x));ctx.drawImage(s.r,-15,-21);ctx.restore();return true;}
+  if(p.cabAir&&p.cabJT<.5&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const f=Math.min(11,Math.floor(p.cabJT/.5*12)),s=HOP12f(f),rot=f<3||f>8?0:(f-2)/7*Math.PI*2;ctx.save();ctx.translate(R(p.x-cx),R(p.y-11));ctx.rotate(rot);ctx.drawImage(s.r,-15,-15);ctx.restore(); // spring, roll once, open out
+    if(Math.random()<.5)parts.push({x:p.x-6,y:p.y-8,vx:-30,vy:0,life:.25,max:.25,c:'#4a4458',g:0});return true;}
   return false;}
 function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<44,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
   alpha(a,()=>{ctx.fillStyle='rgba(10,8,16,.75)';ctx.fillRect(X-17,Y-9,34,11);ctx.strokeStyle=bl?'#ffd84a':'#c8a020';ctx.lineWidth=1;ctx.strokeRect(X-16.5,Y-8.5,33,10);
@@ -596,9 +622,19 @@ function drawCity5Extra(cx){if(LV!==5)return;
   for(const c of CHIM5){const x=R((c.c+.5)*T-cx),base=c.top*T;if(x<-30||x>W+30)continue;const k=c.k===undefined?0:c.k,warn=!c.on&&c.dur-c.t<.45;
     if(k>.05)glow(x,base-22,14,'rgb(255,160,80)',.45*k);rect(x-5,base-18,10,18,'#8a4a3a');rect(x-5,base-18,1,18,'#b06a50');for(let y=base-16;y<base;y+=4)rect(x-5+((y/4)%2?0:2),y,5,1,'#4a2620');rect(x-7,base-20,14,3,'#4a4a52');rect(x-7,base-20,14,1,'#7a7a84');
     rect(x-3,base-21,6,1,k>.3?'#ff9a50':warn&&Math.floor(gt*12)%2?'#c85a30':'#2a2226'); // the throat glows while it blows, flickers just before
-    const n=Math.round(14*k);for(let i=0;i<n;i++){const kk=((gt*.45+i/14)%1),px=x+Math.sin(gt*1.3+i*2.1)*(2+kk*6),py=base-22-kk*(base-30)*k;alpha((1-kk)*.85*k,()=>{ctx.fillStyle=kk<.2?'#ffe0b8':'#eeeef4';ctx.beginPath();ctx.arc(px,py,2+kk*5,0,7);ctx.fill();});}
-    if(!c.on)for(let i=0;i<(warn?3:1);i++){const kk=((gt*(warn?1.4:.4)+i/3)%1);alpha(.35*(1-kk),()=>{ctx.fillStyle='#9a9aa4';ctx.beginPath();ctx.arc(x+Math.sin(gt+i)*2,base-22-kk*14,1.5+kk*2,0,7);ctx.fill();});} // a lazy wisp while it rests
-    if(k>.3)for(let i=0;i<3;i++){const kk=((gt*1.2+i/3)%1);alpha(.25*(1-kk)*k,()=>rect(x-4+i*3,R(base-24-kk*50),1,4,'#ffb070'));}} // heat shimmer
+    // (user: prettier, livelier smoke) billowing puffs: each one is shaded (dark underside, bright crown), swells as it climbs,
+    // is warm and orange just out of the throat, cools to grey-white and drifts off with the breeze
+    const puff=(px,py,r,a,warm)=>{px=R(px);py=R(py);r=Math.max(1,R(r));alpha(a,()=>{const c1=warm>.5?'#c87a50':warm>.2?'#b8a49a':'#8e8ea2',c2=warm>.5?'#ffc890':warm>.2?'#f0e2d8':'#dedeea',c3=warm>.5?'#fff4dc':'#ffffff';
+      ctx.fillStyle=c1;ctx.beginPath();ctx.arc(px+1,py+1,r,0,7);ctx.fill();ctx.fillStyle=c2;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.fill();
+      ctx.fillStyle=c3;ctx.beginPath();ctx.arc(px-R(r*.3),py-R(r*.4),Math.max(1,R(r*.5)),0,7);ctx.fill();});};
+    const n=Math.round(18*k),top=base-24;if(k>.05)glow(x,top-18,26,'rgb(255,150,80)',.22*k); // the plume's belly lit orange from the throat
+    for(let i=n-1;i>=0;i--){const kk=((gt*.55+i/18+c.c*.137)%1),ph=i*2.3+c.c,sz=2+kk*6.5+Math.sin(ph)*.8;
+      const px=x+Math.sin(gt*1.7+ph)*(1.2+kk*4.5)+kk*kk*16,py=top-kk*(top-14)*k-Math.sin(gt*3+ph)*kk*1.5;
+      puff(px,py,sz,Math.min(1,kk/.06)*Math.pow(1-kk,1.3)*.9*k,1-kk*5);
+      if(kk>.35&&i%3===0)puff(px+sz*.8,py+sz*.3,sz*.55,Math.pow(1-kk,1.5)*.6*k,0);} // a smaller bubble tumbling off the side of the big ones
+    if(c.on&&c.t<.45){const q=c.t/.45;for(let j=0;j<7;j++){const an=-Math.PI/2+(j-3)*.42;puff(x+Math.cos(an)*q*16,top+3+Math.sin(an)*q*12,1.5+q*4.5,(1-q)*.85,1-q*2);}} // the cough as it starts: a ring of puffs bursts out
+    if(!c.on)for(let i=0;i<(warn?4:2);i++){const kk=((gt*(warn?1.4:.35)+i/(warn?4:2)+c.c*.3)%1);puff(x+Math.sin(kk*7+gt*.8+i)*3*kk+kk*6,top+2-kk*(warn?18:26),1+kk*(warn?2.5:3),(warn?.6:.35)*(1-kk),warn?.6:0);} // a lazy curling wisp while it rests, sputtering just before it blows
+    if(k>.3)for(let i=0;i<5;i++){const kk=((gt*.8+i/5+c.c*.21)%1),ex=x+Math.sin(gt*2.6+i*4.1)*(2+kk*7)+kk*10,ey=top-kk*70;alpha((1-kk)*k*(Math.sin(gt*20+i*3)>-.4?1:.3),()=>rect(R(ex),R(ey),1,1,kk<.4?'#ffe080':'#ff8a40'));}} // embers twinkling up through the plume
   for(const C of CABLES5){const x0=C.ax-cx,x1=C.bx-cx;if(x1<-20||x0>W+20)continue;
     for(const [px,py,top] of [[C.ax,C.ay,4],[C.bx,C.by,8]]){const X=R(px-cx);rect(X-1,py,2,top*T-py,'#3a3a44');rect(X-3,py-2,6,2,'#5a5a66');}
     ctx.strokeStyle='#1e1e26';ctx.lineWidth=1;ctx.beginPath();for(let x=C.ax;x<=C.bx;x+=4){const y=cabY5(C,x)+.5;x===C.ax?ctx.moveTo(x-cx,y):ctx.lineTo(x-cx,y);}ctx.stroke();
@@ -2809,7 +2845,7 @@ function drainSpots5(){const out=[];CITY_ROOFS.slice(0,5).forEach(([r0,r1,top],i
       if(bc>=0)out.push({x:bc*T+4,oy:br*T-40,gy:br*T}); // pours onto the balcony nearest the roof: time the jump onto it
       else out.push({x:(L[1]+1)*T+2,oy:top*T-40,gy:H+24});}
     // the old rooftop drain: a straight pipe down the wall of the building beside the roof (its wall reaches the roof's edge), pouring onto the path
-    if(Rb){const wx=Rb[0]*T-6;out.push({x:(r1+1)*T-5,wx,oy:top*T-DR_DROP,gy:top*T});}});return out.sort((a,b)=>a.x-b.x);}
+    if(Rb&&!CHIM5.some(q=>q.c>=r0&&q.c<=r1)){const wx=Rb[0]*T-6;out.push({x:(r1+1)*T-5,wx,oy:top*T-DR_DROP,gy:top*T});}});return out.sort((a,b)=>a.x-b.x);}
 function drainPh5(d){const c=d.t%(DR_ON+DR_OFF);return c<DR_ON?'on':c>DR_ON+DR_OFF-DR_WARN?'warn':'off';}
 // litter all over the roofs and balconies (user): crushed cans, rubbish bags, crumpled paper, bottles, foam takeaway boxes, newspapers.
 // Cans and bottles roll when the cat runs through them.
@@ -3179,6 +3215,7 @@ const lampFl5=L=>{const s=L.x*.013;if(L.x===236)return (Math.sin(gt*23)>.75||Mat
 function drawCity5Light(cx){
   LG.globalCompositeOperation='source-over';LG.fillStyle='#363e52';LG.fillRect(0,0,W,H);LG.globalCompositeOperation='lighter';
   lightPool(p.x-cx,p.y-8,58,'rgba(120,124,150,.8)');
+  for(const c of CHIM5){const k=c.k||0,x=(c.c+.5)*T-cx;if(k<.05||x<-80||x>W+80)continue;lightPool(x,c.top*T-34,46,`rgba(255,170,110,${.75*k})`);lightPool(x+10,c.top*T-80,54,`rgba(170,170,190,${.6*k})`);} // (user) the plume glows: warm from the throat, its crown catching the city light
   // lit balcony doors spill a warm patch of light: small islands in the dark
   {const c0=Math.max(0,Math.floor(cx/T)-2),c1=Math.min(COLS-1,Math.floor(cx/T)+22);for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){if(map[r][c]!=='p'||tileAt(c-1,r)==='p')continue;let e=c;while(tileAt(e+1,r)==='p')e++;
     if(balLit5(c*13+r)){const x=(c+e+1)*T/2-cx;lightPool(x,r*T-BWIN_UP5-BWIN_H5/2,40,'rgba(255,190,120,.55)');}}}
