@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -441,17 +441,17 @@ function drawFF4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;for(con
 /* (user) burning trees that topple as the cat comes near and land across a pit as a new path (added beside the existing pits) */
 const EXT4=32,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+15],/* (user) lake cut to 8 tiles */LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
 const X4=c=>c>=EXT4_C?c+EXT4:c;
-var TREES4=[{c:168,to:174.4},{c:201,to:207.2},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:2,big:1}]; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
-const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&(TREES4[2].st==='stand'||TREES4[2].st==='burn'); // (user) the fire only holds back while the tree burns; once it cracks and falls, the fire comes on again
+var TREES4=[{c:168,to:174.4},{c:201,to:207.2},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:1.2,big:1,far:320}] /* (user) the fire never slows at the lake: the big tree catches early (far) so it is down before a running cat reaches the shore */; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
+const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&TREES4[2].st!=='down'; // (user) while the tree burns and falls the fire keeps creeping on, slower than the tree comes down
 function resetTrees4(){for(const t of TREES4){t.st='stand';t.t=0;t.a=-Math.PI/2;t.bt=0;}}
 function updTrees4(dt){if(LV!==4)return;for(const t of TREES4){if(t.st===undefined)resetTrees4();const bx=(t.c+.5)*T;
-  if(t.st==='stand'&&ign4Done&&p.x>bx-110&&p.x<bx+40){if(t.wait){t.st='burn';t.t=0;}else{t.st='crack';t.t=0;tone(300,120,.3,'sawtooth',.04);}}
+  if(t.st==='stand'&&ign4Done&&p.x>bx-(t.far||110)&&p.x<bx+40){if(t.wait){t.st='burn';t.t=0;}else{t.st='crack';t.t=0;tone(300,120,.3,'sawtooth',.04);}}
   if(t.st==='burn'){t.t+=dt;t.bt=t.t/t.wait;t.a=-Math.PI/2+Math.sin(t.t*2.1)*.012*t.bt+(t.bt>.6?Math.sin(t.t*23)*.01*(t.bt-.6):0); // the trunk burns through at the base, groaning and leaning a little
     if(Math.random()<dt*(2+t.bt*6))parts.push({x:bx+(Math.random()-.5)*10,y:GROUND_Y-4-Math.random()*40,vx:(Math.random()-.2)*30,vy:-30-Math.random()*50,life:.9,max:.9,c:Math.random()<.5?'#ffb040':'#ff6a20',g:-20});
     if(Math.random()<dt*1.4)tone(140+Math.random()*60,90,.35,'sawtooth',.025);
     if(t.t>t.wait){t.st='crack';t.t=0;tone(300,120,.5,'sawtooth',.05);shakeT=.25;shakeA=1.2;}}
-  if(t.st==='crack'){const cd=t.big?.35:.6;t.t+=dt;t.a=-Math.PI/2+Math.sin(t.t*30)*.03*(t.t/cd);if(t.t>cd){t.st='fall';t.t=0;}}
-  else if(t.st==='fall'){t.t+=dt;const k=Math.min(1,t.t/(t.big?.85:1.1)); /* (user) the big lake tree comes down fast */t.a=-Math.PI/2*(1-k*k);if(k>=1){t.st='down';t.a=0;t.downAt=gt;SFX.stomp();shakeT=t.big?.6:.35;shakeA=t.big?3.5:2.5;if(t.big)for(let i=0;i<26;i++)parts.push({x:LAKE4[0]*T+Math.random()*(LAKE4[1]-LAKE4[0]+1)*T,y:LAKE4_Y,vx:(Math.random()-.5)*50,vy:-60-Math.random()*90,life:.9,max:.9,c:i%3?'#8ab0c8':'#d8e8f0',g:260}); // a great splash
+  if(t.st==='crack'){const cd=t.big?.25:.6;t.t+=dt;t.a=-Math.PI/2+Math.sin(t.t*30)*.03*(t.t/cd);if(t.t>cd){t.st='fall';t.t=0;}}
+  else if(t.st==='fall'){t.t+=dt;const k=Math.min(1,t.t/(t.big?.7:1.1)); /* (user) the big lake tree comes down fast */t.a=-Math.PI/2*(1-k*k);if(k>=1){t.st='down';t.a=0;t.downAt=gt;SFX.stomp();shakeT=t.big?.6:.35;shakeA=t.big?3.5:2.5;if(t.big)for(let i=0;i<26;i++)parts.push({x:LAKE4[0]*T+Math.random()*(LAKE4[1]-LAKE4[0]+1)*T,y:LAKE4_Y,vx:(Math.random()-.5)*50,vy:-60-Math.random()*90,life:.9,max:.9,c:i%3?'#8ab0c8':'#d8e8f0',g:260}); // a great splash
     for(let i=0;i<16;i++)parts.push({x:bx+Math.random()*(t.to*T-bx),y:GROUND_Y-4,vx:(Math.random()-.5)*60,vy:-40-Math.random()*60,life:.8,max:.8,c:i%2?'#ffb040':'#ff6a20',g:120});
     const x0=bx,x1=t.to*T;if(!t.big&&p.x>x0+6&&p.x<x1&&p.y>GROUND_Y-10&&p.inv<=0&&!(p.safe>0))hurt(bx,false);}}}}
 function logCollide4(){if(LV!==4)return;
@@ -5004,7 +5004,6 @@ function updChase4(dt){if(LV!==4)return;
   const c=chase4;if(!c)return;c.t+=dt;
   if(!c.end){const gap=p.x-c.wall,tv=c.soft?(gap>170?70:gap<110?26:42)*Math.min(1,.4+c.t*.15):gap>125?118:gap<75?82:100;c.v+=(tv-c.v)*Math.min(1,dt*1.5);c.wall+=c.v*dt; // always looming close behind, never out of reach
     if(p.x>CH4_END()||boss&&boss.state==='intro'){c.end=true;return;} // the boss area: the fire stops here
-    if(lakeWait4()){c.wall=Math.min(c.wall,p.x-150+Math.sin(c.t*1.3)*12);c.v=Math.min(c.v,20);} // (user) at the lake shore the fire holds back (damp ground) while the big tree burns through
     if(c.wall>p.x-10&&state==='play'){c.wall=p.x-60;hurt(p.x,true);return;} // swallowed by the fire
     if(!c.soft)c.cd-=dt;if(c.cd<=0){c.cd=.9+Math.random()*1.1;const r=Math.random();spawnAnim4(r<.3?'deer':r<.65?'rabbit':'bird',c.wall-20);}
     if(Math.random()<dt*3)SFX.crackle();}
