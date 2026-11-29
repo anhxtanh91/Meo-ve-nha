@@ -543,7 +543,8 @@ function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<
 const EXT5=161,EXT5_C=206,UNIT5=37; // the city is EXTENDED by 161 columns after col 205; the old layout is untouched
 const unit5=k=>EXT5_C+k*UNIT5;
 var CHIM5=[{c:50,top:7},{c:86,top:8},{c:124,top:6},{c:168,top:7},...[0,1,2,3].map(k=>({c:unit5(k)+9,top:8}))];
-var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.42,.8]:k===1?[.46,.83]:k===2?[.4,.78]:[.45,.82]}));
+var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.2,.52,.84]:k===1?[.22,.53,.84]:k===2?[.2,.51,.83]:[.22,.53,.85]}));
+const CSP5=130; // (user) slide speed on the wire
 var BIRDS5=null,SLOW5=1,DT5=1/60; // (user) pigeons on the wires: hop over them; near one, time slows down and a hint says jump
 const birds5=()=>BIRDS5||(BIRDS5=CABLES5.flatMap((C,ci)=>C.us.map((u,i)=>({ci,u,st:'sit',t:0,ph:i*1.7+ci*.9,x:0,y:0,vx:0,vy:0}))));
 const obX5=(C,u)=>C.ax+(C.bx-C.ax)*u;
@@ -562,12 +563,12 @@ function city5Collide(){if(LV!==5)return;const d=DT5;
     b.pt=(b.pt||0)+d;if(b.pt>(b.preen?1.6:3+b.ph%2)){b.pt=0;b.preen=!b.preen;}
     const fly=()=>{b.st='fly';b.t=0;b.x=ox;b.y=oy-2;b.vx=(55+Math.random()*45)*(Math.random()<.7?1:-1);b.vy=-40-Math.random()*30;tone(1700,2300,.08,'square',.02);puff(ox,oy-5,3,'#c8c8d4',30,20,.4);};
     const mine=(p.onCable||p.cabAir)&&p.cab===b.ci;
-    if(state==='play'&&mine&&Math.abs(p.x-ox)<4+p.hw&&p.y>oy-3&&p.y-p.h<oy+8){fly();if(p.inv<=0&&!(p.safe>0)){const was=p.onCable;hurt(ox,false);if(was){p.onCable=1;p.vx=150;}}continue;}
+    if(state==='play'&&mine&&Math.abs(p.x-ox)<1+p.hw&&p.y>oy-2&&p.y-p.h<oy+8){fly();if(p.inv<=0&&!(p.safe>0)){const was=p.onCable;hurt(ox,false);if(was){p.onCable=1;p.vx=CSP5;}}continue;}
     if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
-  if(p.onCable){const C=CABLES5[p.cab];p.x+=150*d;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
+  if(p.onCable){const C=CABLES5[p.cab];p.x+=CSP5*d;p.vx=CSP5;p.coyote=0;p.jumping=false;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
     if(Math.random()<d*16){const a=cabAng5(C,p.x);parts.push({x:p.x+7*Math.cos(a),y:p.y+7*Math.sin(a),vx:-40-Math.random()*50,vy:-20-Math.random()*40,life:.22,max:.22,c:Math.random()<.5?'#ffd070':'#ff8a3a',g:240});} // paw-on-wire friction sparks
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-255:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
-  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-270:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=CSP5;p.jumping=false;}} // a hop (always full height: a short tap no longer cuts it) off the wire keeps the slide's speed
   if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
     if(p.y>cy-9&&p.y<cy+18){p.onCable=1;p.cab=ci;p.cabAir=0;p.mountY=p.y-cy;p.y=cy;p.vy=0;p.slideT=0;tone(1400,900,.08,'triangle',.03);break;}}}}
 // slow motion while a pigeon sits just ahead on the wire (eased, real time)
@@ -613,7 +614,7 @@ function drawCat5(cx){ // returns true when the city's cable poses drew the cat
   if(p.cabAir&&p.cabJT<.5&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const f=Math.min(11,Math.floor(p.cabJT/.5*12)),s=HOP12f(f),rot=f<3||f>8?0:(f-2)/7*Math.PI*2;ctx.save();ctx.translate(R(p.x-cx),R(p.y-11));ctx.rotate(rot);ctx.drawImage(s.r,-15,-15);ctx.restore(); // spring, roll once, open out
     if(Math.random()<.5)parts.push({x:p.x-6,y:p.y-8,vx:-30,vy:0,life:.25,max:.25,c:'#4a4458',g:0});return true;}
   return false;}
-function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<44,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
+function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<46&&nb.dd>14,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
   alpha(a,()=>{ctx.fillStyle='rgba(10,8,16,.75)';ctx.fillRect(X-17,Y-9,34,11);ctx.strokeStyle=bl?'#ffd84a':'#c8a020';ctx.lineWidth=1;ctx.strokeRect(X-16.5,Y-8.5,33,10);
     ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=bl?'#ffffff':'#ffd84a';ctx.fillText('NHẢY!',X,Y-3);ctx.textAlign='left';ctx.textBaseline='alphabetic';
     rect(X-1,Y+3,3,1,'#ffd84a');rect(X,Y+4,1,1,'#ffd84a');});
