@@ -3763,7 +3763,7 @@ const DUSTC6={};function dustSpr6(r,lv){const key=r+'_'+lv;if(DUSTC6[key])return
     const l=(-dx-dy)/(r*1.4);g.fillStyle=l>.35?'#cdbd9a':l>-.25?'#a89676':'#857558';g.fillRect(x,y,1,1);}
   return DUSTC6[key]=c;}
 // the right-hand trash wall as a picture, so it can lean and topple over in the ending
-const MOUND6=270;let WALL6C=null;function wallArt6(){if(WALL6C)return WALL6C;const w=WALL6L,h=48,[c,g]=mkCanvas(w,h);
+const MOUND6=270;let WALL6C=null;function wallArt6(){return heapArt6L(1);}function wallArt6Old(){if(WALL6C)return WALL6C;const w=WALL6L,h=48,[c,g]=mkCanvas(w,h);
   const r=mulberry(2961),P=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),ww,hh);},top=x=>h-Math.round((40+Math.sin(x*.7)*3)*(x<4?.6+x*.1:1));
   for(let x=0;x<w;x++){const t0=top(x);for(let y=t0;y<h;y++){const v=(y-t0)/(h-t0);P(x,y,1,1,v<.06?'#7a6a52':x<3?'#4e4236':v<.55?'#3e3830':'#2e2a24');}}
   // packed rubbish: bags, crates, cans, a tyre, paper, so it reads as a wall of junk that can come down
@@ -3773,7 +3773,7 @@ const MOUND6=270;let WALL6C=null;function wallArt6(){if(WALL6C)return WALL6C;con
   for(let x=0;x<w;x++){const t0=top(x);P(x,t0,1,1,'#a8987a');}
   return WALL6C=c;}
 // (user) the left heap, redrawn as a natural pile of junk: tall at the screen edge, sliding down into the yard, with a round concrete culvert set in its foot
-let HEAP6L=null;function heapArt6L(){if(HEAP6L)return HEAP6L;const w=42,h=54,[c,g]=mkCanvas(w,h),r=mulberry(7713);
+let HEAP6L=[];function heapArt6L(V){V=V|0;if(HEAP6L[V])return HEAP6L[V];const w=42,h=54,[c,g]=mkCanvas(w,h),r=mulberry(V?5521:7713); // V=1: the right-hand wall (mirrored, other junk)
   const P=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),ww,hh);};
   const ht=x=>{const k=x<16?1:Math.max(0,1-Math.pow((x-16)/25,1.35));return Math.round((44+Math.sin(x*.55)*2+Math.sin(x*1.9)*1)*k);},top=x=>h-ht(x);
   const ins=(x,y)=>x>=0&&x<w&&y>=top(Math.floor(x))&&y<h;
@@ -3785,13 +3785,13 @@ let HEAP6L=null;function heapArt6L(){if(HEAP6L)return HEAP6L;const w=42,h=54,[c,
   clip(()=>{
     // black bin bags, round and shiny
     const bag=(x,y,rw,rh,c0,c1,c2)=>{for(let j=-rh;j<=rh;j++)for(let i=-rw;i<=rw;i++){const q=(i*i)/(rw*rw)+(j*j)/(rh*rh);if(q>1)continue;P(x+i,y+j,1,1,q>.75?c0:(i>0&&j<0&&q>.2&&q<.55)?c2:c1);}P(x-1,y-rh-1,2,1,c0);P(x,y-rh-2,1,1,c1);};
-    bag(30,h-4,6,4,'#121216','#26262c','#4a4a56');bag(7,h-36,5,4,'#121216','#24242a','#464652');bag(20,h-27,5,4,'#16243a','#2a4268','#5a7ab0');bag(4,h-18,4,4,'#121216','#26262c','#4a4a56');
+    bag(30,h-4,6,4,'#121216','#26262c','#4a4a56');bag(7,h-36,5,4,V?'#4a1a16':'#121216',V?'#7a2a22':'#24242a',V?'#b84a3a':'#464652');bag(20,h-27,5,4,V?'#1e3a22':'#16243a',V?'#2a5a32':'#2a4268',V?'#5a8a5a':'#5a7ab0');bag(4,h-18,4,4,'#121216','#26262c','#4a4a56');
     // a wooden crate, tipped
-    {const x=13,y=h-44;P(x,y,10,8,'#5a3c22');P(x,y,10,1,'#a87a48');for(let k=0;k<3;k++)P(x,y+1+k*3,10,2,'#8a5e34');P(x,y,1,8,'#3a2614');P(x+9,y,1,8,'#3a2614');P(x+1,y+1,8,1,'#b8884e');}
+    {const x=V?3:13,y=h-44+(V?3:0);P(x,y,10,8,'#5a3c22');P(x,y,10,1,'#a87a48');for(let k=0;k<3;k++)P(x,y+1+k*3,10,2,'#8a5e34');P(x,y,1,8,'#3a2614');P(x+9,y,1,8,'#3a2614');P(x+1,y+1,8,1,'#b8884e');}
     // an old tyre lying half buried
-    for(let a=0;a<40;a++){const q=a/40*Math.PI*2,cx=26,cy=h-17;P(cx+Math.cos(q)*6,cy+Math.sin(q)*3,1,1,'#141416');P(cx+Math.cos(q)*4.5,cy+Math.sin(q)*2,1,1,Math.sin(q)<0?'#3a3a40':'#1c1c20');}P(23,h-21,6,1,'#4a4a52');
+    for(let a=0;a<40;a++){const q=a/40*Math.PI*2,cx=V?15:26,cy=h-(V?20:17);P(cx+Math.cos(q)*6,cy+Math.sin(q)*3,1,1,'#141416');P(cx+Math.cos(q)*4.5,cy+Math.sin(q)*2,1,1,Math.sin(q)<0?'#3a3a40':'#1c1c20');}P(V?12:23,h-(V?24:21),6,1,'#4a4a52');
     // a dented fridge door / white panel
-    {const x=2,y=h-29;P(x,y,8,6,'#b8b0a0');P(x,y,8,1,'#e8e0d0');P(x+6,y+1,1,4,'#7a7468');P(x+1,y+5,7,1,'#8a8478');P(x+3,y+2,2,1,'#a09888');}
+    {const x=V?14:2,y=h-(V?36:29);P(x,y,8,6,'#b8b0a0');P(x,y,8,1,'#e8e0d0');P(x+6,y+1,1,4,'#7a7468');P(x+1,y+5,7,1,'#8a8478');P(x+3,y+2,2,1,'#a09888');}
     // cardboard, cans, bottles, newspaper
     P(31,h-15,7,3,'#a07848');P(31,h-15,7,1,'#c89a60');P(33,h-14,3,1,'#7a5a34');
     P(10,h-12,3,4,'#c84a3a');P(10,h-12,3,1,'#e8e0d0');P(16,h-8,4,2,'#3a6a3a');P(19,h-8,1,1,'#8ac08a');
@@ -3805,7 +3805,8 @@ let HEAP6L=null;function heapArt6L(){if(HEAP6L)return HEAP6L;const w=42,h=54,[c,
   for(let a=0;a<28;a++){const q=a/28*Math.PI*2,cx=19,cy=top(19)-1;if(cy+Math.sin(q)*5<cy+1)P(cx+Math.cos(q)*5,cy+Math.sin(q)*5,1,1,'#8a9092');}
   // sunlit rim along the top, and a soft shadow where it meets the yard
   for(let x=0;x<w;x++){const t0=top(x);if(t0<h){P(x,t0,1,1,'#a8987a');if((x*7)%5===0)P(x,t0+1,1,1,'#8a7a62');}}
-  return HEAP6L=c;}
+  if(V){const [c2,g2]=mkCanvas(26,h);g2.translate(26,0);g2.scale(-1,1);g2.drawImage(c,0,0,26,h,0,0,26,h);return HEAP6L[V]=c2;}
+  return HEAP6L[V]=c;}
 function drawPipe6(px,G0){ // a round concrete culvert set into the heap's foot; eyes blink in the dark
   const cx=px-1,cy=G0-7;
   for(let j=-8;j<=8;j++)for(let i=-8;i<=8;i++){const d=Math.sqrt(i*i+j*j);if(d>8.2||cy+j>G0)continue;rect(cx+i,cy+j,1,1,d>6.2?((i<0||j<0)&&d>7.3?'#9a9488':(i+j)%3===0?'#6e6a62':'#7e7a70'):d>5.2?'#1a1c1c':'#070808');}
@@ -3870,6 +3871,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
       if(t>7.5){b.intro=false;p.ctrl=true;p.wary=false;bossBar();b.sx=b.x;b.sy=b.y;go('climb');SFX.jump&&tone(600,1200,.2,'sawtooth',.04);}break;}
     // ---- phase 1: up on the mountain ----
     case 'climb':{const L0=ARENA_X;if(!b.cph){b.cph='turn';b.ct=0;b.gait=0;b.lg=0;b.trash=[];}b.ct+=dt;
+      p.ctrl=false;keys.L=keys.R=keys.J=false;if(p.onGround)p.vx=0;p.idleT=0;b.frz=1; // (user) the cat waits while the king climbs up, until its first tyre
       const deb=n=>{for(let i=0;i<n;i++)parts.push({x:b.x-4+Math.random()*10,y:b.y-1,vx:-25-Math.random()*45,vy:-15-Math.random()*35,life:.9,max:.9,c:['#5a4a38','#7a6a52','#c8c0a8','#3a5a8a','#8a2a22'][Math.floor(Math.random()*5)],g:500});};
       if(b.cph==='turn'){b.y=G0;b.dir=b.ct>.3?1:-1;b.spr=A.idle[Math.floor(gt*9)%8];if(b.ct>.65){b.cph='hop';b.ct=0;b.sx=b.x;b.sy=b.y;tone(500,900,.15,'square',.03);}}
       else if(b.cph==='hop'){const k=clamp(b.ct/.5,0,1),tx=b.sx+16,tyy=mtnSurf6(tx-L0);b.x=lerp(b.sx,tx,k);b.y=lerp(b.sy,tyy,k)-Math.sin(k*Math.PI)*18;b.spr=k<.4?A.leapU:k<.7?A.leap:A.leapD;
@@ -3906,7 +3908,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
           b.ku=u;}
         else b.spr=A.idle[Math.floor(gt*10)%8];
         if(b.t>n*D+.25){b.ki=-1;go('top');}}
-      else if(b.state==='toss'){const t=b.t,tx=ARENA_X+140;p.ctrl=false;keys.L=keys.R=keys.J=false;p.vx=0;p.vy=0;p.onGround=false;p.face=1;
+      else if(b.state==='toss'){const t=b.t,tx=ARENA_X+140;p.safe=Math.max(p.safe||0,.5);p.inv=0;p.ctrl=false;keys.L=keys.R=keys.J=false;p.vx=0;p.vy=0;p.onGround=false;p.face=1;
         if(t<.5){const s=A.roar[Math.floor(gt*14)%6],[ex,ey]=ratPt6(s,s._ex,s._ey);b.spr=s;p.x=ex+3+Math.sin(t*36)*2.5;p.y=ey-5-Math.abs(Math.sin(t*18))*4;shakeT=Math.max(shakeT,.04);shakeA=.8;} // bucking with the cat on its head
         else if(!b.rel){const u=t<1.05?lerp(.42,.58,(t-.5)/.55):t<1.5?lerp(.58,.7,(t-1.05)/.45):Math.min(.78,lerp(.7,.78,(t-1.5)/.12)),s=A.heave[Math.round(u*40)],[px,py]=ratPt6(s,s._px,s._py);b.spr=s;
           p.x=px+(u>.55?Math.sin(t*40)*1.2:0);p.y=py+6;p.pose=AIR_DN; // held up in its paws, wriggling
@@ -3916,11 +3918,12 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
           if(k<1){p.x=lerp(b.jx,tx,k);p.y=lerp(b.jy,G0,k)-Math.sin(k*Math.PI)*34;p.spin=-k*Math.PI*4;p.pose=AIR_DN;if(Math.random()<.4)parts.push({x:p.x,y:p.y-5,vx:0,vy:0,life:.25,max:.25,c:'#c8c0a8',g:0});}
           else{const r=q-1.05;p.spin=0;if(!b.landed){b.landed=1;SFX.stomp();puff(tx,G0,10,'#6a5a4a',50,24,.45);shakeT=.25;shakeA=1.5;}
             p.x=tx-16*ease(clamp(r/.7,0,1));p.y=r<.3?G0-Math.sin(r/.3*Math.PI)*7:G0;if(r>=.3){p.onGround=true;if(r<.7&&Math.random()<.6)puff(p.x,G0,1,'#6a5a4a',20,10,.3);} // bounces once and skids
-            if(r>.95){p.ctrl=true;p.safe=1;p.inv=Math.max(p.inv,1);b.rel=0;b.landed=0;b.grab=0;
+            if(r>.95){p.ctrl=true;p.safe=1.2;b.rel=0;b.landed=0;b.grab=0;
               if(b.p1>=3){go('collapse');b.trash=[];b.ct6=null;b.thud=0;}else go('yelp');}}}}
-      else if(b.state==='yelp'){if(b.t<.05){tone(220,70,.9,'sawtooth',.05);}shakeT=Math.max(shakeT,.04);shakeA=1;if(b.t>1)go('top');}
+      else if(b.state==='yelp'){if(b.frz){p.ctrl=false;keys.L=keys.R=keys.J=false;if(p.onGround)p.vx=0;p.idleT=0;}if(b.t<.05){tone(220,70,.9,'sawtooth',.05);}shakeT=Math.max(shakeT,.04);shakeA=1;if(b.t>1){if(b.frz){b.frz=0;p.ctrl=true;}go('top');}}
       // the cat lands on its head
-      if((b.state==='top'||b.state==='kick'||b.state==='yelp')&&state==='play'&&p.vy>40&&p.prevY<=b.y-b.h+8&&Math.abs(p.x-b.x)<b.hw+4&&p.y>b.y-b.h-3){
+      const onTop6=p.onGround&&p.x>ARENA_X+240&&p.y<=G0-62; // (user) reaching the top of the heap is enough: the king grabs the cat and throws it down, and that counts as a hit
+      if((b.state==='top'||b.state==='kick'||b.state==='yelp')&&state==='play'&&!b.frz&&(onTop6||p.vy>40&&p.prevY<=b.y-b.h+8&&Math.abs(p.x-b.x)<b.hw+4&&p.y>b.y-b.h-3)){
         b.p1++;b.flash=.5;bossBar();SFX.bossHit();tone(1800,500,.4,'sawtooth',.05);puff(p.x,p.y,10,'#fff3a0',60,50,.5);b.rel=0;b.landed=0;b.grab=0;go('toss');break;}
       if(b.state!=='toss')hitP();break;}
     case 'collapse':{const t=b.t;b.dir=-1;
@@ -4000,8 +4003,7 @@ function drawArena6(cx){const b=boss&&boss.kind==='rat6'?boss:null,X=ARENA_X-cx,
     if(s===1){const C=wallArt6();if(b&&b.slab!=null){ctx.save();ctx.translate(x0,G0+1);ctx.rotate(-b.slab);ctx.drawImage(C,0,-C.height);ctx.restore();} // leaning, then toppling over
       else if(b&&b.buried)ctx.drawImage(C,0,C.height-12,C.width,12,x0,G0-11,C.width,12); // only a stump is left after it fell
       else ctx.drawImage(C,x0,G0+1-C.height);continue;}
-    // (user) no heap stands here before the fight: the left wall and its sewer pipe heave up out of the ground once the rat appears
-    if(!b)continue;const up=Math.min(1,(gt-(b.wT0!=null?b.wT0:(b.wT0=gt)))/1.4),ue=1-Math.pow(1-up,3),rise=Math.round((1-ue)*56),rj=up<1?Math.round(Math.sin(gt*70)*1.2):0;
+    const up=1,rise=0,rj=0; // (user v256) the heap stands there from the start again
     ctx.save();ctx.beginPath();ctx.rect(0,0,W,G0+1);ctx.clip();ctx.translate(rj,rise);
     {const C=heapArt6L();ctx.drawImage(C,x0,G0+1-C.height);}
     // the sewer pipe the babies pour out of, set in the wall's foot
