@@ -338,6 +338,41 @@ function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(
   if(M.got)return;const s=memSprite(m.id),bob=Math.round(Math.sin(gt*2.4)*1.5);blit(s,M.x-cx,M.y-2+bob,1);
   const g=(gt*.6+m.c0*.13)%2.2;if(g<.5){const k=g/.5,a=Math.sin(k*Math.PI),sx=R(M.x-cx-s.w/2+3),sy=R(M.y-s.h-1+bob);ctx.save();ctx.globalAlpha=a;rect(sx-2,sy,5,1,'#ffffff');rect(sx,sy-2,1,5,'#ffffff');rect(sx,sy,1,1,'#fff8c0');ctx.restore();}}
 
+/* rusty machine parts for the sorting line, painted once and cached */
+const RUST6={};
+const rh6=n=>{n=n|0;n=Math.imul(n^61^(n>>>16),9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return (n>>>0)/4294967296;};
+function rustCan6(key,w,h,fn){if(RUST6[key])return RUST6[key];const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  const F=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh);},P=(x,y,col)=>F(x,y,1,1,col);fn(F,P,g);return RUST6[key]=c;}
+const RUSTP=['#4a2614','#6a3418','#8a4620','#a85c2a','#c07434'];
+function rustify6(F,P,w,h,seed,amt){ // rust blooms, grime speckle and drip streaks over whatever was painted
+  for(let n=0;n<Math.round(w*h*amt/40);n++){const cx=Math.floor(rh6(seed+n*7)*w),cy=Math.floor(rh6(seed+n*13)*h),r=.8+rh6(seed+n*5)*2;
+    for(let yy=-4;yy<=4;yy++)for(let xx=-4;xx<=4;xx++){const d=Math.hypot(xx,yy*1.3)/r+rh6(seed+n*3+xx*17+yy*29)*.6;if(d<1.1&&cx+xx>=0&&cx+xx<w&&cy+yy>=0&&cy+yy<h)P(cx+xx,cy+yy,RUSTP[Math.max(0,Math.min(4,Math.floor((1.1-d)*4+rh6(seed+xx+yy*9)*1.5)))]);}}
+  for(let n=0;n<Math.round(w*amt/4);n++){const x=Math.floor(rh6(seed*3+n*11)*w),y0=Math.floor(rh6(seed*5+n*19)*h*.6),l=2+Math.floor(rh6(seed+n*23)*h*.5);for(let k=0;k<l&&y0+k<h;k++)P(x,y0+k,k<l*.4?'#7a3c1c':'#5a3420');}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=rh6(seed*7+x*131+y*977);if(v<.05)P(x,y,'#1e1a16');else if(v>.975)P(x,y,'#3a3028');}}
+function rustBeam6(w){return rustCan6('beam'+w,w,9,(F,P)=>{F(0,0,w,2,'#5e5a54');F(0,0,w,1,'#8a847a');F(1,2,w-2,4,'#3e3c3a');F(0,6,w,2,'#4e4a46');F(0,8,w,1,'#24201c');
+  for(let x=4;x<w-2;x+=8){P(x,3,'#6e6a64');P(x,4,'#22201c');P(x+1,4,'#22201c');}rustify6(F,P,w,9,w*3+1,.45);
+  for(let x=6;x<w;x+=23+Math.floor(rh6(x)*20)){F(x,6,1,3,'#2a1e14');}});}
+function rustPost6(h){return rustCan6('post'+h,5,h,(F,P)=>{F(0,0,5,h,'#3e3c3a');F(0,0,1,h,'#5e5a54');F(4,0,1,h,'#24201c');F(2,0,1,h,'#4a4642');
+  for(let y=6;y<h;y+=12){P(1,y,'#7a746c');P(3,y,'#7a746c');}rustify6(F,P,5,h,h*7+3,.5);});}
+function rustHouse6(i){return rustCan6('house'+i,26,18,(F,P)=>{
+  F(1,2,24,15,'#9a8436');F(1,2,24,1,'#c8b060');F(1,16,24,1,'#4a3e1a');F(1,2,1,15,'#b09a48');F(24,2,1,15,'#5e5022'); // faded industrial yellow
+  F(0,0,26,3,'#4a4642');F(0,0,26,1,'#7a746c');                                    // a steel cap
+  for(let y=5;y<13;y+=2)F(4,y,10,1,'#4e4420');                                     // vent slats
+  F(16,5,6,4,'#c8c0a8');F(16,5,6,1,'#e8e0c8');F(17,7,3,1,'#5a5040');                // an old plate, letters worn off
+  [[2,3],[23,3],[2,14],[23,14]].forEach(([x,y])=>{P(x,y,'#e0d090');P(x,y+1,'#3a3014');});
+  F(9,13,8,4,'#3a3a3e');F(10,13,6,1,'#6a6a70');                                    // the cylinder collar going down
+  rustify6(F,P,26,18,i*97+11,.7);
+  for(let n=0;n<8;n++){const x=2+Math.floor(rh6(i*13+n*7)*21),y=3+Math.floor(rh6(i*17+n*5)*12);F(x,y,2+Math.floor(rh6(n+i)*2),1,'#7a7468');} // chipped paint, bare steel
+  F(5,15,4,3,'#1e1a16');F(6,17,2,1,'#1e1a16');});}                                 // an oil stain run
+function rustHead6(i){return rustCan6('head'+i,24,13,(F,P)=>{
+  F(3,0,18,3,'#3a3c40');F(3,0,18,1,'#6a6c70');                                     // the rod mount
+  F(0,3,24,7,'#4a4c50');F(0,3,24,1,'#7a7c80');F(0,3,1,7,'#5e6064');F(23,3,1,7,'#2a2c30');
+  for(let k=0;k<6;k++){const xx=1+k*4;for(let r=0;r<3;r++)F(xx+r,5+r,2,1,k%2?'#b89a34':'#1e1e20');} // faded hazard chevrons
+  rustify6(F,P,24,10,i*53+7,.8);
+  for(let n=0;n<6;n++){const x=Math.floor(rh6(i*41+n*9)*22),y=4+Math.floor(rh6(i*23+n*3)*5);P(x,y,'#5a5a5c');P(x+1,y,'#5a5a5c');} // chips
+  F(0,10,24,3,'#26282c');F(0,10,24,1,'#585a5e');F(0,12,24,1,'#121214');              // the striking plate
+  for(let x=2;x<24;x+=5)P(x,11,'#8a8c90');
+  F(0,9,24,1,'#2e2a26');});}
 /* ---- (user) the scrapyard sorting line, added on top of the existing map: one long conveyor raised on steel legs above the
    sliding ridge, running against the cat, with six compactors in a row slamming in a rolling rhythm. Lumps of trash ride the
    belt and come out of each press squashed into neat square bales ---- */
@@ -362,9 +397,9 @@ function updMachines6(dt){if(LV!==6||cutView)return;const L=LINE6;if(Math.abs(p.
 function drawLine6Back(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;if(x1<-20||x0>W+20)return; // steel legs down to the ground, behind the heaps
   for(let x=x0+8;x<x1;x+=56){rect(R(x),L.y+6,3,H-L.y-6,'#3e444c');rect(R(x),L.y+6,1,H-L.y-6,'#5e6670');for(let y=L.y+14;y<H;y+=16){rect(R(x)-5,y,13,1,'#2e3238');}}}
 function drawMachines6(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;if(x1<-20||x0>W+20)return;const y=L.y;
-  // the gantry carrying the six rams
-  const top=y-52;rect(R(x0)+20,top,R(x1-x0)-40,6,'#555a64');rect(R(x0)+20,top,R(x1-x0)-40,1,'#8a909a');for(let x=x0+24;x<x1-24;x+=10)rect(R(x),top+2,2,2,'#2e3238');
-  for(let i=0;i<=6;i++){const px=R(lineP6(i)-32-cx);rect(px-1,top,3,y-top,'#474c55');rect(px-1,top,1,y-top,'#6a707a');}
+  // the gantry carrying the six rams: an old riveted I-beam, rusted through in patches, streaked with oil (user: old, rusty, dirty)
+  const top=y-52,gw=R(x1-x0)-40;ctx.drawImage(rustBeam6(gw),R(x0)+20,top-1);
+  for(let i=0;i<=6;i++){const px=R(lineP6(i)-32-cx);ctx.drawImage(rustPost6(y-top),px-2,top);}
   // the belt
   rect(R(x0),y,R(x1-x0),6,'#26262c');rect(R(x0),y,R(x1-x0),1,'#4a4a54');rect(R(x0),y+5,R(x1-x0),1,'#16161a');const o=((gt*L.v)%8+8)%8;for(let x=x0+o;x<x1;x+=8)rect(R(x),y+1,1,4,'#3c3c46');
   for(const ex of [x0,x1]){ctx.fillStyle='#5a5a66';ctx.beginPath();ctx.arc(ex,y+3,3.5,0,7);ctx.fill();rect(R(ex)-1,y+2,2,2,'#9a9aa4');}
@@ -373,10 +408,13 @@ function drawMachines6(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;
   for(const j of L.junk){const jx=R(j.x-cx),jy=R(j.y);if(jx<-12||jx>W+12)continue;
     if(j.cube){const s=1+j.sq*.25;const w=R(9*s),h=R(8/s);for(let k=0;k<4;k++)rect(jx-R(w/2),jy-h+k*2,w,2,j.pal[k]);rect(jx-R(w/2),jy-h,w,1,'#ffffff44');rect(jx-R(w/2)+2,jy-h,1,h,'#2a2a30');rect(jx+R(w/2)-3,jy-h,1,h,'#2a2a30');}
     else{for(let k=0;k<9;k++){const a=hash(j.seed*7+k),b2=hash(j.seed*3+k*5);rect(jx-5+R(a*8),jy-3-R(b2*6),3,3,j.pal[k%4]);}}}
-  // the rams
-  for(let i=0;i<6;i++){const x=R(lineP6(i)-cx),[yb,st]=pressY6(i),yy=R(yb);rect(x-3,top+6,6,yy-12-top-6,'#9aa0a8');rect(x-1,top+6,1,yy-12-top-6,'#d0d4da');
-    rect(x-11,yy-12,22,12,'#3a3e46');rect(x-11,yy-12,22,2,'#6a707a');for(let k=0;k<5;k++)rect(x-11+k*5,yy-5,3,4,k%2?'#e0b020':'#1e1e22');rect(x-11,yy-1,22,1,'#16161a');
-    rect(x-2,top-4,4,3,st==='warn'?(Math.floor(gt*10)%2?'#ff4030':'#6a2020'):'#3a2020');}}
+  // the rams: a chipped yellow motor housing on the beam, a grimy hydraulic cylinder, a dirty chrome rod and a heavy rusted head
+  for(let i=0;i<6;i++){const x=R(lineP6(i)-cx),[yb,st]=pressY6(i),yy=R(yb),rt=top+8,rb=yy-12;
+    if(rb>rt){rect(x-2,rt,4,rb-rt,'#a4a8ac');rect(x-1,rt,1,rb-rt,'#e0e2e4');rect(x+1,rt,1,rb-rt,'#6a6e72');for(let k=0;k<rb-rt;k+=7){const h=hash(i*31+k);if(h<.45)rect(x-2+(h<.2?2:0),rt+k,2,1,'#5a4a36');}}
+    ctx.drawImage(rustHead6(i),x-12,yy-13);
+    ctx.drawImage(rustHouse6(i),x-13,top-17);
+    const on=st==='warn'?Math.floor(gt*10)%2:st==='slam'||st==='down'?1:0;rect(x+6,top-21,5,4,'#2a2622');rect(x+7,top-20,3,2,on?'#ff4a30':'#5a2418');if(on)glow(x+8,top-19,5,'rgb(255,80,40)',.6);rect(x+6,top-21,5,1,'#4a4440');rect(x+8,top-21,1,4,'#1a1614');
+    if(st==='down'&&Math.random()<.04)parts.push({x:x-cx*0+cx+(Math.random()*16-8),y:yy-2,vx:0,vy:10,life:.9,max:.9,c:'#2a2018',g:300});}}
 
 /* (user) LV4 dark forest: a little swarm of fireflies follows the cat and lights wherever it goes;
    when the forest catches fire they panic and scatter away for good */
