@@ -540,17 +540,26 @@ function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<
 
 /* (user) LV5 city additions on top of the existing map: chimneys breathing hot air (jump into the plume and ride it up),
    and a cable strung with paper lanterns between two rooftops that the cat can hang from and slide down */
-const EXT5=44,EXT5_C=206; // (user) the city is EXTENDED by 44 columns after col 205 (see CITY_BLD)
+const EXT5=56,EXT5_C=206; // (user) the city is EXTENDED by 44 columns after col 205 (see CITY_BLD)
 var CHIM5=[{c:EXT5_C+7,top:8}];
-var CABLE5={ax:(EXT5_C+19)*16+10,ay:4*16-16,bx:(EXT5_C+33)*16+6,by:7*16-24,sag:12};
+var CABLE5={ax:(EXT5_C+19)*16+10,ay:4*16-16,bx:(EXT5_C+45)*16+6,by:7*16-24,sag:16};
+var BIRDS5=null; // (user) pigeons perch on the cable: hop over them and land back on the wire; they fly off once the cat is past, and peck the cat if it slides into them
+const birds5=()=>BIRDS5||(BIRDS5=[.2,.4,.6,.8].map((u,i)=>({u,st:'sit',t:0,ph:i*1.7,x:0,y:0,vx:0,vy:0})));
+const obX5=u=>CABLE5.ax+(CABLE5.bx-CABLE5.ax)*u;
 const cabY5=x=>{const C=CABLE5,u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
 function city5Collide(){if(LV!==5)return;
   for(const c of CHIM5){const x=(c.c+.5)*T,base=c.top*T-18;if(Math.abs(p.x-x)<9&&p.y<base+2&&p.y>12&&!p.onGround){p.vy=Math.max(-210,p.vy-1700*(1/60));p.updraft=.15;}}
   const C=CABLE5;p.cabCd=Math.max(0,(p.cabCd||0)-1/60);
+  // the knots: anything touching one while on or just above the wire gets hurt
+  if(BIRDS5&&p.x<CABLE5.ax-60&&BIRDS5.every(b=>b.st==='fly'&&b.t>3))BIRDS5=null; // back from a checkpoint: they have settled again
+  for(const b of birds5()){const ox=obX5(b.u),oy=cabY5(ox);if(b.st==='fly'){b.t+=1/60;b.vy-=60/60;b.x+=b.vx/60;b.y+=b.vy/60;continue;}b.t+=1/60;
+    const fly=()=>{b.st='fly';b.t=0;b.x=ox;b.y=oy-5;b.vx=(40+Math.random()*50)*(Math.random()<.7?1:-1);b.vy=-70-Math.random()*40;tone(1700,2300,.08,'square',.02);puff(ox,oy-5,3,'#c8c8d4',30,20,.4);};
+    if(state==='play'&&(p.onCable||p.cabAir)&&Math.abs(p.x-ox)<5+p.hw&&p.y>oy-8&&p.y-p.h<oy+8){fly();if(p.inv<=0&&!(p.safe>0)){const was=p.onCable;hurt(ox,false);if(was){p.onCable=1;p.vx=150;}}continue;}
+    if(p.x>ox+10&&p.x<ox+80&&(p.onCable||p.cabAir))fly();} // the cat got past: off it goes
   if(p.onCable){p.x+=150/60;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(p.x)+15;
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.4;p.vy=keys.J?-220:0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
-  p.cabJ=keys.J;
-  if(!p.onGround&&!(p.cabCd>0)&&p.x>C.ax-4&&p.x<C.bx-20&&p.vy>-80){const cy=cabY5(Math.max(p.x,C.ax));if(Math.abs((p.y-15)-cy)<9){p.onCable=1;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);}}}
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-240:0;p.cabAir=keys.J?1:0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+  p.cabJ=keys.J;if(p.cabAir){if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
+  if(!p.onGround&&!(p.cabCd>0)&&p.x>C.ax-4&&p.x<C.bx-20&&p.vy>-80){const cy=cabY5(Math.max(p.x,C.ax));if(Math.abs((p.y-15)-cy)<9){p.onCable=1;p.cabAir=0;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);}}}
 function drawCity5Extra(cx){if(LV!==5)return;
   for(const c of CHIM5){const x=R((c.c+.5)*T-cx),base=c.top*T;if(x<-30||x>W+30)continue;
     glow(x,base-22,14,'rgb(255,160,80)',.45);rect(x-5,base-18,10,18,'#8a4a3a');rect(x-5,base-18,1,18,'#b06a50');for(let y=base-16;y<base;y+=4)rect(x-5+((y/4)%2?0:2),y,5,1,'#4a2620');rect(x-7,base-20,14,3,'#4a4a52');rect(x-7,base-20,14,1,'#7a7a84');
@@ -561,7 +570,16 @@ function drawCity5Extra(cx){if(LV!==5)return;
   ctx.strokeStyle='#1e1e26';ctx.lineWidth=1;ctx.beginPath();for(let x=C.ax;x<=C.bx;x+=4){const y=cabY5(x)+.5;x===C.ax?ctx.moveTo(x-cx,y):ctx.lineTo(x-cx,y);}ctx.stroke();
   for(let x=C.ax+18;x<C.bx-10;x+=22){const y=cabY5(x),sw=Math.sin(gt*1.6+x*.05)*1.5,X=R(x-cx+sw),col=(x/22|0)%3?'#e0402a':'#f0b030';
     rect(R(x-cx),R(y),1,4,'#2a2a30');rect(X-3,R(y+4),6,7,col);rect(X-3,R(y+4),6,1,'#3a1a14');rect(X-3,R(y+10),6,1,'#3a1a14');rect(X-1,R(y+5),1,5,'#ffe0a0');
-    glow(X,y+8,10,col==='#f0b030'?'rgb(255,200,90)':'rgb(255,110,60)',.35);}}
+    glow(X,y+8,10,col==='#f0b030'?'rgb(255,200,90)':'rgb(255,110,60)',.35);}
+  for(const b of birds5()){const ox=obX5(b.u),oy=cabY5(ox);
+    if(b.st==='fly'){if(b.t>2.5)continue;const X=b.x-cx,f=PIG12[Math.floor(b.t*24+b.ph*3)%12];alpha(clamp(2.5-b.t,0,1),()=>blit(f,X,b.y+6,b.vx<0?1:-1));continue;}
+    const X=R(ox-cx),Y=R(oy);if(X<-20||X>W+20)continue;const pk=Math.sin(b.t*3+b.ph)>.7?1:0,br=Math.round(Math.sin(gt*2+b.ph)*.4); // a plump pigeon facing the incoming cat
+    rect(X-4,Y-7+br,9,6,'#6a6a7a');rect(X-3,Y-8+br,7,1,'#7a7a8a');rect(X+1,Y-6+br,4,3,'#565664');rect(X+3,Y-5+br,3,1,'#4a4a56');rect(X+4,Y-4+br,3,1,'#3a3a46'); // body, folded wing, tail
+    rect(X-4,Y-5+br,3,2,'#5a8a78');rect(X-4,Y-4+br,2,1,'#8a6aa0'); // the green-violet neck sheen
+    rect(X-6,Y-10+pk*2,4,4,'#7a7a8a');rect(X-5,Y-9+pk*2,1,1,'#e08030');rect(X-5,Y-9+pk*2,1,1,'#101010');rect(X-8,Y-8+pk*2,2,1,'#3a3a40');rect(X-6,Y-7+pk*2,1,1,'#c8c8d0'); // head, eye, beak
+    rect(X-2,Y-1,1,1,'#c87a6a');rect(X+1,Y-1,1,1,'#c87a6a');} // feet on the wire
+}
+
 
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
 const CW=56,CH=44,OX=28,OY=40;
@@ -2276,7 +2294,7 @@ let jumpPressed=0;
 let p,enemies,fishes,parts,flags,bus,cut,stats;
 
 function newPlayer(x,y){return {x,y,vx:0,vy:0,hw:5,h:10,face:1,onGround:true,coyote:0,inv:0,lives:3,spawnX:x,jumping:false,ph:0,blinkT:2,landT:0,ctrl:false,prevY:y,pose:poseStand(0),idleT:0};}
-function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();buildSq1();}
+function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();buildSq1();BIRDS5=null;}
 function resetLevel0(){pic1(false);bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
   setGeom();if(LV===2){resetLevel2();return;}if(LV>2){resetLevelN();return;}
   buildMap();pads=[];waves=[];
@@ -2431,9 +2449,9 @@ function resetLevelN(){
 /* ================= Màn 5 (LV 5): Phố đêm — rainy city alleys, hopping between balconies, a stray-cat boss ================= */
 // facades the balconies hang on: [firstCol,lastCol,topRow,palette]
 const X5=c=>c>=EXT5_C?c+EXT5:c; // (user) the city is EXTENDED: 44 new columns after col 205 hold the chimney and the lantern cable; the old map is untouched
-const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([[EXT5_C+21,EXT5_C+31,1,2]]);
+const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([[EXT5_C+21,EXT5_C+30,1,2],[EXT5_C+32,EXT5_C+43,0,0]]);
 // lower buildings whose flat roofs you walk on: [firstCol,lastCol,roofRow]
-const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],[EXT5_C+2,EXT5_C+9,8],[EXT5_C+12,EXT5_C+19,4],[EXT5_C+33,EXT5_C+43,7]];
+const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],[EXT5_C+2,EXT5_C+9,8],[EXT5_C+12,EXT5_C+19,4],[EXT5_C+45,EXT5_C+55,7]];
 const DUMP5=[20,22];
 const BINS5=[70,160,250];
 const PUDDLES5=[[36,20],[128,16],[196,22],[262,14]];
@@ -2452,7 +2470,7 @@ function buildCity5(ground,plat){
   ground(157,168,7);
   plat(171,174,5);plat(177,180,6);plat(183,186,4);plat(189,192,6);
   ground(195,205,8);
-  ground(EXT5_C+2,EXT5_C+9,8);ground(EXT5_C+12,EXT5_C+19,4);ground(EXT5_C+33,EXT5_C+43,7); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
+  ground(EXT5_C+2,EXT5_C+9,8);ground(EXT5_C+12,EXT5_C+19,4);ground(EXT5_C+45,EXT5_C+55,7); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
   const X=c=>c+EXT5;plat(X(208),X(211),6);plat(X(214),X(217),7);
   ground(X(220),COLS-1);
   plat(X(232),X(235),6);plat(X(238),X(241),4);plat(X(244),X(247),6); // boss yard: a balcony on each building, one high in the middle
@@ -2755,7 +2773,7 @@ function updThrows5(dt){if(LV!==5||state!=='play'||fadeIn5>.3)return;
 const DRAIN5=[],DR_ON=2.8,DR_OFF=2.4,DR_WARN=.8,DR_DROP=56;
 // downpipes run straight down both side walls of the buildings next to each rooftop (user's sketch): the stream falls past the roof edge,
 // so the cat has to time its jump between the roof and the building's balconies
-function drainSpots5(){const out=[];CITY_ROOFS.forEach(([r0,r1,top],i)=>{let L=null,Rb=null;for(const b of CITY_BLD){if(b[1]<r0&&(!L||b[1]>L[1]))L=b;if(b[0]>r1&&(!Rb||b[0]<Rb[0]))Rb=b;}
+function drainSpots5(){const out=[];CITY_ROOFS.slice(0,5).forEach(([r0,r1,top],i)=>{let L=null,Rb=null;for(const b of CITY_BLD){if(b[1]<r0&&(!L||b[1]>L[1]))L=b;if(b[0]>r1&&(!Rb||b[0]<Rb[0]))Rb=b;}
     // a pipe down the face of the building to the left, ending just above its balcony nearest the roof
     if(L){let bc=-1,br=-1;for(let r=0;r<ROWS;r++)for(let c=L[0];c<=L[1];c++)if(map[r][c]==='p'&&c>bc){bc=c;br=r;}
       if(bc>=0)out.push({x:bc*T+4,oy:br*T-40,gy:br*T}); // pours onto the balcony nearest the roof: time the jump onto it
