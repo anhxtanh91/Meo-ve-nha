@@ -474,6 +474,30 @@ function drawSq1(cx){if(LV!==1)return;for(const q of SQ1){const X=q.x-cx;if(X<-2
     const s=q.st==='throw'?SQ_THROW[Math.min(11,Math.floor(q.t/.9*12))]:SQ_IDLE[Math.floor(gt*9+q.ph)%12];blit(s,X,q.y+1,-q.dir);}
   for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
 
+/* (user) LV5 city additions on top of the existing map: chimneys breathing hot air (jump into the plume and ride it up),
+   and a cable strung with paper lanterns between two rooftops that the cat can hang from and slide down */
+var CHIM5=[{c:49,top:7},{c:84,top:8},{c:166,top:7}];
+var CABLE5={ax:124*16+10,ay:6*16-34,bx:157*16+6,by:7*16-30,sag:18};
+const cabY5=x=>{const C=CABLE5,u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
+function city5Collide(){if(LV!==5)return;
+  for(const c of CHIM5){const x=(c.c+.5)*T,base=c.top*T-18;if(Math.abs(p.x-x)<9&&p.y<base+2&&p.y>12&&!p.onGround){p.vy=Math.max(-210,p.vy-1700*(1/60));p.updraft=.15;}}
+  const C=CABLE5;p.cabCd=Math.max(0,(p.cabCd||0)-1/60);
+  if(p.onCable){p.x+=150/60;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(p.x)+15;
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.4;p.vy=keys.J?-220:0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+  p.cabJ=keys.J;
+  if(!p.onGround&&!(p.cabCd>0)&&p.x>C.ax+6&&p.x<C.bx-20&&p.vy>-80){const cy=cabY5(p.x);if(Math.abs((p.y-15)-cy)<6){p.onCable=1;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);}}}
+function drawCity5Extra(cx){if(LV!==5)return;
+  for(const c of CHIM5){const x=R((c.c+.5)*T-cx),base=c.top*T;if(x<-30||x>W+30)continue;
+    glow(x,base-22,14,'rgb(255,160,80)',.45);rect(x-5,base-18,10,18,'#8a4a3a');rect(x-5,base-18,1,18,'#b06a50');for(let y=base-16;y<base;y+=4)rect(x-5+((y/4)%2?0:2),y,5,1,'#4a2620');rect(x-7,base-20,14,3,'#4a4a52');rect(x-7,base-20,14,1,'#7a7a84');
+    for(let i=0;i<14;i++){const k=((gt*.45+i/14)%1),px=x+Math.sin(gt*1.3+i*2.1)*(2+k*6),py=base-22-k*(base-30);alpha((1-k)*.85,()=>{ctx.fillStyle=k<.2?'#ffe0b8':'#eeeef4';ctx.beginPath();ctx.arc(px,py,2+k*5,0,7);ctx.fill();});}
+    for(let i=0;i<3;i++){const k=((gt*1.2+i/3)%1);alpha(.25*(1-k),()=>rect(x-4+i*3,R(base-24-k*50),1,4,'#ffb070'));}} // heat shimmer
+  const C=CABLE5,x0=C.ax-cx,x1=C.bx-cx;if(x1<-20||x0>W+20)return;
+  for(const [px,py] of [[C.ax,C.ay],[C.bx,C.by]]){const X=R(px-cx);rect(X-1,py,2,Math.min(H,(px<C.bx-1?6*T:7*T))-py,'#3a3a44');rect(X-3,py-2,6,2,'#5a5a66');}
+  ctx.strokeStyle='#1e1e26';ctx.lineWidth=1;ctx.beginPath();for(let x=C.ax;x<=C.bx;x+=4){const y=cabY5(x)+.5;x===C.ax?ctx.moveTo(x-cx,y):ctx.lineTo(x-cx,y);}ctx.stroke();
+  for(let x=C.ax+18;x<C.bx-10;x+=22){const y=cabY5(x),sw=Math.sin(gt*1.6+x*.05)*1.5,X=R(x-cx+sw),col=(x/22|0)%3?'#e0402a':'#f0b030';
+    rect(R(x-cx),R(y),1,4,'#2a2a30');rect(X-3,R(y+4),6,7,col);rect(X-3,R(y+4),6,1,'#3a1a14');rect(X-3,R(y+10),6,1,'#3a1a14');rect(X-1,R(y+5),1,5,'#ffe0a0');
+    glow(X,y+8,10,col==='#f0b030'?'rgb(255,200,90)':'rgb(255,110,60)',.35);}}
+
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
 const CW=56,CH=44,OX=28,OY=40;
 const [catCv,cg]=mkCanvas(CW,CH);
@@ -5680,7 +5704,7 @@ function updPlayer(dt){
   p.vy=Math.min(p.vy+G*dt,FALLMAX);
   const wasGround=p.onGround,vyBefore=p.vy;
   p.prevY=p.y;
-  moveX(p,p.vx*dt);moveY(p,p.vy*dt);padCollide();frogPlatCollide();turtleCollide6();scareCollide3();mtnCollide6();logCollide4();lineCollide6();koiCollide2();
+  moveX(p,p.vx*dt);moveY(p,p.vy*dt);padCollide();frogPlatCollide();turtleCollide6();scareCollide3();mtnCollide6();logCollide4();lineCollide6();koiCollide2();city5Collide();
   if(!wasGround&&p.onGround){p.landT=.14;if(vyBefore>200)puff(p.x,p.y,5,'#e9dcb8',35,12,.3);}
   p.landT=Math.max(0,p.landT-dt);
   p.ph+=Math.abs(p.vx)*dt*.19;
@@ -6762,7 +6786,7 @@ function drawWorld(){
   if(!bus.gone)drawBus(bus.x-cx,144,bus.door,bus.leaving,bus.dist);
   if(LV===2){drawDockPosts(cx);for(const d of pads)if(!padSolid(d))drawPad(d,cx);}else if(LV===5)drawBalc5(cx);else if(LV===6)drawGate6(cx);else drawCanopyTrees(cx);
   if(LV===4)drawLost4(cx);
-  drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);drawSq1(cx);
+  drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);drawSq1(cx);drawCity5Extra(cx);
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);}
   drawDecay(cx);
   drawLife(cx);drawMoment(cx);drawProps(cx); // kickable apples, cans, pine cones, pebbles and dandelions
