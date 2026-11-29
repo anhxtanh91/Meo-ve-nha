@@ -5,13 +5,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Mèo Về Nhà">
+<meta name="apple-mobile-web-app-title" content="Home">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f0d16">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Mèo Về Nhà</title>
+<title>Home</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <style>
@@ -159,7 +159,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 
   <div class="ov" id="ovTitle">
     <span class="sub">Một chú mèo đen bị lạc</span>
-    <h1>Mèo Về Nhà</h1>
+    <h1>Home</h1>
     <div class="mlist tmenu" id="tlist">
       <button class="mi sel" type="button" id="btnStart" data-a="new">Chơi mới</button>
       <button class="mi" type="button" id="btnCont" data-a="cont">Chơi tiếp</button>
@@ -229,7 +229,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
   </div>
 </div>
 <p class="foot"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> chạy · <kbd>W</kbd> / <kbd>Space</kbd> nhảy · <kbd>Enter</kbd> bỏ qua cutscene · <kbd>M</kbd> tắt tiếng · <kbd>F</kbd> toàn màn hình · <kbd>Esc</kbd> menu</p>
-<div id="rotate"><div class="ph"></div><p>Xoay ngang điện thoại để chơi</p><small>Mèo Về Nhà chơi ở màn hình ngang</small></div>
+<div id="rotate"><div class="ph"></div><p>Xoay ngang điện thoại để chơi</p><small>Home chơi ở màn hình ngang</small></div>
 
 <script>
 (()=>{
@@ -2517,7 +2517,7 @@ function resetLevelN(){
 const X5=c=>c>=EXT5_C?c+EXT5:c; // (user) the city is EXTENDED: 44 new columns after col 205 hold the chimney and the lantern cable; the old map is untouched
 const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([0,1,2,3].flatMap(k=>[[unit5(k)+22,unit5(k)+29,1,k%3],[unit5(k)+31,unit5(k)+37,0,(k+1)%3]]));
 // lower buildings whose flat roofs you walk on: [firstCol,lastCol,roofRow]
-const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],...[0,1,2,3].flatMap(k=>[[unit5(k)+2,unit5(k)+9,8],[unit5(k)+12,unit5(k)+19,4]]),[unit5(4)+2,EXT5_C+EXT5-1,8],[53,57,4],[89,93,4],[127,131,4],[171,175,4]]; // (user) a tall rooftop beside every old chimney
+const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],...[0,1,2,3].flatMap(k=>[[unit5(k)+2,unit5(k)+9,8],[unit5(k)+12,unit5(k)+19,4]]),[unit5(4)+2,EXT5_C+EXT5-1,8],[53,57,3],[89,93,4],[127,131,2],[171,175,3]]; // (user) a tall rooftop beside every old chimney, 4+ rows above it: a normal jump (max ~52px) can't reach it, only the plume
 const DUMP5=[20,22];
 const BINS5=[70,160,250];
 const PUDDLES5=[[36,20],[128,16],[196,22],[262,14]];
@@ -2528,13 +2528,13 @@ function buildCity5(ground,plat){
   ground(0,23); // the street and its alley (cutscene only)
   plat(25,28,6);plat(31,34,5);plat(37,40,6);
   ground(43,50,7);
-  ground(53,57,4);plat(59,62,3);plat(65,68,5);plat(71,74,7);
+  ground(53,57,3);plat(59,62,3);plat(65,68,5);plat(71,74,7);
   ground(77,86,8);
   ground(89,93,4);plat(96,98,3);plat(99,104,6);plat(107,109,4);
   ground(112,124,6);
-  ground(127,131,4);plat(134,137,6);plat(139,142,5);plat(145,148,3);plat(151,154,5);
+  ground(127,131,2);plat(134,137,6);plat(139,142,5);plat(145,148,3);plat(151,154,5);
   ground(157,168,7);
-  ground(171,175,4);plat(178,181,6);plat(183,186,4);plat(189,192,6);
+  ground(171,175,3);plat(178,181,6);plat(183,186,4);plat(189,192,6);
   ground(195,205,8);
   for(let k=0;k<4;k++){ground(unit5(k)+2,unit5(k)+9,8);ground(unit5(k)+12,unit5(k)+19,4);}ground(unit5(4)+2,EXT5_C+EXT5-1,8); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
   const X=c=>c+EXT5;plat(X(208),X(211),6);plat(X(214),X(217),7);
