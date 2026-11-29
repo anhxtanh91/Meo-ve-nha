@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.8</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.9</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1478,8 +1478,9 @@ function queenFrame(up,stun,ph=0,kind=''){const wu=up===true?1:up===false?0:up,T
 });}
 // 16 hover frames (wings beat twice per slow body cycle), 8 dive frames (legs tucked, stinger down), 8 stunned frames (drooping, wings trembling low)
 const QUEEN={a:queenFrame(true,false),b:queenFrame(false,false),sa:queenFrame(true,true),sb:queenFrame(false,true),
-  w:[...Array(16)].map((_,i)=>queenFrame(.5+.5*Math.cos(i/8*Math.PI*2),false,i/16)),dv:[...Array(8)].map((_,i)=>queenFrame(.5+.5*Math.cos(i/8*Math.PI*2),false,0,'dive')),
-  st:[...Array(8)].map((_,i)=>queenFrame(.12+.08*Math.sin(i/8*Math.PI*4),true,i/8))};
+  wc:16/44,dvc:8/64,stc:1, // (user) 24 frames per cycle; wc/dvc/stc = cycle length in seconds (unchanged speeds)
+  w:[...Array(AF)].map((_,i)=>queenFrame(.5+.5*Math.cos(i/(AF/2)*Math.PI*2),false,i/AF)),dv:[...Array(AF)].map((_,i)=>queenFrame(.5+.5*Math.cos(i/AF*Math.PI*2),false,0,'dive')),
+  st:[...Array(AF)].map((_,i)=>queenFrame(.12+.08*Math.sin(i/AF*Math.PI*4),true,i/AF))};
 const APPLE=shapeSprite(8,9,'#3a1010',m=>{m.disc(4,5,3.2,'#e5372f');m.recolor((x,y)=>y<=3&&x<=3,'#ff7a6a');m.px(4,1,'#6b4a2f');m.px(5,0,'#4c9a4f');m.px(6,0,'#4c9a4f');});
 const APPLE_TREE=(()=>{const c=makeTree(130,156,23,70,LEAF);const g=c.getContext('2d');const r=mulberry(77);
   const ox=(c.width-130)/2;for(let i=0;i<16;i++){const x=ox+20+Math.floor(r()*90),y=14+Math.floor(r()*60);const a=g.getImageData(x+2,y+2,1,1).data;if(a[3])g.drawImage(APPLE.r,x,y);}return c;})();
@@ -1597,7 +1598,7 @@ function drawBossRaw(cx){
   if(b.state==='intro'&&b.t<5&&b.kind!=='crow')return;
   const QF=b.kind==='crow'?CROWB:QUEEN;
   const stun=b.state==='stun'||b.state==='q_fall'||b.state==='q_daze';
-  const fr=stun?(QF.st?QF.st[Math.floor(gt*8)%8]:(Math.floor(gt*4)%2?QF.sa:QF.sb)):QF.w?(b.state==='dive'&&QF.dv?QF.dv[Math.floor(gt*64)%8]:QF.w[Math.floor(gt*44)%16]):(Math.floor(gt*(b.kind==='crow'?9:18))%2?QF.a:QF.b);
+  const fr=stun?QF.st[Math.floor(gt/QF.stc*AF)%AF]:b.state==='dive'&&QF.dv?QF.dv[Math.floor(gt/QF.dvc*AF)%AF]:QF.w[Math.floor(gt/QF.wc*AF)%AF];
   const sx=b.shake>0?Math.round(Math.sin(gt*80)*1.5):0;
   if(b.flash>0&&Math.floor(b.flash*20)%2)return;
   const bob=stun?0:Math.round(Math.sin(gt*3.4)*2);
@@ -1888,7 +1889,7 @@ function bigFrogP(o){const sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.arm??0,gp=o.mo
   meta={eyes:eyes.map(([x,y,r])=>[X(HX(x+.5)),Y(HY(y+.5)),r]),mouth:[X(HX(43)),Y(HY(lipY(43)+gp*3))]};
  });return Object.assign(sp,meta);}
 // every pose the frog boss goes through, as frame strips
-const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c,f)=>{F[k]=[];for(let i=0;i<c;i++){const u=c>1?i/(c-1):0;F[k].push(bigFrogP(f(u,i)));}};
+const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c0,f)=>{const c=c0*AF/12;F[k]=[];for(let i=0;i<c;i++){const u=c>1?i/(c-1):0;F[k].push(bigFrogP(f(u,i*c0/c)));}}; // (user) 24 frames: twice the poses, sampled between the old ones
   n('idle',12,(u,i)=>{const a=S(i/12*PI*2);return {sy:1+.025*a,sx:1-.015*a,sac:.3+.18*a,head:-a*.6,crown:a>0?0:-.6};});
   n('blink',12,(u,i)=>({eye:i>=4&&i<=7?'shut':'n',pupil:i<4?1-i*.12:.6+(i-8)*.1,head:i>=4&&i<=7?.4:0}));
   n('tell',12,(u,i)=>{const k=Math.min(1,u*1.4);return {sac:.3+k*.95+(u>.7?S(i*2.4)*.06:0),sy:1+k*.05,sx:1-k*.02,head:-k*1.4,crown:-k*.6+(i%2?0:.6),pupil:1.5};});
@@ -1905,7 +1906,7 @@ const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c,f)=>{F[k]=[];for(let i=0;
   n('swim',12,(u,i)=>{const a=S(i/12*PI*2);return {head:a*.7,lean:a*.4,arm:a*.9,leg:a>0?a:a*.8,sy:1+.02*a,crown:-a*.6};});
   function L2(a,b,t){return a+(b-a)*t;}
   return F;})();
-const BIGFROG={sit:BF.idle[0],puff:BF.tell[9],open:BF.open[6],crouch:BF.crouch[7],jump:BF.air[2],daze:BF.daze[0]};
+const BIGFROG={sit:BF.idle[0],puff:BF.tell[18],open:BF.open[12],crouch:BF.crouch[14],jump:BF.air[4],daze:BF.daze[0]};
 const BOULDER=shapeSprite(34,30,'#1c1a22',m=>{m.cap(9,20,25,20,10,'#7a7486');m.disc(17,12,9,'#7a7486');m.recolor((x,y,c)=>y<11||x<9&&y<20,'#9e98aa');m.recolor((x,y,c)=>y>=24||x>=27,'#5a5566');
   for(let i=0;i<40;i++){const x=Math.floor(hash(i*7+1)*34),y=Math.floor(hash(i*13+5)*30);if(m.get(x,y)&&m.get(x,y-1)===null)m.px(x,y,'#6cbf50');}
   m.cap(4,8,10,5,1.2,'#5aa64a');m.cap(12,4,20,3,1.2,'#6cbf50');m.cap(22,4,27,7,1.1,'#4f9a3f');m.px(14,16,'#c4bfcc');m.px(15,16,'#c4bfcc');m.px(22,18,'#4a4656');});
@@ -2303,7 +2304,7 @@ function drawFrogHorror(b,cx){const PX=R(ARENA_X+FROG_PILE-cx),H=b.H,gy=GROUND_Y
   if(b.ring>=0&&b.ring<1){const r=10+b.ring*170;ctx.save();ctx.globalAlpha=(1-b.ring)*.8;ctx.strokeStyle='#d4ff9a';ctx.lineWidth=3*(1-b.ring)+1;ctx.beginPath();ctx.ellipse(PX,gy-22,r,r*.6,0,0,Math.PI*2);ctx.stroke();ctx.restore();if(b.ring<.12)alpha(.5*(1-b.ring/.12),()=>rect(0,0,W,176,'#eaffd0'));}
 }
 // which frame of the frog boss to show now: every state plays its own little animation
-function fbFrame(b){const S=b.state,t=b.t,c=(k,u)=>{const A=BF[k],f=A[clamp(Math.floor(u*A.length),0,A.length-1)];f._k=k;return f;},cyc=(k,fps)=>{const A=BF[k],f=A[Math.floor(gt*fps)%A.length];f._k=k;return f;};
+function fbFrame(b){const S=b.state,t=b.t,c=(k,u)=>{const A=BF[k],f=A[clamp(Math.floor(u*A.length),0,A.length-1)];f._k=k;return f;},cyc=(k,fps)=>{const A=BF[k],f=A[Math.floor(gt*fps*A.length/12)%A.length];f._k=k;return f;};
   const jump=(u)=>u<.2?c('launch',u/.2):c('air',(u-.2)/.8);
   if(b.lt>0)return c('land',1-b.lt/.55);
   switch(S){
@@ -3644,8 +3645,9 @@ function crowBoss(up,stun){return shapeSprite(32,25,'#0a0810',m=>{
   const B='#1c1824',HI='#3a3450',FE='#2c2838';
   m.cap(11,14,23,15,6,B);m.disc(8,9,5.2,B);m.cap(22,14,30,18,2.4,B);m.cap(23,16,31,21,1.6,FE);
   m.recolor((x,y,c)=>c===B&&m.get(x,y-1)===null,HI);
-  if(up){m.cap(14,10,22,1,3.2,FE);m.cap(16,9,26,2,2,FE);}else{m.cap(14,15,24,23,3.2,FE);m.cap(17,16,27,22,2,FE);}
-  for(const x of [15,18,21])m.px(x,up?6:19,HI);
+  {const w=up===true?1:up===false?0:up,L=(a,b)=>b+(a-b)*w; // (user) 24-frame flap: the wing sweeps through every height between up and down
+    m.cap(14,L(10,15),L(22,24),L(1,23),3.2,FE);m.cap(L(16,17),L(9,16),L(26,27),L(2,22),2,FE);
+    for(const x of [15,18,21])m.px(x,Math.round(L(6,19)),HI);}
   m.cap(3,10,0,11,1.5,'#e0a030');m.cap(3,12,1,12,1,'#b07a20');
   m.cap(7,3,10,1,1,B);m.cap(9,4,12,2,1,B);
   m.px(11,6,'#e04040');m.px(12,7,'#e04040');
@@ -3653,7 +3655,8 @@ function crowBoss(up,stun){return shapeSprite(32,25,'#0a0810',m=>{
   else{m.disc(6.5,8,1.7,'#ffd040');m.px(6,8,'#0a0810');m.cap(4.5,6,8.5,6.8,.6,'#0a0810');}
   m.cap(12,20,12,24,.6,'#e0a030');m.cap(16,20,16,24,.6,'#e0a030');
 });}
-const CROWB={a:crowBoss(true,false),b:crowBoss(false,false),sa:crowBoss(true,true),sb:crowBoss(false,true)};
+const CROWB={a:crowBoss(true,false),b:crowBoss(false,false),sa:crowBoss(true,true),sb:crowBoss(false,true),wc:2/9,stc:.5,
+  w:[...Array(AF)].map((_,i)=>crowBoss(.5+.5*Math.cos(i/AF*Math.PI*2),false)),st:[...Array(AF)].map((_,i)=>crowBoss(.35+.25*Math.sin(i/AF*Math.PI*2),true))};
 const CROW_ICON=bigUrl(shapeSprite(13,13,'#0a0810',m=>{m.disc(6.5,7,5,'#1c1824');m.cap(2,8,0,8.5,1.2,'#e0a030');m.disc(5,6,1.5,'#ffd040');m.px(5,6,'#0a0810');m.px(8,2,'#e04040');m.px(9,3,'#e04040');}),3);
 // wild dog boss, faces left; frames drawn procedurally
 // grey stray wolf-dog traced from the user's reference video (4-frame trot), head on the left; eye repainted glowing red
