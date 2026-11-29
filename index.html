@@ -291,7 +291,7 @@ function strSprite(rows,pal){
    while the keepsake up there glints now and then so a curious player looks up */
 var MEMS=[
   {lv:1,id:'m1',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2},
-  {lv:6,id:'m6',name:'Vòng cổ chuông',note:'Chiếc chuông nhỏ kêu leng keng mỗi bước chạy',c0:34,c1:36,r:3},
+  {lv:6,id:'m6',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3},
   {lv:3,id:'m3',name:'Chú chuột bông',note:'Món đồ chơi cô bé tự khâu tặng',c0:86,c1:88,r:2},
   {lv:4,id:'m4',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
   {lv:2,id:'m2',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
@@ -302,8 +302,8 @@ function memSave(id){try{const g=new Set(memGot());g.add(id);localStorage.setIte
 const MEM_ART={
   m1:[["WWWWWWWWWWWWWW","WbbbbbbbbbbbbW","WbbhhhhbbbbbbW","WbhhxxxhbbkbkW","WbhxzxzxhbkkkW","WbhzxzxzhbykyW","WbbhxxxhbbkkkW","WbppppppbkkkkW","WpppppppkkkkkW","WpppppppkkkkkW","WWWWWWWWWWWWWW","WWWWWWWWWWWWWW","WWWWWWWWWWWWWW"],
       {W:'#f4f0e4',b:'#c8d8e0',h:'#6a3a1e',x:'#ece6da',z:'#bdb4a6',p:'#e87a9a',k:'#18141c',y:'#f0d040'}], // (user) the photo itself has the girl's face rubbed out
-  m6:[["..rrrrrrrr..",".rr......rr.","rr........rr","r..........r","rr........rr",".rr......rr.","..rrrrYYrr..",".....YyyY...",".....YyyY...","......YY...."],
-      {r:'#d0303a',Y:'#c89a20',y:'#ffe070'}],
+  m6:[["....bblbb.......","..lbkWWWWb......",".lWWkWWWW.......","lbWWskss........","bWWWssss........","blWWsskssWWb....",".bWWWWWkWWWb.bl.","..lbWWWkWbb..Wb.","....lbblb...WWb.","................"],
+      {W:'#f4f2ea',s:'#cfcabd',b:'#3a5ac8',l:'#8aa0e0',k:'#6a665e'}],
   m3:[["............","...pp.......","..pggg......",".gggkggg....","eggggggggg..",".gggggggggt.","..g..g...t..","..........t."],
       {p:'#f2a0b0',g:'#a8a8b4',k:'#18141c',e:'#e87a8a',t:'#e8b0b8'}],
   m4:[["...rrrrr....","..rRrrrRr...",".rrRrrRrrr..",".rrrRRrrrr..",".rRrrrRrrr..",".rrRrrrRrr..","..rrRrRrr...","...rrrrr.rrr"],
@@ -442,12 +442,15 @@ function logCollide4(){if(LV!==4||p.vy<0)return;for(const t of TREES4){if(t.st!=
   if(p.x>x0&&p.x<x1&&p.prevY<=top+3&&p.y>=top){p.y=top;p.vy=0;p.onGround=true;}}}
 function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefined)resetTrees4();const bx=(t.c+.5)*T-cx,L=(t.to-(t.c+.5))*T;if(bx<-L-20||bx>W+20)continue;
   const ca=Math.cos(t.a),sa=Math.sin(t.a),py=GROUND_Y+2;ctx.save();ctx.translate(R(bx),py);ctx.rotate(t.a);
-  ctx.fillStyle='#2a1a14';ctx.fillRect(0,-4,L,7);ctx.fillStyle='#4a2a1c';ctx.fillRect(0,-4,L,2);ctx.fillStyle='#160c0a';for(let i=6;i<L;i+=9)ctx.fillRect(i,-2,3,1);
-  for(let i=8;i<L;i+=10){const f=Math.sin(gt*9+i)*.5+.5;ctx.fillStyle=f>.5?'#ff9a30':'#ff5a18';ctx.fillRect(i,-4,2,1);} // glowing cracks in the bark
+  // (user) a thick, burnt trunk: charred bark plates, glowing cracks, a few snapped branch stubs
+  const TH=14,y0=-4;ctx.fillStyle='#22150f';ctx.fillRect(0,y0,L,TH);ctx.fillStyle='#3e2618';ctx.fillRect(0,y0,L,3);ctx.fillStyle='#120a08';ctx.fillRect(0,y0+TH-2,L,2);
+  for(let i=3;i<L;i+=7){const h=hash(i*7+t.c),w=3+Math.floor(h*3);ctx.fillStyle='#160d0a';ctx.fillRect(i,y0+3+Math.floor(h*4),w,1);ctx.fillRect(i+2,y0+8+Math.floor(hash(i+t.c)*3),w,1);ctx.fillStyle='#4a3020';ctx.fillRect(i+1,y0+1,2,1);}
+  for(let i=10;i<L-6;i+=19){ctx.fillStyle='#1a100c';ctx.fillRect(i,y0-3,3,3);ctx.fillRect(i+2,y0-5,2,2);} // snapped branch stubs
+  for(let i=6;i<L;i+=8){const f=Math.sin(gt*9+i)*.5+.5;ctx.fillStyle=f>.5?'#ff9a30':'#ff5a18';const yy=y0+4+Math.floor(hash(i*3+t.c)*6);ctx.fillRect(i,yy,3,1);if(f>.7)ctx.fillRect(i+1,yy+1,1,1);} // glowing cracks in the bark
   ctx.restore();
-  rect(R(bx)-4,py-2,8,4,'#24160f'); // the stump
+  rect(R(bx)-9,py-4,18,6,'#24160f');rect(R(bx)-9,py-4,18,1,'#3e2618');rect(R(bx)-6,py-3,2,1,'#ff7a20'); // the stump
   // flames running along the trunk
-  for(let i=0;i<6;i++){const d=(i+.5)/6*L,fx=bx+ca*d,fy=py+sa*d,h=(t.st==='down'?3:6)+Math.sin(gt*11+i*2)*2;alpha(.9,()=>{rect(R(fx)-1,R(fy-4-h),2,h,'#ff7a20');rect(R(fx),R(fy-4-h*.6),1,h*.6,'#ffd060');});}}}
+  for(let i=0;i<7;i++){const d=(i+.5)/7*L,fx=bx+ca*d,fy=py+sa*d,h=(t.st==='down'?4:7)+Math.sin(gt*11+i*2)*2;alpha(.9,()=>{rect(R(fx)-1,R(fy-4-h),3,h,'#ff7a20');rect(R(fx),R(fy-4-h*.6),1,h*.6,'#ffd060');});}}}
 
 /* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
    and a whirlpool that drags the trash rafts of one stretch of water toward it */
