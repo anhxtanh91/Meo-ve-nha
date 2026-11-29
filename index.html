@@ -454,14 +454,15 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
 
 /* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
    and a whirlpool that drags the trash rafts of one stretch of water toward it */
-var KOI2=[{x:79*16+80,ph:0,dir:1},{x:103*16+84,ph:2.1,dir:-1}];
+const EXT2=38,EXT2_C=214,KOIGAP2=[EXT2_C+4,EXT2_C+13],WHGAP2=[EXT2_C+20,EXT2_C+33]; // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
+var KOI2=[{x:(KOIGAP2[0])*16+53,ph:0,dir:1},{x:(KOIGAP2[0])*16+107,ph:-.8,dir:-1}];
 const KOI_CYC=4.6;
 function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
   if(u<2.6)return {st:u>1.8?'tell':'hide',y:WATER_Y+12};if(u<3.1){const q=ease((u-2.6)/.5);return {st:'rise',y:lerp(WATER_Y+10,TOP,q)};}
   if(u<4.1)return {st:'hang',y:TOP+Math.sin((u-3.1)*Math.PI)*-3};const q=(u-4.1)/.5;return {st:'dive',y:lerp(TOP,WATER_Y+14,q*q)};}
 function koiCollide2(){if(LV!==2)return;const was=p.onKoi;p.onKoi=0;if(p.vy<0)return;for(const k of KOI2){const S=koiState(k);if(!(S.st==='hang'||S.st==='rise'&&S.y<WATER_Y-12||S.st==='dive'&&S.y<WATER_Y-16))continue;const top=S.y-6;
   if(Math.abs(p.x-k.x)<15+p.hw-2&&(p.prevY<=top+2||was)&&p.y>=top-3&&p.y<=top+8){p.y=top;p.vy=0;p.onGround=true;p.onKoi=1;return;}}}
-var WHIRL2={gap:[176,186],v:-16};
+var WHIRL2={gap:WHGAP2,v:-16};
 function updPond2(dt){if(LV!==2)return;const [a,b]=WHIRL2.gap,x0=a*T,x1=(b+1)*T,vx=x0+14;
   for(const d of pads){if(d.x<x0||d.x>x1)continue;
     if(d.st==='float'||d.st==='wobble'){const dx=WHIRL2.v*dt;d.x+=dx;if(p.onGround&&!p.onKoi&&Math.abs(p.x-d.x)<PAD_W/2+p.hw&&Math.abs(p.y-padTop(d))<1.5)moveX(p,dx);
@@ -1232,7 +1233,7 @@ function groundY(c){for(let r=0;r<ROWS;r++){if(SOLID.has(map[r][c]))return r*T;}
 
 /* ================= boss: Ong Chúa (queen bee) ================= */
 let ARENA_X=LW-W,TREE_X=ARENA_X+292,LTREE_X=ARENA_X+28;const GROUND_Y=144;
-function setGeom(){COLS=LV===2?262:LV===6?250+EXT6:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236:LV===6?222+EXT6:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
+function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
 function queenFrame(up,stun,ph=0,kind=''){const wu=up===true?1:up===false?0:up,T=Math.PI*2,q=ph*T,dv=kind==='dive',lim=stun; // ph: slow body cycle (breathing abdomen, swinging legs, twitching antennae)
   const pump=dv?0:Math.sin(q)*2.2,lg=i=>dv?0:Math.sin(q+i*1.3)*(lim?1:2.4),an=i=>Math.sin(q*2+i*2)*1.6;return shapeSprite(28,23,'#1a1420',m0=>{
   const K=QK,S=v=>v*K;const m={cap:(a,b,c,d,r,col)=>m0.cap(S(a),S(b),S(c),S(d),Math.max(.6,r*K),col),disc:(x,y,r,col)=>m0.disc(S(x),S(y),Math.max(.6,r*K),col),
@@ -2232,7 +2233,7 @@ function drawDockPosts(cx){
     if(t==='p'&&LV!==2&&(tileAt(c-1,r)!=='p'||tileAt(c+1,r)!=='p')){const px=tileAt(c-1,r)!=='p'?X+5:X+8;rect(px,r*T+8,3,gy-r*T-8,'#4a2a14');rect(px+1,r*T+8,1,gy-r*T-8,'#7a4a26');}
     if(t==='q'&&tileAt(c-1,r)==='q'&&tileAt(c+1,r)!=='q'){const sx=X-2,sw=Math.round(Math.sin(gt*1.4+c)*.6);for(let y=r*T+5;y<gy;y++){const o=Math.round(Math.sin((y-r*T)*.12)*1.5)+sw;rect(sx+o,y,2,1,'#3f8a3c');rect(sx+o,y,1,1,'#5aa64a');}}}
 }
-const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],[200,213]];
+const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],[200,213],KOIGAP2,WHGAP2];
 function buildMap2(){
   map=[...Array(ROWS)].map(()=>Array(COLS).fill(' '));
   const ground=(c0,c1,top=9,type='G')=>{for(let c=c0;c<=c1;c++)for(let r=top;r<ROWS;r++)map[r][c]=r===top?type:'D';};
@@ -2247,17 +2248,18 @@ function buildMap2(){
   // second half: longer swims, a third log, more raised lotus leaves
   ground(187,199);tl(191,194,6,'q');
   tl(198,215,8,'p'); // log over the rubbish-choked pond
-  ground(214,245);ground(222,225,8);tl(216,219,5,'q');ground(258,COLS-1); // the boss arena is a pond (cols 246-257) between two banks
+  ground(EXT2_C,KOIGAP2[0]-1);ground(KOIGAP2[1]+1,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXT2_C+EXT2-1); // (user) the new stretch: koi pool, a bank, the whirlpool
+  const X=c=>c+EXT2;ground(X(214),X(245));ground(X(222),X(225),8);tl(X(216),X(219),5,'q');ground(X(258),COLS-1); // the boss arena is a pond (cols 246-257, shifted) between two banks
 }
 function resetLevel2(){
   buildMap2();clearK=0;sprout=null;
   enemies=[];fishes=[];parts=[];waves=[];shakeT=0;
   const frog=(c,y)=>enemies.push({type:'frog',x:c*T+8,y:y!==undefined?y:groundY(c),vx:0,vy:0,hw:6,h:9,dir:-1,alive:true,dead:0,onGround:true,st:'sit',t:hash(c)*2,hopT:2+hash(c*3)*2,cool:.5,tg:0,ldir:-1});
-  [14,34,46,66,75,93,100,122,131,155,161,190,197,218,228].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(193,6*T);frog(217,5*T);
+  [14,34,46,66,75,93,100,122,131,155,161,190,197,218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(193,6*T);frog(217+EXT2,5*T);
   pads=[];let i=0;
-  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p')continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
-  jumpers=GAPS2.filter(([a])=>a!==TRASH_GAP[0]).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
-  flags=[62,119,160,196,232].map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
+  jumpers=GAPS2.filter(([a])=>a!==TRASH_GAP[0]&&a<EXT2_C).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
+  flags=[62,119,160,196,EXT2_C+1,232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
   p=LV===5?newPlayer(START5[0],START5[1]):newPlayer(56,144);
   bus={x:-400,door:0,vx:0,leaving:false,gone:true,dist:0};
@@ -6436,7 +6438,8 @@ function decor2(c,r,X,Y){
   if(hash(c*29+r)>.88){const bx=X+2;rect(bx,Y-2,8,2,'#3f8a46');rect(bx+1,Y-3,6,1,'#5aa64a');}
 }
 // how ruined the land is at world x: 0 far from the boss, 1 in the boss arena
-function decayAt(x){if(LV>3)return 0;const s0=LW*.38,e0=ARENA_X-40;return clamp((x-s0)/(e0-s0),0,1);}
+function decayAt(x){if(LV>3)return 0;if(LV===2){const L0=262*T,s0=L0*.38,e0=L0-W-40;if(x>=EXT2_C*T)x=Math.max(EXT2_C*T,x-EXT2*T);return clamp((x-s0)/(e0-s0),0,1);} // the pond's old stretch keeps its old look
+  const s0=LW*.38,e0=ARENA_X-40;return clamp((x-s0)/(e0-s0),0,1);}
 function witherAt(c){if(LV>3)return LV===4&&(c>FIRE_C+2||(fireK>.3&&c>FIRE_C-14))?4:0; // the camp's grass scorches as soon as the fire breaks out
 if(c*T>=ARENA_X-24)return 3;return clamp(Math.floor(decayAt(c*T)*4+(hashD(c*5+11)-.5)*1.3),0,3);}
 function mixHex(a,b,t){const A=hex(a),B=hex(b);return 'rgb('+A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')+')';}
