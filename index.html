@@ -5784,7 +5784,7 @@ function updWalker(e,dt){if(LV===6){updJunkRat(e,dt);return;}e.t=(e.t||0)+dt;e.s
     else if(e.st==='back'){const k=Math.min(1,e.st_t/.45);moveX(e,(e.sx+e.dir*13*(1-k))-e.x);e.lunge=13*(1-k);if(k>=1){e.lunge=0;e.cd=1.1;go('idle');}}
     e.cd=Math.max(0,(e.cd||0)-dt);
   }else{ if(!e.small){e.small=1;e.hw=3;e.h=4;} // ROACH (half size): skitters in fits and starts, and when the cat is close it leaps at it
-    if(e.st==='idle'){const burst=Math.sin(e.t*5+e.x*.1)>-.2;walkStep(e,(burst?44:0)*e.dir,dt);if(Math.random()<dt*.7)e.dir*=-1;if(adx<48&&adx>8&&near&&e.onGround&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('leap');e.vy=-210;e.lx=clamp(adx/0.62,60,130)*e.dir;tone(1200,800,.05,'square',.02);}}
+    if(e.st==='idle'){const burst=Math.sin(e.t*5+e.x*.1)>-.2;walkStep(e,(burst?44:0)*e.dir,dt);if(Math.random()<dt*.7)e.dir*=-1;if(adx<48&&adx>8&&near&&e.onGround&&p.onGround&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('leap');e.vy=-210;e.lx=clamp(adx/0.62,60,130)*e.dir;tone(1200,800,.05,'square',.02);}}
     else if(e.st==='leap'){e.vy=Math.min(e.vy+G*dt,FALLMAX);moveX(e,e.lx*dt);moveY(e,e.vy*dt);if(e.onGround&&e.st_t>.1){e.cd=1.2;go('idle');}}
     e.cd=Math.max(0,(e.cd||0)-dt);
   }}
@@ -5831,8 +5831,10 @@ function updEnemies(dt){updDrops(dt);
     }else if(e.type==='minion'){
       e.t+=dt;e.dir=p.x<e.x?-1:1;e.x=clamp(e.x+e.dir*26*dt,LTREE_X+16,TREE_X-16);e.y=lerp(e.y,e.yT+Math.sin(e.t*3)*6,Math.min(1,dt*3));
     }else updFlyer(e,dt);
-    if(state==='play'&&!e.hid&&overlap(p,e)){
-      if(p.vy>40&&p.prevY<=e.y-e.h+5){
+    const rch=LV===5&&e.type==='beetle'; // (user: the tiny city roaches were hard to stomp) a wider, more forgiving stomp box above them
+    const rStomp=rch&&p.vy>0&&Math.abs(p.x-e.x)<p.hw+9&&p.y>=e.y-e.h-7&&p.y<=e.y+2&&p.prevY<=e.y-e.h+9;
+    if(state==='play'&&!e.hid&&(rStomp||overlap(p,e))){
+      if(rStomp||p.vy>40&&p.prevY<=e.y-e.h+5){
         e.alive=false;e.dead=.5;stats.stomps++;addKill(enemyName(e));SFX.stomp();p.safe=.6;
         p.vy=keys.J?-330:-230;p.jumping=keys.J;p.y=e.y-e.h-.1;
         puff(e.x,e.y-e.h,8,'#fff3a0',60,50,.4);
