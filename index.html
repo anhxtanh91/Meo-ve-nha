@@ -2397,15 +2397,47 @@ function buildLitter5(){litter5=[];const K=['can','can','bag','paper','box','bot
 function updLitter5(dt){for(const l of litter5){if(l.k!=='can'&&l.k!=='bottle')continue;
     if(state==='play'&&Math.abs(p.x-l.x)<7&&Math.abs(p.y-l.y)<4&&Math.abs(p.vx)>30&&Math.abs(l.vx)<10){l.vx=p.vx*.9+(Math.random()-.5)*20;if(Math.abs(p.x-cam-W/2)<W)tone(l.k==='can'?1400:900,l.k==='can'?900:600,.06,'square',.02);}
     if(l.vx){const nx=l.x+l.vx*dt;if(top5(Math.floor(nx/T))!==l.y){l.vx=-l.vx*.4;}else l.x=nx;l.rot+=l.vx*dt*.4;l.vx*=Math.pow(.18,dt);if(Math.abs(l.vx)<3)l.vx=0;}}}
-function drawLitter5(cx){const CANS=[['#a02e2e','#c85a4a'],['#24589e','#4a7ac0'],['#7a828a','#a8b0b8'],['#2e7a3a','#5aa86a']];
-  for(const l of litter5){const x=R(l.x-cx),y=R(l.y);if(x<-12||x>W+12)continue;
+function drawLitter5(cx){const CANS=[['#a02e2e','#c85a4a','#5a1414','#e8d8a0'],['#24589e','#4a7ac0','#10284a','#e8e8e8'],['#7a828a','#b8c0c8','#3a4046','#c83a3a'],['#2e7a3a','#5aa86a','#123a1a','#f0e070']];
+  const w=windNow();
+  for(const l of litter5){const x=R(l.x-cx),y=R(l.y),f=l.fl;if(x<-16||x>W+16)continue;
+    // a soft contact shadow under everything
+    alpha(.45,()=>rect(x-5,y,10,1,'#06080a'));
     switch(l.k){
-      case 'can':{const [a,b]=CANS[l.c],q=Math.floor(Math.abs(l.rot))%2;if(l.vx||l.c%2){rect(x-2,y-2,5,2,a);rect(x-2,y-2,5,1,b);rect(q?x-2:x+2,y-2,1,2,'#d8d8d8');}else{rect(x-1,y-4,3,4,a);rect(x-1,y-4,1,4,b);rect(x-1,y-4,3,1,'#d8d8d8');rect(x,y-3,1,1,'#2a2a2a');}break;}
-      case 'bottle':{rect(x-3,y-2,6,2,'#2a6a3a');rect(x-3,y-2,6,1,'#5aaa6a');rect(x+3*l.fl,y-2,1,1,'#c8c8b8');break;}
-      case 'bag':{rect(x-5,y-6,10,6,'#1e2228');rect(x-4,y-7,8,1,'#1e2228');rect(x-1,y-9,2,2,'#1e2228');rect(x-2,y-10,1,1,'#2a3038');rect(x+1,y-10,1,1,'#2a3038');rect(x-4,y-6,3,2,'#4a525c');rect(x+2,y-4,2,1,'#3a424c');rect(x,y-8,1,1,'#5a626c');rect(x-5,y-1,10,1,'#0c0e10');if(l.c===1){rect(x+3,y-2,2,2,'#d8d0b8');}break;}
-      case 'paper':{rect(x-2,y-3,4,3,'#a8a498');rect(x-1,y-3,2,1,'#c8c4b8');rect(x+1,y-2,1,1,'#7a7668');rect(x-2,y-1,1,1,'#8a8678');break;}
-      case 'box':{rect(x-4,y-4,8,4,'#b8b8b0');rect(x-4,y-4,8,1,'#d0d0c8');rect(x-4,y-1,8,1,'#8a8a84');if(l.c%2){rect(x-3,y-6,6,1,'#b8b8b0');rect(x+2,y-5,1,1,'#b8b8b0');}rect(x-1,y-3,2,1,'#a8603a');break;}
-      case 'news':{const f=Math.sin(gt*5+l.bx)>.6?1:0;rect(x-5,y-1,10,1,'#9a968a');rect(x-4,y-2,8,1,'#a8a498');rect(x-3,y-2,3,1,'#5a5a5a');rect(x+1,y-2,2,1,'#6a6a6a');if(f)rect(x+4*l.fl,y-3,2,1,'#a8a498');break;}}}}
+      case 'can':{const [a,b,d,lb]=CANS[l.c];
+        if(l.vx||l.c%2){const q=((Math.floor(Math.abs(l.rot)*3))%3); // lying on its side, label turning as it rolls
+          rect(x-3,y-3,7,3,a);rect(x-3,y-3,7,1,b);rect(x-3,y-1,7,1,d);rect(x-1+q,y-2,2,1,lb);
+          rect(f>0?x+3:x-4,y-3,1,3,'#b8bcc0');rect(f>0?x-4:x+4,y-3,1,3,'#8a8e92');rect(f>0?x-4:x+4,y-2,1,1,'#2a2a2a');
+          if(Math.sin(gt*2+l.bx)>.93)rect(x,y-3,1,1,'#ffffff');}
+        else{ // standing, a bit crushed in the middle
+          rect(x-2,y-6,4,6,a);rect(x-2,y-6,1,6,b);rect(x+1,y-6,1,6,d);rect(x-1,y-4,2,2,lb);rect(x-2,y-3,1,1,d);rect(x+1,y-4,1,1,b);
+          rect(x-2,y-7,4,1,'#c8ccd0');rect(x-1,y-7,1,1,'#5a5e62');rect(x-2,y-1,4,1,'#8a8e92');if(Math.sin(gt*1.7+l.bx)>.95)rect(x-1,y-7,1,1,'#ffffff');}
+        break;}
+      case 'bottle':{rect(x-4,y-3,6,3,'#245a30');rect(x-4,y-3,6,1,'#4a9a5a');rect(x-4,y-1,6,1,'#123a1a');rect(x-2,y-3,2,3,'#d8c890');rect(x-2,y-2,2,1,'#a83a2a');
+          const n=f>0?x+2:x-6;rect(n,y-2,2,2,'#2e6a3a');rect(f>0?x+4:x-7,y-2,1,2,'#c8b070');if(Math.sin(gt*1.3+l.bx)>.9)rect(x-3,y-3,1,1,'#c8f0d0');break;}
+      case 'bag':{const br=Math.sin(gt*2.2+l.bx)*w*1.2,bw=R(5+br*.5); // a knotted black rubbish bag, breathing a little in the wind
+          rect(x-bw,y-6,bw*2,6,'#1e2228');rect(x-bw+1,y-7,bw*2-2,1,'#1e2228');rect(x-bw+2,y-8,bw*2-4,1,'#1e2228');
+          rect(x-1,y-10,2,2,'#1e2228');rect(x-3,y-11+R(br*.6),2,2,'#262a32');rect(x+1,y-11-R(br*.6),2,2,'#262a32'); // the knot's ears flick
+          rect(x-bw+1,y-6,2,3,'#4a525c');rect(x-bw+2,y-7,2,1,'#5a626c');rect(x+1,y-5,1,3,'#2c3038');rect(x-2,y-3,1,2,'#2c3038');rect(x+bw-2,y-4,1,1,'#3a424c');
+          rect(x-bw,y-1,bw*2,1,'#0c0e10');
+          if(l.c===1){rect(x+bw-1,y-3,3,2,'#c8c0a0');rect(x+bw,y-3,1,1,'#e8e0c0');} // something poking out
+          if(l.c===2){rect(x-bw-3,y-2,3,2,'#a8402a');rect(x-bw-2,y-2,1,1,'#d8603a');}
+          // flies circling
+          for(let i=0;i<2;i++){const a=gt*(5+i*2)+l.bx+i*3;rect(R(x+Math.cos(a)*(4+i*2)),R(y-11+Math.sin(a*1.4)*3),1,1,'#0a0a0a');}
+          break;}
+      case 'paper':{const fl=Math.sin(gt*4+l.bx)*w>.15?1:0; // crumpled ball of paper, a corner lifting in gusts
+          rect(x-2,y-4,5,4,'#a8a498');rect(x-1,y-4,3,1,'#d0ccc0');rect(x-2,y-3,1,1,'#c0bcb0');rect(x+1,y-2,1,1,'#7a7668');rect(x-1,y-1,2,1,'#8a8678');rect(x+2,y-3,1,2,'#8a8678');rect(x,y-3,1,1,'#5a5a5a');
+          if(fl)rect(x+2,y-5,2,1,'#d0ccc0');break;}
+      case 'box':{ // a foam takeaway box, lid flapping open, chopsticks sticking out
+          const op=Math.max(0,Math.sin(gt*1.6+l.bx)*w*2);rect(x-4,y-4,9,4,'#b8b8b0');rect(x-4,y-4,9,1,'#d8d8d0');rect(x-4,y-1,9,1,'#8a8a84');rect(x+4,y-4,1,4,'#9a9a94');
+          rect(x-4,y-5-R(op),9,1,'#c8c8c0');rect(x-4,y-6-R(op*1.5),1,1,'#c8c8c0');
+          rect(x-2,y-3,3,1,'#c86a3a');rect(x,y-3,1,1,'#e8a050');rect(x-3,y-2,2,1,'#e8d070');
+          if(l.c%2){for(let i=0;i<5;i++)rect(x+2+i,y-4-i,1,1,'#c8a060');for(let i=0;i<5;i++)rect(x+3+i,y-3-i,1,1,'#a88040');}
+          break;}
+      case 'news':{ // a newspaper, its loose page lifting and settling with the wind
+          const lift=Math.max(0,Math.sin(gt*3+l.bx))*w*4;
+          rect(x-6,y-1,12,1,'#8a867a');rect(x-5,y-2,11,1,'#a8a498');for(let i=-4;i<4;i+=2)rect(x+i,y-2,1,1,'#5a5a5a');rect(x-4,y-2,2,1,'#3a3a3a');
+          const pw=6,px=f>0?x:x-pw;for(let i=0;i<pw;i++){const yy=y-2-R(lift*Math.sin(i/pw*Math.PI*.5+.3));rect(px+(f>0?i:pw-1-i),yy,1,1,i%2?'#c0bcb0':'#a8a498');}
+          break;}}}}
 function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;const ph=drainPh5(d),near=Math.abs(d.x-p.x)<W*.7;
     if(near&&ph!==was){if(ph==='on'){hiss(.6,.05,700);tone(120,70,.4,'sawtooth',.03);}else if(ph==='warn')tone(220,140,.25,'sine',.025);}
     if(near&&ph==='on'&&Math.random()<dt*3)hiss(.35,.025,900);
