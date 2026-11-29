@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.23</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.24</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -412,14 +412,19 @@ function denArt1(){if(DEN1)return DEN1;const [c,g]=mkCanvas(W,H),rnd=mulberry(77
   const set=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W||y>=H)return;const k=(y*W+x)*4,v=typeof col==='string'?hx(col):col;D[k]=v[0];D[k+1]=v[1];D[k+2]=v[2];D[k+3]=255;};
   const WALL=['#060403','#0c0806','#130c08','#1a110b','#22160e','#2e1d12','#3c2618'].map(hx),ROOT=['#0c0806','#140d09','#22150e','#311e13','#4a2e1c','#64402a','#7e5434'].map(hx);
   // (user) the hollow only fills the middle half of the screen; the rest is black. Its walls are lumpy, not straight
-  const Lx=y=>DEN_L+Math.sin(y*.09)*4+Math.sin(y*.23+1)*2,Rx=y=>DEN_R+Math.sin(y*.08+2)*4+Math.sin(y*.21)*2,Ty=x=>6+Math.sin(x*.07)*3+Math.sin(x*.19+1)*1.5;
+  const tp=y=>Math.max(0,110-y)**1.5*.018; // (user) the hollow narrows toward the top
+  const Lx=y=>DEN_L+tp(y)+Math.sin(y*.09)*4+Math.sin(y*.23+1)*2,Rx=y=>DEN_R-tp(y)+Math.sin(y*.08+2)*4+Math.sin(y*.21)*2,Ty=x=>6+Math.sin(x*.07)*3+Math.sin(x*.19+1)*1.5;
   const lightAt=(x,y)=>Math.max(0,1-Math.hypot((x-166)/120,(y-152)/120)); // a dim warm light pooled on the middle of the floor
+  const hs=(x,y)=>{let h=(Math.round(x)*374761393+Math.round(y)*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296;};
   const MOSS=['#141c0a','#1e2a10','#2a3a16','#3a4c1e','#4e6226'].map(hx),moss=(x,y,l)=>set(x,y,MOSS[clamp(Math.round(l*4+rnd()*1.4-.4),0,4)]);
   // back wall: wavy wood grain, fine ring lines and a few knots, brighter toward the light
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.sin(x*.42+Math.sin(y*.045+x*.03)*2.4)+Math.sin(x*1.3+y*.02)*.35,fine=Math.sin(x*2.1+Math.sin(y*.11)*1.6);
     let k=.4+(v+1)*.75+lightAt(x,y)*2.6+(fine>.82?-1:0);set(x,y,WALL[clamp(Math.round(k),0,6)]);}
   for(const [kx,ky,kr] of [[124,58,5],[204,44,4],[150,104,3],[222,96,5]])for(let yy=-kr*2;yy<=kr*2;yy++)for(let xx=-kr;xx<=kr;xx++){const d=Math.hypot(xx/kr,yy/(kr*2));if(d>1)continue;const ring=Math.floor(d*4);
     set(kx+xx,ky+yy,WALL[clamp((ring%2?1:3)+Math.round(lightAt(kx,ky)*2)-(d<.3?2:0),0,6)]);} // knots: dark rings in the grain
+  for(let i=0;i<7;i++){let x=DEN_L+10+rnd()*(DEN_R-DEN_L-20),y=40+rnd()*90,a=rnd()*Math.PI*2;for(let s=0;s<26+rnd()*20;s++){a+=(rnd()-.5)*.9;x+=Math.cos(a)*.8;y+=Math.sin(a)*.8;set(x,y,WALL[0]);set(x,y+1,WALL[2+Math.round(lightAt(x,y)*2)]);
+    if(rnd()<.12){const b=a+(rnd()<.5?1.4:-1.4);for(let q=1;q<5;q++)set(x+Math.cos(b)*q,y+Math.sin(b)*q,WALL[0]);}}} // beetle galleries eaten into the old wood
+  for(let i=0;i<9;i++){let x=DEN_L+6+rnd()*(DEN_R-DEN_L-12);const y0=30+rnd()*60,L=10+rnd()*40;for(let y=0;y<L;y++){x+=(rnd()-.5)*.8;set(x,y0+y,WALL[0]);if(rnd()<.5)set(x+1,y0+y,WALL[1]);}} // long splits in the grain
   // stones half hidden at the foot of the wall, mossy on top
   for(const [x,y,rx,ry] of [[118,139,12,9],[168,141,9,7],[214,137,13,10]])for(let yy=-ry;yy<=ry;yy++)for(let xx=-rx;xx<=rx;xx++){const d=(xx/rx)**2+(yy/ry)**2;if(d>1)continue;
     const l=(-xx/rx-yy/ry)*.5+.2+lightAt(x+xx,y+yy)*.6;if(yy<-ry*.55&&rnd()<.75){moss(x+xx,y+yy,lightAt(x+xx,y+yy)+.2);continue;}set(x+xx,y+yy,l>.8?'#34302e':l>.5?'#282422':l>.2?'#1c1a18':'#121010');}
@@ -430,7 +435,9 @@ function denArt1(){if(DEN1)return DEN1;const [c,g]=mkCanvas(W,H),rnd=mulberry(77
         const px=horiz?x:x+o,py=horiz?y+o:y;let k=Math.round(5.2*(1-Math.abs(n+.35)))-dark-1+Math.round(lightAt(px,py)*1.8);
         if(((horiz?px:py)+Math.round(n*4))%6===0)k--; // grain running along the root
         if(((horiz?px:py)*3+Math.round(n*7))%17===0)k-=2; // little cracks in the bark
+        const hn=hs(px,py);if(hn<.1)k--;else if(hn>.93&&Math.abs(n)<.6)k++; // pitted bark: dark pores and lit flecks
         if(Math.abs(n)>.85)k=Math.min(k,1);
+        if(hn>.988&&n<.2&&dark<2){set(px,py,hn>.995?'#7a8466':'#5a6450');continue;} // pale lichen spots
         const ms=Math.sin((horiz?px:py)*.11+pts[0][0]*.7)>.7&&n<-.25&&dark<2&&((px*7+py*3)%5<3);
         if(ms)moss(px,py,lightAt(px,py)+(n<-.7?.35:0));else set(px,py,ROOT[clamp(k,0,6)]);}}};
   // back roots (darker), then the ceiling braid, then front roots with side branches
@@ -447,8 +454,27 @@ function denArt1(){if(DEN1)return DEN1;const [c,g]=mkCanvas(W,H),rnd=mulberry(77
   const LV1=['#1e120a','#2e1c10','#4a2c18','#5e3a1e','#7a4824','#92582c','#a86a38'].map(hx);
   for(let i=0;i<1100;i++){const x=DEN_L-6+rnd()*(DEN_R-DEN_L+12),y=147+rnd()*30,l=lightAt(x,y);if(y>H)continue;const k=clamp(Math.round(rnd()*2.4+l*l*4.6-.9),0,6),a=rnd()*Math.PI,len=2+rnd()*2;
     for(let q=-len;q<=len;q++){const w=Math.round((1-(q/len)**2)*1.4);for(let o=-w;o<=w;o++)set(x+Math.cos(a)*q-Math.sin(a)*o*.6,y+Math.sin(a)*q*.5+Math.cos(a)*o*.6,LV1[clamp(k-(o!==0?1:0),0,6)]);}}
+  // soil crumbs and pebbles between the leaves
+  for(let i=0;i<260;i++){const x=DEN_L+rnd()*(DEN_R-DEN_L),y=150+rnd()*26,l=lightAt(x,y);set(x,y,rnd()<.6?['#0e0907','#1a120c','#2a1e14'][clamp(Math.round(l*3),0,2)]:['#1c1a18','#2c2826','#423c38'][clamp(Math.round(l*3),0,2)]);}
+  // twigs with little side nubs
+  for(let i=0;i<9;i++){const x0=DEN_L+8+rnd()*(DEN_R-DEN_L-16),y0=151+rnd()*20,a=(rnd()-.5)*.5,L=8+rnd()*14;for(let q=0;q<L;q++){const x=x0+Math.cos(a)*q,y=y0+Math.sin(a)*q,l=lightAt(x,y);set(x,y,l>.5?'#7a5a3c':'#4a3424');set(x,y+1,'#1e140c');if(q===Math.round(L*.4)){set(x+1,y-1,'#5a4030');set(x+2,y-2,'#5a4030');}}}
+  // big single leaves on top: oval blades with a midrib and side veins, some eaten to lace
+  const LB=[['#5a3a1c','#7a4e24','#9a642e','#2e1c0e'],['#6a4a20','#8e6a2c','#b08a3a','#3a2810'],['#4a2a16','#6a3a1e','#8a4a26','#24140a'],['#3a3018','#544422','#6e5a2c','#1e1a0c']];
+  for(let i=0;i<70;i++){const cx=DEN_L+4+rnd()*(DEN_R-DEN_L-8),cy=149+rnd()*24,a=rnd()*Math.PI*2,L=4+rnd()*3.5,Wd=L*.42,pal=LB[Math.floor(rnd()*4)],l=lightAt(cx,cy),lace=rnd()<.2;
+    for(let u=-L;u<=L;u+=.5)for(let v=-Wd;v<=Wd;v+=.5){const e=(u/L)**2+(v/Wd)**2;if(e>1)continue;const x=cx+Math.cos(a)*u-Math.sin(a)*v,y=cy+(Math.sin(a)*u+Math.cos(a)*v)*.55;
+      if(lace&&hs(x*3,y*5)<.35)continue;let k=Math.round(l*2.2+(v<0?.6:0));if(Math.abs(v)<.5)k=-1;else if(Math.abs(Math.abs(v)*1.6-(u+L)*.25%1.6)<.3)k--;if(e>.8)k=Math.min(k,0);set(x,y,k<0?pal[3]:pal[clamp(k,0,2)]);}
+    for(let q=0;q<3;q++)set(cx-Math.cos(a)*(L+q),cy-Math.sin(a)*(L+q)*.55,pal[3]);} // stalk
+  // acorns and their cups
+  for(const [x,y] of [[132,156],[190,160],[214,154]]){const l=lightAt(x,y);for(let yy=0;yy<4;yy++)for(let xx=-2;xx<=2;xx++){if(Math.abs(xx)===2&&yy===3)continue;set(x+xx,y+yy,xx<0?(l>.4?'#a8743c':'#7a5228'):'#5a3a1a');}for(let xx=-2;xx<=2;xx++){set(x+xx,y-1,'#4a3a24');set(x+xx,y,(xx+y)%2?'#5e4a2e':'#3e3020');}set(x,y-2,'#3e3020');set(x-1,y+1,'#d0a060');}
+  // a snail creeping up the right wall root
+  {const x=DEN_R-12,y=118;for(let yy=-4;yy<=4;yy++)for(let xx=-4;xx<=4;xx++){const d=Math.hypot(xx,yy);if(d>4.3)continue;const ang=Math.atan2(yy,xx),sp=(d+ang*.64+20)%2.6;set(x+xx,y+yy,sp<.6?'#3a2414':d<1.2?'#c8a070':(xx+yy<0?'#9a6a3c':'#6a4424'));}
+    for(let q=0;q<9;q++){set(x-3+q*.2,y+4+q*.7,'#6a6458');set(x-2+q*.2,y+4+q*.7,'#8a8472');}set(x-3,y+12,'#8a8472');set(x-4,y+13,'#a8a08a');set(x-5,y+12,'#a8a08a');}
+  // bracket fungi stepping up the wall roots
+  for(const [x,y,n,sd] of [[96,64,3,1],[228,50,2,-1],[200,30,2,-1]])for(let k=0;k<n;k++){const bx=x+sd*k*2,by=y+k*7,w=7-k;for(let xx=0;xx<=w;xx++){const hgt=Math.round(Math.sqrt(1-(xx/(w+.5))**2)*3);for(let yy=0;yy<=hgt;yy++)set(bx+sd*xx,by-yy+1,yy===hgt?'#a8885e':yy===0?'#2a1a10':(xx%2?'#6a4a30':'#7e5a38'));set(bx+sd*xx,by+2,'#1a100a');}}
   // mushrooms on the roots
   for(const [x,y,n] of [[86,100,3],[88,126,2],[228,86,3],[230,114,2]])for(let k=0;k<n;k++){const mx=x+k*4,my=y-k*3;for(let q=-2;q<=2;q++){set(mx+q,my,q<0?'#8a6a4c':'#6a503a');}set(mx-1,my-1,'#a08060');set(mx,my-1,'#8a6a4c');set(mx+1,my-1,'#6a503a');set(mx,my+1,'#a89070');set(mx,my+2,'#806a54');}
+  // moss hanging in ragged beards from the ceiling roots
+  for(let i=0;i<18;i++){const x0=DEN_L+8+rnd()*(DEN_R-DEN_L-16),y0=18+rnd()*14,L=5+rnd()*16;for(let s=0;s<3;s++){let x=x0+(s-1)*1.5;for(let y=0;y<L*(1-s*.25);y++){x+=Math.sin(y*.5+i+s)*.3;moss(x,y0+y,lightAt(x,y0+y)+.25-y/L*.2);}}}
   // ferns: a curved stem with leaflets on both sides that shrink toward the tip
   const FERN=['#0e160a','#16220e','#203216','#2c441c','#3a5824'].map(hx);
   const fern=(x0,y0,len,ang,bend)=>{let x=x0,y=y0,a=ang;for(let s=0;s<len;s++){x+=Math.cos(a);y+=Math.sin(a);a+=bend;const l=lightAt(x,y),k=clamp(Math.round(1+l*3.2),0,4);set(x,y,FERN[Math.max(0,k-1)]);
@@ -491,6 +517,7 @@ function drawDen1(){const d=den1;ctx.drawImage(denArt1(),0,0);
     blit(memSprite(memNow.m.id),ox,oy+2,1);rect(ox-9,oy+1,18,2,'#5a3a1a'); // half buried in the leaves
     for(let i=0;i<5;i++){const per=1.6+i*.23,q=((gt+i*.37)/per)%1,cyc=Math.floor((gt+i*.37)/per),k=Math.sin(Math.min(1,q/.55)*Math.PI);if(q>.55)continue;starGlint(ox-9+hash(i*5+cyc*3)*18,oy-16+hash(i*9+cyc*7)*14,(i===0?6:2+hash(i+cyc)*3)*k,k);}
     for(let i=0;i<6;i++){const q=((gt*.25+i/6)%1),x=ox-10+hash(i*13)*20+Math.sin(gt+i)*3,y=oy-4-q*34;starGlint(x,y,1,Math.sin(q*Math.PI)*.8);}} // star glints flashing on it, and tiny ones rising
+  {const sx=DEN_R-30,sy=40+Math.sin(gt*.45)*8+8;rect(sx,26,1,R(sy)-26,'rgba(170,170,180,.35)');rect(sx-1,R(sy),3,2,'#3a2a1e');rect(sx,R(sy)+2,1,1,'#4a3626');rect(sx,R(sy),1,1,'#6a5040');for(const o of [-1,1]){rect(sx+o*2,R(sy),1,1,'#2a1e16');rect(sx+o*2,R(sy)+2,1,1,'#2a1e16');}} // a little spider bobbing on its thread
   for(let i=0;i<14;i++){const q=((gt*.03+hash(i*3+1))%1),x=DEN_L+12+hash(i*7)*(DEN_R-DEN_L-24)+Math.sin(gt*.5+i)*6,y=40+(1-q)*90;alpha((.25+.35*Math.sin(gt*1.7+i))*Math.sin(q*Math.PI),()=>rect(R(x),R(y),1,1,'#ffe0a0'));} // dust motes drifting in the warm air
   if(d.ph!=='in')drawCatAt({k:d.mv?'walk':'stand',ph:d.wp},gt,d.x,DEN_FLOOR,d.face);
   for(const q of d.sp)alpha(Math.min(1,q.l*2),()=>rect(R(q.x),R(q.y),q.l>.45?2:1,q.l>.45?2:1,'#fff3a0'));
