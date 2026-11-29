@@ -2186,8 +2186,14 @@ function drawCityLights5(off){const o=((Math.floor(off)%LWID)+LWID)%LWID,X=x=>{l
   {const x=X(470),top=78,w=30;if(x<W+10){rect(x,top,w,160-top,'#18242c');rect(x,top-2,w,2,'#22303a');
       for(let r=0;r<10;r++)for(let c=0;c<6;c++){const h=hz(r+40,c);if(h>.8)rect(x+2+c*5,top+4+r*7,3,3,h>.92?'#f0b860':'#d8a050');}}}
 }
-function drawBack5(cx){initCity5();
+// now and then lightning far off behind the towers: the sky flashes twice, a thin bolt, thunder a moment later
+const bolt5={t:9,f:0,x:0,seg:null,last:0,th:-1};
+function updBolt5(){const dt=Math.min(.1,Math.max(0,gt-bolt5.last));bolt5.last=gt;bolt5.t-=dt;
+  if(bolt5.t<=0){bolt5.t=14+Math.random()*16;bolt5.k=0;bolt5.x=40+Math.random()*(W-80);const seg=[[bolt5.x,0]];let x=bolt5.x,y=0;while(y<110){x+=Math.random()*12-6;y+=6+Math.random()*8;seg.push([x,y]);}bolt5.seg=seg;bolt5.th=.6+Math.random()*1.2;}
+  if(bolt5.k!==undefined){bolt5.k+=dt;const k=bolt5.k;bolt5.f=k<.08?1:k<.16?.2:k<.24?.8:Math.max(0,.8-(k-.24)*2.5);if(bolt5.th>0&&k>=bolt5.th){bolt5.th=-1;if(state==='play')SFX.thunder();}if(k>2.5)bolt5.k=undefined;}else bolt5.f=0;}
+function drawBack5(cx){initCity5();updBolt5();
   ctx.drawImage(SKY5,0,0);
+  if(bolt5.f>0){alpha(.35*bolt5.f,()=>rect(0,0,W,120,'#8aa0c8'));if(bolt5.seg&&bolt5.f>.5){ctx.strokeStyle='#e8f0ff';ctx.lineWidth=1;ctx.globalAlpha=bolt5.f*.8;ctx.beginPath();bolt5.seg.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();ctx.globalAlpha=1;}}
   for(let i=0;i<3;i++){const L=CITY5L[i];wrapDraw(L.img,cx*L.k,0);
     const o=((Math.floor(cx*L.k)%LWID)+LWID)%LWID;for(const [bx,by] of L.b){let x=bx-o;if(x<-4)x+=LWID;if(x>W)continue;if(Math.sin(gt*2.2+bx)>.2)rect(x,by,1,1,'#ff4a3a');}
     if(i===0){for(let q=0;q<Math.min(6,L.b.length);q++){let [bx,by]=L.b[q];let x=bx-o;if(x<-60)x+=LWID;if(x>W+60)continue;for(let k=0;k<9;k++){const u=((gt*.05+k/9)%1);alpha((1-u)*.22,()=>ctx.drawImage(SMOKE5,R(x+u*(30+windNow()*40)+Math.sin(gt*.4+k)*3-(6+u*26)),R(by-u*70-(6+u*26)),R(12+u*52),R(12+u*52)));}}}
@@ -2211,12 +2217,42 @@ function getFac5(i){if(!FAC5[i]){const [c0,c1,top,kind]=CITY_BLD[i],ex=bldExt5(i
   // line the floors up with the first balcony window, so storeys read as storeys
   let winY=10;if(bs.length){winY=((bs[0].wy-Y0)%64+64)%64;if(winY<8)winY+=64;}
   FAC5[i]=makeFacade(fw,162-top*T,kind,i*7+3,{avoid,winY});}return FAC5[i];}
+// rooftop neon signs (user): big letters hung on a steel lattice frame standing at the back of each roof, buzzing and glowing,
+// throwing coloured light down on the wet roof. One letter now and then sputters.
+const SIGNS5=[['KHÁCH SẠN','255,80,150'],['BIA HƠI','255,190,70'],['NHÀ NGHỈ','90,220,255'],['CẦM ĐỒ','120,255,140'],['KARAOKE','220,110,255']];
+let SIGN5C=null;
+function neonLetter5(ch,rgb){const S=2,pad=3,w0=vnText(ch,0,0,'#fff',false)||3,[m,mg]=mkCanvas(w0,11);vnText(ch,0,4,'#fff',true,mg);const d=mg.getImageData(0,0,w0,11).data;
+  const W2=w0*S+pad*2,H2=11*S+pad*2,[c,g]=mkCanvas(W2,H2),on=(x,y)=>x>=0&&y>=0&&x<w0&&y<11&&d[(y*w0+x)*4+3]>0;
+  const [r,gg,b]=rgb.split(',').map(Number),tube=`rgb(${R(r*.55)},${R(gg*.55)},${R(b*.55)})`,core=`rgb(${Math.min(255,r+90)},${Math.min(255,gg+90)},${Math.min(255,b+90)})`;
+  g.fillStyle=`rgba(${rgb},.28)`;for(let y=0;y<11;y++)for(let x=0;x<w0;x++)if(on(x,y))g.fillRect(pad+x*S-2,pad+y*S-2,S+4,S+4);
+  g.fillStyle=tube;for(let y=0;y<11;y++)for(let x=0;x<w0;x++)if(on(x,y))g.fillRect(pad+x*S-1,pad+y*S-1,S+2,S+2);
+  g.fillStyle=`rgb(${rgb})`;for(let y=0;y<11;y++)for(let x=0;x<w0;x++)if(on(x,y))g.fillRect(pad+x*S,pad+y*S,S,S);
+  g.fillStyle=core;for(let y=0;y<11;y++)for(let x=0;x<w0;x++)if(on(x,y)){g.fillRect(pad+x*S,pad+y*S,1,1);if(on(x+1,y))g.fillRect(pad+x*S+1,pad+y*S,S,1);if(on(x,y+1))g.fillRect(pad+x*S,pad+y*S+1,1,S);}
+  const [o,og]=mkCanvas(W2,H2);og.fillStyle='#2a2630';for(let y=0;y<11;y++)for(let x=0;x<w0;x++)if(on(x,y))og.fillRect(pad+x*S,pad+y*S,S,S); // an unlit tube
+  return {on:c,off:o,w:w0*S,adv:(w0+2)*S};}
+function signs5(){if(SIGN5C)return SIGN5C;SIGN5C=CITY_ROOFS.map(([r0,r1,top],i)=>{const [txt,rgb]=SIGNS5[i%SIGNS5.length];const L=[];let x=0;
+    for(const ch of txt){if(ch===" "){x+=8;continue;}const l=neonLetter5(ch,rgb);L.push({x,l});x+=l.adv;}
+    const w=x-2,cxm=(r0+r1+1)*T/2+(i%2?14:-10);return {L,w,x0:R(cxm-w/2),gy:top*T,rgb,seed:i*7.3};});return SIGN5C;}
+function signLit5(s,j){const t=gt+s.seed;if(Math.sin(t*.31)>.985)return Math.sin(t*40)>0; // the whole sign buzzes off and on
+  if(j===(Math.floor(t/7)%s.L.length))return Math.sin(t*23)>.2||Math.sin(t*3.1)>.6;return true;}
+function drawSigns5(cx){for(const s of signs5()){const x0=s.x0-cx-6,w=s.w+12,ty=s.gy-44,by=ty+24;if(x0>W+10||x0+w<-10)continue;
+    // the steel lattice: two posts, top and bottom chords, X bracing, a catwalk with a rail
+    const st='#1c2028',hi='#3a424e';for(const px of [x0+4,x0+w-6]){rect(px,ty-2,2,s.gy-ty+2,st);rect(px,ty-2,1,s.gy-ty+2,hi);}
+    rect(x0,ty-3,w,2,st);rect(x0,ty-3,w,1,hi);rect(x0,by,w,2,st);rect(x0,by,w,1,hi);
+    for(let k=0;k+8<=w;k+=8){for(let i=0;i<8;i++){rect(x0+k+i,by+2+R(i*(s.gy-by-2)/8),1,1,st);rect(x0+k+7-i,by+2+R(i*(s.gy-by-2)/8),1,1,st);}}
+    rect(x0-2,by+6,w+4,1,'#2a3038');for(let k=0;k<=w+2;k+=6)rect(x0-2+k,by+2,1,4,'#2a3038');
+    // the letters, hung from the top chord
+    s.L.forEach((q,j)=>{const lx=s.x0+q.x-cx-3,lit=signLit5(s,j);rect(lx+R(q.l.w/2)+2,ty-1,1,2,'#3a424e');ctx.drawImage(lit?q.l.on:q.l.off,lx,ty+1);});
+    // a buzzing glow over the whole word, and its light on the roof
+    const k=.75+.1*Math.sin(gt*13+s.seed);glow(s.x0+s.w/2-cx,ty+10,s.w*.55,`rgb(${s.rgb})`,.12*k);
+    alpha(.35*k,()=>{for(let i=0;i<s.w;i+=2)if(signLit5(s,Math.min(s.L.length-1,Math.floor(i/(s.w/s.L.length)))))rect(s.x0+i-cx,s.gy,2,1,`rgb(${s.rgb})`);});}}
 function drawBalc5(cx){
   for(let i=0;i<CITY_BLD.length;i++){const [c0,c1,top,kind]=CITY_BLD[i],ex=bldExt5(i);const x=c0*T-6-ex-cx,w=(c1-c0+1)*T+12+ex;if(x>W||x+w<0)continue;ctx.drawImage(getFac5(i),R(x),top*T);}
   for(let i=0;i<CITY_ROOFS.length;i++){const [c0,c1,top]=CITY_ROOFS[i];const x=c0*T-cx,w=(c1-c0+1)*T;if(x>W||x+w<0)continue;if(!ROOF5[i])ROOF5[i]=makeFacade(w,162-(top+1)*T,(i+1)%3,i*11+5,{noCornice:1,winY:6});ctx.drawImage(ROOF5[i],R(x),(top+1)*T);
     // rooftop clutter: water tank, vents, an antenna
     const tx=x+18+hashD(i*5)*(w-60);rect(tx,top*T-14,14,14,'#3a3c40');rect(tx,top*T-14,14,2,'#5a5e62');rect(tx+2,top*T-4,2,4,'#2a2c30');rect(tx+10,top*T-4,2,4,'#2a2c30');
     const vx=x+w-20;rect(vx,top*T-6,6,6,'#4a4e52');rect(vx-1,top*T-7,8,1,'#6a6e72');rect(x+8,top*T-26,1,26,'#2a2c30');rect(x+5,top*T-22,7,1,'#2a2c30');}
+  drawSigns5(cx);
   const c0=Math.max(0,Math.floor(cx/T)-2),c1=Math.min(COLS-1,Math.floor(cx/T)+22);
   for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){if(map[r][c]!=='p'||tileAt(c-1,r)==='p')continue;let e=c;while(tileAt(e+1,r)==='p')e++;drawBalcony(c*T-cx,r*T,(e-c+1)*T,c*13+r);}
 }
@@ -2436,14 +2472,31 @@ function drawThrows5(cx){
   for(const g of bags5)drawBag5(g.x-cx,g.y,g.r);}
 function drawBag5(x,y,r){ctx.save();ctx.translate(R(x),R(y));ctx.rotate(r);ctx.fillStyle='#08090c';ctx.fillRect(-6,-5,12,10);ctx.fillRect(-5,-6,10,12);ctx.fillStyle='#34404e';ctx.fillRect(-5,-4,10,8);ctx.fillRect(-4,-5,8,10);
   ctx.fillStyle='#6a7a90';ctx.fillRect(-3,-4,3,2);ctx.fillRect(-4,-2,1,2);ctx.fillStyle='#08090c';ctx.fillRect(-1,-9,2,4);ctx.fillStyle='#34404e';ctx.fillRect(-2,-10,1,2);ctx.fillRect(1,-10,1,2);ctx.fillStyle='#8a7a4a';ctx.fillRect(2,1,2,1);ctx.restore();}
+function drawWet5(cx){const wd=windNow();
+  // near rain streaks, catching the light
+   for(let i=0;i<34;i++){const s=hashD(i*13+5),k=((gt*(1.9+s*.7)+s)%1),x=((i*53-cx*1.05-k*(30+wd*60))%(W+40)+W+40)%(W+40)-20,y=k*(H+10)-6;alpha(.3+s*.18,()=>{rect(x,y,1,3,'#a8bccc');rect(x-1,y+3,1,3,'#8aa0b4');rect(x-2,y+6,1,1,'#6a8094');});}
+  // splashes where the drops land on roofs, balcony slabs and rails
+  {const c0=Math.max(0,Math.floor(cx/T)),c1=Math.min(COLS-1,Math.floor((cx+W)/T)),slot=Math.floor(gt*12);
+    for(let i=0;i<22;i++){const h=hashD(slot*71+i*13),c=c0+Math.floor(h*(c1-c0+1)),y=top5(c);if(y===null)continue;const x=R(c*T+hashD(slot*7+i)*T-cx),f=(gt*12)%1;
+      alpha(.55*(1-f),()=>{rect(x,y-1-R(f*2),1,1,'#c8dce8');rect(x-1-R(f*2),y-1,1,1,'#a8c0d0');rect(x+1+R(f*2),y-1,1,1,'#a8c0d0');});}}
+  // rooftop puddles: dark mirrors, rain rings opening on them
+  for(const [r0,r1,top] of CITY_ROOFS){for(let c=r0+1;c<r1;c+=3){if(hashD(c*17)<.45)continue;const x=R(c*T+hashD(c*5)*8-cx),y=top*T,w=10+R(hashD(c*3)*10);if(x>W+20||x+w<-20)continue;
+      rect(x,y,w,2,'#121a24');rect(x+1,y,w-2,1,'#2a3a48');rect(x+2+R(hashD(c)*(w-6)),y,4,1,'#7a94a8');rect(x+3,y+1,w-6,1,'#1c2834');if(hashD(c*11)>.5){rect(x+w-6,y,3,1,'#e0a860');rect(x+w-5,y+1,1,1,'#8a6038');}
+      const ph=(gt*1.3+hashD(c*9)*5)%1.6;if(ph<1){const rr=R(1+ph*5);alpha(.6*(1-ph),()=>{rect(x+w/2-rr,y,1,1,'#b8d0e0');rect(x+w/2+rr,y,1,1,'#b8d0e0');});}}}
+  // drips falling off the balcony slabs
+  for(const b of balcRects5()){const x0=b.x-cx;if(x0>W+10||x0+b.w<-10)continue;for(let k=0;k<b.w;k+=9){const ph=(gt*.9+hashD(b.x+k)*3)%1.4;if(ph>1)continue;const x=R(x0+k+3),y=b.y+5+R(ph*ph*70);
+      alpha(.6*(1-ph),()=>rect(x,y,1,2,'#9ab4c8'));}}
+}
+function top5(c){for(let r=0;r<ROWS;r++){const t=map[r][c];if(t==='G'||t==='D'||t==='p')return r*T;}return null;}
 function drawAmbient5(cx){
   // scraps of paper and a plastic bag tumbling past on the gusts
   {const w=windNow();for(let i=0;i<3;i++){const s0=hashD(i*23+9),sp=30+s0*30+w*70,per=(W+80)/sp,k=((gt+s0*per*2)%per)/per;const x=k*(W+80)-40,baseY=i<3?GROUND_Y-2:30+hashD(i*5)*90;
     const y=baseY-Math.abs(Math.sin(gt*3+i*2))*(i<3?6+w*10:8)+Math.sin(gt*1.3+i)*4,f=Math.floor(gt*8+i)%4;
     if(i===2){alpha(.8,()=>{rect(x,y-3,5+(f%2),4,'#c8ccd0');rect(x+1,y-4,3,1,'#e8ecf0');rect(x+5,y-2,2,1,'#c8ccd0');});}
     else{const c=i%2?'#d8d0b8':'#b8b0a0';if(f===0)rect(x,y,4,1,c);else if(f===1){rect(x,y,3,2,c);rect(x+1,y,1,1,'#8a8270');}else if(f===2)rect(x+1,y-1,1,3,c);else{rect(x,y,2,2,c);rect(x+2,y+1,2,1,c);}}}}
-  // fine drizzle and moths around the lamps
-  for(let i=0;i<90;i++){const s=hashD(i*7+3),k=((gt*(1.4+s*.6)+s)%1),x=((i*37-cx*.95-k*(20+windNow()*40))%(W+40)+W+40)%(W+40)-20,y=k*H;alpha(.28+s*.15,()=>{rect(x,y,1,2,'#8aa0b4');rect(x-1,y+2,1,2,'#8aa0b4');});if(k>.97&&s>.5)rect(x-3,GROUND_Y-1,3,1,'#8aa0b4');}
+  // rain in two depths: a fine far drizzle and heavier near streaks, slanting with the wind
+  {const wd=windNow();for(let i=0;i<70;i++){const s=hashD(i*7+3),k=((gt*(1.1+s*.5)+s)%1),x=((i*37-cx*.5-k*(14+wd*30))%(W+40)+W+40)%(W+40)-20,y=k*H;alpha(.16+s*.1,()=>rect(x,y,1,2,'#7a90a4'));}}
+  // moths around the lamps
   // steam from a manhole in the street
   if(cx<400)for(let i=0;i<6;i++){const k=((gt*.22+i/6)%1),x=108-cx+Math.sin(gt*.8+i)*4+k*10,y=GROUND_Y-k*60;alpha((1-k)*.18,()=>{ctx.fillStyle='#a0aab0';ctx.beginPath();ctx.arc(R(x),R(y),4+k*12,0,Math.PI*2);ctx.fill();});}
   for(const L of LAMPS5){const hx=L.x+L.d*9-cx;if(hx<-20||hx>W+20)continue;for(let i=0;i<3;i++){const a=gt*(2+i)+i*2;rect(hx+Math.cos(a)*(5+i*2),80+Math.sin(a*1.3)*4,1,1,'#e8dcb0');}}
@@ -2459,8 +2512,14 @@ function drawCity5Light(cx){
     const g=LG.createLinearGradient(0,76,0,146);g.addColorStop(0,'rgba(255,224,160,.85)');g.addColorStop(1,'rgba(255,200,130,.3)');LG.fillStyle=g;
     LG.beginPath();LG.moveTo(hx-3,76);LG.lineTo(hx+3,76);LG.lineTo(hx+38,146);LG.lineTo(hx-38,146);LG.closePath();LG.fill();
     lightPool(hx,76,22,'rgba(255,236,180,.9)');lightPool(hx,146,46,'rgba(255,210,150,.45)');}
+  // a television flickering blue behind a few dark balcony windows
+  for(const b of balcRects5()){const x=b.wx+14-cx;if(x<-40||x>W+40||balLit5(Math.floor(b.x/T)*13+Math.floor(b.y/T))||hashD(b.x*3+b.y)<.55)continue;const f=.35+.25*Math.sin(gt*7+b.x)+.2*Math.sin(gt*17.3+b.y)+(Math.sin(gt*2.1+b.x)>.8?.2:0);
+    lightPool(x,b.wy+BWIN_H5/2,26,`rgba(120,160,255,${clamp(f,.05,.8).toFixed(2)})`);}
+  for(const sg of signs5()){const x=sg.x0+sg.w/2-cx;if(x<-120||x>W+120)continue;const k=.8+.1*Math.sin(gt*13+sg.seed);lightPool(x,sg.gy-34,sg.w*.75,`rgba(${sg.rgb},${(.75*k).toFixed(2)})`);lightPool(x,sg.gy,sg.w*.7,`rgba(${sg.rgb},${(.45*k).toFixed(2)})`);}
+  if(bolt5.f>0)lightPool(W/2,0,W,`rgba(200,215,255,${(.8*bolt5.f).toFixed(2)})`);
   for(const w of throws5)lightPool(w.x+w.w/2-cx,w.y+w.h/2,40,'rgba(255,200,130,.85)');for(const g of bags5)lightPool(g.x-cx,g.y,16,'rgba(160,170,190,.7)');
   ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(LCV,0,0);ctx.restore();
+  drawWet5(cx);
   for(const L of LAMPS5){const hx=L.x+L.d*9-cx;if(hx<-40||hx>W+40)continue;const fl=lampFl5(L);glow(hx,76,14,'rgb(255,230,160)',.6*fl);if(fl>.3)alpha(.18,()=>{for(let i=0;i<5;i++)rect(hx-6+i*3+Math.round(Math.sin(gt*2+i)),146+i%2,1,4+(i%3)*2,'#ffe0a0');});}
   drawNeon5(cx);
   // low mist rolling along the street and the canal
