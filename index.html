@@ -2404,7 +2404,10 @@ function buildProps(){props=[];dands=[];seeds=[];if(LV===5)return; // the city k
   for(let c=6;c<COLS-2;c++){const s=hashD(c*41+LV*7);if(s>.2)continue;const x=c*T+3+hashD(c*13)*10;if(x>ARENA_X-24)break;const y=groundY(c);
     if(y>=H||propWall(x,y)||(LV===2&&y>WATER_Y-2))continue;props.push(newProp(KIND[Math.floor(hashD(c*17)*KIND.length)],x,y,c));}
   if(LV===1||LV===3)for(let c=5;c<COLS-2;c++){if(hashD(c*59+LV)>.22)continue;const x=c*T+2+hashD(c*29)*12;if(x>ARENA_X-24)break;const y=groundY(c);if(y>=H||propWall(x,y))continue;
-    dands.push({x,y,full:1,re:0,h:6+Math.floor(hashD(c*31)*4),ph:hashD(c)*6});}}
+    dands.push({x,y,full:1,re:0,h:6+Math.floor(hashD(c*31)*4),ph:hashD(c)*6});}
+  // Màn 1: a whole meadow of dandelion clocks around the third flag; the cat running in sets the entire field off (user)
+  if(LV===1){let i=0;for(let x=143*T+4;x<170*T+12;x+=2+hashD(i*7)*3,i++){const y=groundY(Math.floor(x/T));if(y>=H)continue;
+    dands.push({x,y,full:1,re:0,h:5+Math.floor(hashD(i*31)*7),ph:hashD(i*3)*6,field:1,fz:0});}}}
 function kickProp(l,k){ // the cat bumps into a lying prop: shares part of its speed, heavier things move less and may hop a little
   if(l.cool>0||state!=='play')return;const dx=l.x-p.x;if(Math.abs(dx)>p.hw+2||Math.abs(p.y-l.y)>5)return;
   const rel=p.vx-l.vx;if(Math.abs(rel)<25||Math.sign(rel)!==Math.sign(dx||p.vx))return;
@@ -2422,12 +2425,17 @@ function stepProp(l,dt){const k=PROPK[l.k];if(!k)return;l.cool=Math.max(0,l.cool
     else{l.x=nx;if(g>l.y+1){l.air=true;l.vy=0;}}
     const dec=k.mu*dt+Math.abs(l.vx)*.6*dt;l.vx=Math.abs(l.vx)<=dec?0:l.vx-Math.sign(l.vx)*dec;}
   l.rot+=(l.x-ox)/k.r;}
+function blowDand(d,vx0,lift){d.full=0;d.re=0;const n=d.field?6:9;
+  for(let i=0;i<n;i++)seeds.push({x:d.x+(Math.random()*4-2),y:d.y-d.h-1+(Math.random()*3-1.5),vx:vx0+(Math.random()-.5)*14,vy:lift?-14-Math.random()*22:-6-Math.random()*12,up:lift?.6+Math.random()*.8:0,life:(lift?6:3.5)+Math.random()*3,ph:Math.random()*6});}
 function updProps(dt){for(const l of props)stepProp(l,dt);if(props.some(l=>l.gone))props=props.filter(l=>!l.gone);
   // dandelion clocks burst into seeds when the cat brushes past or lands near them, then slowly grow back
-  for(const d of dands){if(!d.full){d.re+=dt;if(d.re>25){d.full=1;d.re=0;}continue;}
-    if(state==='play'&&Math.abs(p.x-d.x)<p.hw+2&&p.y>d.y-d.h-4&&p.y<=d.y+1&&(Math.abs(p.vx)>20||Math.abs(p.vy)>60)){d.full=0;d.re=0;
-      for(let i=0;i<9;i++)seeds.push({x:d.x+(Math.random()*4-2),y:d.y-d.h-1+(Math.random()*3-1.5),vx:(p.vx*.12)+(Math.random()-.5)*14,vy:-6-Math.random()*12,life:3.5+Math.random()*3,ph:Math.random()*6});}}
-  for(const s of seeds){s.life-=dt;s.vx+=((windNow()*14)-s.vx)*dt*.6;s.vy+=(3-s.vy)*dt*.8;s.x+=(s.vx+Math.sin(gt*2+s.ph)*4)*dt;s.y+=s.vy*dt;}
+  for(const d of dands){if(!d.full){d.re+=dt;if(d.re>(d.field?40:25)){d.full=1;d.re=0;}continue;}
+    if(d.fz>0){d.fz-=dt;if(d.fz<=0){d.fz=0;blowDand(d,(Math.random()-.5)*8,1);}continue;}
+    if(state==='play'&&Math.abs(p.x-d.x)<p.hw+2&&p.y>d.y-d.h-4&&p.y<=d.y+1&&(Math.abs(p.vx)>20||Math.abs(p.vy)>60)){blowDand(d,p.vx*.12,0);
+      if(d.field){ // the whole meadow goes up in a wave spreading out from the cat
+        for(const e of dands)if(e.field&&e.full&&!e.fz&&e!==d)e.fz=.05+Math.abs(e.x-d.x)/140+Math.random()*.25;
+        if(Math.abs(d.x-cam-W/2)<W)hiss(1.6,.03,4000);}}}
+  for(const s of seeds){s.life-=dt;s.vx+=((windNow()*14)-s.vx)*dt*.6;s.vy+=((s.up&&s.life>3?-4*s.up:3)-s.vy)*dt*.8;s.x+=(s.vx+Math.sin(gt*2+s.ph)*4)*dt;s.y+=s.vy*dt;}
   if(seeds.length)seeds=seeds.filter(s=>s.life>0);}
 function propPhase(l){return ((Math.floor(l.rot/1.5708))%4+4)%4;} // which quarter-turn a rolling thing is showing
 function drawProps(cx){
