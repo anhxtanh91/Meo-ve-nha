@@ -406,8 +406,9 @@ const CAT_HEADBOX=Object.assign({},CAT_HEADBOX_);for(let i=0;i<6;i++)CAT_HEADBOX
 const catCache={};
 function catSprite(k,eye,look,pal,wph=-1){
   const key=k+'|'+eye+'|'+look+(pal?'|S':'')+(wph>=0?'|w'+wph:'');if(catCache[key])return catCache[key];
-  let vi=-1;{const m=k.match(/^(.*)~(\d+)$/);if(m){k=m[1];vi=+m[2];}}
+  let vi=-1,tw=-1;{const m=k.match(/^(.*)~(\d+)$/);if(m){k=m[1];vi=+m[2];}}{const m=k.match(/^(.*)\^(\d)$/);if(m){k=m[1];tw=+m[2];}}
   let rows=(CAT_FR[k]||CAT_FR[k.replace(/B$/,'')]||CAT_FR.stand).map(r=>r.split(''));
+  if(tw>=0&&CAT_FR['sitw'+tw]){const T=CAT_FR['sitw'+tw];if(T.length===rows.length)rows=rows.map((r,y)=>r.map((c,x)=>x>=11?T[y][x]:c));} // (user: sitting and yawning wag the tail too) swap in the swishing tail of a sitw pose
   if((k==='standB'||k==='sitB')&&!CAT_FR[k]){const j=rows.length-(k==='sitB'?7:5);rows.splice(j,0,rows[j].slice());}
   if(vi>=0)rows=catVar(rows,k,vi);
   const H0=rows.length,Wd=rows[0].length;
@@ -429,6 +430,7 @@ function catVar(rows,k,i){const lie=/^(sleep|curl)/.test(k),H=rows.length,Wd=row
     for(const x of xs)for(let y=H-4;y<H;y++)if(o[y][x]!=='.'){o[y-1][x]=o[y][x];if(y===H-1||o[y+1][x]==='.')o[y][x]='.';}}
   if(br){const j=o.length-(lie?(br===2?6:4):7);o.splice(j,0,o[j].slice());} // breathing: one row of the chest/back rises (two depths when lying)
   return o;}
+const SIT_TAIL12=[0,1,2,3,4,5,5,4,3,2,1,0];
 function catFrameKey(P,t){
   switch(P.k){
     case 'run':{const ph=((P.ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2);if(P.spd!==undefined&&P.spd<78){const f=Math.floor(ph/(Math.PI*2)*16)%16;return f%2?'walkm'+((f-1)/2):'walk'+(f/2);} // starting off / slowing down: the 16-step walk
@@ -446,8 +448,8 @@ function catFrameKey(P,t){
     case 'play':return 'play';
     case 'groom':{const seq=['groom0','sit','groom0','sit','groom0','groom1','groom2','groom1','groom2','groom1','groom0','sit'],i=Math.floor((t%2.4)/.2)%seq.length;return seq[i]+'~'+((i&1)+((t%3.7)<.3?2:0));}
     case 'curl':{const br=Math.sin(t*1.9),b=br>.45?2:br>-.2?1:0,e=(t%4.7)<.3?1:(t%6.1)<.3?2:(t%9.7)<.25?3:0;return 'curl~'+(b+e*3);}
-    case 'yawn':{const q=P.yt!=null?clamp(P.yt,0,.999):(t%1.2)/1.2;const n=Math.floor(q*12);return 'yawn'+[0,1,2,3,4,4,4,4,3,2,1,0][n]+'~'+((n&1)+[0,0,0,1,1,2,2,2,1,1,0,0][n]*4);}
-    case 'sit':{const b=Math.sin(t*2.2)>.4?1:0,e=(t%3.9)<.3?1:0,tp=[0,0,1,2,2,1,0,0][Math.floor(t*1.6)%8];return 'sit~'+(b+e*2+tp*4);}
+    case 'yawn':{const q=P.yt!=null?clamp(P.yt,0,.999):(t%1.2)/1.2;const n=Math.floor(q*12);return 'yawn'+[0,1,2,3,4,4,4,4,3,2,1,0][n]+'^'+SIT_TAIL12[Math.floor(t*7)%12]+'~'+((n&1)+[0,0,0,1,1,2,2,2,1,1,0,0][n]*4);}
+    case 'sit':{const b=Math.sin(t*2.2)>.4?1:0,e=(t%3.9)<.3?1:0;return 'sit^'+SIT_TAIL12[Math.floor(t*6)%12]+'~'+(b+e*2);} // a slow, steady 12-step tail swish
     case 'sleep':return P.k;
     default:return 'stand';
   }
