@@ -3903,12 +3903,12 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
       else if(b.cph==='turnT'){b.y=G0-72;b.spr=A.idle[Math.floor(gt*9)%8];if(b.ct>.3)b.dir=-1;if(b.ct>.7){b.cph=null;go('yelp');}}
       break;}
     case 'top':case 'kick':case 'yelp':case 'toss':{b.dir=-1;b.x=ARENA_X+286;b.y=G0-72*b.mtn;const sp=1+b.p1*.2;
-      if(b.state==='top'){if(b.t>Math.max(.8,1.8-b.p1*.35)){go('kick');b.kicks++;}}
+      if(b.state==='top'){if(b.t>Math.max(.5,1.1-b.p1*.2)){go('kick');b.kicks++;}}
       else if(b.state==='kick'){ // (user v239) dig the heap, find a buried tyre, wrench it out, heave it overhead and hurl it at the cat
-        const n=1+(b.kicks%2)+(b.p1>=2?1:0),D=2.1/(1+b.p1*.12),i=Math.floor(b.t/D),u=clamp((b.t-i*D)/D,0,1);b.dig=null;
+        const n=1+(b.kicks%2)+(b.p1>=2?1:0),D=1.5/(1+b.p1*.12),i=Math.floor(b.t/D),u=clamp((b.t-i*D)/D,0,1);b.dig=null;
         if(i<n){if(i!==b.ki){b.ki=i;b.ku=0;b.dx=null;}
           const HV=u<.36?0:u<.48?lerp(0,.2,(u-.36)/.12):u<.66?lerp(.2,.58,ease((u-.48)/.18)):u<.76?lerp(.58,.7,(u-.66)/.1):u<.8?lerp(.7,.78,(u-.76)/.04):lerp(.78,1,(u-.8)/.2);
-          let s;if(u<.36){s=A.dig[Math.floor(b.t*22)%A.dig.length];}else s=A.heave[Math.round(HV*40)];b.spr=s;
+          let s;if(u<.36){s=A.dig[Math.floor(b.t*28)%A.dig.length];}else s=A.heave[Math.round(HV*40)];b.spr=s;
           const [px,py]=ratPt6(s,s._px,s._py),face=-b.dir;
           if(b.dx===null){b.dx=px+face*7;b.dy=G0-72*b.mtn;} // where the tyre lies buried, just under the paws
           const sx=b.dx,sy=b.dy;
