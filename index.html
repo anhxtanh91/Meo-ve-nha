@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.19</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.20</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -350,25 +350,49 @@ function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(
    a hollow full of rotting leaves with a glinting keepsake. Walk up to it and press E to take it; at the way out press E to go back ===== */
 let den1=null,denFade=0,ePressed=0,STUMP1=null,DEN1=null;
 const stumpX1=()=>memNow.m.stump*T+8,DEN_FLOOR=141,DEN_OBJ=238,DEN_EXIT=50;
-function stumpArt1(){if(STUMP1)return STUMP1;const w=56,h=40,[c,g]=mkCanvas(w,h),rnd=mulberry(91);const P=(x,y,ww,hh,col)=>{g.fillStyle=col;g.fillRect(x,y,ww,hh);};
-  // roots flaring into the ground
-  for(const [x0,d] of [[6,-1],[10,-1],[44,1],[49,1]])for(let i=0;i<8;i++){P(x0+d*i,h-4+Math.floor(i/3),4,4-Math.floor(i/3),i<4?'#4a2e1a':'#3a2414');}
-  // trunk: bark with vertical grooves, darker at the edges
-  for(let x=8;x<48;x++){const e=Math.min(x-8,47-x),top=4+Math.round(Math.sin(x*.7)*.8+(x>30?1:0));for(let y=top;y<h-2;y++){let col=e<3?'#3a2414':'#5a3a22';if((x*7+Math.floor(y/3))%9===0||(x%6===0&&rnd()<.7))col='#3e2616';else if(e>4&&(x+y)%11===0)col='#6e4a2c';P(x,y,1,1,col);}}
-  // cut top with growth rings and moss over the rim
-  g.fillStyle='#9a7448';g.beginPath();g.ellipse(28,5,19,3.5,0,0,7);g.fill();g.strokeStyle='#7a5634';g.lineWidth=1;for(const r of [13,8,4]){g.beginPath();g.ellipse(28,5,r,r*.2,0,0,7);g.stroke();}
-  P(27,4,2,1,'#5a3a22');for(let x=9;x<47;x++)if(rnd()<.6){P(x,3+Math.round(rnd()*2),1,2,rnd()<.5?'#5a9a3a':'#7ab84a');}for(let i=0;i<5;i++)P(10+i*8,7+Math.floor(rnd()*3),2,3+Math.floor(rnd()*4),'#4a8a34');
-  // the hole at the foot: a dark arch with a worn rim
-  const hx=22,hw=16,hy=h-17;for(let y=0;y<15;y++){const half=y<6?Math.sqrt(Math.max(0,36-(6-y)**2))*hw/12:hw/2;P(Math.round(hx+hw/2-half),hy+y,Math.round(half*2),1,y<3?'#1a0e08':'#0c0604');}
-  for(let y=2;y<15;y++){P(hx-1,hy+y,1,1,'#7a5434');P(hx+hw,hy+y,1,1,'#2a180c');}P(hx+2,hy-1,hw-4,1,'#7a5434');
-  // little mushrooms and ivy on the bark
-  for(const [x,y] of [[11,24],[13,27],[44,20]]){P(x,y,3,1,'#e8d8c0');P(x-1,y+1,5,1,'#c8b498');P(x+1,y+2,1,2,'#f0e8d8');}
-  for(let i=0;i<9;i++){P(38+Math.round(Math.sin(i)*2),8+i*3,2,2,i%2?'#4a8a34':'#62a840');}
+// (user: the stump looked ugly) an old broken stump, 76x56: a round trunk lit from the upper left (cylinder shading with bark plates and
+//  deep furrows), a snapped jagged top showing pale splintered heartwood, big gnarled roots gripping the ground, a deep hole at its foot
+//  framed by roots, moss creeping over the shoulders, bracket fungi, ivy and ferns at the base
+function stumpArt1(){if(STUMP1)return STUMP1;const w=76,h=56,[c,g]=mkCanvas(w,h),rnd=mulberry(91),cx0=38,R0=22;
+  const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
+  const BARK=['#2a180c','#3a2414','#4a2e1a','#5a3a22','#6e4a2c','#84603a'];
+  const top=x=>{const u=(x-(cx0-R0))/(2*R0);return 10+Math.round(Math.abs(Math.sin(u*9.3+.6))*5+Math.sin(u*23)*1.6+(u<.3?-5*(.3-u)/.3*2:0)+(u>.78?(u-.78)*30:0));}; // jagged snapped top, a tall splinter on the left
+  // roots first, so the trunk sits over them
+  const root=(x0,y0,dx,len,th)=>{let x=x0,y=y0;for(let i=0;i<len;i++){const t=i/len,r=th*(1-t*.75);x+=dx*(.9+Math.sin(i*.5)*.2);y+=.38+t*.3;
+      for(let yy=-Math.ceil(r);yy<=Math.ceil(r);yy++)for(let xx=-1;xx<=1;xx++){if(yy*yy>r*r)continue;const sh=yy<-r*.4?5:yy<0?3:yy<r*.5?2:1;P(Math.round(x+xx),Math.round(y+yy),BARK[sh]);}}};
+  root(cx0-R0+4,h-12,-1,16,3.4);root(cx0-R0+10,h-8,-.7,12,2.4);root(cx0+R0-4,h-12,1,17,3.6);root(cx0+R0-12,h-7,.6,10,2.2);
+  // trunk: cylinder shading + bark plates + furrows
+  for(let x=cx0-R0;x<=cx0+R0;x++){const u=(x-cx0)/R0,lit=Math.cos((u+.35)*1.3),flare=Math.round((1-Math.cos(u*Math.PI))*0)+0,t0=top(x);
+    for(let y=t0;y<h-4+(Math.abs(u)>.8?2:0);y++){let k=Math.round(1.6+lit*2.6);
+      const fur=Math.sin(x*1.9+Math.sin(y*.21+x)*1.4);if(fur>.82)k-=2;else if(fur<-.9)k+=1; // deep furrows and raised ridges
+      if(((y+Math.floor(x/4)*3)%7)===0&&rnd()<.6)k-=1; // plate edges
+      if(Math.abs(u)>.93)k=Math.min(k,1);
+      P(x,y,BARK[clamp(k,0,5)]);}}
+  // splintered heartwood at the top: pale wood with dark rot inside
+  for(let x=cx0-R0+2;x<=cx0+R0-2;x++){const t0=top(x);P(x,t0,'#c8a670');P(x,t0+1,rnd()<.5?'#a8844e':'#8a6638');if(x>cx0-R0+5&&x<cx0+R0-5)P(x,t0+2,'#2a180c');
+    if(rnd()<.35){P(x,t0-1,'#d8b880');}}
+  for(let i=0;i<5;i++){const x=cx0-R0+3+i*2;P(x,top(x)-2,'#b89460');P(x,top(x)-3,'#d8b880');} // a tall splinter
+  // the hole at the foot: an arch with depth, rim lit on the left, roots crossing its sill
+  const hx=cx0-9,hw=19,hy=h-24;for(let y=0;y<20;y++){const half=y<8?Math.sqrt(Math.max(0,64-(8-y)**2))/8*hw/2:hw/2-(y>16?(y-16)*.6:0);
+    for(let x=Math.round(hx+hw/2-half);x<Math.round(hx+hw/2+half);x++){const d=(x-hx)/hw;P(x,hy+y,y<2?'#1e1008':d<.2?'#140a04':'#0a0502');}}
+  for(let y=3;y<19;y++){P(hx-1,hy+y,'#84603a');P(hx-2,hy+y,'#6e4a2c');P(hx+hw,hy+y,'#2a180c');}for(let x=hx+2;x<hx+hw-2;x++)P(x,hy-1,'#84603a');
+  for(let x=hx-2;x<hx+hw+3;x++){P(x,hy+20,'#4a2e1a');if(x%5<3)P(x,hy+19,'#5a3a22');}
+  // moss creeping over the shoulders and down the lit side
+  for(let x=cx0-R0;x<=cx0+R0;x++){const t0=top(x);const n=Math.max(0,Math.round(3+Math.sin(x*.4)*2+(x<cx0?2:-1)));for(let y=0;y<n;y++){if(rnd()<.75)P(x,t0+2+y,y===0?'#8ac858':y<2?'#5a9a3a':'#3e7a2c');}}
+  for(let i=0;i<14;i++){const x=cx0-R0+1+Math.floor(rnd()*8),y=20+Math.floor(rnd()*22);P(x,y,'#4e8a34');P(x+1,y,'#6aa840');}
+  // bracket fungi stepping up the right side
+  for(const [x,y,s] of [[cx0+R0-2,24,5],[cx0+R0,30,4],[cx0+R0-1,36,3]]){for(let i=0;i<s;i++){P(x+i,y,'#e8d8b8');P(x+i,y+1,'#b89c74');}P(x+s,y+1,'#8a7050');}
+  // ivy climbing the left
+  for(let i=0;i<12;i++){const x=cx0-R0+3+Math.round(Math.sin(i*.8)*2),y=h-8-i*3;P(x,y,'#2e6a22');P(x+1,y-1,i%2?'#4e9a34':'#62b040');P(x-1,y-1,'#3a7a2a');}
+  // ferns and little mushrooms at the base
+  const fern=(x0,y0,d)=>{for(let i=0;i<7;i++){const x=x0+d*i,y=y0-Math.round(i*.9-i*i*.06);P(x,y,'#4e8a34');if(i%2===0){P(x,y-1,'#6aa840');P(x+d,y+1,'#3a7a2a');}}};
+  fern(cx0-R0-6,h-3,1);fern(cx0-R0-4,h-2,-1);fern(cx0+R0+4,h-2,-1);fern(cx0+R0+2,h-3,1);
+  for(const [x,y] of [[hx-5,h-5],[hx-3,h-4],[hx+hw+4,h-5]]){P(x,y-1,'#d84a3a');P(x+1,y-1,'#d84a3a');P(x-1,y,'#c83a2a');P(x+2,y,'#c83a2a');P(x,y,'#f0e0d0');P(x+1,y,'#f0e0d0');P(x,y+1,'#f0e8d8');}
   return STUMP1=c;}
 function keyHint(x,y,label){x=R(x);y=R(y+Math.sin(gt*4)*1.2);const w=label?vnText(label,0,0,'#fff',false)+12:9;rect(x-4,y-9,w,10,'#17131f');rect(x-3,y-8,7,8,'#f4ecd8');rect(x-3,y-1,7,1,'#b8ac98');vnText('E',x-1,y-7,'#17131f');if(label)vnText(label,x+5,y-7,'#f4ecd8');}
 function drawStump1(cx){const a=stumpArt1(),X=R(stumpX1()-cx-a.width/2);if(X>W+10||X+a.width<-10)return;ctx.drawImage(a,X,GROUND_Y+2-a.height);
-  if(!memNow.got){const g=(gt*.7)%2.4;if(g<.4){const k=Math.sin(g/.4*Math.PI);alpha(k,()=>{rect(X+30,GROUND_Y-8,1,1,'#fff8c0');rect(X+29,GROUND_Y-8,3,1,'#fff3a0');})}} // a glint from deep inside the hole
-  if(nearStump1()&&!den1)keyHint(stumpX1()-cx-2,GROUND_Y-46,'CHUI VÀO');}
+  if(!memNow.got){const g=(gt*.7)%2.4;if(g<.5){const k=Math.sin(g/.5*Math.PI);starGlint(X+38,GROUND_Y-11,k*4,k);}} // a star glint from deep inside the hole
+  if(nearStump1()&&!den1)keyHint(stumpX1()-cx-14,GROUND_Y-60,'CHUI VÀO');}
 function nearStump1(){return state==='play'&&!boss&&Math.abs(p.x-stumpX1())<12&&Math.abs(p.y-GROUND_Y)<2;}
 function updStump1(dt){ePressed-=dt;if(den1||cutView)return;if(ePressed>0&&nearStump1()){ePressed=0;den1={ph:'in',t:0,x:DEN_EXIT+6,face:1,wp:0,mv:0,sp:[]};p.ctrl=false;p.vx=0;keys.L=keys.R=false;SFX.jump&&SFX.jump();}}
 function updDen1(dt){const d=den1;d.t+=dt;ePressed-=dt;
@@ -379,35 +403,60 @@ function updDen1(dt){const d=den1;d.t+=dt;ePressed-=dt;
     for(let i=0;i<18;i++){const a=i/18*Math.PI*2;d.sp.push({x:DEN_OBJ,y:DEN_FLOOR-6,vx:Math.cos(a)*46,vy:Math.sin(a)*46-18,l:.9});}memToast(memNow.m);}
   else if(ePressed>0&&d.x<DEN_EXIT+14){ePressed=0;d.ph='out';d.t=0;}
   for(const q of d.sp){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=40*dt;q.l-=dt;}d.sp=d.sp.filter(q=>q.l>0);}
+// (user: the inside looked ugly) the hollow is a tall wooden chimney: the back wall curves away (cylinder shading, grain, knots, rings),
+//  light falls from a crack high above in a shaft of dusty light, the way out glows on the left with the sunlit forest behind it,
+//  the floor is a deep bed of fallen leaves in layers, and dark wood and roots frame the view in front
 function denArt1(){if(DEN1)return DEN1;const [c,g]=mkCanvas(W,H),rnd=mulberry(77);const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h);};
-  P(0,0,W,H,'#120a05');
-  // the hollow: lighter wood toward the middle, fibres running up the walls
-  let gr=g.createRadialGradient(170,96,10,170,96,190);gr.addColorStop(0,'#6a4426');gr.addColorStop(.55,'#3e2614');gr.addColorStop(1,'#140a04');g.fillStyle=gr;g.beginPath();g.ellipse(166,100,170,112,0,0,7);g.fill();
-  for(let i=0;i<260;i++){const x=rnd()*W,y=rnd()*130,L=6+rnd()*22;g.globalAlpha=.18+rnd()*.25;P(x,y,1,L,rnd()<.5?'#2a180a':'#8a5e36');}g.globalAlpha=1;
-  // growth-ring arcs in the back wall
-  g.strokeStyle='rgba(30,16,6,.45)';for(let r=30;r<150;r+=14){g.beginPath();g.ellipse(170,150,r*1.3,r,0,Math.PI*1.05,Math.PI*1.95);g.stroke();}
-  // roots hanging from the ceiling
-  for(let i=0;i<9;i++){let x=40+i*32+rnd()*14;const L=14+rnd()*30;for(let y=0;y<L;y++){x+=Math.sin(y*.3+i)*.4;P(x,y,y<L*.6?2:1,1,y<L*.7?'#3a2212':'#5a3820');}}
-  // the way out on the left: a bright arch of forest light
-  gr=g.createLinearGradient(0,92,0,142);gr.addColorStop(0,'#cfe890');gr.addColorStop(1,'#5a9a3e');g.fillStyle=gr;g.beginPath();g.moveTo(8,142);g.lineTo(8,108);g.quadraticCurveTo(26,86,44,108);g.lineTo(44,142);g.closePath();g.fill();
-  P(12,124,6,18,'#3a7a2e');P(30,118,4,24,'#4a8a34');P(20,132,10,10,'#62a840');
-  g.strokeStyle='#7a5434';g.lineWidth=2;g.beginPath();g.moveTo(7,142);g.lineTo(7,108);g.quadraticCurveTo(26,84,45,108);g.lineTo(45,142);g.stroke();
-  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.1;g.fillStyle='#e8f0a0';g.beginPath();g.moveTo(44,100);g.lineTo(44,142);g.lineTo(200,150);g.lineTo(150,132);g.closePath();g.fill();g.restore();
-  // shelf fungi and a cobweb
-  for(const [x,y] of [[96,70],[104,76],[262,58],[270,64]]){P(x,y,9,2,'#c8b090');P(x+1,y+2,7,1,'#8a7050');}
-  g.strokeStyle='rgba(230,230,240,.35)';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(W-2,6);g.lineTo(W-40+i*8,6+i*7);g.stroke();}for(let r=8;r<34;r+=8){g.beginPath();g.arc(W-2,6,r,Math.PI*.5,Math.PI);g.stroke();}
-  // the floor of rotting leaves, piled up toward the back right
-  P(0,DEN_FLOOR,W,H-DEN_FLOOR,'#24160a');
-  const LC=['#6a4a22','#8a5a26','#5a4a28','#7a3a1a','#4a3a20','#9a6a30','#a87a3a','#3a2a16'];
-  for(let i=0;i<700;i++){const x=rnd()*W,pile=Math.exp(-(((x-DEN_OBJ)/70)**2))*12,y=DEN_FLOOR-pile*rnd()+rnd()*(H-DEN_FLOOR)-2;g.fillStyle=LC[Math.floor(rnd()*LC.length)];g.beginPath();g.ellipse(x,y,1.5+rnd()*2.5,1+rnd()*1.2,rnd()*3,0,7);g.fill();}
-  for(let i=0;i<14;i++){const x=rnd()*W,y=DEN_FLOOR+2+rnd()*20;g.strokeStyle='#c8a878';g.globalAlpha=.5;g.beginPath();g.ellipse(x,y,3,1.5,rnd()*3,0,7);g.stroke();g.globalAlpha=1;} // skeleton leaves
-  for(let i=0;i<6;i++){const x=rnd()*W,y=DEN_FLOOR+4+rnd()*16;P(x,y,8+rnd()*8,1,'#4a3018');} // twigs
-  for(const [x,y] of [[70,DEN_FLOOR-2],[150,DEN_FLOOR-1],[180,DEN_FLOOR]]){P(x,y-3,4,2,'#d8c8b0');P(x+1,y-1,2,3,'#f0e8d8');} // little mushrooms in the litter
+  const WD=['#160c05','#22130a','#2e1a0e','#3c2414','#4c2f1a','#5e3c22','#704a2c','#86603a'];
+  // back wall: a concave cylinder, brightest where the shaft of light lands
+  for(let x=0;x<W;x++){const u=(x-170)/150,base=Math.cos(clamp(u,-1.2,1.2)*1.2);for(let y=0;y<H;y++){const v=y/H;
+      let k=1+base*4.2-(1-v)*.8+Math.sin(x*.9+Math.sin(y*.05+x*.13)*3)*.55; // vertical grain wobbling around knots
+      k+=Math.exp(-(((x-196-(y-20)*.35)/26)**2))*1.4*(y<DEN_FLOOR?1:0); // where the light shaft brushes the wall
+      P(x,y,1,1,WD[clamp(Math.round(k),0,7)]);}}
+  // knots with rings
+  for(const [x,y,r] of [[118,58,6],[236,92,5],[78,30,4]]){for(let k=r;k>0;k--){g.strokeStyle=k%2?'#2a180c':'#5a3820';g.beginPath();g.ellipse(x,y,k*.8,k*1.3,0,0,7);g.stroke();}P(x-1,y-1,2,2,'#140a04');}
+  // a crack high above lets the daylight in
+  g.fillStyle='#fff6d0';g.beginPath();g.moveTo(188,0);g.lineTo(206,0);g.lineTo(200,10);g.lineTo(196,22);g.lineTo(192,10);g.closePath();g.fill();
+  g.save();g.globalCompositeOperation='lighter';for(let k=0;k<3;k++){g.globalAlpha=.07+k*.03;g.fillStyle='#ffe6a8';g.beginPath();g.moveTo(190+k*2,4);g.lineTo(204-k*2,4);g.lineTo(262-k*10,DEN_FLOOR+4);g.lineTo(196+k*10,DEN_FLOOR+4);g.closePath();g.fill();}g.restore();
+  // the way out: a ragged arch of bright forest light
+  const ex0=10,ex1=50,ey=DEN_FLOOR;let gr2=g.createLinearGradient(0,88,0,ey);gr2.addColorStop(0,'#eaf6c0');gr2.addColorStop(.5,'#b8e080');gr2.addColorStop(1,'#6aa848');g.fillStyle=gr2;
+  g.beginPath();g.moveTo(ex0,ey);g.lineTo(ex0+1,104);g.quadraticCurveTo(ex0+4,88,30,86);g.quadraticCurveTo(ex1-4,88,ex1,106);g.lineTo(ex1,ey);g.closePath();g.fill();
+  g.save();g.clip();P(ex0+6,88,3,ey-88,'#a8b878');P(ex0+7,88,1,ey-88,'#c8d898');P(ex0+28,88,4,ey-88,'#9aac6c');P(ex0+29,88,1,ey-88,'#bccc8c'); // sunlit trunks out in the forest
+    for(let y=92;y<112;y+=3)for(let x=ex0;x<ex1;x+=4)if(rnd()<.5)P(x+rnd()*3,y,3,2,rnd()<.5?'#d8eea0':'#a8d070'); // leaves catching the sun
+    P(ex0,ey-10,ex1-ex0,10,'#5a9a3e');for(let x=ex0;x<ex1;x++){const hh=3+Math.floor(rnd()*7);P(x,ey-10-hh,1,hh,rnd()<.5?'#6aaa44':'#82c050');}
+    for(const [x,c] of [[ex0+8,'#f8f0f8'],[ex0+22,'#f0d040'],[ex0+33,'#e87a9a']]){P(x,ey-14,2,2,c);P(x,ey-12,1,3,'#3a7a2a');}g.restore();
+  for(let y=86;y<ey;y++){const t=(y-86)/(ey-86),xl=ex0+(1-Math.min(1,t*3))*10,xr=ex1-(1-Math.min(1,t*3))*10;P(xl-2,y,2,1,'#86603a');P(xr,y,3,1,'#2e1a0e');}
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.1;g.fillStyle='#e8f6b0';g.beginPath();g.moveTo(ex1,96);g.lineTo(ex1,ey);g.lineTo(150,ey+6);g.closePath();g.fill();g.restore();
+  // roots hanging from above, catching a little light on one side
+  for(let i=0;i<8;i++){let x=30+i*38+rnd()*16;const L=16+rnd()*34;for(let y=0;y<L;y++){x+=Math.sin(y*.25+i*2)*.45;const th=y<L*.5?2:1;P(x,y,th,1,'#2a180c');P(x+th,y,1,1,'#5e3c22');}
+    for(let k=0;k<3;k++)P(x-2+k*2,L+k,1,3,'#3c2414');}
+  // shelf fungi on the wall, a cobweb in the corner
+  for(const [x,y,s] of [[100,74,10],[108,80,7],[268,66,9],[274,72,6]]){P(x,y,s,2,'#e0cca8');P(x+1,y+2,s-2,1,'#9a7e58');P(x,y,1,1,'#f4e8cc');}
+  g.strokeStyle='rgba(225,225,235,.28)';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(W-3,4);g.lineTo(W-44+i*9,6+i*8);g.stroke();}for(let r=9;r<40;r+=9){g.beginPath();g.arc(W-3,4,r,Math.PI*.5,Math.PI);g.stroke();}
+  // the leaf bed: back layers dim, front layers rich, piled toward the back right where the keepsake lies
+  P(0,DEN_FLOOR-2,W,H-DEN_FLOOR+2,'#1e1208');
+  const LC=[['#3a2a14','#4a3218','#2e2010'],['#6a4420','#7a4a1e','#5a4a24','#6a3418'],['#9a6228','#b07a34','#8a5a22','#a8442a','#c08a40','#7a6a2a']];
+  for(let layer=0;layer<3;layer++)for(let i=0;i<(layer+1)*(layer===2?520:260);i++){const x=rnd()*W,pile=Math.exp(-(((x-DEN_OBJ)/64)**2))*9,y=DEN_FLOOR-3-pile*(1-layer*.3)+layer*6+rnd()*(layer===2?H-DEN_FLOOR:layer?12:6);
+    const col=LC[layer][Math.floor(rnd()*LC[layer].length)],a=rnd()*3;g.fillStyle=col;g.beginPath();g.ellipse(x,y,2+rnd()*2.4,1+rnd()*.9,a,0,7);g.fill();
+    if(layer===2&&rnd()<.4){g.strokeStyle='rgba(30,16,6,.6)';g.beginPath();g.moveTo(x-Math.cos(a)*2,y-Math.sin(a)*2);g.lineTo(x+Math.cos(a)*2,y+Math.sin(a)*2);g.stroke();}} // leaf midribs
+  for(const [x,y] of [[84,DEN_FLOOR+6],[150,DEN_FLOOR+10],[214,DEN_FLOOR+5]]){P(x,y,3,3,'#6a4422');P(x,y-1,3,1,'#3a2814');P(x+1,y+1,1,1,'#9a6a3a');} // acorns
+  {const x=124,y=DEN_FLOOR+3;g.fillStyle='#c8b090';g.beginPath();g.arc(x,y,3,0,7);g.fill();g.strokeStyle='#7a6040';g.beginPath();g.arc(x+.5,y,1.6,0,5);g.stroke();} // an empty snail shell
+  for(const [x,y] of [[66,DEN_FLOOR-1],[176,DEN_FLOOR+1],[292,DEN_FLOOR]]){P(x,y-4,5,2,'#e8dcc4');P(x+1,y-5,3,1,'#f4ecd8');P(x+2,y-2,1,3,'#f0e8d8');} // pale mushrooms in the litter
+  // dark wood and roots framing the view in front
+  for(let y=0;y<H;y++){const l=Math.round(5+Math.sin(y*.09)*3+(y>120?(y-120)*.3:0)),r=Math.round(6+Math.sin(y*.07+2)*3+(y>130?(y-130)*.35:0));P(0,y,l,1,'#0c0603');P(l,y,1,1,'#2e1a0e');P(W-r,y,r,1,'#0c0603');P(W-r-1,y,1,1,'#3c2414');}
   return DEN1=c;}
+// (user: twinkle like starlight) a four-pointed star: long thin rays that grow and shrink, a soft halo and a white core
+function starGlint(x,y,s,a){if(a<=0||s<=0)return;x=R(x);y=R(y);const L=Math.max(1,Math.round(s));ctx.save();ctx.globalAlpha=a;
+  ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(x+.5,y+.5,0,x+.5,y+.5,L*1.6+2);g.addColorStop(0,'rgba(255,240,190,.55)');g.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=g;ctx.fillRect(x-L*2-2,y-L*2-2,L*4+5,L*4+5);
+  ctx.globalCompositeOperation='source-over';for(let i=1;i<=L;i++){const c=i>L*.6?'rgba(255,246,210,.55)':'#fff6d2';rect(x-i,y,1,1,c);rect(x+i,y,1,1,c);rect(x,y-i,1,1,c);rect(x,y+i,1,1,c);}
+  if(L>2){const d=Math.max(1,Math.round(L*.35));for(let i=1;i<=d;i++){rect(x-i,y-i,1,1,'rgba(255,240,200,.45)');rect(x+i,y-i,1,1,'rgba(255,240,200,.45)');rect(x-i,y+i,1,1,'rgba(255,240,200,.45)');rect(x+i,y+i,1,1,'rgba(255,240,200,.45)');}}
+  rect(x,y,1,1,'#ffffff');ctx.restore();}
 function drawDen1(){const d=den1;ctx.drawImage(denArt1(),0,0);
   if(!memNow.got){const ox=DEN_OBJ,oy=DEN_FLOOR-3,pl=(Math.sin(gt*2.6)+1)/2;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ox,oy-4,0,ox,oy-4,26);g.addColorStop(0,`rgba(255,220,140,${.28+.18*pl})`);g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(ox-26,oy-30,52,52);ctx.restore();
     blit(memSprite(memNow.m.id),ox,oy+2,1);rect(ox-9,oy+1,18,2,'#5a3a1a'); // half buried in the leaves
-    for(let i=0;i<4;i++){const q=(gt*.9+i*.31)%1.4;if(q>.45)continue;const k=Math.sin(q/.45*Math.PI),sx=R(ox-8+hash(i*5+Math.floor(gt*.9+i*.31))*16),sy=R(oy-14+hash(i*9+3)*12);alpha(k,()=>{rect(sx-2,sy,5,1,'#fff8d0');rect(sx,sy-2,1,5,'#fff8d0');rect(sx,sy,1,1,'#ffffff');});}}
+    for(let i=0;i<5;i++){const per=1.6+i*.23,q=((gt+i*.37)/per)%1,cyc=Math.floor((gt+i*.37)/per),k=Math.sin(Math.min(1,q/.55)*Math.PI);if(q>.55)continue;starGlint(ox-9+hash(i*5+cyc*3)*18,oy-16+hash(i*9+cyc*7)*14,(i===0?6:2+hash(i+cyc)*3)*k,k);}
+    for(let i=0;i<6;i++){const q=((gt*.25+i/6)%1),x=ox-10+hash(i*13)*20+Math.sin(gt+i)*3,y=oy-4-q*34;starGlint(x,y,1,Math.sin(q*Math.PI)*.8);}} // star glints flashing on it, and tiny ones rising
+  for(let i=0;i<16;i++){const q=((gt*.04+hash(i*3+1))%1),y=8+q*(DEN_FLOOR-14),x=196+(y-4)*.24+(hash(i*7)-.5)*(10+y*.3)+Math.sin(gt*.6+i)*3;alpha(.35+.4*Math.sin(gt*1.7+i),()=>rect(R(x),R(y),1,1,'#fff0c0'));} // dust drifting in the light
   if(d.ph!=='in')drawCatAt({k:d.mv?'walk':'stand',ph:d.wp},gt,d.x,DEN_FLOOR,d.face);
   for(const q of d.sp)alpha(Math.min(1,q.l*2),()=>rect(R(q.x),R(q.y),q.l>.45?2:1,q.l>.45?2:1,'#fff3a0'));
   if(d.ph==='room'){if(!memNow.got&&Math.abs(d.x-DEN_OBJ)<22)keyHint(DEN_OBJ-4,DEN_FLOOR-30,'NHẶT');else if(d.x<DEN_EXIT+14)keyHint(26,DEN_FLOOR-52,'RA NGOÀI');}
