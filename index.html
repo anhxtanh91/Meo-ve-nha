@@ -5,13 +5,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-title" content="Mèo Về Nhà">
+<meta name="apple-mobile-web-app-title" content="Home">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0f0d16">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Mèo Về Nhà</title>
+<title>Home</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <style>
@@ -159,7 +159,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 
   <div class="ov" id="ovTitle">
     <span class="sub">Một chú mèo đen bị lạc</span>
-    <h1>Mèo Về Nhà</h1>
+    <h1>Home</h1>
     <div class="mlist tmenu" id="tlist">
       <button class="mi sel" type="button" id="btnStart" data-a="new">Chơi mới</button>
       <button class="mi" type="button" id="btnCont" data-a="cont">Chơi tiếp</button>
@@ -229,7 +229,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
   </div>
 </div>
 <p class="foot"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> chạy · <kbd>W</kbd> / <kbd>Space</kbd> nhảy · <kbd>Enter</kbd> bỏ qua cutscene · <kbd>M</kbd> tắt tiếng · <kbd>F</kbd> toàn màn hình · <kbd>Esc</kbd> menu</p>
-<div id="rotate"><div class="ph"></div><p>Xoay ngang điện thoại để chơi</p><small>Mèo Về Nhà chơi ở màn hình ngang</small></div>
+<div id="rotate"><div class="ph"></div><p>Xoay ngang điện thoại để chơi</p><small>Home chơi ở màn hình ngang</small></div>
 
 <script>
 (()=>{
@@ -543,13 +543,13 @@ function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<
 const EXT5=161,EXT5_C=206,UNIT5=37; // the city is EXTENDED by 161 columns after col 205; the old layout is untouched
 const unit5=k=>EXT5_C+k*UNIT5;
 var CHIM5=[{c:50,top:7},{c:86,top:8},{c:124,top:6},{c:168,top:7},...[0,1,2,3].map(k=>({c:unit5(k)+9,top:8}))];
-var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.2,.4,.6,.8]:k===1?[.25,.55,.82]:k===2?[.18,.4,.62,.85]:[.3,.6,.86]}));
+var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.3,.72]:k===1?[.2,.55,.88]:k===2?[.28,.68]:[.2,.55,.88]}));
 var BIRDS5=null,SLOW5=1,DT5=1/60; // (user) pigeons on the wires: hop over them; near one, time slows down and a hint says jump
 const birds5=()=>BIRDS5||(BIRDS5=CABLES5.flatMap((C,ci)=>C.us.map((u,i)=>({ci,u,st:'sit',t:0,ph:i*1.7+ci*.9,x:0,y:0,vx:0,vy:0}))));
 const obX5=(C,u)=>C.ax+(C.bx-C.ax)*u;
 const cabY5=(C,x)=>{const u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
 function chimOn5(c){if(c.on===undefined){c.on=Math.random()<.5;c.t=0;c.dur=.6+Math.random()*1.6;c.k=c.on?1:0;}return c.on;}
-function nearBird5(){if(!p.onCable)return null;const C=CABLES5[p.cab];for(const b of birds5())if(b.ci===p.cab&&b.st==='sit'&&b.u===C.us[0]){const d=obX5(C,b.u)-p.x;if(d>0&&d<78){b.dd=d;return b;}}return null;}
+function nearBird5(){if(!p.onCable)return null;const C=CABLES5[p.cab];for(const b of birds5())if(b.ci===p.cab&&b.st==='sit'&&b.u===C.us[0]){const d=obX5(C,b.u)-p.x;if(d>0&&d<110){b.dd=d;return b;}}return null;}
 function city5Collide(){if(LV!==5)return;const d=DT5;
   for(const c of CHIM5){chimOn5(c);c.t+=d;if(c.t>c.dur){c.on=!c.on;c.t=0;c.dur=c.on?1.4+Math.random()*1.8:.9+Math.random()*1.6;
       if(c.on&&Math.abs((c.c+.5)*T-p.x)<W*.7)hiss(.5,.035,700);}
@@ -566,12 +566,12 @@ function city5Collide(){if(LV!==5)return;const d=DT5;
     if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
   if(p.onCable){const C=CABLES5[p.cab];p.x+=150*d;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
     if(Math.random()<d*16){const a=cabAng5(C,p.x);parts.push({x:p.x+7*Math.cos(a),y:p.y+7*Math.sin(a),vx:-40-Math.random()*50,vy:-20-Math.random()*40,life:.22,max:.22,c:Math.random()<.5?'#ffd070':'#ff8a3a',g:240});} // paw-on-wire friction sparks
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-240:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-255:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
   p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
   if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
     if(p.y>cy-9&&p.y<cy+18){p.onCable=1;p.cab=ci;p.cabAir=0;p.mountY=p.y-cy;p.y=cy;p.vy=0;p.slideT=0;tone(1400,900,.08,'triangle',.03);break;}}}}
 // slow motion while a pigeon sits just ahead on the wire (eased, real time)
-function slow5Upd(rdt){const tg=LV===5&&state==='play'&&nearBird5()?.32:1;SLOW5+=(tg-SLOW5)*Math.min(1,rdt*(tg<1?9:6));if(Math.abs(SLOW5-tg)<.01)SLOW5=tg;}
+function slow5Upd(rdt){const tg=LV===5&&state==='play'&&nearBird5()?.15:1;SLOW5+=(tg-SLOW5)*Math.min(1,rdt*(tg<1?9:6));if(Math.abs(SLOW5-tg)<.01)SLOW5=tg;}
 // (user: not hanging, SLIDING ON the wire) the cat crouches on top of the cable like a surfer, paws braced fore and aft,
 // ears flattened by the wind, eyes narrowed, tail streaming behind (12 frames); the wire runs along the bottom row
 function catHead5(m,x0,y0,eye){const P=CAT_PAL,rows=CAT_FR.stand;for(let j=1;j<=8;j++)for(let i=2;i<=10;i++){let ch=rows[j][i];if(ch==='.'||ch==='l')continue;if(ch==='E'&&eye==='slit'&&j===5)ch='y';m.px(x0+(10-i),y0+j-1,P[ch]||P.y);}}
@@ -2517,7 +2517,7 @@ function resetLevelN(){
 const X5=c=>c>=EXT5_C?c+EXT5:c; // (user) the city is EXTENDED: 44 new columns after col 205 hold the chimney and the lantern cable; the old map is untouched
 const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([0,1,2,3].flatMap(k=>[[unit5(k)+22,unit5(k)+29,1,k%3],[unit5(k)+31,unit5(k)+37,0,(k+1)%3]]));
 // lower buildings whose flat roofs you walk on: [firstCol,lastCol,roofRow]
-const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],...[0,1,2,3].flatMap(k=>[[unit5(k)+2,unit5(k)+9,8],[unit5(k)+12,unit5(k)+19,4]]),[unit5(4)+2,EXT5_C+EXT5-1,8],[53,57,4],[89,93,4],[127,131,4],[171,175,4]]; // (user) a tall rooftop beside every old chimney
+const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],...[0,1,2,3].flatMap(k=>[[unit5(k)+2,unit5(k)+9,8],[unit5(k)+12,unit5(k)+19,4]]),[unit5(4)+2,EXT5_C+EXT5-1,8],[53,57,3],[89,93,4],[127,131,2],[171,175,3]]; // (user) a tall rooftop beside every old chimney, 4+ rows above it: a normal jump (max ~52px) can't reach it, only the plume
 const DUMP5=[20,22];
 const BINS5=[70,160,250];
 const PUDDLES5=[[36,20],[128,16],[196,22],[262,14]];
@@ -2528,13 +2528,13 @@ function buildCity5(ground,plat){
   ground(0,23); // the street and its alley (cutscene only)
   plat(25,28,6);plat(31,34,5);plat(37,40,6);
   ground(43,50,7);
-  ground(53,57,4);plat(59,62,3);plat(65,68,5);plat(71,74,7);
+  ground(53,57,3);plat(59,62,3);plat(65,68,5);plat(71,74,7);
   ground(77,86,8);
   ground(89,93,4);plat(96,98,3);plat(99,104,6);plat(107,109,4);
   ground(112,124,6);
-  ground(127,131,4);plat(134,137,6);plat(139,142,5);plat(145,148,3);plat(151,154,5);
+  ground(127,131,2);plat(134,137,6);plat(139,142,5);plat(145,148,3);plat(151,154,5);
   ground(157,168,7);
-  ground(171,175,4);plat(178,181,6);plat(183,186,4);plat(189,192,6);
+  ground(171,175,3);plat(178,181,6);plat(183,186,4);plat(189,192,6);
   ground(195,205,8);
   for(let k=0;k<4;k++){ground(unit5(k)+2,unit5(k)+9,8);ground(unit5(k)+12,unit5(k)+19,4);}ground(unit5(4)+2,EXT5_C+EXT5-1,8); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
   const X=c=>c+EXT5;plat(X(208),X(211),6);plat(X(214),X(217),7);
