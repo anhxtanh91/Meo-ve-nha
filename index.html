@@ -5142,7 +5142,7 @@ function replayArena(id,out){LV=id;seenIntro={};lastCheck=56;resetLevel();cutVie
   p.x=ARENA_X+(out?40:62);p.y=GROUND_Y;p.vx=p.vy=0;p.onGround=true;p.face=1;p.ctrl=false;keys.L=keys.R=keys.J=false;cam=ARENA_X;cvT=0;cvEnd=0;
   if(out){cutView='out';winLevel();}else cutView='boss';show('skip',true);}
 // boss warning: the cat stops, the screen pulses red twice with an alarm, then the boss comes
-const WARN_T=2;
+const WARN_T=3;
 function updBossWarn(dt){const w=bossWarn;w.t+=dt;p.ctrl=false;keys.L=keys.R=keys.J=false;if(p.onGround)p.vx=0;p.idleT=0;
   const k=Math.floor(w.t/.5);if(k!==w.b&&w.t<WARN_T){w.b=k;tone(k%2?620:880,k%2?440:620,.34,'square',.05);if(k%2===0)shakeT=Math.max(shakeT,.2),shakeA=Math.max(shakeA,1);}
   if(w.t>=WARN_T){bossWarn=null;p.ctrl=true;startBoss();}}
@@ -5369,7 +5369,7 @@ function updPlayer(dt){
   if(LV===6&&lakeAt6(p.x)&&p.y>WATER6_Y+3&&!p.splashed){p.splashed=true;SFX.splash();puff(p.x,WATER6_Y,12,'#a8b494',60,80,.6,300);}
   if(p.y>(LV===2?WATER_Y+20:LV===6&&lakeAt6(p.x)?WATER6_Y+16:H+30)){p.splashed=false;hurt(p.x,true);return;}
   for(const f of flags){if(!f.on&&p.x>f.x-4){f.on=true;p.spawnX=f.x;lastCheck=f.x;if(p.lives<3){p.lives=3;updateHud();for(let i=0;i<6;i++)parts.push({x:p.x+(Math.random()*16-8),y:p.y-14,vx:(Math.random()*2-1)*20,vy:-40-Math.random()*30,life:.9,max:.9,c:'#e5484d',g:20});}SFX.flag();puff(f.x+5,f.y-24,10,'#f2c43a',50,40,.6);}}
-  if(!boss&&!bossWarn&&p.x>ARENA_X+60&&state==='play')bossWarn={t:0,b:-1}; // user: a 2s red flashing warning before every boss appears, retries after dying too
+  if(!boss&&!bossWarn&&p.x>ARENA_X+60&&state==='play')bossWarn={t:0,b:-1}; // user: a 3s red flashing warning before every boss appears, retries after dying too
   if(boss&&p.x<LTREE_X+14){p.x=LTREE_X+14;p.vx=Math.max(0,p.vx);}
   if(p.x>TREE_X-14){p.x=TREE_X-14;p.vx=Math.min(0,p.vx);}
 }
