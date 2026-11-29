@@ -406,9 +406,9 @@ const CAT_HEADBOX=Object.assign({},CAT_HEADBOX_);for(let i=0;i<6;i++)CAT_HEADBOX
 const catCache={};
 function catSprite(k,eye,look,pal,wph=-1){
   const key=k+'|'+eye+'|'+look+(pal?'|S':'')+(wph>=0?'|w'+wph:'');if(catCache[key])return catCache[key];
-  let vi=-1,tw=-1;{const m=k.match(/^(.*)~(\d+)$/);if(m){k=m[1];vi=+m[2];}}{const m=k.match(/^(.*)\^(\d)$/);if(m){k=m[1];tw=+m[2];}}
+  let vi=-1,tw=-1;{const m=k.match(/^(.*)~(\d+)$/);if(m){k=m[1];vi=+m[2];}}{const m=k.match(/^(.*)\^(\d+)$/);if(m){k=m[1];tw=+m[2];}}
   let rows=(CAT_FR[k]||CAT_FR[k.replace(/B$/,'')]||CAT_FR.stand).map(r=>r.split(''));
-  if(tw>=0&&CAT_FR['sitw'+tw]){const T=CAT_FR['sitw'+tw];if(T.length===rows.length)rows=rows.map((r,y)=>r.map((c,x)=>x>=11?T[y][x]:c));} // (user: sitting and yawning wag the tail too) swap in the swishing tail of a sitw pose
+  if(tw>=0&&rows.length===17)rows=sitTail(rows,tw/24); // (user: smoother tail) the sitting tail is drawn as a smooth curve, 24 phases
   if((k==='standB'||k==='sitB')&&!CAT_FR[k]){const j=rows.length-(k==='sitB'?7:5);rows.splice(j,0,rows[j].slice());}
   if(vi>=0)rows=catVar(rows,k,vi);
   const H0=rows.length,Wd=rows[0].length;
@@ -417,10 +417,20 @@ function catSprite(k,eye,look,pal,wph=-1){
     if(eye==='closed'||eye==='happy')rows[y][x]=lower?'o':'y';else if(eye==='half')rows[y][x]=lower?'E':'y';}
   // look back: mirror the head
   const hb=CAT_HEADBOX[k];if(look<0&&hb){for(let y=0;y<=hb[2];y++){const seg=rows[y].slice(hb[0],hb[1]+1).reverse();for(let i=0;i<seg.length;i++)rows[y][hb[0]+i]=seg[i];}}
-  if(wph>=0)rows=catTailWave(rows,wph/12*Math.PI*2);
+  if(wph>=0)rows=catTailWave(rows,wph/24*Math.PI*2);
   const mk=flip=>{const [c,cx]=mkCanvas(Wd,H0);for(let y=0;y<H0;y++)for(let x=0;x<Wd;x++){const ch=rows[y][x];if(ch==='.')continue;const PL=pal||CAT_PAL;cx.fillStyle=PL[ch]||PL.y;cx.fillRect(flip?Wd-1-x:x,y,1,1);}return c;};
   return catCache[key]={l:mk(false),r:mk(true),h:H0,w:Wd};
 }
+// sitting tail as a continuous curve: it lies along the ground, lifts and curls up, and the curl travels to the tip
+function sitTail(rows,ph){const H=rows.length,Wd=rows[0].length,o=rows.map(r=>r.slice());
+  for(let y=8;y<H;y++)for(let x=11;x<Wd;x++)o[y][x]='.';
+  o[H-1][11]='o';
+  const T=Math.PI*2,a=(1-Math.cos(ph*T))/2,L=8.5,fill=new Set();let x=10.6,y=14.6;
+  for(let s=0;s<=L;s+=.2){const q=s/L,th=-a*q*1.75-Math.sin(ph*T-q*2.2)*.35*q*a+(1-a)*.05*q;x+=Math.cos(th)*.2;y+=Math.sin(th)*.2;
+    const r=1.25-q*.45;for(let yy=Math.floor(y-r);yy<=Math.ceil(y+r);yy++)for(let xx=Math.floor(x-r);xx<=Math.ceil(x+r);xx++){if(xx<11||xx>=Wd||yy<0||yy>H-2)continue;if((xx+.5-x)**2+(yy+.5-y)**2<=r*r+.1)fill.add(yy*Wd+xx);}}
+  for(const c of fill){const yy=Math.floor(c/Wd),xx=c%Wd;o[yy][xx]=fill.has((yy-1)*Wd+xx)?'y':'s';}
+  for(const c of fill){const yy=Math.floor(c/Wd),xx=c%Wd;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=xx+dx,ny=yy+dy;if(nx>=11&&nx<Wd&&ny>=0&&ny<H&&o[ny][nx]==='.')o[ny][nx]='o';}}
+  return o;}
 // (user: 12 frames for every action) small variations of a still pose: breathing depth, an ear flick, the tail tip lifting
 function catVar(rows,k,i){const lie=/^(sleep|curl)/.test(k),H=rows.length,Wd=rows[0].length;let o=rows.map(r=>r.slice());
   const br=lie?i%3:i&1,ear=lie?Math.floor(i/3)%4:(i>>1)&1,tip=lie?0:Math.floor(i/4)%3;
@@ -448,8 +458,8 @@ function catFrameKey(P,t){
     case 'play':return 'play';
     case 'groom':{const seq=['groom0','sit','groom0','sit','groom0','groom1','groom2','groom1','groom2','groom1','groom0','sit'],i=Math.floor((t%2.4)/.2)%seq.length;return seq[i]+'~'+((i&1)+((t%3.7)<.3?2:0));}
     case 'curl':{const br=Math.sin(t*1.9),b=br>.45?2:br>-.2?1:0,e=(t%4.7)<.3?1:(t%6.1)<.3?2:(t%9.7)<.25?3:0;return 'curl~'+(b+e*3);}
-    case 'yawn':{const q=P.yt!=null?clamp(P.yt,0,.999):(t%1.2)/1.2;const n=Math.floor(q*12);return 'yawn'+[0,1,2,3,4,4,4,4,3,2,1,0][n]+'^'+SIT_TAIL12[Math.floor(t*7)%12]+'~'+((n&1)+[0,0,0,1,1,2,2,2,1,1,0,0][n]*4);}
-    case 'sit':{const b=Math.sin(t*2.2)>.4?1:0,e=(t%3.9)<.3?1:0;return 'sit^'+SIT_TAIL12[Math.floor(t*6)%12]+'~'+(b+e*2);} // a slow, steady 12-step tail swish
+    case 'yawn':{const q=P.yt!=null?clamp(P.yt,0,.999):(t%1.2)/1.2;const n=Math.floor(q*12);return 'yawn'+[0,1,2,3,4,4,4,4,3,2,1,0][n]+'^'+(Math.floor(t*12)%24)+'~'+((n&1)+[0,0,0,1,1,2,2,2,1,1,0,0][n]*4);}
+    case 'sit':{const b=Math.sin(t*2.2)>.4?1:0,e=(t%3.9)<.3?1:0;return 'sit^'+(Math.floor(t*10)%24)+'~'+(b+e*2);} // a slow, steady 12-step tail swish
     case 'sleep':return P.k;
     default:return 'stand';
   }
@@ -472,7 +482,7 @@ function catTailWave(rows,ph){const H=rows.length,Wd=rows[0].length,src=rows.map
   return out;}
 function drawCatAt(P,t,x,y,face){
   const eye=P.eye||'open';const look=P.hf<-.45?-1:0;const fk=catFrameKey(P,t);
-  const wav=/^(stand|walk|run|crouch|jumpup|apex|fall|wag|play)/.test(fk),s=catSprite(fk,eye,look,undefined,wav?Math.floor(t*(P.k==='run'?13.5:7.5))%12:-1); // 12 tail phases
+  const wav=/^(stand|walk|run|crouch|jumpup|apex|fall|wag|play)/.test(fk),s=catSprite(fk,eye,look,undefined,wav?Math.floor(t*(P.k==='run'?27:15))%24:-1); // 24 tail phases
   // sitting frames keep the rump where the standing cat's hips were
   const dx=(fk.startsWith('sit')||fk.startsWith('groom')||fk.startsWith('yawn'))?5:0;
   x=R(x);y=R(y);
