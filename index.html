@@ -538,46 +538,78 @@ function drawBgSq1(k,cx){if(LV!==1||!sqHas(k))return;const sp=sqSpot(k,cx);if(!s
   blit(SQ_LEAVES,sp[0],sp[1]+7,1);}
 function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
 
-/* (user) LV5 city additions on top of the existing map: chimneys breathing hot air (jump into the plume and ride it up),
-   and a cable strung with paper lanterns between two rooftops that the cat can hang from and slide down */
-const EXT5=56,EXT5_C=206; // (user) the city is EXTENDED by 44 columns after col 205 (see CITY_BLD)
-var CHIM5=[{c:EXT5_C+7,top:8}];
-var CABLE5={ax:(EXT5_C+19)*16+10,ay:4*16-16,bx:(EXT5_C+45)*16+6,by:7*16-24,sag:16};
-var BIRDS5=null; // (user) pigeons perch on the cable: hop over them and land back on the wire; they fly off once the cat is past, and peck the cat if it slides into them
-const birds5=()=>BIRDS5||(BIRDS5=[.2,.4,.6,.8].map((u,i)=>({u,st:'sit',t:0,ph:i*1.7,x:0,y:0,vx:0,vy:0})));
-const obX5=u=>CABLE5.ax+(CABLE5.bx-CABLE5.ax)*u;
-const cabY5=x=>{const C=CABLE5,u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
-function city5Collide(){if(LV!==5)return;
-  for(const c of CHIM5){const x=(c.c+.5)*T,base=c.top*T-18;if(Math.abs(p.x-x)<9&&p.y<base+2&&p.y>12&&!p.onGround){p.vy=Math.max(-210,p.vy-1700*(1/60));p.updraft=.15;}}
-  const C=CABLE5;p.cabCd=Math.max(0,(p.cabCd||0)-1/60);
-  // the knots: anything touching one while on or just above the wire gets hurt
-  if(BIRDS5&&p.x<CABLE5.ax-60&&BIRDS5.every(b=>b.st==='fly'&&b.t>3))BIRDS5=null; // back from a checkpoint: they have settled again
-  for(const b of birds5()){const ox=obX5(b.u),oy=cabY5(ox);if(b.st==='fly'){b.t+=1/60;if(b.t>.18){b.vy=Math.max(-90,b.vy-90/60);b.x+=b.vx/60;b.y+=b.vy/60;}continue;}b.t+=1/60;
-    b.pt=(b.pt||0)+1/60;if(b.pt>(b.preen?1.6:3+b.ph)){b.pt=0;b.preen=!b.preen;}
+/* (user) LV5 city: chimneys that puff hot air on and off at random (jump into the plume and ride it up to the next building),
+   mixed onto the old roofs too, and a NEW stretch after col 205 holding four lantern cables with pigeons perched on them */
+const EXT5=161,EXT5_C=206,UNIT5=37; // the city is EXTENDED by 161 columns after col 205; the old layout is untouched
+const unit5=k=>EXT5_C+k*UNIT5;
+var CHIM5=[{c:50,top:7},{c:86,top:8},{c:124,top:6},{c:168,top:7},{c:205,top:8},...[0,1,2,3].map(k=>({c:unit5(k)+9,top:8}))];
+var CABLES5=[0,1,2,3].map(k=>({ax:(unit5(k)+19)*16+10,ay:4*16-16,bx:(unit5(k)+39)*16+6,by:8*16-24,sag:16,us:k===0?[.2,.4,.6,.8]:k===1?[.25,.55,.82]:k===2?[.18,.4,.62,.85]:[.3,.6,.86]}));
+var BIRDS5=null,SLOW5=1,DT5=1/60; // (user) pigeons on the wires: hop over them; near one, time slows down and a hint says jump
+const birds5=()=>BIRDS5||(BIRDS5=CABLES5.flatMap((C,ci)=>C.us.map((u,i)=>({ci,u,st:'sit',t:0,ph:i*1.7+ci*.9,x:0,y:0,vx:0,vy:0}))));
+const obX5=(C,u)=>C.ax+(C.bx-C.ax)*u;
+const cabY5=(C,x)=>{const u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
+function chimOn5(c){if(c.on===undefined){c.on=Math.random()<.5;c.t=0;c.dur=.6+Math.random()*1.6;c.k=c.on?1:0;}return c.on;}
+function nearBird5(){if(!p.onCable)return null;const C=CABLES5[p.cab];for(const b of birds5())if(b.ci===p.cab&&b.st==='sit'&&b.u===C.us[0]){const d=obX5(C,b.u)-p.x;if(d>0&&d<78){b.dd=d;return b;}}return null;}
+function city5Collide(){if(LV!==5)return;const d=DT5;
+  for(const c of CHIM5){chimOn5(c);c.t+=d;if(c.t>c.dur){c.on=!c.on;c.t=0;c.dur=c.on?1.4+Math.random()*1.8:.9+Math.random()*1.6;
+      if(c.on&&Math.abs((c.c+.5)*T-p.x)<W*.7)hiss(.5,.035,700);}
+    c.k=clamp(c.k+(c.on?d*4:-d*2.5),0,1);
+    const x=(c.c+.5)*T,base=c.top*T-18;if(c.on&&Math.abs(p.x-x)<11&&p.y<base+4&&p.y>14&&!p.onGround){p.vy=Math.max(-230,p.vy-2600*d);p.updraft=.15;p.vx=clamp(p.vx,-45,45);}} // the plume catches the cat and carries it up; it drifts out slowly
+  p.cabCd=Math.max(0,(p.cabCd||0)-d);p.cabJT=(p.cabJT||0)+d;
+  if(BIRDS5&&state==='play'&&!p.onCable&&!p.cabAir&&p.onGround)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci],bs=BIRDS5.filter(b=>b.ci===ci);
+    if(p.x<C.ax-60&&bs.every(b=>b.st==='fly'&&b.t>3))for(const b of bs){b.st='sit';b.t=0;}} // back from a checkpoint: they have settled again
+  for(const b of birds5()){const C=CABLES5[b.ci],ox=obX5(C,b.u),oy=cabY5(C,ox);if(b.st==='fly'){b.t+=d;if(b.t>.18){b.vy=Math.max(-90,b.vy-90*d);b.x+=b.vx*d;b.y+=b.vy*d;}continue;}b.t+=d;
+    b.pt=(b.pt||0)+d;if(b.pt>(b.preen?1.6:3+b.ph%2)){b.pt=0;b.preen=!b.preen;}
     const fly=()=>{b.st='fly';b.t=0;b.x=ox;b.y=oy-2;b.vx=(55+Math.random()*45)*(Math.random()<.7?1:-1);b.vy=-40-Math.random()*30;tone(1700,2300,.08,'square',.02);puff(ox,oy-5,3,'#c8c8d4',30,20,.4);};
-    if(state==='play'&&(p.onCable||p.cabAir)&&Math.abs(p.x-ox)<4+p.hw&&p.y>oy-3&&p.y-p.h<oy+8){fly();if(p.inv<=0&&!(p.safe>0)){const was=p.onCable;hurt(ox,false);if(was){p.onCable=1;p.vx=150;}}continue;}
-    if(p.x>ox+10&&p.x<ox+80&&(p.onCable||p.cabAir))fly();} // the cat got past: off it goes
-  if(p.onCable){p.x+=150/60;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(p.x)+15;
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-240:0;p.cabAir=keys.J?1:0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
-  p.cabJ=keys.J;if(p.cabAir){if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
-  if(!p.onGround&&!(p.cabCd>0)&&p.x>C.ax-4&&p.x<C.bx-20&&p.vy>-80){const cy=cabY5(Math.max(p.x,C.ax));if(Math.abs((p.y-15)-cy)<9){p.onCable=1;p.cabAir=0;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);}}}
+    const mine=(p.onCable||p.cabAir)&&p.cab===b.ci;
+    if(state==='play'&&mine&&Math.abs(p.x-ox)<4+p.hw&&p.y>oy-3&&p.y-p.h<oy+8){fly();if(p.inv<=0&&!(p.safe>0)){const was=p.onCable;hurt(ox,false);if(was){p.onCable=1;p.vx=150;}}continue;}
+    if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
+  if(p.onCable){const C=CABLES5[p.cab];p.x+=150*d;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x)+15;p.face=1;p.slideT=(p.slideT||0)+d;
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-240:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=150;}} // a hop off the wire keeps the slide's speed
+  if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
+    if(Math.abs((p.y-15)-cy)<9){p.onCable=1;p.cab=ci;p.cabAir=0;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);break;}}}}
+// slow motion while a pigeon sits just ahead on the wire (eased, real time)
+function slow5Upd(rdt){const tg=LV===5&&state==='play'&&nearBird5()?.32:1;SLOW5+=(tg-SLOW5)*Math.min(1,rdt*(tg<1?9:6));if(Math.abs(SLOW5-tg)<.01)SLOW5=tg;}
+// the cat on the wire: forelegs up round the cable, body swinging under it, tail streaming in the wind (12 frames)
+function hangF(ph){const TAU=Math.PI*2,sw=Math.sin(ph*TAU),k2=Math.sin(ph*TAU*2);return shapeSprite(26,26,'#0b0910',m=>{
+  const B='#2c2636',D='#221d2b',Cc='#3f394b';
+  m.cap(11,1,12.5,9,1.3,D);m.cap(15,1,15,8.5,1.3,B);m.px(11,1,Cc);m.px(15,1,Cc);m.px(16,1,Cc);                    // forelegs up, paws round the wire
+  const bx=6+sw*1.2,by=17;m.cap(13.5,10,bx,by,3.6,B);m.cap(13,10,bx+2,by-3,1.8,Cc);                               // body swinging back under the wire
+  m.cap(bx,by+1,bx-2+k2*.8,23.5,1.2,D);m.cap(bx+2.5,by+.5,bx+3+sw,24,1.2,B);                                      // hind legs dangling
+  m.cap(bx-2,by,bx-5,by-5+k2,1,B);m.cap(bx-5,by-5+k2,bx-4+sw*1.5,by-10,.9,B);                                      // tail streaming up behind
+  m.disc(18,10.5,3.5,B);m.cap(16.4,8,15.8,5.8,1,B);m.cap(20,8,20.8,5.8,1,B);m.px(16,6,Cc);m.px(21,6,Cc);           // head and ears, looking ahead
+  m.px(17,10,'#ffd84a');m.px(17,9,'#ffd84a');m.px(20,10,'#ffd84a');m.px(20,9,'#ffd84a');m.px(19,12,'#120e16');});}
+const HANG12=[...Array(12)].map((_,i)=>hangF(i/12));
+function drawCat5(cx){ // returns true when the city's cable poses drew the cat
+  if(LV!==5)return false;
+  if(p.onCable){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const C=CABLES5[p.cab],wy=cabY5(C,p.x),s=HANG12[Math.floor((p.slideT||0)*14)%12];ctx.drawImage(s.r,R(p.x-cx-14),R(wy-1));return true;}
+  if(p.cabAir&&p.cabJT<.42&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const k=p.cabJT/.42,s=catSprite('crouch','open',0);ctx.save();ctx.translate(R(p.x-cx),R(p.y-7));ctx.rotate(k*Math.PI*2);ctx.drawImage(s.r,-12,-s.h+7);ctx.restore(); // a tucked front flip off the wire
+    if(Math.random()<.5)parts.push({x:p.x-6,y:p.y-6,vx:-30,vy:0,life:.25,max:.25,c:'#4a4458',g:0});return true;}
+  return false;}
+function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<44,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
+  alpha(a,()=>{ctx.fillStyle='rgba(10,8,16,.75)';ctx.fillRect(X-17,Y-9,34,11);ctx.strokeStyle=bl?'#ffd84a':'#c8a020';ctx.lineWidth=1;ctx.strokeRect(X-16.5,Y-8.5,33,10);
+    ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=bl?'#ffffff':'#ffd84a';ctx.fillText('NHẢY!',X,Y-3);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    rect(X-1,Y+3,3,1,'#ffd84a');rect(X,Y+4,1,1,'#ffd84a');});
+  alpha(a*.35,()=>{ctx.fillStyle='#0a0814';ctx.fillRect(0,0,W,6);ctx.fillRect(0,H-6,W,6);});} // letterbox bars while time is slowed
 function drawCity5Extra(cx){if(LV!==5)return;
-  for(const c of CHIM5){const x=R((c.c+.5)*T-cx),base=c.top*T;if(x<-30||x>W+30)continue;
-    glow(x,base-22,14,'rgb(255,160,80)',.45);rect(x-5,base-18,10,18,'#8a4a3a');rect(x-5,base-18,1,18,'#b06a50');for(let y=base-16;y<base;y+=4)rect(x-5+((y/4)%2?0:2),y,5,1,'#4a2620');rect(x-7,base-20,14,3,'#4a4a52');rect(x-7,base-20,14,1,'#7a7a84');
-    for(let i=0;i<14;i++){const k=((gt*.45+i/14)%1),px=x+Math.sin(gt*1.3+i*2.1)*(2+k*6),py=base-22-k*(base-30);alpha((1-k)*.85,()=>{ctx.fillStyle=k<.2?'#ffe0b8':'#eeeef4';ctx.beginPath();ctx.arc(px,py,2+k*5,0,7);ctx.fill();});}
-    for(let i=0;i<3;i++){const k=((gt*1.2+i/3)%1);alpha(.25*(1-k),()=>rect(x-4+i*3,R(base-24-k*50),1,4,'#ffb070'));}} // heat shimmer
-  const C=CABLE5,x0=C.ax-cx,x1=C.bx-cx;if(x1<-20||x0>W+20)return;
-  for(const [px,py] of [[C.ax,C.ay],[C.bx,C.by]]){const X=R(px-cx);rect(X-1,py,2,Math.min(H,(px<C.bx-1?6*T:7*T))-py,'#3a3a44');rect(X-3,py-2,6,2,'#5a5a66');}
-  ctx.strokeStyle='#1e1e26';ctx.lineWidth=1;ctx.beginPath();for(let x=C.ax;x<=C.bx;x+=4){const y=cabY5(x)+.5;x===C.ax?ctx.moveTo(x-cx,y):ctx.lineTo(x-cx,y);}ctx.stroke();
-  for(let x=C.ax+18;x<C.bx-10;x+=22){const y=cabY5(x),sw=Math.sin(gt*1.6+x*.05)*1.5,X=R(x-cx+sw),col=(x/22|0)%3?'#e0402a':'#f0b030';
-    rect(R(x-cx),R(y),1,4,'#2a2a30');rect(X-3,R(y+4),6,7,col);rect(X-3,R(y+4),6,1,'#3a1a14');rect(X-3,R(y+10),6,1,'#3a1a14');rect(X-1,R(y+5),1,5,'#ffe0a0');
-    glow(X,y+8,10,col==='#f0b030'?'rgb(255,200,90)':'rgb(255,110,60)',.35);}
-  for(const b of birds5()){const ox=obX5(b.u),oy=cabY5(ox),f=b.vx<0?1:-1;
+  for(const c of CHIM5){const x=R((c.c+.5)*T-cx),base=c.top*T;if(x<-30||x>W+30)continue;const k=c.k===undefined?0:c.k,warn=!c.on&&c.dur-c.t<.45;
+    if(k>.05)glow(x,base-22,14,'rgb(255,160,80)',.45*k);rect(x-5,base-18,10,18,'#8a4a3a');rect(x-5,base-18,1,18,'#b06a50');for(let y=base-16;y<base;y+=4)rect(x-5+((y/4)%2?0:2),y,5,1,'#4a2620');rect(x-7,base-20,14,3,'#4a4a52');rect(x-7,base-20,14,1,'#7a7a84');
+    rect(x-3,base-21,6,1,k>.3?'#ff9a50':warn&&Math.floor(gt*12)%2?'#c85a30':'#2a2226'); // the throat glows while it blows, flickers just before
+    const n=Math.round(14*k);for(let i=0;i<n;i++){const kk=((gt*.45+i/14)%1),px=x+Math.sin(gt*1.3+i*2.1)*(2+kk*6),py=base-22-kk*(base-30)*k;alpha((1-kk)*.85*k,()=>{ctx.fillStyle=kk<.2?'#ffe0b8':'#eeeef4';ctx.beginPath();ctx.arc(px,py,2+kk*5,0,7);ctx.fill();});}
+    if(!c.on)for(let i=0;i<(warn?3:1);i++){const kk=((gt*(warn?1.4:.4)+i/3)%1);alpha(.35*(1-kk),()=>{ctx.fillStyle='#9a9aa4';ctx.beginPath();ctx.arc(x+Math.sin(gt+i)*2,base-22-kk*14,1.5+kk*2,0,7);ctx.fill();});} // a lazy wisp while it rests
+    if(k>.3)for(let i=0;i<3;i++){const kk=((gt*1.2+i/3)%1);alpha(.25*(1-kk)*k,()=>rect(x-4+i*3,R(base-24-kk*50),1,4,'#ffb070'));}} // heat shimmer
+  for(const C of CABLES5){const x0=C.ax-cx,x1=C.bx-cx;if(x1<-20||x0>W+20)continue;
+    for(const [px,py,top] of [[C.ax,C.ay,4],[C.bx,C.by,8]]){const X=R(px-cx);rect(X-1,py,2,top*T-py,'#3a3a44');rect(X-3,py-2,6,2,'#5a5a66');}
+    ctx.strokeStyle='#1e1e26';ctx.lineWidth=1;ctx.beginPath();for(let x=C.ax;x<=C.bx;x+=4){const y=cabY5(C,x)+.5;x===C.ax?ctx.moveTo(x-cx,y):ctx.lineTo(x-cx,y);}ctx.stroke();
+    for(let x=C.ax+18;x<C.bx-10;x+=22){const y=cabY5(C,x),sw=Math.sin(gt*1.6+x*.05)*1.5,X=R(x-cx+sw),col=(x/22|0)%3?'#e0402a':'#f0b030';if(X<-10||X>W+10)continue;
+      rect(R(x-cx),R(y),1,4,'#2a2a30');rect(X-3,R(y+4),6,7,col);rect(X-3,R(y+4),6,1,'#3a1a14');rect(X-3,R(y+10),6,1,'#3a1a14');rect(X-1,R(y+5),1,5,'#ffe0a0');
+      glow(X,y+8,10,col==='#f0b030'?'rgb(255,200,90)':'rgb(255,110,60)',.35);}}
+  for(const b of birds5()){const C=CABLES5[b.ci],ox=obX5(C,b.u),oy=cabY5(C,ox),f=b.vx<0?1:-1;
     if(b.st==='fly'){if(b.t>3)continue;const X=b.x-cx;if(X<-30||X>W+30)continue;
       if(b.t<.18)blit(PG_CROUCH,ox-cx,oy+1,f);else{const fr=PG_FLY[Math.floor((b.t-.18)*26+b.ph*3)%12];alpha(clamp(3-b.t,0,1),()=>blit(fr,X,b.y+16,f));}continue;}
     const X=ox-cx;if(X<-20||X>W+20)continue;const ph=((gt*(b.preen?1.3:.8)+b.ph)%1+1)%1;blit((b.preen?PG_PREEN:PG_IDLE)[Math.floor(ph*12)],X,oy+1,1);}
 }
-
 
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
 const CW=56,CH=44,OX=28,OY=40;
@@ -2433,7 +2465,7 @@ function resetLevelN(){
   beetles.forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
   const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]];
   fly.forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
-  flags=(LV===6?[22,52,76,116,146,168,196,EXT6_C+1]:LV===5?[46,81,118,162,200]:LV===3?[38,88,126,167,206]:[34,70,110,150,212]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  flags=(LV===6?[22,52,76,116,146,168,196,EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,167,206]:[34,70,110,150,212]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
   fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
   // (user: no campfires in the middle of the dog arena any more; in phase 3 the dog burns itself on the closing fire walls instead)
   scareWob=0;if(LV===5)reset5();
@@ -2447,9 +2479,9 @@ function resetLevelN(){
 /* ================= Màn 5 (LV 5): Phố đêm — rainy city alleys, hopping between balconies, a stray-cat boss ================= */
 // facades the balconies hang on: [firstCol,lastCol,topRow,palette]
 const X5=c=>c>=EXT5_C?c+EXT5:c; // (user) the city is EXTENDED: 44 new columns after col 205 hold the chimney and the lantern cable; the old map is untouched
-const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([[EXT5_C+21,EXT5_C+30,1,2],[EXT5_C+32,EXT5_C+43,0,0]]);
+const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([0,1,2,3].flatMap(k=>[[unit5(k)+22,unit5(k)+29,1,k%3],[unit5(k)+31,unit5(k)+37,0,(k+1)%3]]));
 // lower buildings whose flat roofs you walk on: [firstCol,lastCol,roofRow]
-const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],[EXT5_C+2,EXT5_C+9,8],[EXT5_C+12,EXT5_C+19,4],[EXT5_C+45,EXT5_C+55,7]];
+const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],...[0,1,2,3].flatMap(k=>[[unit5(k)+2,unit5(k)+9,8],[unit5(k)+12,unit5(k)+19,4]]),[unit5(4)+2,EXT5_C+EXT5-1,8]];
 const DUMP5=[20,22];
 const BINS5=[70,160,250];
 const PUDDLES5=[[36,20],[128,16],[196,22],[262,14]];
@@ -2468,7 +2500,7 @@ function buildCity5(ground,plat){
   ground(157,168,7);
   plat(171,174,5);plat(177,180,6);plat(183,186,4);plat(189,192,6);
   ground(195,205,8);
-  ground(EXT5_C+2,EXT5_C+9,8);ground(EXT5_C+12,EXT5_C+19,4);ground(EXT5_C+45,EXT5_C+55,7); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
+  for(let k=0;k<4;k++){ground(unit5(k)+2,unit5(k)+9,8);ground(unit5(k)+12,unit5(k)+19,4);}ground(unit5(4)+2,EXT5_C+EXT5-1,8); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
   const X=c=>c+EXT5;plat(X(208),X(211),6);plat(X(214),X(217),7);
   ground(X(220),COLS-1);
   plat(X(232),X(235),6);plat(X(238),X(241),4);plat(X(244),X(247),6); // boss yard: a balcony on each building, one high in the middle
@@ -6632,7 +6664,7 @@ function drawTiles(cx){
     }
   }
 }
-function drawPlayer(cx){if(p.stepV)p.stepV=p.stepV<.5?0:p.stepV*.62;
+function drawPlayer(cx){if(p.stepV)p.stepV=p.stepV<.5?0:p.stepV*.62;if(drawCat5(cx)){drawSlowHint5(cx);return;}
   if(p.inv>0&&Math.floor(p.inv*14)%2)return;
   if(p.onGround&&!(p.fadeA<1))catShadow(p.x-cx,p.y,7);
   if(p.spin){ctx.save();ctx.translate(R(p.x-cx),R(p.y-6));ctx.rotate(Math.round(p.spin*4/Math.PI)*Math.PI/4);drawCatAt(p.pose,gt,0,6,p.face);ctx.restore();return;}
@@ -7783,7 +7815,7 @@ let last=performance.now();
 let errN=0,errMsg='';
 function frame(now){
   requestAnimationFrame(frame); // schedule first so one bad frame can never stop the game
-  const dt=Math.min(.033,Math.max(0,(now-last)/1000));last=now;gt+=dt;st+=dt;
+  const rdt=Math.min(.033,Math.max(0,(now-last)/1000));last=now;if(!paused)slow5Upd(rdt);const dt=rdt*SLOW5;DT5=dt;gt+=dt;st+=dt;
   try{if(!paused&&SF.dir!==1)update(dt);}catch(e){reportErr(e);}
   updFade(dt);
   try{render();}catch(e){reportErr(e);}
