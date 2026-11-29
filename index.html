@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -442,7 +442,7 @@ function drawFF4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;for(con
 const EXT4=32,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+15],/* (user) lake cut to 8 tiles */LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
 const X4=c=>c>=EXT4_C?c+EXT4:c;
 var TREES4=[{c:168,to:174.4},{c:201,to:207.2},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:2,big:1}]; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
-const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&(TREES4[2].st==='stand'||TREES4[2].st==='burn'); // (user) the fire only holds back while the tree burns; once it cracks and falls, the fire comes on again
+const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&TREES4[2].st!=='down'; // (user) while the tree burns and falls the fire keeps creeping on, slower than the tree comes down
 function resetTrees4(){for(const t of TREES4){t.st='stand';t.t=0;t.a=-Math.PI/2;t.bt=0;}}
 function updTrees4(dt){if(LV!==4)return;for(const t of TREES4){if(t.st===undefined)resetTrees4();const bx=(t.c+.5)*T;
   if(t.st==='stand'&&ign4Done&&p.x>bx-110&&p.x<bx+40){if(t.wait){t.st='burn';t.t=0;}else{t.st='crack';t.t=0;tone(300,120,.3,'sawtooth',.04);}}
@@ -5004,7 +5004,7 @@ function updChase4(dt){if(LV!==4)return;
   const c=chase4;if(!c)return;c.t+=dt;
   if(!c.end){const gap=p.x-c.wall,tv=c.soft?(gap>170?70:gap<110?26:42)*Math.min(1,.4+c.t*.15):gap>125?118:gap<75?82:100;c.v+=(tv-c.v)*Math.min(1,dt*1.5);c.wall+=c.v*dt; // always looming close behind, never out of reach
     if(p.x>CH4_END()||boss&&boss.state==='intro'){c.end=true;return;} // the boss area: the fire stops here
-    if(lakeWait4()){c.wall=Math.min(c.wall,p.x-150+Math.sin(c.t*1.3)*12);c.v=Math.min(c.v,20);} // (user) at the lake shore the fire holds back (damp ground) while the big tree burns through
+    if(lakeWait4()){if(c.lkW===undefined)c.lkW=Math.min(c.wall,p.x-150);c.lkW+=32*dt;c.wall=Math.min(c.wall,c.lkW);c.v=Math.min(c.v,32);}else c.lkW=undefined; // (user) at the lake the fire never stops, it just creeps (damp ground): ~100px in the 3.2s the tree takes to burn and fall
     if(c.wall>p.x-10&&state==='play'){c.wall=p.x-60;hurt(p.x,true);return;} // swallowed by the fire
     if(!c.soft)c.cd-=dt;if(c.cd<=0){c.cd=.9+Math.random()*1.1;const r=Math.random();spawnAnim4(r<.3?'deer':r<.65?'rabbit':'bird',c.wall-20);}
     if(Math.random()<dt*3)SFX.crackle();}
