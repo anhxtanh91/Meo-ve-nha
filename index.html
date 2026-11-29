@@ -2334,8 +2334,8 @@ function drainSpots5(){const out=[];CITY_ROOFS.forEach(([r0,r1,top],i)=>{let L=n
     if(L){let bc=-1,br=-1;for(let r=0;r<ROWS;r++)for(let c=L[0];c<=L[1];c++)if(map[r][c]==='p'&&c>bc){bc=c;br=r;}
       if(bc>=0)out.push({x:bc*T+4,oy:br*T-40,gy:br*T}); // pours onto the balcony nearest the roof: time the jump onto it
       else out.push({x:(L[1]+1)*T+2,oy:top*T-40,gy:H+24});}
-    // the old rooftop drain: comes down the wall of the building to the right and juts out a little over the roof, pouring onto the path
-    if(Rb){const wx=Rb[0]*T-6+5;out.push({x:wx-22,wx,oy:top*T-DR_DROP,gy:top*T});}});return out.sort((a,b)=>a.x-b.x);}
+    // the old rooftop drain: a straight pipe at the roof's edge, clamped to the wall of the building beside it, pouring onto the path
+    if(Rb){const wx=Rb[0]*T-6;out.push({x:(r1+1)*T-5,wx,oy:top*T-DR_DROP,gy:top*T});}});return out.sort((a,b)=>a.x-b.x);}
 function drainPh5(d){const c=d.t%(DR_ON+DR_OFF);return c<DR_ON?'on':c>DR_ON+DR_OFF-DR_WARN?'warn':'off';}
 function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;const ph=drainPh5(d),near=Math.abs(d.x-p.x)<W*.7;
     if(near&&ph!==was){if(ph==='on'){hiss(.6,.05,700);tone(120,70,.4,'sawtooth',.03);}else if(ph==='warn')tone(220,140,.25,'sine',.025);}
@@ -2347,12 +2347,11 @@ function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;co
         puff(d.x,p.y-6,8,'#9ab8d0',70,50,.4,300);}}}}
 function drawDrains5(cx){for(const d of drains5){const x=R(d.x-cx);if(x<-30||x>W+30)continue;const oy=d.oy,ph=drainPh5(d),c=d.t%(DR_ON+DR_OFF);
     // a straight downpipe bolted to the building's wall; the roof drains turn out over the roof at the bottom
-    {const v=d.wx!=null?R(d.wx-cx):x,vb=d.wx!=null?oy-6:oy;
+    {const v=x,vb=oy;
     rect(v-3,-2,7,vb+4,'#3a4048');rect(v-2,-2,1,vb+4,'#6a7480');rect(v-1,-2,1,vb+4,'#4a525c');rect(v+3,-2,1,vb+4,'#262a30');
-    for(let y=6;y<vb-4;y+=20){rect(v-4,y,9,3,'#2a2e34');rect(v-4,y,9,1,'#5a6470');rect(v-5,y+1,1,1,'#1a1d22');rect(v+5,y+1,1,1,'#1a1d22');}
+    for(let y=6;y<vb-4;y+=20){rect(v-4,y,9,3,'#2a2e34');rect(v-4,y,9,1,'#5a6470');rect(v-5,y+1,1,1,'#1a1d22');rect(v+5,y+1,1,1,'#1a1d22');
+      if(d.wx!=null){const w=R(d.wx-cx);rect(v+4,y+1,Math.max(0,w-v-3),2,'#2a2e34');rect(v+4,y+1,Math.max(0,w-v-3),1,'#4a525c');rect(w,y,2,4,'#1a1d22');}} // clamps bolted to the wall
     for(let y=16;y<vb-8;y+=20)rect(v-3,y,7,1,'#30363e');
-    if(d.wx!=null){const a=Math.min(v,x)-3,b=Math.max(v,x)+4;rect(v-4,vb-2,9,8,'#3a4048');rect(v-4,vb-2,9,1,'#6a7480');
-      rect(a,oy-6,b-a,6,'#3a4048');rect(a,oy-6,b-a,1,'#6a7480');rect(a,oy-1,b-a,1,'#262a30');rect(R((a+b)/2),oy-7,3,8,'#2a2e34');rect(R((a+b)/2),oy-7,3,1,'#5a6470');}
     rect(x-4,oy-1,9,5,'#3a4048');rect(x-4,oy-1,9,1,'#6a7480');rect(x-3,oy+3,7,1,'#0e1014');rect(x+4,oy-1,1,5,'#262a30');
     for(const [rx,ry] of [[-2,vb-14],[1,24],[-1,48]])if(ry<vb&&ry>0)rect(v+rx,ry,2,2,'#7a4a2a');}
     if(ph==='on'){const k=Math.min(1,c/.25),end=ph==='on'&&c>DR_ON-.3?(DR_ON-c)/.3:1,len=(d.gy-oy-2)*k;
