@@ -1101,28 +1101,37 @@ function vn2(x,y,sd){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=f
 function fbm2(x,y,sd){return vn2(x/14,y/10,sd)*.5+vn2(x/6,y/5,sd+1)*.3+vn2(x/2.5,y/2.5,sd+2)*.2;}
 const STORMC=['#d2d6dc','#b4bac3','#979ea9','#7e8591','#68707c','#555c67','#454b55'].map(hex);
 function stormCloud(seed,w,h,opt){opt=opt||{};const r=mulberry(seed);const [c,g]=mkCanvas(w,h);const img=g.createImageData(w,h),d=img.data;
-  const bl=[];const n=6+Math.floor(r()*4);for(let i=0;i<n;i++){const k=i/(n-1),mid=1-Math.abs(k-.5)*2,rr=h*(.2+r()*.16+mid*.2);bl.push({x:w*(.1+.8*k)+(r()-.5)*w*.06,y:h*.72-rr*.55-mid*h*.1,r:rr});}
-  for(let i=0;i<3;i++)bl.push({x:w*(.3+r()*.4),y:h*(.35+r()*.15),r:h*(.22+r()*.12)});
-  const base=h*(opt.base||.8),pal=opt.pal||STORMC,lift=opt.lift||0;
-  const den=(x,y)=>{let m=0;for(const b of bl){const dx=(x-b.x)/(b.r*1.35),dy=(y-b.y)/b.r,q=1-Math.sqrt(dx*dx+dy*dy);if(q>m)m=q;}
-    const nz=fbm2(x,y,seed);let v=m*1.15+(nz-.5)*.75;if(y>base)v-=(y-base)/(h-base+1)*(.6+nz*.8);const ex=Math.min(x,w-1-x);if(ex<14)v-=(14-ex)/14*.9;if(y<8)v-=(8-y)/8*.9;return v;}; // fade before the sprite's edges so no straight cut shows
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=den(x,y);const bay=BAYER[(y&3)*4+(x&3)];if(v<=0||(v<.14&&v/.14<bay))continue;
-    // light from above: how much cloud lies above this pixel vs below, plus depth into the cloud
-    const up=den(x-1,y-3),dn=den(x+1,y+3);let L=.6+(dn-up)*1.3-(y/h)*.75+(fbm2(x+50,y+30,seed+5)-.5)*.22+lift;if(v<.2)L+=.12; // thin wisps let light through
-    L=clamp(1-L,0,.999)*(pal.length-1);let i=Math.floor(L);if(L-i>bay)i++;i=Math.min(pal.length-1,i);const col=pal[i];
-    const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=v<.2?200:255;}
+  // a row of rounded domes standing on a soft base: the biggest in the middle, smaller puffs stacked on top
+  const yb=h-5,bl=[],sx=opt.sx||1.25;const n=5+Math.floor(r()*3);
+  for(let i=0;i<n;i++){const k=(i+.5)/n,mid=1-Math.abs(k-.5)*2;let rr=h*(.22+.18*r()+.3*mid*mid);rr=Math.min(rr,(yb-3)/1.5);
+    const cx=clamp(w*(.08+.84*k)+(r()-.5)*w*.05,rr*sx+2,w-rr*sx-2);bl.push({x:cx,y:yb-rr*.5,r:rr});}
+  for(let i=0;i<3;i++){const p0=bl[1+Math.floor(r()*(n-2))],rr=p0.r*(.45+r()*.2);const y=p0.y-p0.r*.55;if(y-rr<2)continue;bl.push({x:clamp(p0.x+(r()-.5)*p0.r,rr*sx+3,w-rr*sx-3),y,r:rr});}
+  const pal=opt.pal||STORMC,lift=opt.lift||0,Lx=-.36,Ly=-.62,Lz=.7;
+  // a smooth metaball field, so neighbouring domes melt into each other instead of meeting along hard seams
+  const F=(x,y)=>{let f=0;for(const q of bl){const dx=(x-q.x)/sx,dy=y-q.y,k=1-(dx*dx+dy*dy)/(q.r*q.r);if(k>0)f+=k*k;}return f;};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const bay=BAYER[(y&3)*4+(x&3)];const X=x+.5,Y=y+.5;
+    const f=F(X,Y)+(vn2(x/3,y/3,seed)-.5)*.16;if(f<.2)continue;
+    const base=yb+(vn2(x/5,1,seed+3)-.5)*3;if(y>base)continue; // flat, slightly ragged belly
+    let nx=F(X-1.5,Y)-F(X+1.5,Y),ny=F(X,Y-1.5)-F(X,Y+1.5);const nz=.35;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;
+    let L=.18+.72*Math.max(0,nx*Lx+ny*Ly+(nz/nl)*Lz); // lit from the upper left
+    L*=1-clamp((y-(yb-h*.5))/(h*.5),0,1)*.7; // the belly sinks into heavy shadow
+    L+=(fbm2(x,y,seed+5)-.5)*.14+lift-.06;if(f<.32)L+=.05; // thin fringes let a little light through
+    let t=clamp(1-L,0,.999)*(pal.length-1);let i=Math.floor(t);if(t-i>bay)i++;const col=pal[Math.min(pal.length-1,i)];
+    const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;}
   g.putImageData(img,0,0);return c;}
 const CLOUDS_RAIN=[stormCloud(5,170,64),stormCloud(9,130,52),stormCloud(13,200,70),stormCloud(17,110,46),stormCloud(21,160,60),stormCloud(25,140,56)];
 // the overcast deck behind: a long wrapping band, ragged along its lower edge
 let DECK2=null,SCUD2=null;
-function mkDeck2(){const w=640,h=58;const [c,g]=mkCanvas(w,h);const img=g.createImageData(w,h),d=img.data;const pal=['#8a919c','#7a818c','#6c737e','#5f6671','#535a65'].map(hex);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nz=lerp(fbm2(x,y,77),fbm2(x-w,y,77),x/w),xs=x/w*Math.PI*2; // blended so the band wraps without a seam
-    const edge=26+Math.sin(xs*3)*5+Math.sin(xs*7+1)*3+(vn2(Math.cos(xs)*9+20,Math.sin(xs)*9+20,78)-.5)*16; // seamless ragged edge, always well above the canvas bottom
-    const v=(edge-y)/10+(nz-.5)*1.1;const bay=BAYER[(y&3)*4+(x&3)];if(v<=0||(v<.5&&v/.5<bay))continue;
-    let L=clamp(y/h*1.3+(lerp(fbm2(x*1.3,y*1.5,79),fbm2((x-w)*1.3,y*1.5,79),x/w)-.5)*.9,0,.999)*(pal.length-1);let i=Math.floor(L);if(L-i>bay)i++;const col=pal[Math.min(pal.length-1,i)];
+function mkDeck2(){const w=640,h=60;const [c,g]=mkCanvas(w,h);const img=g.createImageData(w,h),d=img.data;const pal=['#868d98','#7b828d','#707782','#666d78','#5c636e'].map(hex);
+  // the overcast's underside hangs in soft round lobes; the lobes repeat across the wrap so the band has no seam
+  const r=mulberry(91),lb=[];for(let x=0;x<w;){const rr=10+r()*14;lb.push({x,y:22+r()*8,r:rr});x+=rr*1.1+r()*8;}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const bay=BAYER[(y&3)*4+(x&3)];let low=14,sh=0;
+    for(const q of lb){let dx=x-q.x;dx-=Math.round(dx/w)*w;if(Math.abs(dx)>=q.r*1.3)continue;const k=Math.sqrt(1-(dx/(q.r*1.3))**2),yy=q.y+q.r*.6*k;if(yy>low){low=yy;sh=k;}}
+    low+=(vn2(x/4,2,92)+vn2((x-w)/4,2,92))*.5*2-1;if(y>low)continue;
+    let L=clamp(y/low,0,1)*.85+(lerp(fbm2(x,y,79),fbm2(x-w,y,79),x/w)-.5)*.35;L=clamp(L,0,.999)*(pal.length-1);let i=Math.floor(L);if(L-i>bay)i++;const col=pal[Math.min(pal.length-1,i)];
     const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;}
   g.putImageData(img,0,0);return c;}
-function mkScud2(){const pal=['#6a717c','#5a616c','#4c535d','#40464f'].map(hex);return [stormCloud(41,90,18,{base:.55,pal,lift:-.1}),stormCloud(43,130,20,{base:.5,pal,lift:-.1}),stormCloud(47,70,16,{base:.55,pal,lift:-.1})];}
+function mkScud2(){const pal=['#6a717c','#5a616c','#4c535d','#40464f'].map(hex);return [stormCloud(41,90,16,{pal,lift:-.05,sx:3}),stormCloud(43,130,18,{pal,lift:-.05,sx:3}),stormCloud(47,70,14,{pal,lift:-.05,sx:3})];}
 const SKY_DAY=(()=>{const [c,g]=mkCanvas(W,H);const C=['#3f86d6','#5a9ae0','#78b0ea','#98c6f2','#bcdaf6','#dcecf8'].map(hex);
   ditherFill(g,W,H,(x,y)=>{const t=clamp(y/130,0,1)*(C.length-1);const i=Math.min(C.length-2,Math.floor(t));return [C[i],C[i+1],t-i];});
   const img=g.getImageData(0,0,W,H),d=img.data;const core=hex('#fffbe8'),rim=hex('#fff0b0'),gl=hex('#d8ecfa');
