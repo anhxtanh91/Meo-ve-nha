@@ -5893,7 +5893,16 @@ function drawDecay(cx){if(LV>2)return;
       // drums: one irregular slot per 5 columns, random column, offset, mix and count
       const cell=Math.floor(c/4),pick=cell*4+Math.floor(hashD(cell*31)*4);if(c!==pick||nearW||hashD(cell*37)>k*1.3)continue;const hz=hashD(cell*29);
       if(hz<.5){let jx=X-9+Math.floor(hashD(cell*53)*12)-6;const n=1+Math.floor(hashD(cell*57)*3*k);for(let i=0;i<n;i++){ctx.drawImage(hashD(cell*5+i)>.5?BARREL.r:BARREL_G.r,jx,Y-24+(hashD(cell+i*3)<.3?1:0));jx+=14+Math.floor(hashD(cell*7+i)*9);}puddle(jx+4,Y,12+Math.floor(hashD(cell*59)*10),gt,c);}
-      else if(hz<.75){ctx.drawImage(hashD(cell*61)>.5?BARREL_T.r:BARREL_T.l,X-12+Math.floor(hashD(cell*63)*8),Y-18);puddle(X+(hashD(cell*61)>.5?22:-14),Y,22,gt,c);}
+      else if(hz<.75){ // a tipped drum leaking: the slick must lie on ground at its own height, or run down the edge to the ground below (user)
+        const wx=X+R(cx),flat=(x0,x1)=>{for(let xx=x0;xx<=x1;xx+=4)if(groundY(Math.floor(xx/T))!==Y)return false;return true;};
+        let rt=hashD(cell*61)>.5;const ok=d=>d?flat(wx+11,wx+33):flat(wx-25,wx-3);if(!ok(rt)&&ok(!rt))rt=!rt;
+        const bx=X-12+Math.floor(hashD(cell*63)*8);ctx.drawImage(rt?BARREL_T.r:BARREL_T.l,bx,Y-18);
+        if(ok(rt))puddle(X+(rt?22:-14),Y,22,gt,c);
+        else{const mx=rt?bx+26:bx-1;let ex=mx;const d=rt?1:-1;while(Math.abs(ex-mx)<40&&groundY(Math.floor((ex+R(cx))/T))===Y)ex+=d; // slick runs to the edge, then pours down
+          const lo=Math.min(groundY(Math.floor((ex+R(cx))/T)),WATER_Y);
+          for(let xx=Math.min(mx,ex);xx<=Math.max(mx,ex);xx++)rect(xx,Y-1,1,2,(xx+Math.floor(gt*10))%4?'#86e03a':'#c8f080');
+          for(let y=Y;y<lo;y++){const wob=Math.round(Math.sin(gt*9+y*.8)*.6);rect(ex+wob-(d<0?1:0),y,2,1,(y+Math.floor(gt*14))%3?'#86e03a':'#c8f080');}
+          if(lo<H)puddle(ex+d*4,lo,14,gt,c+1);}}
       else puddle(X,Y,8+Math.floor(hashD(c*9)*10),gt,c);
     }}
   // the boss arena: wasteland / poisoned ground props
