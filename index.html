@@ -74,6 +74,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #cheatMsg{min-height:1.2em;color:var(--accent);font-size:max(14px,3.2cqw)}
 #godTag{position:absolute;left:1cqw;bottom:1cqw;font-family:var(--pix);font-size:max(12px,2.8cqw);color:var(--accent);text-shadow:0 2px 0 #000;z-index:6}
 .corner:focus-visible,#skip:focus-visible{outline:2px solid var(--accent)}
+#memToast{position:absolute;left:50%;top:14cqw;transform:translate(-50%,-1cqw);opacity:0;transition:opacity .5s,transform .5s;pointer-events:none;background:rgba(24,18,30,.82);color:#fff3d0;padding:1.2cqw 2.4cqw;border-radius:1cqw;text-align:center;font-size:max(12px,2.2cqw);line-height:1.4;z-index:3}#memToast.on{opacity:1;transform:translate(-50%,0)}#memToast b{display:block;color:#ffd870;font-size:.8em}#memToast i{display:block;font-style:normal;opacity:.75;font-size:.8em}
 #bossBar{position:absolute;left:50%;top:6.5cqw;transform:translateX(-50%);display:flex;align-items:center;gap:.8cqw;pointer-events:none}
 #bossIcon{width:5.2cqw;min-width:20px;image-rendering:pixelated;display:block}
 #bossBar .track{width:46cqw;height:2.4cqw;min-height:9px;background:#14301a;box-shadow:0 0 0 2px #0a0910,inset 0 0 0 1px #2a4a2e;padding:2px;box-sizing:content-box}
@@ -151,6 +152,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
   <button id="fs" class="corner" type="button" aria-label="Toàn màn hình">⛶</button>
   <button id="menuBtn" class="corner" type="button" aria-label="Menu">☰</button>
   <button id="mute" class="corner" type="button" aria-label="Bật/tắt âm thanh">♪ on</button>
+  <div id="memToast"></div>
   <div id="bossBar" hidden><img id="bossIcon" alt=""><div class="track"><div class="fill" id="bossFill"></div></div></div>
   <div id="banner" hidden><b>Màn 1</b><span>Trạm xe giữa đồng</span></div>
   <button id="skip" type="button" hidden>Bỏ qua ▸</button>
@@ -283,6 +285,57 @@ function strSprite(rows,pal){
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=rows[j][i];if(ch&&ch!=='.'&&pal[ch]){g.fillStyle=pal[ch];g.fillRect(i,j,1,1);}}
   return {r:c,l:flipOf(c),w,h};
 }
+
+/* ===== secret paths and mementos (user: each level hides a secret path to a keepsake that unlocks in the Album) =====
+   a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
+   while the keepsake up there glints now and then so a curious player looks up */
+var MEMS=[
+  {lv:1,id:'m1',name:'Tấm ảnh cũ',note:'Cô bé che mặt cười bên chú mèo đen',c0:106,c1:108,r:2},
+  {lv:6,id:'m6',name:'Vòng cổ chuông',note:'Chiếc chuông nhỏ kêu leng keng mỗi bước chạy',c0:34,c1:36,r:3},
+  {lv:3,id:'m3',name:'Chú chuột bông',note:'Món đồ chơi cô bé tự khâu tặng',c0:86,c1:88,r:2},
+  {lv:4,id:'m4',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
+  {lv:2,id:'m2',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
+  {lv:5,id:'m5',name:'Chìa khóa nhà',note:'Chìa khóa có móc hình con mèo',c0:99,c1:101,r:2}];
+const MEM_KEY='meo-ve-nha-mem';
+function memGot(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||'[]');}catch(e){return [];}}
+function memSave(id){try{const g=new Set(memGot());g.add(id);localStorage.setItem(MEM_KEY,JSON.stringify([...g]));}catch(e){}}
+const MEM_ART={
+  m1:[["WWWWWWWWWWWW","WbbbbbbbbbbW","WbhhhhbbbbbW","WhhhhhhbkbkW","WhsfsfshkkkW","WhsfsfshykyW","WbhsssbbkkkW","WppppppkkkkW","WppppppkkkkW","WWWWWWWWWWWW","WWWWWWWWWWWW"],
+      {W:'#f4f0e4',b:'#9cc8e8',h:'#6a3a1e',s:'#f2c8a0',f:'#c88a68',p:'#e87a9a',k:'#18141c',y:'#f0d040'}],
+  m6:[["..rrrrrrrr..",".rr......rr.","rr........rr","r..........r","rr........rr",".rr......rr.","..rrrrYYrr..",".....YyyY...",".....YyyY...","......YY...."],
+      {r:'#d0303a',Y:'#c89a20',y:'#ffe070'}],
+  m3:[["............","...pp.......","..pggg......",".gggkggg....","eggggggggg..",".gggggggggt.","..g..g...t..","..........t."],
+      {p:'#f2a0b0',g:'#a8a8b4',k:'#18141c',e:'#e87a8a',t:'#e8b0b8'}],
+  m4:[["...rrrrr....","..rRrrrRr...",".rrRrrRrrr..",".rrrRRrrrr..",".rRrrrRrrr..",".rrRrrrRrr..","..rrRrRrr...","...rrrrr.rrr"],
+      {r:'#d83a3a',R:'#a02028'}],
+  m2:[["..........rl",".........r.l","........r..l","......r....l",".....r....hl","....r.....h.","...RR.......","..RgR.......",".r..........","r..........."],
+      {r:'#8a5a2e',R:'#4a4a52',g:'#c8c8d0',l:'#d8e0e8',h:'#a0a0a8'}],
+  m5:[[".k...k......",".kkkkk......",".kykyk......",".kkkkk......","..kk.YYY....",".....Y.Y....",".....YYYYYYY",".....Y.Y..YY",".....YYY..Y."],
+      {k:'#18141c',y:'#f0d040',Y:'#d8b040'}]};
+const memSpr={};function memSprite(id){return memSpr[id]||(memSpr[id]=strSprite(MEM_ART[id][0],MEM_ART[id][1]));}
+function memThumb(id,ok){const [c,g]=mkCanvas(160,88);const gr=g.createLinearGradient(0,0,0,88);gr.addColorStop(0,ok?'#f6e2c0':'#4a4450');gr.addColorStop(1,ok?'#e8b890':'#2e2a34');g.fillStyle=gr;g.fillRect(0,0,160,88);
+  const s=memSprite(id),k=5;g.globalAlpha=ok?1:.35;g.drawImage(s.r,80-s.w*k/2,46-s.h*k/2,s.w*k,s.h*k);return c.toDataURL();}
+let memNow=null; // this level's keepsake {m,x,y,got,t}
+function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
+  memNow={m,x:(m.c0+m.c1+1)*T/2,y:m.r*T-2,got:memGot().includes(m.id),t:0,seen:0};}
+function updSecret(dt){const M=memNow;if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
+  if(Math.abs(p.x-M.x)<p.hw+6&&p.y>M.y-16&&p.y-p.h<M.y+2){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:M.x,y:M.y-6,vx:Math.cos(a)*50,vy:Math.sin(a)*50-20,life:.8,max:.8,c:i%2?'#fff3a0':'#ffffff',g:30});}
+    memToast(M.m);}}
+function memToast(m){const el=$('memToast');if(!el)return;el.innerHTML=`<b>Kỷ vật bí mật</b>${m.name}<i>đã thêm vào Album</i>`;el.classList.add('on');clearTimeout(memToast.t);memToast.t=setTimeout(()=>el.classList.remove('on'),3400);}
+// the ledge: themed per level, faint until the cat is near
+function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(x0>W+20||x0+w<-20)return;
+  const d=Math.abs(p.x-(M.x));ctx.save();ctx.globalAlpha=clamp(1.15-(d-30)/110,.14,1);
+  if(LV===1||LV===4){const dk=LV===4;for(let i=0;i<3;i++){const vx=x0+8+i*16;rect(vx,0,1,y+2,dk?'#3a2a22':'#4e7a2e');rect(vx+1,Math.round(y*.4)+i*5,2,2,dk?'#5a3a2a':'#6aa040');}
+    for(let i=0;i<7;i++){const ex=x0+2+i*7,ey=y+1+(i%2);ctx.fillStyle=dk?(i%2?'#3a3028':'#4a3a2e'):(i%2?'#4e8a34':'#62a83e');ctx.beginPath();ctx.ellipse(ex+3,ey+2,5,3.5,0,0,7);ctx.fill();}
+    for(let i=0;i<6;i++)rect(x0+4+i*8,y,3,1,dk?'#6a5040':'#8cd060');}
+  else if(LV===6){rect(x0+w/2-1,0,2,y-6,'#3a3a40');rect(x0+w/2-4,y-7,8,2,'#6a6a72');rect(x0+2,y,w-4,10,'#4e6470');rect(x0+2,y,w-4,2,'#7a909a');for(let i=0;i<7;i++)rect(x0+5+i*6,y+3,2,6,'#3a4a54');rect(x0+9,y+5,6,3,'#8a4a26');rect(x0+30,y+2,5,2,'#9a5a2e');rect(x0+2,y+9,w-4,1,'#2a3238');}
+  else if(LV===3){rect(x0+6,0,1,y,'#6a5030');rect(x0+w-7,0,1,y,'#6a5030');rect(x0+3,y,w-6,10,'#d8b050');for(let i=0;i<9;i++)rect(x0+4+i*5,y+1+(i%3),1,8,'#b08a38');rect(x0+3,y,w-6,1,'#f0d070');rect(x0+3,y+4,w-6,1,'#8a6a30');}
+  else if(LV===2){const sx=x0+w/2;rect(sx,y+4,2,H-y,'#3c7a3a');ctx.fillStyle='#4ea83c';ctx.beginPath();ctx.ellipse(sx+1,y+2,w/2,4,0,0,7);ctx.fill();ctx.fillStyle='#7ac858';ctx.beginPath();ctx.ellipse(sx+1,y+1,w/2-3,2,0,0,7);ctx.fill();rect(sx,y-1,2,3,'#2f6a2e');}
+  else {rect(x0+4,0,1,y,'#8a8a90');rect(x0+w-5,0,1,y,'#8a8a90');rect(x0+2,y,w-4,8,'#6a4030');rect(x0+2,y,w-4,2,'#8a5a40');for(let i=0;i<6;i++){rect(x0+5+i*7,y-3,3,3,i%2?'#e87a9a':'#f0d040');rect(x0+6+i*7,y-1,1,2,'#3c7a3a');}}
+  ctx.restore();
+  if(M.got)return;const s=memSprite(m.id),bob=Math.round(Math.sin(gt*2.4)*1.5);blit(s,M.x-cx,M.y-2+bob,1);
+  const g=(gt*.6+m.c0*.13)%2.2;if(g<.5){const k=g/.5,a=Math.sin(k*Math.PI),sx=R(M.x-cx-s.w/2+3),sy=R(M.y-s.h-1+bob);ctx.save();ctx.globalAlpha=a;rect(sx-2,sy,5,1,'#ffffff');rect(sx,sy-2,1,5,'#ffffff');rect(sx,sy,1,1,'#fff8c0');ctx.restore();}}
 
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
 const CW=56,CH=44,OX=28,OY=40;
@@ -1996,7 +2049,7 @@ let jumpPressed=0;
 let p,enemies,fishes,parts,flags,bus,cut,stats;
 
 function newPlayer(x,y){return {x,y,vx:0,vy:0,hw:5,h:10,face:1,onGround:true,coyote:0,inv:0,lives:3,spawnX:x,jumping:false,ph:0,blinkT:2,landT:0,ctrl:false,prevY:y,pose:poseStand(0),idleT:0};}
-function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();}
+function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();buildSecret();}
 function resetLevel0(){pic1(false);bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
   setGeom();if(LV===2){resetLevel2();return;}if(LV>2){resetLevelN();return;}
   buildMap();pads=[];waves=[];
@@ -5258,7 +5311,9 @@ const CUTS=[{a:'cut1',name:'Mở đầu',note:'Chuyến xe buýt',ok:()=>true},
 const ALBUM=[{id:'pic1',name:'Tranh 1',note:'Bầy ong và mảnh tổ cuối cùng',lv:1},{id:'pic3',name:'Tranh 2',note:'Đàn quạ bay về phía chân trời',lv:3},{id:'pic4',name:'Tranh 3',note:'Chó hoang và muông thú thoát khỏi rừng cháy',lv:4},{id:'pic5',name:'Tranh 4',note:'Đêm trong con hẻm của bầy mèo hoang',lv:5}];
 // Album (user): one hub holding three shelves: cutscenes, flashbacks and paintings
 function buildHub(){const d=completedLevels(),n=f=>CUTS.filter(C=>f(C)&&C.ok(d)).length,N=f=>CUTS.filter(f).length,isF=C=>C.name.startsWith('Flashback'),pics=ALBUM.filter(A=>d.includes(A.lv)).length;
-  let h=thumbCard('sec_cuts',true,CUT_TH.boss1,'Cutscene',`${n(C=>!isF(C))}/${N(C=>!isF(C))} cảnh`)+thumbCard('sec_flash',true,CUT_TH.dream1,'Flashback',`${n(isF)}/${N(isF)} giấc mơ`)+thumbCard('sec_pics',true,$('pic1').src,'Tranh',`${pics}/${ALBUM.length} bức tranh`);
+  let h=thumbCard('sec_cuts',true,CUT_TH.boss1,'Cutscene',`${n(C=>!isF(C))}/${N(C=>!isF(C))} cảnh`)+thumbCard('sec_flash',true,CUT_TH.dream1,'Flashback',`${n(isF)}/${N(isF)} giấc mơ`)+thumbCard('sec_pics',true,$('pic1').src,'Tranh',`${pics}/${ALBUM.length} bức tranh`)+(()=>{const g=memGot(),f=MEMS.find(m=>g.includes(m.id));return thumbCard('sec_mem',true,memThumb(f?f.id:'m1',!!f),'Kỷ vật',`${MEMS.filter(m=>g.includes(m.id)).length}/${MEMS.length} kỷ vật`);})();
+  h+='<button class="mi" type="button" data-a="back">◀ Quay lại</button>';$('llist').innerHTML=h;}
+function buildMem(){const g=memGot();let h='';for(const m of MEMS){const ok=g.includes(m.id);h+=thumbCard('none',ok,memThumb(m.id,ok),ok?m.name:'Kỷ vật bí mật',ok?m.note:`tìm lối bí mật ở Màn ${LEVELS.find(L=>L.id===m.lv).n}`);}
   h+='<button class="mi" type="button" data-a="back">◀ Quay lại</button>';$('llist').innerHTML=h;}
 function buildAlbum(){const d=completedLevels();let h='';
   for(const A of ALBUM){const ok=d.includes(A.lv);h+=thumbCard('alb_'+A.id,ok,$(A.id).src,A.name,ok?A.note:`hoàn thành Màn ${LEVELS.find(L=>L.id===A.lv).n} để mở`);}
@@ -5299,9 +5354,9 @@ function saveAudio(){try{localStorage.setItem('meo-ve-nha-audio',JSON.stringify(
 function adjVol(which,d){if(which==='mus')musVol=clamp(musVol+d,0,10);else{vol=clamp(vol+d,0,10);}
   if(muted&&d>0){muted=false;$('mute').textContent='♪ on';}applyVol();drawVol();saveAudio();if(which==='sfx')tone(660,660,.06,'square',.05);}
 function menuMark(){MI().forEach((el,i)=>{el.classList.toggle('sel',i===menuSel);if(i===menuSel&&menuPage!=='main'&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest'});}catch(e){}});}
-const GRID_PG=['album','cuts','flash','pics'];
-function setPage(pg){menuPage=pg;if(pg==='levels')buildLevels();if(pg==='cuts'||pg==='flash')buildCuts();if(pg==='pics')buildAlbum();if(pg==='album')buildHub();$('llist').classList.toggle('thumbs',GRID_PG.includes(pg));$('llist').classList.toggle('alb',pg==='album'||pg==='pics');$('llist').classList.toggle('lv',pg==='levels');$('mlist').hidden=pg!=='main';$('slist').hidden=pg!=='sound';$('llist').hidden=pg!=='levels'&&!GRID_PG.includes(pg);$('menuKeys').textContent=pg==='main'?'↑ ↓ chọn · Enter xác nhận · Esc đóng':'↑ ↓ chọn · ← → chỉnh âm lượng · Esc quay lại';
-  menuSel=0;drawVol();menuMark();document.querySelector('#ovMenu h2').textContent=pg==='main'?'Cài đặt':pg==='sound'?'Âm thanh':pg==='cuts'?'Cutscene':pg==='flash'?'Flashback':pg==='pics'?'Tranh':pg==='album'?'Album':'Chọn màn';
+const GRID_PG=['album','cuts','flash','pics','mem'];
+function setPage(pg){menuPage=pg;if(pg==='levels')buildLevels();if(pg==='cuts'||pg==='flash')buildCuts();if(pg==='pics')buildAlbum();if(pg==='mem')buildMem();if(pg==='album')buildHub();$('llist').classList.toggle('thumbs',GRID_PG.includes(pg));$('llist').classList.toggle('alb',pg==='album'||pg==='pics'||pg==='mem');$('llist').classList.toggle('lv',pg==='levels');$('mlist').hidden=pg!=='main';$('slist').hidden=pg!=='sound';$('llist').hidden=pg!=='levels'&&!GRID_PG.includes(pg);$('menuKeys').textContent=pg==='main'?'↑ ↓ chọn · Enter xác nhận · Esc đóng':'↑ ↓ chọn · ← → chỉnh âm lượng · Esc quay lại';
+  menuSel=0;drawVol();menuMark();document.querySelector('#ovMenu h2').textContent=pg==='main'?'Cài đặt':pg==='sound'?'Âm thanh':pg==='cuts'?'Cutscene':pg==='flash'?'Flashback':pg==='pics'?'Tranh':pg==='mem'?'Kỷ vật':pg==='album'?'Album':'Chọn màn';
   if(GRID_PG.includes(pg)){$('menuKeys').textContent='← → ↑ ↓ chọn · Enter xem · Esc quay lại';}
   if(pg==='levels'){$('menuKeys').textContent='↑ ↓ chọn · Enter chơi · Esc quay lại';const it=MI();const k=it.findIndex(e=>!e.classList.contains('locked'));menuSel=Math.max(0,k);menuMark();}}
 function openMenu(){if(state!=='play'||paused)return;paused=true;keys.L=keys.R=keys.J=false;show('banner',false);$('cheatBox').hidden=true;$('cheatMsg').textContent='';setPage('main');show('ovMenu',true);}
@@ -5328,9 +5383,9 @@ function menuDo(a){
   else if(a==='sound')setPage('sound');
   else if(a==='levels')setPage('levels');
   else if(a==='home'){closeMenu();cutView=false;LV=1;lastCheck=140;resetLevel();setState('title');}
-  else if(a==='back'&&(menuPage==='cuts'||menuPage==='flash'||menuPage==='pics')){const from=menuPage;setPage('album');menuSel=['cuts','flash','pics'].indexOf(from);menuMark();}
+  else if(a==='back'&&(menuPage==='cuts'||menuPage==='flash'||menuPage==='pics'||menuPage==='mem')){const from=menuPage;setPage('album');menuSel=['cuts','flash','pics','mem'].indexOf(from);menuMark();}
   else if(a==='back'&&fromTitle){closeMenu();}
-  else if(/^sec_/.test(a))setPage({sec_cuts:'cuts',sec_flash:'flash',sec_pics:'pics'}[a]);
+  else if(/^sec_/.test(a))setPage({sec_cuts:'cuts',sec_flash:'flash',sec_pics:'pics',sec_mem:'mem'}[a]);
   else if(a==='cut1'){closeMenu();cutView=true;lastCheck=140;startCut();}
   else if(a==='cut5'){closeMenu();cutView=true;startLevel(5);}
   else if(a==='cutEnd'){closeMenu();cutView=true;LV=5;startEnding();}
@@ -5433,7 +5488,7 @@ function moveX(e,dx){
 function moveY(e,dy){
   const prev=e.y;e.y+=dy;e.onGround=false;
   const c0=Math.floor((e.x-e.hw+.5)/T),c1=Math.floor((e.x+e.hw-.5)/T);
-  if(dy>0){const r=Math.floor(e.y/T);for(let c=c0;c<=c1;c++){const t=tileAt(c,r);if(SOLID.has(t)||((t==='p'||t==='q')&&prev<=r*T+.5)){e.y=r*T;e.vy=0;e.onGround=true;break;}}}
+  if(dy>0){const r=Math.floor(e.y/T);for(let c=c0;c<=c1;c++){const t=tileAt(c,r);if(SOLID.has(t)||((t==='p'||t==='q'||t==='s')&&prev<=r*T+.5)){e.y=r*T;e.vy=0;e.onGround=true;break;}}}
   else if(dy<0){const r=Math.floor((e.y-e.h)/T);for(let c=c0;c<=c1;c++)if(SOLID.has(tileAt(c,r))){e.y=(r+1)*T+e.h;e.vy=0;break;}}
 }
 function overlap(a,b){return Math.abs(a.x-b.x)<a.hw+b.hw&&a.y>b.y-b.h&&b.y>a.y-a.h;}
@@ -6187,7 +6242,7 @@ function drawDecay(cx){if(LV>2)return;
 function drawTiles(cx){
   const c0=Math.max(0,Math.floor(cx/T)),c1=Math.min(COLS-1,c0+21);
   for(let c=c0;c<=c1;c++)for(let r=0;r<ROWS;r++){
-    const t=map[r][c];if(t===' '||(t==='p'&&(LV===1||LV===3))||(LV===5&&skipTile5(c,r,t))||t==='J')continue;
+    const t=map[r][c];if(t===' '||t==='s'||(t==='p'&&(LV===1||LV===3))||(LV===5&&skipTile5(c,r,t))||t==='J')continue;
     const same=x=>{const n=tileAt(x,r);return t==='p'?n==='p':SOLID.has(n)&&n!=='H'||n===t;};
     let l=c>0&&!(tileAt(c-1,r)!==' '&&tileAt(c-1,r)!=='p'),rr=c<COLS-1&&!(tileAt(c+1,r)!==' '&&tileAt(c+1,r)!=='p');
     if(t==='p'||t==='q'){l=tileAt(c-1,r)!==t;rr=tileAt(c+1,r)!==t;}
@@ -6570,7 +6625,7 @@ function drawWorld(){
   if(!bus.gone)drawBus(bus.x-cx,144,bus.door,bus.leaving,bus.dist);
   if(LV===2){drawDockPosts(cx);for(const d of pads)if(!padSolid(d))drawPad(d,cx);}else if(LV===5)drawBalc5(cx);else if(LV===6)drawGate6(cx);else drawCanopyTrees(cx);
   if(LV===4)drawLost4(cx);
-  drawTiles(cx);
+  drawTiles(cx);drawSecret(cx);
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);}
   drawDecay(cx);
   drawLife(cx);drawMoment(cx);drawProps(cx); // kickable apples, cans, pine cones, pebbles and dandelions
@@ -7378,7 +7433,7 @@ function update(dt){
   else if(state==='arrive'){updArrive(dt);updBus(dt);updParts(dt);}
   else if(state==='play'){
     if(!p.ctrl&&LV===1&&bus.gone&&!boss)p.ctrl=true; // the cat waits until the bus has driven off screen
-    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updEnemies(dt);updHeaps6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
+    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updEnemies(dt);updHeaps6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
     const target=boss?ARENA_X:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
     if(bannerT>0){bannerT-=dt;if(bannerT<=0)show('banner',false);}
   }
