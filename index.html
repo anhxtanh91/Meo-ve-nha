@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.10</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.11</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -283,6 +283,11 @@ function shapeSprite(w,h,outline,fn){
   }
   return {r:c,l:flipOf(c),w,h};
 }
+// (user: 24 frames for every character animation) in-between for a hand-drawn run: legs are the rows from L down, split at column sp;
+//  st: 'a' key A, 'a^' A lifted a pixel, 'm1' A with the legs right of sp from B, 'm2' B with the legs left of sp from A, '^' suffix lifts it
+function inbRows(A,B,L,sp,st){const up=st.endsWith('^');st=st.replace('^','');let o;
+  if(st==='a')o=A.slice();else{const bd=st==='m1'?A:B;o=bd.map((r,y)=>y<L?r:[...r].map((c,x)=>(x>=sp)===(st==='m1')?B[y][x]:A[y][x]).join(''));}
+  if(up)o.splice(L-1,0,o[L-1]);return o;}
 function strSprite(rows,pal){
   const h=rows.length,w=Math.max(...rows.map(r=>r.length));const [c,g]=mkCanvas(w,h);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=rows[j][i];if(ch&&ch!=='.'&&pal[ch]){g.fillStyle=pal[ch];g.fillRect(i,j,1,1);}}
@@ -2951,7 +2956,7 @@ function drawDeco5(cx){
   drawPuddles5(cx);drawStreetJunk5(cx);{const x=R(102-cx);rect(x,GROUND_Y,14,1,'#0c0e10');rect(x+1,GROUND_Y+1,12,1,'#3a3e44');}
   for(const L of LAMPS5)drawLamp5(L,cx);
   for(const bn of bins5)drawBin5(bn,cx);
-  for(const r of rats5)blit(RAT_RUN[Math.floor(gt*14)%5],r.x-cx,GROUND_Y+RAT_DY,-r.dir);
+  for(const r of rats5)blit(RAT_RUN24[Math.floor((gt*14)*AF/5)%AF],r.x-cx,GROUND_Y+RAT_DY,-r.dir);
   drawThrows5(cx);drawDrains5(cx);
   if(streak5){const k=streak5.t/.3,x=lerp(streak5.x0,streak5.x1,k)-cx;alpha(.55*(1-Math.abs(k-.5)),()=>{rect(x-10,GROUND_Y-5,20,4,'#0a0a0c');rect(x-16*Math.sign(streak5.x1-streak5.x0),GROUND_Y-4,6,2,'#0a0a0c');});}
 }
@@ -3502,11 +3507,11 @@ function drawStrayBoss(cx){const b=boss;
   for(const h of b.balls||[]){const x=R(h.x-cx),y=R(h.y),r=Math.floor(h.t*12)%2,fade=h.t>2?1-(h.t-2)/.4:1;alpha(fade,()=>{rect(x-3,y-2,7,5,'#2a2420');rect(x-2,y-3,5,7,'#2a2420');rect(x-2,y-2,5,4,'#a89c8c');rect(x-1,y-3,3,1,'#c8bcac');rect(x-2+r,y-1,2,1,'#e0d4c0');rect(x+1-r,y,2,1,'#6a5e52');rect(x+3,y-2+r,1,1,'#c8bcac');rect(x-3,y-r,1,1,'#c8bcac');});}
   if(b.hidden||b.state==='gone')return;if(b.flash>0&&Math.floor(b.flash*20)%2)return;
   const s=b.state;let k='stand',eye='open',ox=0;
-  if(s==='prowl')k='walk'+(Math.floor(b.ph)%8);
-  else if(s==='tobin'||s==='flee')k='run'+(Math.floor(b.ph)%6);
+  if(s==='prowl'){const f=Math.floor(b.ph*3)%AF;k=['walk','walkm','walkn'][f%3]+Math.floor(f/3);}
+  else if(s==='tobin'||s==='flee'){const f=Math.floor(b.ph*4)%AF;k=['run','runa','runb','runn'][f%4]+Math.floor(f/4);}
   else if(s==='wiggle'){k='crouch';ox=Math.round(Math.sin(gt*34));}
   else if(s==='skid'||s==='clawprep')k='crouch';
-  else if(s==='claw')k='run'+(Math.floor(b.ph)%6);
+  else if(s==='claw'){const f=Math.floor(b.ph*4)%AF;k=['run','runa','runb','runn'][f%4]+Math.floor(f/4);}
   else if(s==='spitprep'||s==='spit'){k='stand';ox=s==='spitprep'?Math.round(Math.sin(gt*40)*.6):0;}
   if(s==='clawprep')ox=Math.round(Math.sin(gt*34));
   else if(s==='arc'){const q=b.t/b.dur;k=q<.4?'jumpup':q<.6?'apex':'fall';}
@@ -3621,7 +3626,9 @@ const BAT={a:BAT12[0],b:BAT12[AF/2],f:BAT12};
 // small rats: copied from the user's reference (dark grey, pink ears/feet/long pink tail, no outline); the Rat King keeps the old outlined sprite
 const RAT_PAL={d:'#50575e',s:'#3c3f48',p:'#ad7a70',q:'#7e6a68',k:'#050505'};
 const RAT_DY=3; // the new rat's feet are thin pink dots: sink them into the ground so the body sits on it
-const RAT_RUN=[[".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pdddddddds....dddsp.........", "..............ds.....p..p..pp.......", ".............p.p....p..p.....ppppppp"], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pddddddddds...dddsp.........", "...............ds.....pp...ppp......", "..............p..p...p..p.....pppppp"], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pdddddddds....dddspp........", "..............dds...p..p.p....pppppp", "...................................."], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pdddddddds....dddsp.........", "..............ds.....p..p..pp.......", ".............p.p....p..p.....ppppppp"], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pddddddddds...dddsp.........", "...............ds.....pp...ppp......", "..............p..p...p..p.....pppppp"]].map(r=>strSprite(r,RAT_PAL));
+const RAT_ROWS=[[".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pdddddddds....dddsp.........", "..............ds.....p..p..pp.......", ".............p.p....p..p.....ppppppp"], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pddddddddds...dddsp.........", "...............ds.....pp...ppp......", "..............p..p...p..p.....pppppp"], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pdddddddds....dddspp........", "..............dds...p..p.p....pppppp", "...................................."], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pdddddddds....dddsp.........", "..............ds.....p..p..pp.......", ".............p.p....p..p.....ppppppp"], [".................ddddd..............", "................dddddddd............", "...............dddddddddd...........", ".............qqdddddddddd...........", "...........ddppdddddddddd...........", ".........ddkdddddddddsddds..........", "........pddddddddds...dddsp.........", "...............ds.....pp...ppp......", "..............p..p...p..p.....pppppp"]];const RAT_RUN=RAT_ROWS.map(r=>strSprite(r,RAT_PAL));
+// 24-step rat run: between each pair of the 5 drawn frames, the hind legs move first, then the body and front legs, with a pixel of lift mid-stride
+const RAT_RUN24=[];for(let i=0;i<5;i++){const A=RAT_ROWS[i],B=RAT_ROWS[(i+1)%5];for(const st of (i<4?['a','a^','m1^','m2^','m2']:['a','m1^','m2^','m2']))RAT_RUN24.push(strSprite(inbRows(A,B,6,19,st),RAT_PAL));}
 const RAT_IDLE=[["........dddd............", "......pddkddqq..........", ".......dddddpp..........", ".........dddd...........", "..........dddd..........", "..........ddddd.........", "..........ddddd.........", "..........dsdddd........", ".........p.dpddd........", "...........dsdddd.......", "...........dddddd.......", "..........ddddddd.......", "..........ddddddd.......", "........ppddsppddqppppp.", ".......................p", ".......................p", ".....................pp.", "....................p..."], [".........dddd...........", ".......pddkddqq.........", "........dddddpp.........", ".........dddd...........", "..........dddd..........", "..........ddddd.........", "..........ddddd.........", "..........dsdddd........", ".........p.dpddd........", "...........dsdddd.......", "...........dddddd.......", "..........ddddddd.......", "..........ddddddd.......", "........ppddsppddqppppp.", ".....................p..", "......................p.", "......................p.", "....................pp.."], [".....ddddd...", "....qdkdkdq..", "....pdddddp..", ".....ddpd....", ".....ddss....", "....ddddd....", "....ddddd....", "...ddddsd....", "...dddpdp....", "...dddddds...", "...dddddds...", "...dddddds...", ".pqsdppddpp..", "p............", "p............", ".pppp........", ".....p.......", "............."], [".....ddddd...", "....qdkdkdq..", "....pdddddp..", ".....ddpd....", ".....ddss....", "....ddddd....", "....ddddd....", "...ddddsd....", "...dddpdp....", "...dddddds...", "...dddddds...", "...dddddds...", ".pqsdppddpp..", "p............", "p............", ".pppp........", ".....p.......", "............."]].map(r=>strSprite(r,RAT_PAL));
 function squash(s){const [c,g]=mkCanvas(s.w,Math.ceil(s.h/2));g.imageSmoothingEnabled=false;g.drawImage(s.r,0,0,s.w,Math.ceil(s.h/2));return {r:c,l:flipOf(c),w:s.w,h:Math.ceil(s.h/2)};}
 const RAT={a:RAT_RUN[0],b:RAT_RUN[2],flat:squash(RAT_RUN[0])};
@@ -3806,6 +3813,7 @@ const DOG={};
   for(let i=0;i<8;i++){DOG['stand'+i]=st;DOG['growl'+i]=gr[i%2];DOG['daze'+i]=dz;DOG['rear'+i]=re;DOG['kick'+i]=st;}
   for(let i=0;i<4;i++){DOG['sit'+i]=si;DOG['lie'+i]=li;}
   DOG.crouch=wolfPose('bow');}for(let i=0;i<8;i++){const sp=strSprite(WOLF_RUN[i],WOLF_RUN_PAL);sp._ex=WOLF_RUN_E[i][0];sp._ey=WOLF_RUN_E[i][1];sp._mx=WOLF_RUN_M[i][0];sp._my=WOLF_RUN_M[i][1];DOG['run'+i]=sp;}
+ for(let i=0;i<8;i++)for(const [j,st] of ['a','m1^','m2'].entries()){const r=inbRows(WOLF_RUN[i],WOLF_RUN[(i+1)%8],14,31,st),sp=strSprite(r,WOLF_RUN_PAL),E=WOLF_RUN_E[st==='m2'?(i+1)%8:i],M=WOLF_RUN_M[st==='m2'?(i+1)%8:i],up=st.endsWith('^')?1:0;sp._ex=E[0];sp._ey=E[1];sp._mx=M[0];sp._my=M[1];DOG['rn'+(i*3+j)]=sp;} // 24-step dog run
  DOG.leapU=DOG.run1;DOG.leap=DOG.run2;DOG.leapD=DOG.run6;
  DOG.stand=DOG.stand0;DOG.growl=DOG.growl0;DOG.daze=DOG.daze0;DOG.runA=DOG.run0;DOG.runB=DOG.run2;DOG.runC=DOG.run4;DOG.runD=DOG.run6;}
 const DOG_DARK={stand:tintCv(DOG.stand.r,'#3a3450'),crouch:tintCv(DOG.crouch.r,'#3a3450'),leap:tintCv(DOG.leap.r,'#4a4060')};
@@ -4160,7 +4168,7 @@ function drawJunkRat(e,cx){if(!e.alive)return false;const x=R(e.x-cx),y=R(e.y),s
   if(st==='hide'){ // a little pile of rubbish with two eyes blinking in it
     rect(x-6,y-3,12,3,'#3a3228');rect(x-5,y-5,10,2,'#4a4034');rect(x-3,y-6,6,1,'#5a4e40');rect(x-6,y-3,3,2,'#2a5aa0');rect(x+3,y-4,3,3,'#c8c0a8');rect(x-1,y-6,2,1,'#8a2a24');
     if(Math.floor(gt*.9+e.x)%4!==0){const ox=e.dir<0?-2:1;rect(x+ox-1,y-4,1,1,'#ffd84a');rect(x+ox+1,y-4,1,1,'#ffd84a');}return true;}
-  if(e.stepV)e.stepV=e.stepV<.5?0:e.stepV*.62;const fr=st==='scurry'||st==='burst'?RAT_RUN[Math.floor(gt*20)%RAT_RUN.length]:st==='pant'?RAT_IDLE[Math.floor(gt*6)%RAT_IDLE.length]:RAT_RUN[Math.abs(e.vx||0)>1?Math.floor(gt*10)%RAT_RUN.length:0];
+  if(e.stepV)e.stepV=e.stepV<.5?0:e.stepV*.62;const fr=st==='scurry'||st==='burst'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='pant'?RAT_IDLE[Math.floor(gt*6)%RAT_IDLE.length]:(Math.abs(e.vx||0)>1?RAT_RUN24[Math.floor(gt*10*AF/5)%AF]:RAT_RUN[0]);
   blit(fr,e.x-cx,e.y+RAT_DY+(heapAt(Math.floor(e.x/T),Math.floor(e.y/T))?3:1)+(e.stepV||0),-e.dir); // heap tops are carved a few px below the tile top
   if(st==='burst'&&e.st_t<.5)bubble(e.x-cx,e.y-12,GLY.ex);
   if(st==='scurry'&&e.onGround&&Math.random()<.4)puff(e.x-e.dir*6,e.y,1,'#7a6a52',20,6,.25);
@@ -4700,7 +4708,7 @@ function drawArena6(cx){const b=boss&&boss.kind==='rat6'?boss:null,X=ARENA_X-cx,
 function drawRatBoss(cx){drawRatBoss0(cx);}
 // drawn after the boss wrapper so the debris and dust don't pick up its red aura or squash
 function drawRat6Over(cx){const b=boss;if(!b||b.kind!=='rat6'||LV!==6)return;
-  for(const m of b.babies)blit(RAT_RUN[Math.floor(m.ph)%RAT_RUN.length],m.x-cx,m.y+RAT_DY,-m.dir);if(b.state==='e_crash'){const t=b.t;
+  for(const m of b.babies)blit(RAT_RUN24[Math.floor((m.ph)*AF/5)%AF],m.x-cx,m.y+RAT_DY,-m.dir);if(b.state==='e_crash'){const t=b.t;
     for(const m of b.babies)if(m.st==='pre'&&t>2.9&&t<4.2)bubble(m.x-cx,m.y-15-m.i%2*4,GLY.ex);
     if(t>3.3&&t<5.4)bubble(p.x-cx,p.y-22,GLY.ex);}
   drawFx6(cx);}
@@ -5534,8 +5542,8 @@ function drawCrowBoss(cx){const b=boss;
   for(const f of b.fth){const x=R(f.x-cx),y=R(f.y);rect(x,y-6,1,6,'#0a0810');rect(x+1,y-5,1,3,'#2a2640');rect(x-1,y-4,1,2,'#1a1624');rect(x,y,1,1,'#c8c8d8');}
   for(const f of b.flock){const s=CROW_S.f[Math.floor((gt*20+f.ph*6)*AF/12)%AF];blit(s,f.x-cx,f.y+4,f.vx<0?1:-1);}
   if(b.rat&&b.rat.on===1){const r=b.rat,still=r.ph==='stop';
-    const fr=!still?RAT_RUN[Math.floor(gt*13)%5]:(((gt-(r.st||0))%1.3)>.95?RAT_IDLE[2+Math.floor(gt*4)%2]:RAT_IDLE[Math.floor(gt*6)%2]);blit(fr,r.x-cx,GROUND_Y+RAT_DY,r.face||1);}
-  if(b.rat&&b.rat.on===2)blit(RAT_RUN[Math.floor(gt*20)%5],b.rat.x-cx+Math.sin(gt*20),b.rat.y,1);
+    const fr=!still?RAT_RUN24[Math.floor((gt*13)*AF/5)%AF]:(((gt-(r.st||0))%1.3)>.95?RAT_IDLE[2+Math.floor(gt*4)%2]:RAT_IDLE[Math.floor(gt*6)%2]);blit(fr,r.x-cx,GROUND_Y+RAT_DY,r.face||1);}
+  if(b.rat&&b.rat.on===2)blit(RAT_RUN24[Math.floor((gt*20)*AF/5)%AF],b.rat.x-cx+Math.sin(gt*20),b.rat.y,1);
   if(b.flash>0&&Math.floor(b.flash*20)%2)return;
   const ivA=b.ivT>0&&Math.floor(b.ivT*8)%2?.35:1; // blinking while it can't be hurt
   const sitting=(b.phase===2&&(b.state==='perch'||b.state==='call'))||(b.state==='wake'&&b.t<1.4)||/^s_(daze|fire|wait|run|leap|pull|down|guard)$/.test(b.state);const fr=sitting?(b.state==='call'&&Math.floor(gt*6)%2?CROWN_SIT2[2]:CROWN_SIT2[Math.floor(gt*1.6)%2]):CROWN_FLY[[0,1,2,1][Math.floor(gt*(b.state==='hit'||b.state==='dead'?14:10))%4]];
@@ -5683,7 +5691,7 @@ function drawDogBoss(cx){const b=boss;if(b.state2==='gone')return;for(const w of
     if(!w.land){const r=w.r,a=w.sp;disc(x,y,r,'#4a3a32');disc(x-.5,y-.5,r-1,'#6a5648');for(let i=0;i<3;i++){const q=a+i*2.1;rect(R(x+Math.cos(q)*(r-1)),R(y+Math.sin(q)*(r-1)),1,1,i?'#ff9a30':'#ffd070');}glow(x,y,r+5,'rgb(255,120,40)',.3);}
     else{const k=1-(w.t-w.land)/1.4;rect(x-6,GROUND_Y-1,13,1,'#3a2e28');rect(x-4,GROUND_Y-2,9,1,'#4a3a32');rect(x-2,GROUND_Y-3,5,1,'#5a4a40');
       if(w.t-w.land<.7){for(let i=-4;i<=4;i+=2)if(Math.random()<.6)rect(x+i,GROUND_Y-2-R(Math.random()*2),1,1,Math.random()<.5?'#ff9a30':'#ffd070');glow(x,GROUND_Y-3,9,'rgb(255,120,40)',.35*k);}}}if(b.flash>0&&Math.floor(b.flash*20)%2)return;
-  let k='stand';const s=b.state,R12=r=>'run'+(Math.floor(gt*r*.4)%8),air=()=>b.vy<-110?'leapU':b.vy>110?'leapD':'leap';
+  let k='stand';const s=b.state,R12=r=>'rn'+(Math.floor(gt*r*.4*AF/8)%AF),air=()=>b.vy<-110?'leapU':b.vy>110?'leapD':'leap';
   if(s==='intro')k='leap';
   else if(s==='leap'||s==='bonk')k=air();else if(s==='crouch'||s==='prep'||s==='land'||s==='skid'||s==='r_crouch')k='crouch';else if(s==='charge'||s==='flee')k=R12(40);
   else if(s==='daze'||s==='hurt'||s==='burnt'||s==='shake'||s==='r_fall')k='daze'+(Math.floor(gt*8)%8);else if(s==='roar')k='rear'+(Math.floor(gt*10)%8);else if(s==='growl')k='growl'+(Math.floor(gt*10)%8);else if(s==='kick')k='kick'+(Math.floor(b.t*22)%8);
@@ -6663,7 +6671,7 @@ function drawBus(x,yb,door,moving,dist){
     const sp=[[0,-3],[3,0],[0,3],[-3,0]][rot];rect(wx+sp[0],yb-7+sp[1],1,1,'#5a5a60');}
 }
 function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RAT:LV===5?ROACH:LV===3?RAT:LV===4?SNAKE:BEETLE;if(!e.alive){if(e.dead>0){if(LV===4||LV===5){ctx.save();ctx.translate(R(e.x-cx),R(e.y));ctx.scale(.5,.5);ctx.translate(-R(e.x-cx),-R(e.y));blit(SK.flat,e.x-cx,e.y,-e.dir);ctx.restore();}else blit(SK.flat,e.x-cx,e.y,-e.dir);}return;}
-  if(LV===3){const st=e.st,fr=st==='dash'?RAT_RUN[Math.floor(gt*20)%5]:st==='tense'?RAT_RUN[0]:st==='rest'?RAT_RUN[2]:RAT_RUN[Math.abs(e.vx||0)>1?Math.floor(gt*10)%5:0];
+  if(LV===3){const st=e.st,fr=st==='dash'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='tense'?RAT_RUN[0]:st==='rest'?RAT_RUN[2]:(Math.abs(e.vx||0)>1?RAT_RUN24[Math.floor(gt*10*AF/5)%AF]:RAT_RUN[0]);
     const sh=st==='tense'?Math.round(Math.sin(gt*60)):0;blit(fr,e.x-cx+sh,e.y+RAT_DY,-e.dir);
     if(st==='tense')bubble(e.x-cx,e.y-12,GLY.ex);if(st==='dash'&&Math.random()<.5)puff(e.x-e.dir*6,e.y,1,'#a89878',20,6,.25);
     if(st==='rest'){const k=Math.floor(gt*6)%2;rect(e.x-cx+e.dir*8,e.y-4+k,1,1,'#ffffff');}return;}
