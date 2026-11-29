@@ -2430,11 +2430,10 @@ function blowDand(d,vx0,lift){d.full=0;d.re=0;const n=d.field?6:9;
 function updProps(dt){for(const l of props)stepProp(l,dt);if(props.some(l=>l.gone))props=props.filter(l=>!l.gone);
   // dandelion clocks burst into seeds when the cat brushes past or lands near them, then slowly grow back
   for(const d of dands){if(!d.full){d.re+=dt;if(d.re>(d.field?40:25)){d.full=1;d.re=0;}continue;}
-    if(d.fz>0){d.fz-=dt;if(d.fz<=0){d.fz=0;blowDand(d,(Math.random()-.5)*8,1);}continue;}
-    if(state==='play'&&Math.abs(p.x-d.x)<p.hw+2&&p.y>d.y-d.h-4&&p.y<=d.y+1&&(Math.abs(p.vx)>20||Math.abs(p.vy)>60)){blowDand(d,p.vx*.12,0);
-      if(d.field){ // the whole meadow goes up in a wave spreading out from the cat
-        for(const e of dands)if(e.field&&e.full&&!e.fz&&e!==d)e.fz=.05+Math.abs(e.x-d.x)/140+Math.random()*.25;
-        if(Math.abs(d.x-cam-W/2)<W)hiss(1.6,.03,4000);}}}
+    if(d.fz>0){d.fz-=dt;if(d.fz<=0){d.fz=0;blowDand(d,p.vx*.1+(Math.random()-.5)*8,1);}continue;}
+    // meadow flowers go up right where the cat passes, a trail of seeds following it (user: "đi tới đâu bay tới đó")
+    if(state==='play'&&Math.abs(p.x-d.x)<p.hw+(d.field?4:2)&&p.y>d.y-d.h-4&&p.y<=d.y+1&&(Math.abs(p.vx)>20||Math.abs(p.vy)>60)){
+      if(d.field){d.fz=.02+Math.random()*.12;if(Math.random()<.15&&Math.abs(d.x-cam-W/2)<W)hiss(.25,.015,4500);}else blowDand(d,p.vx*.12,0);}}
   for(const s of seeds){s.life-=dt;s.vx+=((windNow()*14)-s.vx)*dt*.6;s.vy+=((s.up&&s.life>3?-4*s.up:3)-s.vy)*dt*.8;s.x+=(s.vx+Math.sin(gt*2+s.ph)*4)*dt;s.y+=s.vy*dt;}
   if(seeds.length)seeds=seeds.filter(s=>s.life>0);}
 function propPhase(l){return ((Math.floor(l.rot/1.5708))%4+4)%4;} // which quarter-turn a rolling thing is showing
