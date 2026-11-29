@@ -1783,6 +1783,10 @@ function drawFrogBoss(cx){
   if(S==='choke'||S==='hit1'||S==='hit2'){for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,b.x-cx+b.dir*6+Math.cos(a)*11,b.y-38+Math.sin(a)*2.5,1);}}
 }
 // everything at the water's surface in the arena, drawn in front of the near water: leaf, rafts, eggs, floating plastic, slime, waves, oil
+// (user) the arena's rafts, big lotus leaf and netted eggs are already there before the fight starts: draw them with a resting stand-in
+let FROG_STUB=null;
+function drawFrogPreview(cx){if(cx<ARENA_X-W-40)return;if(!FROG_STUB){FROG_STUB=newFrogBoss();FROG_STUB.state='rest';FROG_STUB.intro=false;}
+  const keep=boss;boss=FROG_STUB;try{drawFrogFront(cx);}finally{boss=keep;}}
 function drawFrogFront(cx){const b=boss;if(LV!==2||!b||b.kind!=='frog')return;const AX=ARENA_X;
   // oil spreading over the pond in phase 2: murky water with a rainbow sheen
   if(b.oil>0){const x0=R(AX+FB_LB-cx),w=FB_RB-FB_LB;alpha(.55*b.oil,()=>rect(x0,WATER_Y+1,w,H-WATER_Y,'#14100a'));
@@ -6301,7 +6305,7 @@ function drawWorld(){
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
-  if(LV===2){drawJumpers(cx);drawWaterFront(cx);drawPollution(cx);for(const d of pads)if(padSolid(d))drawPad(d,cx);drawFrogFront(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
+  if(LV===2){drawJumpers(cx);drawWaterFront(cx);drawPollution(cx);for(const d of pads)if(padSolid(d))drawPad(d,cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
   drawParts(cx);
   drawFore(cx);
   drawRat6Over(cx); // the rat fight's debris, dust and baby rats stay readable in front of the foreground strip
