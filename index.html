@@ -341,7 +341,8 @@ function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(
 /* ---- (user) the scrapyard sorting line, added on top of the existing map: one long conveyor raised on steel legs above the
    sliding ridge, running against the cat, with six compactors in a row slamming in a rolling rhythm. Lumps of trash ride the
    belt and come out of each press squashed into neat square bales ---- */
-var LINE6={x0:170*16,x1:194*16,y:56,v:-40,junk:[],sp:0};
+const EXT6=32,EXT6_C=218; // (user) the dump is EXTENDED: 32 new columns inserted after col 217 hold the line; the old map is untouched
+var LINE6={x0:(EXT6_C+4)*16,x1:(EXT6_C+28)*16,y:144,v:-40,junk:[],sp:0};
 const PR_CYC=2.6;
 const lineP6=i=>LINE6.x0+32+i*64;
 function pressY6(i){const Y=LINE6.y,UP=Y-40,u=((gt+i*.38)%PR_CYC+PR_CYC)%PR_CYC;
@@ -359,7 +360,7 @@ function updMachines6(dt){if(LV!==6||cutView)return;const L=LINE6;if(Math.abs(p.
     if(st==='warn'&&Math.random()<dt*10)puff(x+(Math.random()<.5?-12:12),L.y-46,1,'#d8d8e0',16,22,.5);
     if(state==='play'&&p.onBelt&&Math.abs(p.x-x)<12+p.hw-3&&p.y-p.h<yb-2&&p.inv<=0&&!(p.safe>0))hurt(x,false);}}
 function drawLine6Back(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;if(x1<-20||x0>W+20)return; // steel legs down to the ground, behind the heaps
-  for(let x=x0+8;x<x1;x+=56){rect(R(x),L.y+6,3,GROUND_Y-L.y-6,'#3e444c');rect(R(x),L.y+6,1,GROUND_Y-L.y-6,'#5e6670');for(let y=L.y+14;y<GROUND_Y;y+=16){rect(R(x)-5,y,13,1,'#2e3238');}}}
+  for(let x=x0+8;x<x1;x+=56){rect(R(x),L.y+6,3,H-L.y-6,'#3e444c');rect(R(x),L.y+6,1,H-L.y-6,'#5e6670');for(let y=L.y+14;y<H;y+=16){rect(R(x)-5,y,13,1,'#2e3238');}}}
 function drawMachines6(cx){if(LV!==6)return;const L=LINE6,x0=L.x0-cx,x1=L.x1-cx;if(x1<-20||x0>W+20)return;const y=L.y;
   // the gantry carrying the six rams
   const top=y-52;rect(R(x0)+20,top,R(x1-x0)-40,6,'#555a64');rect(R(x0)+20,top,R(x1-x0)-40,1,'#8a909a');for(let x=x0+24;x<x1-24;x+=10)rect(R(x),top+2,2,2,'#2e3238');
@@ -1184,7 +1185,7 @@ function groundY(c){for(let r=0;r<ROWS;r++){if(SOLID.has(map[r][c]))return r*T;}
 
 /* ================= boss: Ong Chúa (queen bee) ================= */
 let ARENA_X=LW-W,TREE_X=ARENA_X+292,LTREE_X=ARENA_X+28;const GROUND_Y=144;
-function setGeom(){COLS=LV===2?262:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
+function setGeom(){COLS=LV===2?262:LV===6?250+EXT6:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236:LV===6?222+EXT6:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
 function queenFrame(up,stun,ph=0,kind=''){const wu=up===true?1:up===false?0:up,T=Math.PI*2,q=ph*T,dv=kind==='dive',lim=stun; // ph: slow body cycle (breathing abdomen, swinging legs, twitching antennae)
   const pump=dv?0:Math.sin(q)*2.2,lg=i=>dv?0:Math.sin(q+i*1.3)*(lim?1:2.4),an=i=>Math.sin(q*2+i*2)*1.6;return shapeSprite(28,23,'#1a1420',m0=>{
   const K=QK,S=v=>v*K;const m={cap:(a,b,c,d,r,col)=>m0.cap(S(a),S(b),S(c),S(d),Math.max(.6,r*K),col),disc:(x,y,r,col)=>m0.disc(S(x),S(y),Math.max(.6,r*K),col),
@@ -2366,7 +2367,7 @@ function resetLevelN(){
   beetles.forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
   const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]];
   fly.forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
-  flags=(LV===6?[22,52,76,116,146,168,196]:LV===5?[46,81,118,162,200]:LV===3?[38,88,126,167,206]:[34,70,110,150,212]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  flags=(LV===6?[22,52,76,116,146,168,196,EXT6_C+1]:LV===5?[46,81,118,162,200]:LV===3?[38,88,126,167,206]:[34,70,110,150,212]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
   fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
   // (user: no campfires in the middle of the dog arena any more; in phase 3 the dog burns itself on the closing fire walls instead)
   scareWob=0;if(LV===5)reset5();
@@ -2854,7 +2855,7 @@ function momZone(len){let best=null;const c1=Math.floor(ARENA_X/T)-8;
     const n=e-c+1;if(n>=(LV===6?5:8)&&(!best||n>best.n))best={c0:c,c1:e,n,y};c=e+1;}
   if(!best)return null;if(best.n>len){const m=Math.floor((best.c0+best.c1)/2);best.c0=m-Math.floor(len/2);best.c1=best.c0+len-1;}return {x0:best.c0*T+4,x1:best.c1*T+12,y:best.y};}
 function buildMoment(){mom=null;const r=k=>hashD(k*31+LV*7);let z;
-  if(LV===5){const R0=CITY_ROOFS[2];z={x0:R0[0]*T+12,x1:R0[1]*T+4,y:R0[2]*T};}else if(LV===1)return;else if(LV===6)z={x0:219*T+6,x1:229*T+4,y:GROUND_Y}; // (user) the white butterflies live on the flat yard just before the rat's clearing
+  if(LV===5){const R0=CITY_ROOFS[2];z={x0:R0[0]*T+12,x1:R0[1]*T+4,y:R0[2]*T};}else if(LV===1)return;else if(LV===6)z={x0:(219+EXT6)*T+6,x1:(229+EXT6)*T+4,y:GROUND_Y}; // (user) the white butterflies live on the flat yard just before the rat's clearing
   else z=momZone(LV===3?22:16);if(!z)return;
   mom={...z,it:[],fx:[]};
   // (user) LV3 gets a second rice patch with sparrows right at the start of the level, by the hay bales
@@ -3533,6 +3534,7 @@ function buildDump6(ground,plat){
   ridge(171,[8,7,6,6,5,5,4,5,6,7,8],{chain:true});
   ridge(200,[8,7,6,7,6,7,8]);
   ridge(215,[8,8]);                                    // no floating planks ever: a low heap bridges the last pit
+  pit(EXT6_C+4,EXT6_C+27);                             // (user) new stretch: the sorting line bridges a deep pit
 }
 /* ---- Cụ Rùa Lưng Lốp Xe: an old turtle squeezed into a truck tyre ferries the cat across the oily lake; crows dive at the cat on the way ---- */
 const LAKE6=[78,115],WATER6_Y=161,TURT_V=40;let turtle6=null,divers6=[];
