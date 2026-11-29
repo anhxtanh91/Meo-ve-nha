@@ -455,24 +455,24 @@ function sqF(k,ph){const T2=Math.PI*2;return shapeSprite(18,16,'#2a140a',m=>{con
   m.cap(7,15,9,15,.7,D);});}
 const SQ_IDLE=[...Array(12)].map((_,i)=>sqF('idle',i/12)),SQ_THROW=[...Array(12)].map((_,i)=>sqF('throw',i/12));
 const NUT=shapeSprite(5,5,'#2a140a',m=>{m.disc(2.5,2.6,1.9,'#7a4220');m.px(2,1,'#4a6a1a');m.px(1,2,'#b0784a');});
-var SQ1=[],NUTS1=[];
-function buildSq1(){SQ1=[];NUTS1=[];if(LV!==1)return;for(const [c,r] of [[39,6],[76,5],[182,6],[215,4]])SQ1.push({x:c*T,y:r*T,st:'idle',t:Math.random()*2,cd:1+Math.random(),dir:-1,ph:Math.random()*12,gone:0});}
-function updSq1(dt){if(LV!==1||cutView)return;
-  for(const q of SQ1){if(q.gone){q.gone+=dt;continue;}q.t+=dt;q.cd-=dt;const dx=p.x-q.x;q.dir=dx<0?-1:1;
-    if(q.st==='idle'&&q.cd<=0&&Math.abs(dx)<130&&Math.abs(dx)>14&&p.y>q.y-10&&state==='play'){q.st='throw';q.t=0;}
-    if(q.st==='throw'){const k=q.t/.9;if(k>=.55&&!q.thrown){q.thrown=1;const Tf=.8,tx=p.x+p.vx*.35,ty=p.y-6,sx=q.x+q.dir*-1,sy=q.y-9;
+var SQB={},NUTS1=[]; // (user) the squirrels live up in the big background trees: they can't be reached or beaten, only dodged
+function buildSq1(){SQB={};NUTS1=[];}
+const sqHas=k=>hashD(k*11+3)<.6&&k>0;
+function sqSpot(k,cx){const t=BIGTREE[(k%2+2)%2],sx=k*300+hash(k*3)*50-cx*.7;if(hashD(k*17+5)<decayAt(sx+t.width/2+cx)*1.1)return null;return [sx+t.width*(.3+hashD(k*7)*.4),146-t.height+34+hashD(k*5)*20];}
+function updSq1(dt){if(LV!==1||cutView)return;const cx=cam,k0=Math.floor(cx*.7/300)-1;
+  for(let k=k0;k<k0+4;k++){if(!sqHas(k))continue;const sp=sqSpot(k,cx);if(!sp)continue;const q=SQB[k]||(SQB[k]={st:'idle',t:0,cd:1+hashD(k)*2,ph:k*5});q.t+=dt;q.cd-=dt;
+    const wx=sp[0]+cx,dx=p.x-wx;q.dir=dx<0?-1:1;
+    if(q.st==='idle'&&q.cd<=0&&Math.abs(dx)<150&&sp[0]>8&&sp[0]<W-8&&state==='play'){q.st='throw';q.t=0;}
+    if(q.st==='throw'){const kk=q.t/.9;if(kk>=.55&&!q.thrown){q.thrown=1;const Tf=.85,tx=p.x+p.vx*.4,ty=p.y-6,sx=wx,sy=sp[1]-9;
         NUTS1.push({x:sx,y:sy,vx:(tx-sx)/Tf,vy:(ty-sy-.5*G*.55*Tf*Tf)/Tf,b:0,life:3,spin:0});tone(900,500,.06,'square',.02);}
-      if(k>=1){q.st='idle';q.t=0;q.thrown=0;q.cd=1.8+Math.random()*1.2;}}
-    // a cat dropping on the squirrel scares it off up the tree
-    if(state==='play'&&p.vy>0&&Math.abs(p.x-q.x)<p.hw+6&&p.y>q.y-16&&p.y<q.y+2&&p.prevY<=q.y-10){q.gone=.01;p.vy=keys.J?-330:-230;p.safe=.5;SFX.stomp();stats.stomps++;addKill('Sóc');puff(q.x,q.y-8,8,'#e0954a',60,50,.4);}}
+      if(kk>=1){q.st='idle';q.t=0;q.thrown=0;q.cd=1.6+Math.random()*1.4;}}}
   for(const n of NUTS1){n.vy+=G*.55*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.spin+=dt*12;n.life-=dt;const gy=Math.min(groundY(Math.floor(n.x/T)),H+40);
     if(n.y>=gy&&n.vy>0){if(n.b<1){n.y=gy;n.vy*=-.4;n.vx*=.5;n.b++;tone(500,300,.04,'square',.015);}else{n.y=gy;n.vy=0;n.vx*=.9;}}
     if(!n.done&&state==='play'&&Math.abs(n.x-p.x)<p.hw+2&&n.y>p.y-p.h&&n.y<p.y+2&&n.b===0){n.done=1;n.life=0;if(p.inv<=0&&!(p.safe>0))hurt(n.x,false);puff(n.x,n.y,5,'#7a4220',40,30,.3);}}
-  NUTS1=NUTS1.filter(n=>n.life>0&&n.y<H+30);SQ1=SQ1.filter(q=>!(q.gone>1.2));}
-function drawSq1(cx){if(LV!==1)return;for(const q of SQ1){const X=q.x-cx;if(X<-20||X>W+20)continue;
-    if(q.gone){const k=q.gone/1.2;alpha(1-k,()=>blit(SQ_IDLE[0],X+k*10*-q.dir,q.y+1-k*30,-q.dir));continue;}
-    const s=q.st==='throw'?SQ_THROW[Math.min(11,Math.floor(q.t/.9*12))]:SQ_IDLE[Math.floor(gt*9+q.ph)%12];blit(s,X,q.y+1,-q.dir);}
-  for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
+  NUTS1=NUTS1.filter(n=>n.life>0&&n.y<H+30);}
+function drawBgSq1(k,cx){if(LV!==1||!sqHas(k))return;const sp=sqSpot(k,cx);if(!sp)return;const q=SQB[k]||{st:'idle',t:0,ph:k*5,dir:-1};
+  const s=q.st==='throw'?SQ_THROW[Math.min(11,Math.floor(q.t/.9*12))]:SQ_IDLE[Math.floor(gt*9+q.ph)%12];blit(s,sp[0],sp[1],-(q.dir||-1));}
+function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
 
 /* (user) LV5 city additions on top of the existing map: chimneys breathing hot air (jump into the plume and ride it up),
    and a cable strung with paper lanterns between two rooftops that the cat can hang from and slide down */
@@ -1072,7 +1072,7 @@ function drawBack(cx){
   wrapSway(BUSHES,cx*.45,0,7,1.3);
   // big trees close behind the path
   {const off=cx*.7,k0=Math.floor(off/300)-1;for(let k=k0;k<k0+4;k++){const t=BIGTREE[(k%2+2)%2];const sx=R(k*300+hash(k*3)*50-off);
-    if(hashD(k*17+5)<decayAt(sx+t.width/2+cx)*1.1){ctx.drawImage(STUMP.r,sx+t.width/2-15,146-23);continue;}swayImg(t,sx,146-t.height,k*2.3);}}
+    if(hashD(k*17+5)<decayAt(sx+t.width/2+cx)*1.1){ctx.drawImage(STUMP.r,sx+t.width/2-15,146-23);continue;}swayImg(t,sx,146-t.height,k*2.3);drawBgSq1(k,cx);}}
   {const dk=decayAt(cx+W/2);if(dk>0){ctx.save();ctx.globalCompositeOperation='multiply';const gr=ctx.createLinearGradient(0,0,0,92);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,mixHex('#ffffff','#d8a868',dk*.75));ctx.fillStyle=gr;ctx.fillRect(0,0,W,146);ctx.restore();}}
   // water ditch (visible through gaps)
   rect(0,144,W,32,'#2f6f8a');rect(0,144,W,2,'#7fc4da');for(let y=150;y<176;y+=5){const o2=Math.floor(gt*6+y*3)%16;for(let x=-o2;x<W;x+=24)rect(x,y,7,1,'#4f93ad');}
