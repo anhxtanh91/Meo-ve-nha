@@ -1552,16 +1552,27 @@ function updWaves(dt){waves=[];}
 function fbWave(x){const b=boss;let s=0;if(b&&b.ww)for(const w of b.ww){const d=Math.abs(x-w.x);if(d<14)s+=w.a*Math.cos(d/14*Math.PI/2);}return s;}
 // what the cat can stand on in the arena: the rafts, the big lotus leaf (or its two torn halves later)
 function fbPlats(){const b=boss,L=ARENA_X,out=[];if(LV!==2||!b||b.kind!=='frog')return out;
-  for(const c of RAFT_C){const t=WATER_Y-3+Math.sin(gt*2+c)*1-fbWave(L+c);out.push({x0:L+c-15,x1:L+c+15,top:t,c:L+c,raft:1});}
+  const sk=k=>{b.sk=b.sk||{};return b.sk[k]||(b.sk[k]={st:'float',t:0,dip:0,on:0});};
+  RAFT_C.forEach((c,i)=>{const t=WATER_Y-3+Math.sin(gt*2+c)*1-fbWave(L+c),k=sk('r'+i);out.push({x0:L+c-15,x1:L+c+15,top:t+k.dip,c:L+c,raft:1,sk:k,gone:k.dip>6});});
   if(b.leafK<=0)out.push({x0:L+LEAF_C-LEAF_HW+3,x1:L+LEAF_C+LEAF_HW-3,top:LEAF_TOP,c:L+LEAF_C,leaf:1});
-  else{const sp=Math.min(1,b.leafK);for(let i=0;i<2;i++){const c=L+lerp(LEAF_C,HALF_C[i],sp);out.push({x0:c-12,x1:c+12,top:WATER_Y-4+Math.sin(gt*2.3+i*2)*1-fbWave(c),c,half:i});}}
+  else{const sp=Math.min(1,b.leafK);for(let i=0;i<2;i++){const c=L+lerp(LEAF_C,HALF_C[i],sp),k=sk('h'+i);out.push({x0:c-12,x1:c+12,top:WATER_Y-4+Math.sin(gt*2.3+i*2)*1-fbWave(c)+k.dip,c,half:i,sk:k,gone:k.dip>6});}}
   return out;}
-function fbSurf(x){if(x<ARENA_X+FB_LB||x>ARENA_X+FB_RB)return GROUND_Y;for(const q of fbPlats())if(x>=q.x0&&x<=q.x1)return q.top;return null;}
+// (user) the rafts and torn lily-pad halves in the frog arena sink like the pond's pads, but they hold the cat longer and come back up sooner
+function updFbSink(dt){const b=boss;if(!b||!b.sk)return;const calm=/^e_|intro|gone/.test(b.state);
+  for(const key in b.sk){const d=b.sk[key];d.t+=dt;
+    if(calm){d.dip=Math.max(0,d.dip-dt*30);if(d.dip<=0){d.st='float';d.t=0;}d.on=0;continue;}
+    if(d.st==='float'){d.dip=0;if(d.on){d.st='wobble';d.t=0;SFX.squish();if(key[0]==='r')hiss(.14,.035,3800);}}
+    else if(d.st==='wobble'){d.dip=.5+Math.abs(Math.sin(d.t*(d.t>1.2?18:9)))*(d.t>1.2?1.4:.7);if(d.t>1.7){d.st='sink';d.t=0;SFX.sink();}}
+    else if(d.st==='sink'){d.dip=1.5+d.t*30;if(d.t>.55){d.st='under';d.t=0;}}
+    else if(d.st==='under'){d.dip=18;if(d.t>1.3){d.st='rise';d.t=0;}}
+    else if(d.st==='rise'){d.dip=18*(1-ease(clamp(d.t/.45,0,1)));if(d.t>.5){d.st='float';d.t=0;d.dip=0;SFX.bloop();}}
+    d.on=0;}}
+function fbSurf(x){if(x<ARENA_X+FB_LB||x>ARENA_X+FB_RB)return GROUND_Y;for(const q of fbPlats())if(!q.gone&&x>=q.x0&&x<=q.x1)return q.top;return null;}
 // the stuck tongue is a ramp from the raft up to the frog's mouth
 function fbTongueY(x){const b=boss;if(!b||b.kind!=='frog'||b.state!=='stuck')return null;const [mx,my]=fbMouth(),tx=b.tipX,ty=b.tipY;const lo=Math.min(mx,tx),hi=Math.max(mx,tx);if(x<lo||x>hi)return null;return lerp(ty,my,(x-tx)/(mx-tx));}
 function fbMouth(){const b=boss;return [b.x+b.dir*19,b.y-15];}
 function frogPlatCollide(){p.onTongue=0;if(LV!==2||!boss||boss.kind!=='frog'||p.vy<0)return;
-  for(const q of fbPlats()){if(p.x<q.x0-p.hw+2||p.x>q.x1+p.hw-2)continue;if(p.prevY<=q.top+2&&p.y>=q.top-3){p.y=q.top;p.vy=0;p.onGround=true;p.onPlat=q;return;}}
+  for(const q of fbPlats()){if(q.gone||p.x<q.x0-p.hw+2||p.x>q.x1+p.hw-2)continue;if(p.prevY<=q.top+2&&p.y>=q.top-3){p.y=q.top;p.vy=0;p.onGround=true;p.onPlat=q;if(q.sk)q.sk.on=1;return;}}
   const ty=fbTongueY(p.x);if(ty!==null&&p.prevY<=ty+4&&p.y>=ty-3){p.y=ty;p.vy=0;p.onGround=true;p.onTongue=1;return;}
   p.onPlat=null;}
 function fbHurt(x){if(state==='play'&&p.inv<=0&&!(p.safe>0))hurt(x,false);}
@@ -1571,7 +1582,7 @@ function fbCatHop(dt){const c=boss.cat;if(!c)return false;c.t+=dt;const u=clamp(
 // it can only burst up through open water: next to a raft or leaf, never through one
 function fbWaterX(x){for(const q of fbPlats()){if(x>q.x0-6&&x<q.x1+6){const l=q.x0-7,r=q.x1+7;return Math.abs(x-l)<Math.abs(x-r)&&l>ARENA_X+FB_LB+4?l:r<ARENA_X+FB_RB-4?r:l;}}return x;}
 function fbItemNear(x){const b=boss;for(const it of b.items)if(!it.gone&&Math.abs(it.x-x)<17)return it;return null;}
-function updFrogBoss(dt){
+function updFrogBoss(dt){updFbSink(dt);
   const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);b.lt=Math.max(0,(b.lt||0)-dt);if(b.frags)updFx6(dt);
   const AX=ARENA_X,CX=AX+W/2,go=fbSet;if(b.state!=='intro'&&!/^e_|gone/.test(b.state))p.idleT=0;
   // waves of the belly flops travel along the water and heave the rafts
@@ -1798,15 +1809,16 @@ function drawFrogFront(cx){const b=boss;if(LV!==2||!b||b.kind!=='frog')return;co
       for(let k=1;k<=4;k++)rect(x-d*(k+1)+(d<0?2:0),y+R(w*k*.35),1,1,k<3?'#2a2a20':'#4a4a3a');}}
   // the big lotus leaf (and its torn halves)
   const plats=fbPlats();
-  for(const q of plats){const x=R(q.c-cx);
-    if(q.raft){const s=RAFTS[q.c%3];ctx.drawImage(s.r,x-16,R(q.top-8));continue;}
+  for(const q of plats){const x=R(q.c-cx),dp=q.sk&&q.sk.dip>.8;if(dp){ctx.save();ctx.beginPath();ctx.rect(0,0,W,WATER_Y+1);ctx.clip();}
+    if(dp&&q.sk.st!=='wobble')rect(x-14,WATER_Y,28,1,'#e6f6fa'); // a ring of foam where it went down
+    if(q.raft){const s=RAFTS[q.c%3];ctx.drawImage(s.r,x-16,R(q.top-8));if(dp)ctx.restore();continue;}
     if(q.leaf){const y=LEAF_TOP;ctx.fillStyle='#2f7a2c';ctx.beginPath();ctx.ellipse(x,y+3,LEAF_HW,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4fa03e';ctx.beginPath();ctx.ellipse(x,y+2,LEAF_HW-1,4,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#86cc5c';ctx.beginPath();ctx.ellipse(x-4,y+1,LEAF_HW-8,2,0,0,Math.PI*2);ctx.fill();for(let a=0;a<12;a++){const t=a/12*Math.PI*2;for(let r=3;r<LEAF_HW-3;r+=2)rect(R(x+Math.cos(t)*r),R(y+2+Math.sin(t)*r*.14),1,1,'#68b34a');}
       rect(x+LEAF_HW-6,y+1,6,3,'#2f7a2c');rect(x+LEAF_HW-10,y-5,3,5,'#f6c2d6');rect(x+LEAF_HW-12,y-3,2,3,'#ee8fb2');rect(x+LEAF_HW-7,y-3,2,3,'#ee8fb2');rect(x+LEAF_HW-9,y-3,1,1,'#ffe066');
       if(b.state==='tear'&&b.t<.5)for(let j=-4;j<4;j++)rect(x+(j&1),y+2+j*.3,1,1,'#1a3a14');continue;}
     if(q.half!=null){const y=R(q.top),hw=12,d=q.half?-1:1;ctx.fillStyle='#2f7a2c';ctx.beginPath();ctx.ellipse(x,y+3,hw+2,4,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4fa03e';ctx.beginPath();ctx.ellipse(x,y+2,hw+1,3,0,0,Math.PI*2);ctx.fill();
       for(let j=0;j<6;j++)rect(x+d*(hw+1)-(d>0?1:0)-((j*3)%2)*d,y+j%4,1,1,'#1a3a14'); // the ragged torn edge
-      rect(x-6,y+1,8,1,'#86cc5c');}}
+      rect(x-6,y+1,8,1,'#86cc5c');}if(dp)ctx.restore();}
   // floating plastic (phase 2)
   for(const it of b.items){if(it.gone)continue;ctx.save();ctx.translate(R(it.x-cx),R(WATER_Y-2+Math.sin(gt*2+it.bx)*1));ctx.rotate(Math.round(Math.sin(gt+it.bx)*2)*Math.PI/16);junkArt6(it.k==='bag'?'bag':'bottle');ctx.restore();}
   // belly-flop waves: a crest of foam rolling along the surface
