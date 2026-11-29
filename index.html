@@ -437,7 +437,7 @@ function ffLights4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;{cons
   for(const f of ffList4()){const X=f.x-cx;if(X<-60||X>W+60)continue;const fl=(.75+.25*Math.sin(gt*3+f.ph))*fa;lightPool(X,f.y,52,`rgba(225,250,150,${fl*.8})`);lightPool(X,f.y,16,`rgba(255,255,200,${.8*fl})`);}}
 function drawFF4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;for(const f of ffList4()){const X=R(f.x-cx);if(X<-10||X>W+10)continue;const fl=(.6+.4*Math.sin(gt*3+f.ph))*fa;alpha(fl,()=>{rect(X,R(f.y),1,1,'#f4ffa0');glow(X,f.y,7,'rgb(220,255,120)',.6);});}}
 /* (user) burning trees that topple as the cat comes near and land across a pit as a new path (added beside the existing pits) */
-const EXT4=40,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+23],LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
+const EXT4=35,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+18],/* (user) lake cut to 2/3: 16 -> 11 tiles */LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
 const X4=c=>c>=EXT4_C?c+EXT4:c;
 var TREES4=[{c:168,to:174.4},{c:201,to:207.2},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:3.4,big:1}]; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
 const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&(TREES4[2].st!=='down'||gt-(TREES4[2].downAt||0)<1.6);
@@ -481,7 +481,7 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
 
 /* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
    and a whirlpool that drags the trash rafts of one stretch of water toward it */
-const EXT2=19,EXT2_C=214,KOIGAP2=[-99,-99],WHGAP2=[EXT2_C+6,EXT2_C+14]; // (user) whirlpool water cut to 2/3 (14 -> 9 tiles) // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
+const EXT2=24,EXT2_C=214,KOIGAP2=[-99,-99],WHGAP2=[EXT2_C+6,EXT2_C+19]; // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
 var KOI2=[];
 const KOI_CYC=4.6;
 function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
@@ -494,7 +494,7 @@ function updPond2(dt){if(LV!==2)return;const [a]=WHIRL2.gap,vx=a*T+14;updBolt2(d
   for(const d of pads){if(!d.wh)continue;const dx=WHIRL2.v*dt;d.x+=dx; // the whirl rafts never stop drifting, so their spacing stays even
     if(d.st==='float'&&p.onGround&&!p.onKoi&&Math.abs(p.x-d.x)<PAD_W/2+p.hw&&Math.abs(p.y-padTop(d))<1.5)moveX(p,dx);
     if(d.st==='float'&&d.x<vx+12){d.st='sink';d.t=0;d.whirl=1;SFX.sink&&SFX.sink();} // sucked down by the vortex (with the cat, if it is still aboard)
-    if(d.whirl&&d.st==='under'){d.x+=126;d.st='rise';d.t=0;d.whirl=0;}}} // and pushed back up at the far end of the stretch
+    if(d.whirl&&d.st==='under'){d.x+=200;d.st='rise';d.t=0;d.whirl=0;}}} // and pushed back up at the far end of the stretch
 /* (user) lotus pond: now and then lightning strikes the ground. Before it hits, static gathers at the spot (a crackling glow,
    sparks hopping off the surface, a ring tightening) so the cat has time to get clear */
 var BOLT2=null,bolt2T=4.5;const BOLT_CH=1.25,BOLT_HIT=.32;
@@ -2458,7 +2458,7 @@ function resetLevel2(){
   [14,34,46,66,75,93,100,122,131,155,161,190,197,218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(193,6*T);frog(217+EXT2,5*T);
   pads=[];let i=0;
   for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0]||a===WHGAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
-  for(let k=0;k<3;k++)pads.push({x:WHGAP2[0]*T+50+k*42,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%3,raft:true,wh:1,on:false}); // (user) whirlpool: 4 evenly spaced rafts ride the current toward the vortex
+  for(let k=0;k<4;k++)pads.push({x:WHGAP2[0]*T+44+k*50,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%3,raft:true,wh:1,on:false}); // (user) whirlpool: 4 evenly spaced rafts ride the current toward the vortex
   jumpers=GAPS2.filter(([a])=>a!==TRASH_GAP[0]&&a<EXT2_C).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
   flags=[62,119,160,196,EXT2_C+1,232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
