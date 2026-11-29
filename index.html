@@ -5832,7 +5832,7 @@ function updEnemies(dt){updDrops(dt);
       e.t+=dt;e.dir=p.x<e.x?-1:1;e.x=clamp(e.x+e.dir*26*dt,LTREE_X+16,TREE_X-16);e.y=lerp(e.y,e.yT+Math.sin(e.t*3)*6,Math.min(1,dt*3));
     }else updFlyer(e,dt);
     const rch=LV===5&&e.type==='beetle'; // (user: the tiny city roaches were hard to stomp) a wider, more forgiving stomp box above them
-    const rStomp=rch&&p.vy>0&&Math.abs(p.x-e.x)<p.hw+9&&p.y>=e.y-e.h-7&&p.y<=e.y+2&&p.prevY<=e.y-e.h+9;
+    const rStomp=rch&&p.vy>0&&!p.onGround&&Math.abs(p.x-e.x)<p.hw+9&&p.y>=e.y-e.h-7&&p.y<=e.y+3; // any landing on or near a roach squashes it
     if(state==='play'&&!e.hid&&(rStomp||overlap(p,e))){
       if(rStomp||p.vy>40&&p.prevY<=e.y-e.h+5){
         e.alive=false;e.dead=.5;stats.stomps++;addKill(enemyName(e));SFX.stomp();p.safe=.6;
@@ -5841,7 +5841,7 @@ function updEnemies(dt){updDrops(dt);
         if(e.type!=='beetle'&&e.type!=='frog')e.vy=-60;
         if(e.type==='beetle'&&LV===4){e.lunge=0;}
         if(e.type==='frog'){e.st='sit';e.tg=0;}
-      }else if(p.inv<=0&&!(p.safe>0))hurt(e.x,false);
+      }else if(p.inv<=0&&!(p.safe>0)&&!(rch&&(p.vy<0||Math.abs(p.x-e.x)>p.hw+1)))hurt(e.x,false); // roach only bites on a near head-on touch
     }
   }
   // (user: small enemies must not enter the boss area during the fight) clamp again after moving, by the whole body, so a swooping flyer can't poke in for a frame
