@@ -1997,7 +1997,7 @@ let p,enemies,fishes,parts,flags,bus,cut,stats;
 
 function newPlayer(x,y){return {x,y,vx:0,vy:0,hw:5,h:10,face:1,onGround:true,coyote:0,inv:0,lives:3,spawnX:x,jumping:false,ph:0,blinkT:2,landT:0,ctrl:false,prevY:y,pose:poseStand(0),idleT:0};}
 function resetLevel(){resetLevel0();buildProps();buildLife();buildMoment();}
-function resetLevel0(){pic1(false);bossWarn=null;clearK=0;sprout=null;giant4F=null;
+function resetLevel0(){pic1(false);bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
   setGeom();if(LV===2){resetLevel2();return;}if(LV>2){resetLevelN();return;}
   buildMap();pads=[];waves=[];
   enemies=[];fishes=[];parts=[];
@@ -4635,7 +4635,7 @@ const ROCK_M=(()=>{const [c,g]=mkCanvas(15,12);const P=(x,y,w,h,col)=>{g.fillSty
 // Phase 2: the Crow Queen soars up and fights with her worker crows, dropping rubbish; bounce off the straw bales to headbutt her (3 hits).
 // Then the straw catches fire and creeps toward the chicks: the cat waits a moment, then rushes in and pulls the nest out; the Queen sees it,
 //   and the whole flock carries the nest off toward the horizon.
-let SC3=null;
+var SC3=null; // var: resetLevel0 clears it and can run before this line
 const scPiv=s=>SC_X()+s*8;
 function newSC3(){return {arms:[{s:-1,a:0,len:SC_AL,st:'rest',t:0,cut:0},{s:1,a:0,len:SC_AL,st:'rest',t:0,cut:0}],cuts:0,slump:0,nextT:2.2,tw:6,shake:0,proj:[],fires:[],eye:0,burn:0,nest:null,last:1,kind:0};}
 function newCrowBoss(){SC3=newSC3();return {kind:'crow2',phase:1,x:ARENA_X+W+30,y:20,state:'intro',t:0,dir:-1,hits:0,flash:0,hw:9,h:14,spd:1,vx:0,vy:0,dropT:2,flockT:6,flockN:0,rocks:[],flock:[],fth:[],pause:0,tx:ARENA_X+220,sx:0,sy:0,fT:2};}
