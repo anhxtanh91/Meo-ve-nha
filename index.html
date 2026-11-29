@@ -381,8 +381,8 @@ var FF4=null;
 function ffList4(){if(FF4)return FF4;FF4=[];for(let c=6;c<FIRE_C-1;c+=3+Math.floor(hashD(c*13)*3))FF4.push({x:c*T+hashD(c*7)*12,c,ph:hashD(c*3)*9});
   for(let c=1;c<FIRE_C;c++){if(groundY(c)<H&&groundY(c-1)>=H)FF4.push({x:c*T+4,c,ph:c,pit:1});if(groundY(c)>=H&&groundY(c-1)<H)FF4.push({x:c*T-4,c,ph:c*2,pit:1});}return FF4;}
 function ffPos4(f){const gy=Math.min(groundY(Math.floor(f.x/T)),GROUND_Y);return [f.x+Math.sin(gt*.7+f.ph)*7,gy-(f.pit?14:22)-Math.sin(gt*1.1+f.ph*1.7)*6];}
-function ffLights4(cx){if(ffGone4!=null)return;for(const f of ffList4()){const [x,y]=ffPos4(f),X=x-cx;if(X<-50||X>W+50)continue;const fl=.75+.25*Math.sin(gt*3+f.ph);lightPool(X,y,f.pit?34:30,`rgba(200,230,120,${.85*fl})`);}}
-function drawFF4(cx){if(LV!==4||ffGone4!=null)return;for(const f of ffList4()){const [x,y]=ffPos4(f),X=R(x-cx);if(X<-10||X>W+10)continue;const fl=.6+.4*Math.sin(gt*3+f.ph);alpha(fl,()=>{rect(X,R(y),1,1,'#f4ffa0');glow(X,y,4,'rgb(220,255,120)',.5);});}}
+function ffLights4(cx){if(ffGone4!=null)return;for(const f of ffList4()){const [x,y]=ffPos4(f),X=x-cx;if(X<-50||X>W+50)continue;const fl=.75+.25*Math.sin(gt*3+f.ph);lightPool(X,y,f.pit?56:50,`rgba(225,250,150,${fl})`);lightPool(X,y,18,`rgba(255,255,200,${.8*fl})`);}}
+function drawFF4(cx){if(LV!==4||ffGone4!=null)return;for(const f of ffList4()){const [x,y]=ffPos4(f),X=R(x-cx);if(X<-10||X>W+10)continue;const fl=.6+.4*Math.sin(gt*3+f.ph);alpha(fl,()=>{rect(X,R(y),1,1,'#f4ffa0');glow(X,y,7,'rgb(220,255,120)',.6);});}}
 /* (user) burning trees that topple as the cat comes near and land across a pit as a new path (added beside the existing pits) */
 var TREES4=[{c:168,to:174.4},{c:201,to:207.2}];
 function resetTrees4(){for(const t of TREES4){t.st='stand';t.t=0;t.a=-Math.PI/2;}}
@@ -402,6 +402,41 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
   rect(R(bx)-4,py-2,8,4,'#24160f'); // the stump
   // flames running along the trunk
   for(let i=0;i<6;i++){const d=(i+.5)/6*L,fx=bx+ca*d,fy=py+sa*d,h=(t.st==='down'?3:6)+Math.sin(gt*11+i*2)*2;alpha(.9,()=>{rect(R(fx)-1,R(fy-4-h),2,h,'#ff7a20');rect(R(fx),R(fy-4-h*.6),1,h*.6,'#ffd060');});}}}
+
+/* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
+   and a whirlpool that drags the trash rafts of one stretch of water toward it */
+var KOI2=[{x:79*16+80,ph:0,dir:1},{x:103*16+84,ph:2.1,dir:-1}];
+const KOI_CYC=4.6;
+function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
+  if(u<2.6)return {st:u>1.8?'tell':'hide',y:WATER_Y+12};if(u<3.1){const q=ease((u-2.6)/.5);return {st:'rise',y:lerp(WATER_Y+10,TOP,q)};}
+  if(u<4.1)return {st:'hang',y:TOP+Math.sin((u-3.1)*Math.PI)*-3};const q=(u-4.1)/.5;return {st:'dive',y:lerp(TOP,WATER_Y+14,q*q)};}
+function koiCollide2(){if(LV!==2)return;const was=p.onKoi;p.onKoi=0;if(p.vy<0)return;for(const k of KOI2){const S=koiState(k);if(!(S.st==='hang'||S.st==='rise'&&S.y<WATER_Y-12||S.st==='dive'&&S.y<WATER_Y-16))continue;const top=S.y-6;
+  if(Math.abs(p.x-k.x)<15+p.hw-2&&(p.prevY<=top+2||was)&&p.y>=top-3&&p.y<=top+8){p.y=top;p.vy=0;p.onGround=true;p.onKoi=1;return;}}}
+var WHIRL2={gap:[176,186],v:-16};
+function updPond2(dt){if(LV!==2)return;const [a,b]=WHIRL2.gap,x0=a*T,x1=(b+1)*T,vx=x0+14;
+  for(const d of pads){if(d.x<x0||d.x>x1)continue;
+    if(d.st==='float'||d.st==='wobble'){const dx=WHIRL2.v*dt;d.x+=dx;if(p.onGround&&!p.onKoi&&Math.abs(p.x-d.x)<PAD_W/2+p.hw&&Math.abs(p.y-padTop(d))<1.5)moveX(p,dx);
+      if(d.x<vx+10&&d.st==='float'){d.st='sink';d.t=0;d.whirl=1;SFX.sink&&SFX.sink();}}
+    if(d.whirl&&d.st==='under'){d.x=x1-20-Math.random()*10;d.whirl=0;}}}
+function drawPond2(cx){if(LV!==2)return;
+  {const [a]=WHIRL2.gap,X=a*T+14-cx;if(X>-40&&X<W+40){ctx.save();ctx.translate(R(X),WATER_Y+1);ctx.scale(1,.32); // the whirlpool: a spiral turning on the surface
+    for(let r=28;r>2;r-=4){const sp=gt*(3.2-r*.08);ctx.strokeStyle=r>12?'rgba(225,245,250,.7)':'rgba(20,40,50,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,sp,sp+Math.PI*1.2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r-2,sp+Math.PI,sp+Math.PI*2.1);ctx.stroke();}
+    ctx.fillStyle='#14242c';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();ctx.restore();
+    for(let i=0;i<4;i++){const k=((gt*.5+i/4)%1),fx=R(X+30+(1-k)*60),a2=(1-k);alpha(a2*.6,()=>rect(fx,WATER_Y-1,4,1,'#d8eef4'));}}} // drift lines show the pull
+  for(const k of KOI2){const X=k.x-cx;if(X<-40||X>W+40)continue;const S=koiState(k);
+    if(S.st==='tell'){for(let i=0;i<3;i++){const q=((gt*1.6+i/3)%1);alpha(1-q,()=>{ctx.strokeStyle='#cfeef7';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(R(X),WATER_Y,4+q*12,1+q*3,0,0,7);ctx.stroke();});}continue;}
+    if(S.st==='hide')continue;drawKoi(X,S.y,k.dir,S.st);
+    if(S.st==='rise'&&S.y>WATER_Y-14||S.st==='dive'&&S.y>WATER_Y-10)puff(k.x,WATER_Y-1,1,'#d8f0f8',40,40,.35);}}
+function drawKoi(X,Y,dir,st){ctx.save();ctx.translate(R(X),R(Y));ctx.scale(dir,1);const tl=Math.sin(gt*(st==='hang'?9:16))*3;
+  ctx.fillStyle='#2a1208';ctx.beginPath();ctx.ellipse(0,0,17,6,0,0,7);ctx.fill();
+  ctx.fillStyle='#e8702a';ctx.beginPath();ctx.ellipse(0,0,16,5,0,0,7);ctx.fill();
+  ctx.fillStyle='#f4f0e4';ctx.beginPath();ctx.ellipse(4,1,5,3,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(-7,-1,3,2,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffb060';ctx.fillRect(-12,-4,20,1);for(let i=-10;i<10;i+=3)ctx.fillRect(i,-2+(i&1),1,1);
+  ctx.fillStyle='#c84a1a';ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(24,-6+tl);ctx.lineTo(22,0);ctx.lineTo(24,6+tl);ctx.closePath();ctx.fill(); // tail
+  ctx.beginPath();ctx.moveTo(-4,-5);ctx.lineTo(4,-9+tl*.3);ctx.lineTo(8,-5);ctx.fill(); // dorsal fin
+  ctx.beginPath();ctx.moveTo(-6,4);ctx.lineTo(-2,8-tl*.3);ctx.lineTo(0,4);ctx.fill();
+  ctx.fillStyle='#14100c';ctx.fillRect(-12,-2,2,2);ctx.fillStyle='#fff';ctx.fillRect(-12,-2,1,1);ctx.fillStyle='#8a3a14';ctx.fillRect(-17,1,4,1);ctx.fillRect(-17,2,1,2); // eye and whiskers
+  ctx.restore();}
 
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
 const CW=56,CH=44,OX=28,OY=40;
@@ -5609,7 +5644,7 @@ function updPlayer(dt){
   p.vy=Math.min(p.vy+G*dt,FALLMAX);
   const wasGround=p.onGround,vyBefore=p.vy;
   p.prevY=p.y;
-  moveX(p,p.vx*dt);moveY(p,p.vy*dt);padCollide();frogPlatCollide();turtleCollide6();scareCollide3();mtnCollide6();logCollide4();lineCollide6();
+  moveX(p,p.vx*dt);moveY(p,p.vy*dt);padCollide();frogPlatCollide();turtleCollide6();scareCollide3();mtnCollide6();logCollide4();lineCollide6();koiCollide2();
   if(!wasGround&&p.onGround){p.landT=.14;if(vyBefore>200)puff(p.x,p.y,5,'#e9dcb8',35,12,.3);}
   p.landT=Math.max(0,p.landT-dt);
   p.ph+=Math.abs(p.vx)*dt*.19;
@@ -6707,7 +6742,7 @@ function drawWorld(){
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
-  if(LV===2){drawJumpers(cx);drawWaterFront(cx);drawPollution(cx);for(const d of pads)if(padSolid(d))drawPad(d,cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
+  if(LV===2){drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(padSolid(d))drawPad(d,cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
   drawParts(cx);
   drawFore(cx);
   drawRat6Over(cx); // the rat fight's debris, dust and baby rats stay readable in front of the foreground strip
@@ -7499,7 +7534,7 @@ function update(dt){
   else if(state==='arrive'){updArrive(dt);updBus(dt);updParts(dt);}
   else if(state==='play'){
     if(!p.ctrl&&LV===1&&bus.gone&&!boss)p.ctrl=true; // the cat waits until the bus has driven off screen
-    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updMachines6(dt);updTrees4(dt);updEnemies(dt);updHeaps6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
+    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updEnemies(dt);updHeaps6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
     const target=boss?ARENA_X:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
     if(bannerT>0){bannerT-=dt;if(bannerT<=0)show('banner',false);}
   }
