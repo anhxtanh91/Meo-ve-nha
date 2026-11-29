@@ -714,7 +714,7 @@ const FARTREE=[makeTree(70,100,13,40,LEAF_FAR),makeTree(60,90,17,36,LEAF_FAR)];
 function tintCv(src,col){const [c,g]=mkCanvas(src.width,src.height);g.drawImage(src,0,0);g.globalCompositeOperation='multiply';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='destination-in';g.drawImage(src,0,0);return c;}
 const BIGTREE_T=BIGTREE.map(t=>tintCv(t,'#ffe0c8')),FARTREE_T=FARTREE.map(t=>tintCv(t,'#ffe0c8'));
 // wind: a steady breeze with gusts rolling through every so often (0 = calm, 1 = strong gust)
-function windNow(){const g=Math.max(0,Math.sin(gt*.42)*Math.sin(gt*.13+1.3));return .25+.4*Math.min(1,g*1.4);}
+function windNow(){const g=Math.max(0,Math.sin(gt*.42)*Math.sin(gt*.13+1.3));const w=.25+.4*Math.min(1,g*1.4);return LV===5?w*.45:w;} // the city breeze is much gentler (user)
 function swayK(seed){const w=windNow();return (Math.sin(gt*1.25+seed)*.6+Math.sin(gt*.55+seed*1.7)*.4)*(.7+w*.25)+w*.08;}
 // a fringe of grass blades along the top of the ground, each bending with the wind; gusts roll across as a wave
 const GRASS_PAL={1:['#2f7a36','#4fa040','#7cc858'],3:['#3a8a3c','#5aa844','#8ad060'],2:['#2f7a36','#4f9a3f','#7ccc58'],4:['#245a34','#36803e','#52a04c']};
@@ -2522,7 +2522,6 @@ function drawThrows5(cx){
 function drawBag5(x,y,r){ctx.save();ctx.translate(R(x),R(y));ctx.rotate(r);ctx.fillStyle='#08090c';ctx.fillRect(-6,-5,12,10);ctx.fillRect(-5,-6,10,12);ctx.fillStyle='#34404e';ctx.fillRect(-5,-4,10,8);ctx.fillRect(-4,-5,8,10);
   ctx.fillStyle='#6a7a90';ctx.fillRect(-3,-4,3,2);ctx.fillRect(-4,-2,1,2);ctx.fillStyle='#08090c';ctx.fillRect(-1,-9,2,4);ctx.fillStyle='#34404e';ctx.fillRect(-2,-10,1,2);ctx.fillRect(1,-10,1,2);ctx.fillStyle='#8a7a4a';ctx.fillRect(2,1,2,1);ctx.restore();}
 function drawWet5(cx){
-  drawLitter5(cx);
   // still puddles left on the roofs, mirroring the neon
   for(const [r0,r1,top] of CITY_ROOFS){for(let c=r0+1;c<r1;c+=3){if(hashD(c*17)<.45)continue;const x=R(c*T+hashD(c*5)*8-cx),y=top*T,w=10+R(hashD(c*3)*10);if(x>W+20||x+w<-20)continue;
       rect(x,y,w,2,'#121a24');rect(x+1,y,w-2,1,'#2a3a48');rect(x+2+R(hashD(c)*(w-6)),y,4,1,'#7a94a8');rect(x+3,y+1,w-6,1,'#1c2834');if(hashD(c*11)>.5){rect(x+w-6,y,3,1,'#e0a860');rect(x+w-5,y+1,1,1,'#8a6038');}}}
@@ -2541,9 +2540,9 @@ function drawWet5(cx){
 function top5(c){for(let r=0;r<ROWS;r++){const t=map[r][c];if(t==='G'||t==='D'||t==='p')return r*T;}return null;}
 function drawAmbient5(cx){
   // scraps of paper and a plastic bag tumbling past on the gusts
-  {const w=windNow();for(let i=0;i<7;i++){const s0=hashD(i*23+9),sp=30+s0*30+w*70,per=(W+80)/sp,k=((gt+s0*per*2)%per)/per;const x=k*(W+80)-40,baseY=i<3?GROUND_Y-2:30+hashD(i*5)*90;
-    const y=baseY-Math.abs(Math.sin(gt*3+i*2))*(i<3?6+w*10:8)+Math.sin(gt*1.3+i)*4,f=Math.floor(gt*8+i)%4;
-    if(i===6){const fl=Math.sin(gt*9+i);rect(x,y,6,1,'#d8d4c4');rect(x,y-1-R(fl*1.5),6,1,'#c8c4b4');rect(x+1,y,3,1,'#7a7a7a');rect(x+1,y-R(fl*2),1,2,'#b8b4a4');}
+  {const w=windNow();for(let i=0;i<7;i++){const s0=hashD(i*23+9),sp=7+s0*7+w*12,per=(W+80)/sp,k=((gt+s0*per*2)%per)/per;const x=k*(W+80)-40,baseY=i<3?GROUND_Y-2:30+hashD(i*5)*90;
+    const y=baseY-Math.abs(Math.sin(gt*1.2+i*2))*(i<3?3+w*6:4)+Math.sin(gt*1.3+i)*4,f=Math.floor(gt*3+i)%4;
+    if(i===6){const fl=Math.sin(gt*4+i);rect(x,y,6,1,'#d8d4c4');rect(x,y-1-R(fl*1.5),6,1,'#c8c4b4');rect(x+1,y,3,1,'#7a7a7a');rect(x+1,y-R(fl*2),1,2,'#b8b4a4');}
     else if(i===2||i===5){alpha(.8,()=>{rect(x,y-3,5+(f%2),4,i===5?'#e8e0d0':'#c8ccd0');rect(x+1,y-4,3,1,'#e8ecf0');rect(x+5,y-2,2,1,'#c8ccd0');});}
     else{const c=i%2?'#d8d0b8':'#b8b0a0';if(f===0)rect(x,y,4,1,c);else if(f===1){rect(x,y,3,2,c);rect(x+1,y,1,1,'#8a8270');}else if(f===2)rect(x+1,y-1,1,3,c);else{rect(x,y,2,2,c);rect(x+2,y+1,2,1,c);}}}}
   // moths around the lamps
@@ -2567,6 +2566,7 @@ function drawCity5Light(cx){
     lightPool(x,b.wy+BWIN_H5/2,26,`rgba(120,160,255,${clamp(f,.05,.8).toFixed(2)})`);}
   for(const sg of signs5()){const x=sg.x0+sg.w/2-cx;if(x<-120||x>W+120)continue;const k=.8+.1*Math.sin(gt*13+sg.seed);lightPool(x,sg.gy-40,sg.w*.85,`rgba(${sg.rgb},${(.75*k).toFixed(2)})`);lightPool(x,sg.gy,sg.w*.7,`rgba(${sg.rgb},${(.45*k).toFixed(2)})`);}
   for(const w of throws5)lightPool(w.x+w.w/2-cx,w.y+w.h/2,40,'rgba(255,200,130,.85)');for(const g of bags5)lightPool(g.x-cx,g.y,16,'rgba(160,170,190,.7)');
+  for(const l of litter5){const x=l.x-cx;if(x>-20&&x<W+20)lightPool(x,l.y-3,13,'rgba(200,196,180,.75)');} // keep the litter readable now it is drawn before the light pass
   ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(LCV,0,0);ctx.restore();
   drawWet5(cx);
   for(const L of LAMPS5){const hx=L.x+L.d*9-cx;if(hx<-40||hx>W+40)continue;const fl=lampFl5(L);glow(hx,76,14,'rgb(255,230,160)',.6*fl);if(fl>.3)alpha(.18,()=>{for(let i=0;i<5;i++)rect(hx-6+i*3+Math.round(Math.sin(gt*2+i)),146+i%2,1,4+(i%3)*2,'#ffe0a0');});}
@@ -6140,7 +6140,7 @@ function drawWorld(){
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);}
   drawDecay(cx);
   if(LV!==2)drawSprout(cx);
-  if(LV===5)drawDeco5(cx);
+  if(LV===5){drawDeco5(cx);drawLitter5(cx);} // litter lies behind the cat, walkers and foreground (user)
   if(LV===4){drawCamp(cx);drawFires4(cx);drawChase4(cx);drawBed(cx,0);drawArenaFX4(cx);} // the hollow stump (sleep spot) sits behind the closing fire walls (user)
   if(LV===3)drawHoppers(cx);
   drawAmbient(cx);
