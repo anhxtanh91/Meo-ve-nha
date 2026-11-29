@@ -1697,7 +1697,7 @@ function drawToxicPile(x,boil){x=R(x);const y=GROUND_Y,pul=.5+.5*Math.sin(gt*3)+
   if(pul>1.2)alpha(.25,()=>rect(x-22,y-4,44,3,'#eaffd0'));}
 // the mutation: darkness falls, the heap glows, eyes open in the sludge, a writhing, swelling body hauls itself out
 function drawFrogHorror(b,cx){const PX=R(ARENA_X+FROG_PILE-cx),H=b.H,gy=GROUND_Y;
-  alpha(b.dark,()=>rect(0,0,W,176,'#040805'));
+  alpha(b.dark,()=>rect(-24,-24,W+48,H+48,'#040805')); // oversized so a screen shake never shows a lit edge (user)
   // green vignette pulse
   const pv=.5+.5*Math.sin(gt*(4+b.boil*8));glow(PX,gy-14,120,'rgb(60,160,40)',.08+.1*pv*b.boil);
   drawToxicPile(PX,b.boil);
