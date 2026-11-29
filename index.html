@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.14</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.15</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4084,7 +4084,22 @@ function initBack6(){if(SKY6)return;
     const hill=(x0,w,h,base,c1,c2)=>{for(let x=0;x<w;x++){const u=x/w,hh=Math.round(h*Math.pow(Math.sin(u*Math.PI),.9)+Math.sin(x*.35+x0)*1.2+Math.sin(x*.09)*2);P(x0+x,base-hh,1,hh+60,c1);if(hh>3&&rnd()<.18)P(x0+x,base-hh+1+Math.floor(rnd()*(hh-2)),2,1,c2);}};
     for(let x=-60;x<LWID;x+=90+Math.floor(rnd()*70))hill(x,140+Math.floor(rnd()*80),40+Math.floor(rnd()*30),118,'#b4b6ba','#c2c2c2');
     for(let x=-30;x<LWID;x+=70+Math.floor(rnd()*60))hill(x,100+Math.floor(rnd()*60),24+Math.floor(rnd()*20),122,'#a6a8ae','#b6b6b8');});
-  const mound=(P,rnd,x0,w,h,base,cols,spk)=>{for(let x=0;x<w;x++){const u=x/w,hh=Math.round(h*Math.sin(u*Math.PI)**.8+Math.sin(x*.7+rnd())*1.4);for(let y=0;y<hh;y++){const c=y>hh-2?cols[2]:y>hh*.6?cols[1]:cols[0];P(x0+x,base-y,1,1,c);if(rnd()<spk*.3&&y<hh-2&&x<w-2){const cl=['#b8b0a0','#7a6060','#5a6a80','#8a8a64','#a09888'][Math.floor(rnd()*5)];P(x0+x,base-y,2,1,cl);P(x0+x,base-y+1,2,1,cols[0]);}}}};
+  // (user: the heap tops looked silly, not real) a dumped heap is a lumpy ridge: several overlapping piles of uneven height, an off-centre peak,
+  //  a chunky jagged skyline (bags, boards) and bits of junk poking out of it (pipes, a tyre, a plank), lit from the right where the sun is
+  const mound=(P,rnd,x0,w,h,base,cols,spk)=>{const nb=3+Math.floor(rnd()*3),B=[];for(let k=0;k<nb;k++)B.push({c:.22+rnd()*.56,s:.2+rnd()*.18,a:(k===0?1:.55+rnd()*.4)});
+    const jag=[];for(let x=0;x<w;x+=2+Math.floor(rnd()*3)){const v=Math.floor(rnd()*4)-1;jag.push([x,v]);}
+    const J=x=>{let v=0;for(const [jx,jv] of jag){if(jx>x)break;v=jv;}return v;};
+    const prof=[];for(let x=0;x<w;x++){const u=x/w;let m=0;for(const b of B){const d=(u-b.c)/b.s;if(Math.abs(d)<2.2)m=Math.max(m,b.a*Math.min(1,1.3*Math.exp(-d*d*.9)));} // each pile has a slumped, rounded-flat top, not a point
+      const env=Math.pow(Math.sin(u*Math.PI),.55);prof.push(Math.max(0,Math.round(h*m*env*.95+J(x)*(m>.25?1:0)+Math.sin(x*.9+B[0].c*9)*.6)));}
+    for(let x=0;x<w;x++){const hh=prof[x],sl=(prof[Math.min(w-1,x+2)]-prof[Math.max(0,x-2)]);for(let y=0;y<hh;y++){const top=hh-y;let c=top<=1?cols[2]:y>hh*.55?cols[1]:cols[0];
+        if(sl<-1&&top<=Math.min(6,hh*.4))c=cols[2];else if(sl>2&&top<=2)c=cols[1]; // the right-facing slope catches the light
+        P(x0+x,base-y,1,1,c);
+        if(rnd()<spk*.3&&top>2&&x<w-2){const cl=['#b8b0a0','#7a6060','#5a6a80','#8a8a64','#a09888'][Math.floor(rnd()*5)];P(x0+x,base-y,2,1,cl);P(x0+x,base-y+1,2,1,cols[0]);}}}
+    const dk=cols[0],lt=cols[2];
+    for(let k=0;k<2+Math.floor(rnd()*3);k++){const x=Math.floor(w*(.15+rnd()*.7)),t=prof[x];if(t<6)continue;const y=base-t,r=rnd();
+      if(r<.5){const L=4+Math.floor(rnd()*5),d=rnd()<.5?-1:1;for(let i=0;i<L;i++)P(x0+x+Math.round(i*d*.5),y-i+1,1,1,i===L-1?lt:'#3a3634');} // a pipe or pole sticking out at a slant
+      /* (half tyres read as floating blobs where heaps overlap, so only thin junk pokes out) */
+      else{const L=6+Math.floor(rnd()*5);for(let i=0;i<L;i++)P(x0+x-3+i,y+1-Math.round(i*.35),1,1,i<2?lt:'#5a4a3a');}}}; // a plank leaning out
   MOUNT6=L(62,(P,g,rnd)=>{for(let x=-40;x<LWID;x+=60+Math.floor(rnd()*50))mound(P,rnd,x,110+Math.floor(rnd()*60),30+Math.floor(rnd()*24),132,['#8a8070','#968c7a','#a89e88'],.12);P(0,132,LWID,44,'#8a8070');});
   MID6=L(63,(P,g,rnd)=>{for(let x=-30;x<LWID;x+=70+Math.floor(rnd()*60)){mound(P,rnd,x,60+Math.floor(rnd()*40),18+Math.floor(rnd()*14),146,['#5a5244','#6a6050','#7a705c'],.3);
       if(rnd()<.6){const tx=x+20+Math.floor(rnd()*20);for(let k=0;k<3;k++){P(tx,140-k*5,10,5,'#2a2a2e');P(tx+3,141-k*5,4,3,'#5a5244');}}  // stacked tyres
@@ -4093,7 +4108,7 @@ function initBack6(){if(SKY6)return;
   SCRAP6=L(64,(P,g,rnd)=>{for(let x=-30;x<LWID;x+=80+Math.floor(rnd()*40)){mound(P,rnd,x,90+Math.floor(rnd()*40),40+Math.floor(rnd()*26),146,['#4a3430','#5a4038','#6a4c40'],.22);
       for(let k=0;k<3;k++){rnd();rnd();rnd();}
       {const u=rnd();if(u<.75){rnd();rnd();}} // no cars on the heaps (user: leave them bare)
-      if(rnd()<.5){const bx=x+60;for(let k=0;k<4;k++)P(bx-k*2,146-40+k*10,30,2,'#3a2a26');}}});
+      rnd(); /* (user: no floating planks) the dark bars that hung over the heaps are gone */}});
 }
 
 // silhouettes of machines working on the far mountains: an excavator digging, a crane swinging its grab
