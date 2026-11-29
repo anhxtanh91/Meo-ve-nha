@@ -481,8 +481,8 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
 
 /* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
    and a whirlpool that drags the trash rafts of one stretch of water toward it */
-const EXT2=38,EXT2_C=214,KOIGAP2=[EXT2_C+4,EXT2_C+13],WHGAP2=[EXT2_C+20,EXT2_C+33]; // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
-var KOI2=[{x:(KOIGAP2[0])*16+53,ph:0,dir:1},{x:(KOIGAP2[0])*16+107,ph:-.8,dir:-1}];
+const EXT2=24,EXT2_C=214,KOIGAP2=[-99,-99],WHGAP2=[EXT2_C+6,EXT2_C+19]; // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
+var KOI2=[];
 const KOI_CYC=4.6;
 function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
   if(u<2.6)return {st:u>1.8?'tell':'hide',y:WATER_Y+12};if(u<3.1){const q=ease((u-2.6)/.5);return {st:'rise',y:lerp(WATER_Y+10,TOP,q)};}
@@ -490,11 +490,51 @@ function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
 function koiCollide2(){if(LV!==2)return;const was=p.onKoi;p.onKoi=0;if(p.vy<0)return;for(const k of KOI2){const S=koiState(k);if(!(S.st==='hang'||S.st==='rise'&&S.y<WATER_Y-12||S.st==='dive'&&S.y<WATER_Y-16))continue;const top=S.y-6;
   if(Math.abs(p.x-k.x)<15+p.hw-2&&(p.prevY<=top+2||was)&&p.y>=top-3&&p.y<=top+8){p.y=top;p.vy=0;p.onGround=true;p.onKoi=1;return;}}}
 var WHIRL2={gap:WHGAP2,v:-16};
-function updPond2(dt){if(LV!==2)return;const [a,b]=WHIRL2.gap,x0=a*T,x1=(b+1)*T,vx=x0+14;
-  for(const d of pads){if(d.x<x0||d.x>x1)continue;
-    if(d.st==='float'||d.st==='wobble'){const dx=WHIRL2.v*dt;d.x+=dx;if(p.onGround&&!p.onKoi&&Math.abs(p.x-d.x)<PAD_W/2+p.hw&&Math.abs(p.y-padTop(d))<1.5)moveX(p,dx);
-      if(d.x<vx+10&&d.st==='float'){d.st='sink';d.t=0;d.whirl=1;SFX.sink&&SFX.sink();}}
-    if(d.whirl&&d.st==='under'){d.x=x1-20-Math.random()*10;d.whirl=0;}}}
+function updPond2(dt){if(LV!==2)return;const [a]=WHIRL2.gap,vx=a*T+14;updBolt2(dt);
+  for(const d of pads){if(!d.wh)continue;const dx=WHIRL2.v*dt;d.x+=dx; // the whirl rafts never stop drifting, so their spacing stays even
+    if(d.st==='float'&&p.onGround&&!p.onKoi&&Math.abs(p.x-d.x)<PAD_W/2+p.hw&&Math.abs(p.y-padTop(d))<1.5)moveX(p,dx);
+    if(d.st==='float'&&d.x<vx+12){d.st='sink';d.t=0;d.whirl=1;SFX.sink&&SFX.sink();} // sucked down by the vortex (with the cat, if it is still aboard)
+    if(d.whirl&&d.st==='under'){d.x+=200;d.st='rise';d.t=0;d.whirl=0;}}} // and pushed back up at the far end of the stretch
+/* (user) lotus pond: now and then lightning strikes the ground. Before it hits, static gathers at the spot (a crackling glow,
+   sparks hopping off the surface, a ring tightening) so the cat has time to get clear */
+var BOLT2=null,bolt2T=4.5;const BOLT_CH=1.25,BOLT_HIT=.32;
+function surfY2(x){const c=Math.floor(x/T);if(isGap(c)){for(const d of pads)if(padSolid(d)&&Math.abs(x-d.x)<PAD_W/2)return padTop(d);return WATER_Y;}return groundY(c);}
+function updBolt2(dt){
+  if(BOLT2){const b=BOLT2;b.t+=dt;b.y=surfY2(b.x);
+    if(b.t>=BOLT_CH&&!b.hit){b.hit=1;flashT=.3;SFX.thunder();hiss(.25,.09,5200);shakeT=.2;shakeA=1;
+      for(let i=0;i<14;i++)puff(b.x,b.y-1,1,i%2?'#e8f4ff':'#ffe9a0',90,120,.4);}
+    if(b.hit&&b.t<BOLT_CH+.14&&p.inv<=0&&Math.abs(p.x-b.x)<15+p.hw&&p.y>b.y-30&&p.y<b.y+6)hurt(b.x);
+    if(b.t<BOLT_CH&&Math.random()<dt*9)hiss(.05,.012,6000+Math.random()*3000); // crackle
+    if(b.t>BOLT_CH+2.6)BOLT2=null;return;}
+  if(state!=='play'||boss||cutView||clearK>0)return;bolt2T-=dt;if(bolt2T>0)return;bolt2T=5.5+Math.random()*5;
+  const x=p.x+(p.vx>=0?1:-1)*(10+Math.random()*90)+(Math.random()-.5)*30;if(x<40||x>(EXT2_C+EXT2)*T)return;
+  BOLT2={x,y:surfY2(x),t:0,seed:Math.floor(Math.random()*1e6),hit:0};}
+function boltPath2(x0,y0,x1,y1,seed,rough){const pts=[[x0,y0]];const n=Math.max(6,Math.round((y1-y0)/9));let x=x0;
+  for(let i=1;i<n;i++){const k=i/n;x+=(hashD(seed+i*17)-.5)*rough;x=lerp(x,lerp(x0,x1,k),.25);pts.push([x,lerp(y0,y1,k)]);}pts.push([x1,y1]);return pts;}
+function strokePath2(pts,w,col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(const q of pts)ctx.lineTo(Math.round(q[0])+.5,Math.round(q[1]));ctx.stroke();}
+function drawBolt2(cx){const b=BOLT2;if(!b||LV!==2)return;const X=b.x-cx,Y=b.y;if(X<-60||X>W+60)return;
+  if(b.t<BOLT_CH){const k=b.t/BOLT_CH,pul=.6+.4*Math.sin(b.t*(10+k*30));
+    glow(X,Y-3,10+k*16,'rgb(150,200,255)',(.15+k*.45)*pul);glow(X,Y-2,4+k*5,'rgb(235,245,255)',.25+k*.5);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    // a ring of static closing in on the spot
+    const rr=26*(1-k)+5;ctx.strokeStyle=`rgba(170,215,255,${.35+k*.5})`;ctx.lineWidth=1;ctx.setLineDash([2,2]);ctx.lineDashOffset=-gt*20;ctx.beginPath();ctx.ellipse(R(X)+.5,Y+.5,rr,rr*.28,0,0,7);ctx.stroke();ctx.setLineDash([]);
+    // sparks hopping off the surface
+    const ns=2+Math.floor(k*5),fr=Math.floor(gt*24);for(let i=0;i<ns;i++){const sd=fr*31+i*7+b.seed;if(hashD(sd)<.35)continue;const sx=X+(hashD(sd+1)-.5)*(8+k*14),h=3+hashD(sd+2)*(5+k*12);
+      strokePath2(boltPath2(sx,Y-1,sx+(hashD(sd+3)-.5)*6,Y-1-h,sd,4),1,hashD(sd+4)<.5?'rgba(220,240,255,.95)':'rgba(150,200,255,.9)');}
+    // the hair-thin leader feeling down from the clouds in the last moment
+    if(k>.72){const a=(k-.72)/.28;alpha(a*.5,()=>strokePath2(boltPath2(X+(hashD(b.seed)-.5)*30,-4,X,lerp(-4,Y,a*.6),b.seed+fr*3,10),1,'rgba(200,225,255,.8)'));}
+    ctx.restore();return;}
+  const u=b.t-BOLT_CH;
+  if(u<BOLT_HIT){const on=u<.06||(u>.11&&u<.2)||(u>.25&&u<.29);if(on){const pts=boltPath2(X+(hashD(b.seed)-.5)*30,-6,X,Y,b.seed,12);
+    ctx.save();ctx.globalCompositeOperation='lighter';strokePath2(pts,7,'rgba(90,140,255,.22)');strokePath2(pts,3,'rgba(160,200,255,.55)');strokePath2(pts,1,'#ffffff');
+    for(let j=0;j<3;j++){const i0=2+Math.floor(hashD(b.seed+j*5)*(pts.length-4)),q=pts[i0],L=14+hashD(b.seed+j*9)*20,dir=hashD(b.seed+j*3)<.5?-1:1;
+      const br=boltPath2(q[0],q[1],q[0]+dir*L*.8,Math.min(q[1]+L,Y-6),b.seed+j*101,7);strokePath2(br,2,'rgba(150,195,255,.4)');strokePath2(br,1,'rgba(230,240,255,.9)');}
+    ctx.restore();}
+    glow(X,Y-2,40,'rgb(200,225,255)',.7*(1-u/BOLT_HIT));}
+  // the scorched spot smoulders for a moment afterwards
+  const f=clamp(1-u/2.6,0,1);alpha(f*.8,()=>{rect(R(X)-7,Y,15,1,'#1a1a1c');rect(R(X)-4,Y-1,9,1,'#2a2a2e');});
+  if(u<1)glow(X,Y-1,8,'rgb(255,190,90)',.4*(1-u));
+  for(let i=0;i<3;i++){const q=((gt*.7+i/3)%1);alpha(f*(1-q)*.5,()=>rect(R(X-2+i*2+Math.sin(gt*3+i)*2*q),R(Y-3-q*16),2,2,'#8a9098'));}}
 function drawPond2(cx){if(LV!==2)return;
   {const [a]=WHIRL2.gap,X=a*T+14-cx;if(X>-40&&X<W+40){ctx.save();ctx.translate(R(X),WATER_Y+1);ctx.scale(1,.32); // the whirlpool: a spiral turning on the surface
     for(let r=28;r>2;r-=4){const sp=gt*(3.2-r*.08);ctx.strokeStyle=r>12?'rgba(225,245,250,.7)':'rgba(20,40,50,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,sp,sp+Math.PI*1.2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r-2,sp+Math.PI,sp+Math.PI*2.1);ctx.stroke();}
@@ -1054,7 +1094,35 @@ const CLOUDS=[cloudSprite(3,110,38),cloudSprite(7,70,28),cloudSprite(11,130,44),
 // weather: level 1 = bright day, level 2 = rain
 const DAYC=['#ffffff','#f6fbff','#e4f0fa','#c4dcef','#9fbcd8'],RAINC=['#a4aab4','#8e959f','#7a818c','#666d78','#4e545e'];
 const CLOUDS_DAY=[cloudSprite(3,110,38,DAYC),cloudSprite(7,70,28,DAYC),cloudSprite(11,130,44,DAYC),cloudSprite(15,60,24,DAYC),cloudSprite(19,90,34,DAYC)];
-const CLOUDS_RAIN=[cloudSprite(5,170,50,RAINC),cloudSprite(9,140,44,RAINC),cloudSprite(13,190,56,RAINC),cloudSprite(17,120,40,RAINC),cloudSprite(21,160,48,RAINC),cloudSprite(25,150,46,RAINC)];
+/* (user) lotus pond clouds redrawn: soft, billowing rain clouds built from a noisy density field. The tops catch the light,
+   the bellies are heavy and dark, the edges fray into dithered wisps; a wide overcast deck sits behind them and torn scud races below */
+function vn2(x,y,sd){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);const h=(i,j)=>hashD((xi+i)*7919+(yi+j)*104729+sd*31337);
+  return lerp(lerp(h(0,0),h(1,0),u),lerp(h(0,1),h(1,1),u),v);}
+function fbm2(x,y,sd){return vn2(x/14,y/10,sd)*.5+vn2(x/6,y/5,sd+1)*.3+vn2(x/2.5,y/2.5,sd+2)*.2;}
+const STORMC=['#d2d6dc','#b4bac3','#979ea9','#7e8591','#68707c','#555c67','#454b55'].map(hex);
+function stormCloud(seed,w,h,opt){opt=opt||{};const r=mulberry(seed);const [c,g]=mkCanvas(w,h);const img=g.createImageData(w,h),d=img.data;
+  const bl=[];const n=6+Math.floor(r()*4);for(let i=0;i<n;i++){const k=i/(n-1),mid=1-Math.abs(k-.5)*2,rr=h*(.2+r()*.16+mid*.2);bl.push({x:w*(.1+.8*k)+(r()-.5)*w*.06,y:h*.72-rr*.55-mid*h*.1,r:rr});}
+  for(let i=0;i<3;i++)bl.push({x:w*(.3+r()*.4),y:h*(.35+r()*.15),r:h*(.22+r()*.12)});
+  const base=h*(opt.base||.8),pal=opt.pal||STORMC,lift=opt.lift||0;
+  const den=(x,y)=>{let m=0;for(const b of bl){const dx=(x-b.x)/(b.r*1.35),dy=(y-b.y)/b.r,q=1-Math.sqrt(dx*dx+dy*dy);if(q>m)m=q;}
+    const nz=fbm2(x,y,seed);let v=m*1.15+(nz-.5)*.75;if(y>base)v-=(y-base)/(h-base+1)*(.6+nz*.8);const ex=Math.min(x,w-1-x);if(ex<14)v-=(14-ex)/14*.9;if(y<8)v-=(8-y)/8*.9;return v;}; // fade before the sprite's edges so no straight cut shows
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=den(x,y);const bay=BAYER[(y&3)*4+(x&3)];if(v<=0||(v<.14&&v/.14<bay))continue;
+    // light from above: how much cloud lies above this pixel vs below, plus depth into the cloud
+    const up=den(x-1,y-3),dn=den(x+1,y+3);let L=.6+(dn-up)*1.3-(y/h)*.75+(fbm2(x+50,y+30,seed+5)-.5)*.22+lift;if(v<.2)L+=.12; // thin wisps let light through
+    L=clamp(1-L,0,.999)*(pal.length-1);let i=Math.floor(L);if(L-i>bay)i++;i=Math.min(pal.length-1,i);const col=pal[i];
+    const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=v<.2?200:255;}
+  g.putImageData(img,0,0);return c;}
+const CLOUDS_RAIN=[stormCloud(5,170,64),stormCloud(9,130,52),stormCloud(13,200,70),stormCloud(17,110,46),stormCloud(21,160,60),stormCloud(25,140,56)];
+// the overcast deck behind: a long wrapping band, ragged along its lower edge
+let DECK2=null,SCUD2=null;
+function mkDeck2(){const w=640,h=58;const [c,g]=mkCanvas(w,h);const img=g.createImageData(w,h),d=img.data;const pal=['#8a919c','#7a818c','#6c737e','#5f6671','#535a65'].map(hex);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const nz=lerp(fbm2(x,y,77),fbm2(x-w,y,77),x/w),xs=x/w*Math.PI*2; // blended so the band wraps without a seam
+    const edge=26+Math.sin(xs*3)*5+Math.sin(xs*7+1)*3+(vn2(Math.cos(xs)*9+20,Math.sin(xs)*9+20,78)-.5)*16; // seamless ragged edge, always well above the canvas bottom
+    const v=(edge-y)/10+(nz-.5)*1.1;const bay=BAYER[(y&3)*4+(x&3)];if(v<=0||(v<.5&&v/.5<bay))continue;
+    let L=clamp(y/h*1.3+(lerp(fbm2(x*1.3,y*1.5,79),fbm2((x-w)*1.3,y*1.5,79),x/w)-.5)*.9,0,.999)*(pal.length-1);let i=Math.floor(L);if(L-i>bay)i++;const col=pal[Math.min(pal.length-1,i)];
+    const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;}
+  g.putImageData(img,0,0);return c;}
+function mkScud2(){const pal=['#6a717c','#5a616c','#4c535d','#40464f'].map(hex);return [stormCloud(41,90,18,{base:.55,pal,lift:-.1}),stormCloud(43,130,20,{base:.5,pal,lift:-.1}),stormCloud(47,70,16,{base:.55,pal,lift:-.1})];}
 const SKY_DAY=(()=>{const [c,g]=mkCanvas(W,H);const C=['#3f86d6','#5a9ae0','#78b0ea','#98c6f2','#bcdaf6','#dcecf8'].map(hex);
   ditherFill(g,W,H,(x,y)=>{const t=clamp(y/130,0,1)*(C.length-1);const i=Math.min(C.length-2,Math.floor(t));return [C[i],C[i+1],t-i];});
   const img=g.getImageData(0,0,W,H),d=img.data;const core=hex('#fffbe8'),rim=hex('#fff0b0'),gl=hex('#d8ecfa');
@@ -1068,9 +1136,18 @@ function drawSkyFor(cx){
   const clouds=(set,dy,a,push)=>{for(let i=0;i<set.length;i++){const c=set[i];const span=W+c.width+40;const x=((i*(dy?131:97)-cx*.05-gt*(dy?2.5:6))%span+span)%span-c.width;
     const y=(dy?6:-12)+hash(i+3)*(dy?52:40)-push*(30+i*9);alpha(a,()=>ctx.drawImage(c,R(x+push*(i%2?60:-60)),R(y)));}};
   if(!day&&clearK>0){alpha(clamp(clearK*1.2,0,1),()=>ctx.drawImage(SKY_DAY,0,0));
-    if(clearK<1)clouds(CLOUDS_RAIN,false,1-clearK,clearK*clearK);clouds(CLOUDS_DAY,true,clamp(clearK*1.5-.4,0,1),0);return;}
-  clouds(day?CLOUDS_DAY:CLOUDS_RAIN,day,1,0);
+    if(clearK<1)rainSky2(cx,1-clearK,clearK*clearK);clouds(CLOUDS_DAY,true,clamp(clearK*1.5-.4,0,1),0);return;}
+  if(day){clouds(CLOUDS_DAY,true,1,0);return;}
+  rainSky2(cx,1,0);
 }
+function rainSky2(cx,a,push){if(!DECK2){DECK2=mkDeck2();SCUD2=mkScud2();}
+  const fl=flashT>0?clamp(flashT/.3,0,1):0;
+  alpha(a,()=>{const w=DECK2.width,x=-(((cx*.02+gt*1.2)%w)+w)%w;ctx.drawImage(DECK2,R(x),R(-8-push*40));ctx.drawImage(DECK2,R(x+w),R(-8-push*40));});
+  for(let i=0;i<CLOUDS_RAIN.length;i++){const c=CLOUDS_RAIN[i];const span=W+c.width+60;const x=((i*113-cx*.05-gt*(3+i%3*1.2))%span+span)%span-c.width;
+    const y=-6+hashD(i+3)*34+Math.sin(gt*.15+i)*2-push*(30+i*9);alpha(a,()=>ctx.drawImage(c,R(x+push*(i%2?60:-60)),R(y)));
+    if(fl>0)alpha(a*fl*.35,()=>{ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(c,R(x),R(y));ctx.restore();});} // lit from inside by the flash
+  for(let i=0;i<SCUD2.length;i++){const c=SCUD2[i];const span=W+c.width+120;const x=((i*170-cx*.09-gt*(11+i*3))%span+span)%span-c.width;
+    alpha(a*.75,()=>ctx.drawImage(c,R(x),R(44+i*9+Math.sin(gt*.4+i*2)*1.5-push*60)));}}
 // sun shafts breaking through after the rain
 function drawSunShafts(){if(clearK<=.35)return;const a=clamp((clearK-.35)/.65,0,1);ctx.save();ctx.globalCompositeOperation='lighter';
   for(let i=0;i<5;i++){const w0=10+i*5,x0=262-i*34+Math.sin(gt*.6+i)*3;ctx.globalAlpha=a*(.07+.03*Math.sin(gt*1.3+i*2));ctx.fillStyle='#fff2c0';
@@ -1883,8 +1960,8 @@ function drawBack2(cx){
   wrapDraw(LOTUS,cx*.42,0);
   wrapDraw(REEDS,cx*.55,0);
   {const dk=decayAt(cx+W/2);if(dk>0){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=mixHex('#ffffff','#a8c070',dk*.5);ctx.fillRect(0,100,W,76);ctx.restore();}}
-  ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=clearK>0?mixHex('#c8d0dc','#ffffff',clearK):'#c8d0dc';ctx.fillRect(0,40,W,H);ctx.restore();
-  ctx.save();ctx.beginPath();ctx.rect(0,0,W,40);ctx.clip();wil(WILLOW_T,128);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='multiply';{const gr=ctx.createLinearGradient(0,20,0,64);gr.addColorStop(0,'#ffffff');gr.addColorStop(1,clearK>0?mixHex('#c8d0dc','#ffffff',clearK):'#c8d0dc');ctx.fillStyle=gr;}ctx.fillRect(0,20,W,H);ctx.restore(); // ramped in, so no hard line crosses the sky
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,20);ctx.clip();wil(WILLOW_T,128);ctx.restore();
   // dark water behind the gaps
   rect(0,150,W,26,'#2a5f78');
 }
@@ -1967,10 +2044,10 @@ const padSolid=d=>d.st==='float'||d.st==='wobble'||(d.st==='sink'&&d.t<.2);
 function padCollide(){if(LV!==2||p.vy<0)return;for(const d of pads){if(!padSolid(d))continue;const top=padTop(d);
   if(Math.abs(p.x-d.x)<PAD_W/2+p.hw-1&&p.prevY<=top+1.5&&p.y>=top-2.5){p.y=top;p.vy=0;p.onGround=true;d.on=true;return;}}}
 function updPads(dt){for(const d of pads){d.t+=dt;d.on2=Math.max(0,(d.on2||0)-dt);
-  if(d.st==='float'){d.dip=Math.sin(gt*2+d.x*.1)*(d.raft?1.2:.5);if(d.on){d.st='wobble';d.t=0;d.on2=.3;SFX.squish();if(d.raft)hiss(.14,.035,3800);puff(d.x,WATER_Y,3,'#cfeef7',20,10,.3);}}
+  if(d.st==='float'){d.dip=Math.sin(gt*2+d.x*.1)*(d.raft?1.2:.5);if(d.wh){if(d.on){d.dip+=1;d.on2=.15;}}else if(d.on){d.st='wobble';d.t=0;d.on2=.3;SFX.squish();if(d.raft)hiss(.14,.035,3800);puff(d.x,WATER_Y,3,'#cfeef7',20,10,.3);}}
   else if(d.st==='wobble'){d.dip=1+Math.abs(Math.sin(d.t*14))*1.2;if(d.t>.6){d.st='sink';d.t=0;SFX.sink();}}
   else if(d.st==='sink'){d.dip=2+d.t*34;if(d.t>.55){d.st='under';d.t=0;}}
-  else if(d.st==='under'){d.dip=20;if(d.t>3.3){d.st='rise';d.t=0;}}
+  else if(d.st==='under'){d.dip=20;if(d.t>3.3&&!d.wh){d.st='rise';d.t=0;}}
   else if(d.st==='rise'){d.dip=20*(1-ease(clamp(d.t/.9,0,1)));if(d.t>.95){d.st='float';d.t=0;puff(d.x,WATER_Y-1,6,'#cfeef7',30,24,.35);SFX.bloop();}}
   d.on=false;}}
 // frog babies: watch the cat, puff the throat, then flick a long tongue and reel it back
@@ -2347,7 +2424,7 @@ function drawDockPosts(cx){
     if(t==='p'&&LV!==2&&(tileAt(c-1,r)!=='p'||tileAt(c+1,r)!=='p')){const px=tileAt(c-1,r)!=='p'?X+5:X+8;rect(px,r*T+8,3,gy-r*T-8,'#4a2a14');rect(px+1,r*T+8,1,gy-r*T-8,'#7a4a26');}
     if(t==='q'&&tileAt(c-1,r)==='q'&&tileAt(c+1,r)!=='q'){const sx=X-2,sw=Math.round(Math.sin(gt*1.4+c)*.6);for(let y=r*T+5;y<gy;y++){const o=Math.round(Math.sin((y-r*T)*.12)*1.5)+sw;rect(sx+o,y,2,1,'#3f8a3c');rect(sx+o,y,1,1,'#5aa64a');}}}
 }
-const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],[200,213],KOIGAP2,WHGAP2];
+const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],[200,213],WHGAP2];
 function buildMap2(){
   map=[...Array(ROWS)].map(()=>Array(COLS).fill(' '));
   const ground=(c0,c1,top=9,type='G')=>{for(let c=c0;c<=c1;c++)for(let r=top;r<ROWS;r++)map[r][c]=r===top?type:'D';};
@@ -2362,16 +2439,17 @@ function buildMap2(){
   // second half: longer swims, a third log, more raised lotus leaves
   ground(187,199);tl(191,194,6,'q');
   tl(198,215,8,'p'); // log over the rubbish-choked pond
-  ground(EXT2_C,KOIGAP2[0]-1);ground(KOIGAP2[1]+1,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXT2_C+EXT2-1); // (user) the new stretch: koi pool, a bank, the whirlpool
+  ground(EXT2_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXT2_C+EXT2-1); // (user) the new stretch: a bank, the whirlpool
   const X=c=>c+EXT2;ground(X(214),X(245));ground(X(222),X(225),8);tl(X(216),X(219),5,'q');ground(X(258),COLS-1); // the boss arena is a pond (cols 246-257, shifted) between two banks
 }
 function resetLevel2(){
-  buildMap2();clearK=0;sprout=null;
+  buildMap2();clearK=0;sprout=null;BOLT2=null;bolt2T=4.5;
   enemies=[];fishes=[];parts=[];waves=[];shakeT=0;
   const frog=(c,y)=>enemies.push({type:'frog',x:c*T+8,y:y!==undefined?y:groundY(c),vx:0,vy:0,hw:6,h:9,dir:-1,alive:true,dead:0,onGround:true,st:'sit',t:hash(c)*2,hopT:2+hash(c*3)*2,cool:.5,tg:0,ldir:-1});
   [14,34,46,66,75,93,100,122,131,155,161,190,197,218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(193,6*T);frog(217+EXT2,5*T);
   pads=[];let i=0;
-  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
+  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0]||a===WHGAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
+  for(let k=0;k<4;k++)pads.push({x:WHGAP2[0]*T+44+k*50,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%3,raft:true,wh:1,on:false}); // (user) whirlpool: 4 evenly spaced rafts ride the current toward the vortex
   jumpers=GAPS2.filter(([a])=>a!==TRASH_GAP[0]&&a<EXT2_C).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
   flags=[62,119,160,196,EXT2_C+1,232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
@@ -7115,7 +7193,7 @@ function drawWorld(){
   if(LV===4){drawNight(cx);drawFF4(cx);}
   if(LV===5)drawCity5Light(cx);
   drawMomentLate(cx);
-  if(LV===2){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=clearK>0?mixHex('#d4dae4','#ffffff',clearK):'#d4dae4';ctx.fillRect(0,0,W,H);ctx.restore();drawRain(cx);drawSunShafts();}
+  if(LV===2){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle=clearK>0?mixHex('#d4dae4','#ffffff',clearK):'#d4dae4';ctx.fillRect(0,0,W,H);ctx.restore();drawRain(cx);drawBolt2(cx);drawSunShafts();}
 }
 
 /* ================= cutscene: inside the bus (dim, a bit grimy) ================= */
