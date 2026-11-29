@@ -290,7 +290,7 @@ function strSprite(rows,pal){
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
 var MEMS=[
-  {lv:1,id:'m1',name:'Tấm ảnh cũ',note:'Cô bé che mặt cười bên chú mèo đen',c0:106,c1:108,r:2},
+  {lv:1,id:'m1',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2},
   {lv:6,id:'m6',name:'Vòng cổ chuông',note:'Chiếc chuông nhỏ kêu leng keng mỗi bước chạy',c0:34,c1:36,r:3},
   {lv:3,id:'m3',name:'Chú chuột bông',note:'Món đồ chơi cô bé tự khâu tặng',c0:86,c1:88,r:2},
   {lv:4,id:'m4',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
@@ -300,8 +300,8 @@ const MEM_KEY='meo-ve-nha-mem';
 function memGot(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||'[]');}catch(e){return [];}}
 function memSave(id){try{const g=new Set(memGot());g.add(id);localStorage.setItem(MEM_KEY,JSON.stringify([...g]));}catch(e){}}
 const MEM_ART={
-  m1:[["WWWWWWWWWWWW","WbbbbbbbbbbW","WbhhhhbbbbbW","WhhhhhhbkbkW","WhsfsfshkkkW","WhsfsfshykyW","WbhsssbbkkkW","WppppppkkkkW","WppppppkkkkW","WWWWWWWWWWWW","WWWWWWWWWWWW"],
-      {W:'#f4f0e4',b:'#9cc8e8',h:'#6a3a1e',s:'#f2c8a0',f:'#c88a68',p:'#e87a9a',k:'#18141c',y:'#f0d040'}],
+  m1:[["WWWWWWWWWWWWWW","WbbbbbbbbbbbbW","WbbhhhhbbbbbbW","WbhhxxxhbbkbkW","WbhxzxzxhbkkkW","WbhzxzxzhbykyW","WbbhxxxhbbkkkW","WbppppppbkkkkW","WpppppppkkkkkW","WpppppppkkkkkW","WWWWWWWWWWWWWW","WWWWWWWWWWWWWW","WWWWWWWWWWWWWW"],
+      {W:'#f4f0e4',b:'#c8d8e0',h:'#6a3a1e',x:'#ece6da',z:'#bdb4a6',p:'#e87a9a',k:'#18141c',y:'#f0d040'}], // (user) the photo itself has the girl's face rubbed out
   m6:[["..rrrrrrrr..",".rr......rr.","rr........rr","r..........r","rr........rr",".rr......rr.","..rrrrYYrr..",".....YyyY...",".....YyyY...","......YY...."],
       {r:'#d0303a',Y:'#c89a20',y:'#ffe070'}],
   m3:[["............","...pp.......","..pggg......",".gggkggg....","eggggggggg..",".gggggggggt.","..g..g...t..","..........t."],
@@ -326,7 +326,8 @@ function memToast(m){const el=$('memToast');if(!el)return;el.innerHTML=`<b>Kỷ 
 // the ledge: themed per level, faint until the cat is near
 function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(x0>W+20||x0+w<-20)return;
   const d=Math.abs(p.x-(M.x));ctx.save();ctx.globalAlpha=clamp(1.15-(d-30)/110,.14,1);
-  if(LV===1||LV===4){const dk=LV===4;for(let i=0;i<3;i++){const vx=x0+8+i*16;rect(vx,0,1,y+2,dk?'#3a2a22':'#4e7a2e');rect(vx+1,Math.round(y*.4)+i*5,2,2,dk?'#5a3a2a':'#6aa040');}
+  if(LV===1){ctx.restore();const gy=Math.min(H+2,groundY(Math.floor((m.c0+m.c1+1)/2))),img=makePlatTree(w,gy-y+3,m.c0*7+m.r);ctx.drawImage(img,R(x0+w/2-img.width/2),y-1);ctx.save();} // (user) the photo rests in the crown of a tall tree
+  else if(LV===4){const dk=LV===4;for(let i=0;i<3;i++){const vx=x0+8+i*16;rect(vx,0,1,y+2,dk?'#3a2a22':'#4e7a2e');rect(vx+1,Math.round(y*.4)+i*5,2,2,dk?'#5a3a2a':'#6aa040');}
     for(let i=0;i<7;i++){const ex=x0+2+i*7,ey=y+1+(i%2);ctx.fillStyle=dk?(i%2?'#3a3028':'#4a3a2e'):(i%2?'#4e8a34':'#62a83e');ctx.beginPath();ctx.ellipse(ex+3,ey+2,5,3.5,0,0,7);ctx.fill();}
     for(let i=0;i<6;i++)rect(x0+4+i*8,y,3,1,dk?'#6a5040':'#8cd060');}
   else if(LV===6){rect(x0+w/2-1,0,2,y-6,'#3a3a40');rect(x0+w/2-4,y-7,8,2,'#6a6a72');rect(x0+2,y,w-4,10,'#4e6470');rect(x0+2,y,w-4,2,'#7a909a');for(let i=0;i<7;i++)rect(x0+5+i*6,y+3,2,6,'#3a4a54');rect(x0+9,y+5,6,3,'#8a4a26');rect(x0+30,y+2,5,2,'#9a5a2e');rect(x0+2,y+9,w-4,1,'#2a3238');}
@@ -457,14 +458,15 @@ const SQ_IDLE=[...Array(12)].map((_,i)=>sqF('idle',i/12)),SQ_THROW=[...Array(12)
 const NUT=shapeSprite(5,5,'#2a140a',m=>{m.disc(2.5,2.6,1.9,'#7a4220');m.px(2,1,'#4a6a1a');m.px(1,2,'#b0784a');});
 var SQB={},NUTS1=[]; // (user) the squirrels live up in the big background trees: they can't be reached or beaten, only dodged
 function buildSq1(){SQB={};NUTS1=[];}
-const sqHas=k=>hashD(k*11+3)<.6&&k>0;
+const sqHas=k=>k>0&&!!(SQB[k]&&SQB[k].has); // (user) squirrels turn up at random: each time a big tree comes into view it rolls whether one lives there
 function sqSpot(k,cx){const t=BIGTREE[(k%2+2)%2],sx=k*300+hash(k*3)*50-cx*.7;if(hashD(k*17+5)<decayAt(sx+t.width/2+cx)*1.1)return null;return [sx+t.width*(.3+hashD(k*7)*.4),146-t.height+34+hashD(k*5)*20];}
 // (user) the squirrel hides behind a clump of leaves: it pops out, has a look, throws if the cat is near, then ducks back in.
 // States: hide (now and then only its ears peek), out (12-step climb out), look, throw, in (12-step duck back)
 const SQ_LEAVES=shapeSprite(24,13,'#173f2a',m=>{[[5,8,5,'#3d8d38'],[12,6,6,'#62b43c'],[19,8,5,'#3d8d38'],[9,10,4,'#28693a'],[16,10,4,'#28693a']].forEach(([x,y,r,c])=>m.disc(x,y,r,c));
   m.recolor((x,y,c)=>m.get(x,y-1)===null&&c!=='#173f2a','#b8dc52');[[7,5],[13,2],[18,5],[11,7],[15,8]].forEach(([x,y])=>m.px(x,y,'#fff09a'));});
 function updSq1(dt){if(LV!==1||cutView)return;const cx=cam,k0=Math.floor(cx*.7/300)-1;
-  for(let k=k0;k<k0+4;k++){if(!sqHas(k))continue;const sp=sqSpot(k,cx);if(!sp)continue;const q=SQB[k]||(SQB[k]={st:'hide',t:0,cd:1+hashD(k)*2,ph:k*5,wait:1.2+hashD(k*3)*2});q.t+=dt;
+  for(const key in SQB)if(+key<k0-1||+key>k0+4)delete SQB[key];
+  for(let k=k0;k<k0+4;k++){if(!SQB[k])SQB[k]={has:Math.random()<.5,st:'hide',t:0,ph:k*5,wait:.8+Math.random()*3};if(!sqHas(k))continue;const sp=sqSpot(k,cx);if(!sp)continue;const q=SQB[k];q.t+=dt;
     const wx=sp[0]+cx,dx=p.x-wx,near=Math.abs(dx)<150&&sp[0]>8&&sp[0]<W-8&&state==='play';q.dir=dx<0?-1:1;const go=st=>{q.st=st;q.t=0;};
     if(q.st==='hide'){if(q.t>q.wait&&(near||Math.random()<dt*.3)){go('out');}}
     else if(q.st==='out'){if(q.t>=.55)go('look');}
