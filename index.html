@@ -459,19 +459,32 @@ var SQB={},NUTS1=[]; // (user) the squirrels live up in the big background trees
 function buildSq1(){SQB={};NUTS1=[];}
 const sqHas=k=>hashD(k*11+3)<.6&&k>0;
 function sqSpot(k,cx){const t=BIGTREE[(k%2+2)%2],sx=k*300+hash(k*3)*50-cx*.7;if(hashD(k*17+5)<decayAt(sx+t.width/2+cx)*1.1)return null;return [sx+t.width*(.3+hashD(k*7)*.4),146-t.height+34+hashD(k*5)*20];}
+// (user) the squirrel hides behind a clump of leaves: it pops out, has a look, throws if the cat is near, then ducks back in.
+// States: hide (now and then only its ears peek), out (12-step climb out), look, throw, in (12-step duck back)
+const SQ_LEAVES=shapeSprite(24,13,'#173f2a',m=>{[[5,8,5,'#3d8d38'],[12,6,6,'#62b43c'],[19,8,5,'#3d8d38'],[9,10,4,'#28693a'],[16,10,4,'#28693a']].forEach(([x,y,r,c])=>m.disc(x,y,r,c));
+  m.recolor((x,y,c)=>m.get(x,y-1)===null&&c!=='#173f2a','#b8dc52');[[7,5],[13,2],[18,5],[11,7],[15,8]].forEach(([x,y])=>m.px(x,y,'#fff09a'));});
 function updSq1(dt){if(LV!==1||cutView)return;const cx=cam,k0=Math.floor(cx*.7/300)-1;
-  for(let k=k0;k<k0+4;k++){if(!sqHas(k))continue;const sp=sqSpot(k,cx);if(!sp)continue;const q=SQB[k]||(SQB[k]={st:'idle',t:0,cd:1+hashD(k)*2,ph:k*5});q.t+=dt;q.cd-=dt;
-    const wx=sp[0]+cx,dx=p.x-wx;q.dir=dx<0?-1:1;
-    if(q.st==='idle'&&q.cd<=0&&Math.abs(dx)<150&&sp[0]>8&&sp[0]<W-8&&state==='play'){q.st='throw';q.t=0;}
-    if(q.st==='throw'){const kk=q.t/.9;if(kk>=.55&&!q.thrown){q.thrown=1;const Tf=.85,tx=p.x+p.vx*.4,ty=p.y-6,sx=wx,sy=sp[1]-9;
+  for(let k=k0;k<k0+4;k++){if(!sqHas(k))continue;const sp=sqSpot(k,cx);if(!sp)continue;const q=SQB[k]||(SQB[k]={st:'hide',t:0,cd:1+hashD(k)*2,ph:k*5,wait:1.2+hashD(k*3)*2});q.t+=dt;
+    const wx=sp[0]+cx,dx=p.x-wx,near=Math.abs(dx)<150&&sp[0]>8&&sp[0]<W-8&&state==='play';q.dir=dx<0?-1:1;const go=st=>{q.st=st;q.t=0;};
+    if(q.st==='hide'){if(q.t>q.wait&&(near||Math.random()<dt*.3)){go('out');}}
+    else if(q.st==='out'){if(q.t>=.55)go('look');}
+    else if(q.st==='look'){if(near&&q.t>.35)go('throw');else if(q.t>1.6)go('in');}
+    else if(q.st==='throw'){const kk=q.t/.9;if(kk>=.55&&!q.thrown){q.thrown=1;const Tf=.85,tx=p.x+p.vx*.4,ty=p.y-6,sx=wx,sy=sp[1]-9;
         NUTS1.push({x:sx,y:sy,vx:(tx-sx)/Tf,vy:(ty-sy-.5*G*.55*Tf*Tf)/Tf,b:0,life:3,spin:0});tone(900,500,.06,'square',.02);}
-      if(kk>=1){q.st='idle';q.t=0;q.thrown=0;q.cd=1.6+Math.random()*1.4;}}}
+      if(kk>=1){q.thrown=0;go('in');}}
+    else if(q.st==='in'){if(q.t>=.45){go('hide');q.wait=1.4+Math.random()*1.8;}}}
   for(const n of NUTS1){n.vy+=G*.55*dt;n.x+=n.vx*dt;n.y+=n.vy*dt;n.spin+=dt*12;n.life-=dt;const gy=Math.min(groundY(Math.floor(n.x/T)),H+40);
     if(n.y>=gy&&n.vy>0){if(n.b<1){n.y=gy;n.vy*=-.4;n.vx*=.5;n.b++;tone(500,300,.04,'square',.015);}else{n.y=gy;n.vy=0;n.vx*=.9;}}
     if(!n.done&&state==='play'&&Math.abs(n.x-p.x)<p.hw+2&&n.y>p.y-p.h&&n.y<p.y+2&&n.b===0){n.done=1;n.life=0;if(p.inv<=0&&!(p.safe>0))hurt(n.x,false);puff(n.x,n.y,5,'#7a4220',40,30,.3);}}
   NUTS1=NUTS1.filter(n=>n.life>0&&n.y<H+30);}
-function drawBgSq1(k,cx){if(LV!==1||!sqHas(k))return;const sp=sqSpot(k,cx);if(!sp)return;const q=SQB[k]||{st:'idle',t:0,ph:k*5,dir:-1};
-  const s=q.st==='throw'?SQ_THROW[Math.min(11,Math.floor(q.t/.9*12))]:SQ_IDLE[Math.floor(gt*9+q.ph)%12];blit(s,sp[0],sp[1],-(q.dir||-1));}
+function drawBgSq1(k,cx){if(LV!==1||!sqHas(k))return;const sp=sqSpot(k,cx);if(!sp)return;const q=SQB[k]||{st:'hide',t:0,ph:k*5,dir:-1};
+  let dy=0,s=SQ_IDLE[Math.floor(gt*9+q.ph)%12];const step=n=>Math.min(11,Math.floor(n*12)); // 12 steps in and out
+  if(q.st==='hide'){const pk=Math.sin(gt*.9+k*2.3);dy=pk>.85?10:16;} // now and then the ears and eyes peek over the leaves
+  else if(q.st==='out')dy=16*(1-ease(step(q.t/.55)/11));
+  else if(q.st==='in')dy=16*ease(step(q.t/.45)/11);
+  else if(q.st==='throw')s=SQ_THROW[Math.min(11,Math.floor(q.t/.9*12))];
+  if(dy<16){ctx.save();ctx.beginPath();ctx.rect(R(sp[0]-12),0,24,R(sp[1]+2));ctx.clip();blit(s,sp[0],sp[1]+R(dy),-(q.dir||-1));ctx.restore();}
+  blit(SQ_LEAVES,sp[0],sp[1]+7,1);}
 function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
 
 /* (user) LV5 city additions on top of the existing map: chimneys breathing hot air (jump into the plume and ride it up),
