@@ -431,24 +431,44 @@ function ffLights4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;{cons
   for(const f of ffList4()){const X=f.x-cx;if(X<-60||X>W+60)continue;const fl=(.75+.25*Math.sin(gt*3+f.ph))*fa;lightPool(X,f.y,52,`rgba(225,250,150,${fl*.8})`);lightPool(X,f.y,16,`rgba(255,255,200,${.8*fl})`);}}
 function drawFF4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;for(const f of ffList4()){const X=R(f.x-cx);if(X<-10||X>W+10)continue;const fl=(.6+.4*Math.sin(gt*3+f.ph))*fa;alpha(fl,()=>{rect(X,R(f.y),1,1,'#f4ffa0');glow(X,f.y,7,'rgb(220,255,120)',.6);});}}
 /* (user) burning trees that topple as the cat comes near and land across a pit as a new path (added beside the existing pits) */
-var TREES4=[{c:168,to:174.4},{c:201,to:207.2}];
-function resetTrees4(){for(const t of TREES4){t.st='stand';t.t=0;t.a=-Math.PI/2;}}
+const EXT4=40,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+23],LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
+const X4=c=>c>=EXT4_C?c+EXT4:c;
+var TREES4=[{c:168,to:174.4},{c:201,to:207.2},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:3.4,big:1}]; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
+const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&(TREES4[2].st!=='down'||gt-(TREES4[2].downAt||0)<1.6);
+function resetTrees4(){for(const t of TREES4){t.st='stand';t.t=0;t.a=-Math.PI/2;t.bt=0;}}
 function updTrees4(dt){if(LV!==4)return;for(const t of TREES4){if(t.st===undefined)resetTrees4();const bx=(t.c+.5)*T;
-  if(t.st==='stand'&&ign4Done&&p.x>bx-110&&p.x<bx+40){t.st='crack';t.t=0;tone(300,120,.3,'sawtooth',.04);}
+  if(t.st==='stand'&&ign4Done&&p.x>bx-110&&p.x<bx+40){if(t.wait){t.st='burn';t.t=0;}else{t.st='crack';t.t=0;tone(300,120,.3,'sawtooth',.04);}}
+  if(t.st==='burn'){t.t+=dt;t.bt=t.t/t.wait;t.a=-Math.PI/2+Math.sin(t.t*2.1)*.012*t.bt+(t.bt>.6?Math.sin(t.t*23)*.01*(t.bt-.6):0); // the trunk burns through at the base, groaning and leaning a little
+    if(Math.random()<dt*(2+t.bt*6))parts.push({x:bx+(Math.random()-.5)*10,y:GROUND_Y-4-Math.random()*40,vx:(Math.random()-.2)*30,vy:-30-Math.random()*50,life:.9,max:.9,c:Math.random()<.5?'#ffb040':'#ff6a20',g:-20});
+    if(Math.random()<dt*1.4)tone(140+Math.random()*60,90,.35,'sawtooth',.025);
+    if(t.t>t.wait){t.st='crack';t.t=0;tone(300,120,.5,'sawtooth',.05);shakeT=.25;shakeA=1.2;}}
   if(t.st==='crack'){t.t+=dt;t.a=-Math.PI/2+Math.sin(t.t*30)*.03*(t.t/.6);if(t.t>.6){t.st='fall';t.t=0;}}
-  else if(t.st==='fall'){t.t+=dt;const k=Math.min(1,t.t/1.1);t.a=-Math.PI/2*(1-k*k);if(k>=1){t.st='down';t.a=0;SFX.stomp();shakeT=.35;shakeA=2.5;
+  else if(t.st==='fall'){t.t+=dt;const k=Math.min(1,t.t/(t.big?1.6:1.1));t.a=-Math.PI/2*(1-k*k);if(k>=1){t.st='down';t.a=0;t.downAt=gt;SFX.stomp();shakeT=t.big?.6:.35;shakeA=t.big?3.5:2.5;if(t.big)for(let i=0;i<26;i++)parts.push({x:LAKE4[0]*T+Math.random()*(LAKE4[1]-LAKE4[0]+1)*T,y:LAKE4_Y,vx:(Math.random()-.5)*50,vy:-60-Math.random()*90,life:.9,max:.9,c:i%3?'#8ab0c8':'#d8e8f0',g:260}); // a great splash
     for(let i=0;i<16;i++)parts.push({x:bx+Math.random()*(t.to*T-bx),y:GROUND_Y-4,vx:(Math.random()-.5)*60,vy:-40-Math.random()*60,life:.8,max:.8,c:i%2?'#ffb040':'#ff6a20',g:120});
     const x0=bx,x1=t.to*T;if(p.x>x0+6&&p.x<x1&&p.y>GROUND_Y-10&&p.inv<=0&&!(p.safe>0))hurt(bx,false);}}}}
-function logCollide4(){if(LV!==4||p.vy<0)return;for(const t of TREES4){if(t.st!=='down')continue;const x0=(t.c+.5)*T,x1=t.to*T,top=GROUND_Y;
+function logCollide4(){if(LV!==4)return;
+  if(state==='play'&&p.x>LAKE4[0]*T&&p.x<(LAKE4[1]+1)*T&&p.y>LAKE4_Y+6&&!p.splashed){p.splashed=true;SFX.splash&&SFX.splash();puff(p.x,LAKE4_Y,12,'#a8c8d8',60,80,.6,300);hurt(p.x,true);return;} // the lake is too wide and deep to swim
+  if(p.vy<0)return;for(const t of TREES4){if(t.st!=='down')continue;const x0=(t.c+.5)*T,x1=t.to*T,top=GROUND_Y;
   if(p.x>x0&&p.x<x1&&p.prevY<=top+3&&p.y>=top){p.y=top;p.vy=0;p.onGround=true;}}}
+// (user) the wide lake: dark water mirroring the burning forest, ripples, drifting ash and steam where embers land
+function drawLake4(cx){const x0=LAKE4[0]*T-cx,x1=(LAKE4[1]+1)*T-cx;if(x1<-10||x0>W+10)return;const fk=fireK,y0=LAKE4_Y;
+  for(let y=y0;y<H;y++){const d=(y-y0)/(H-y0);rect(R(x0),y,R(x1-x0),1,d<.15?'#1a2838':d<.5?'#122030':'#0a1622');}
+  rect(R(x0),y0,R(x1-x0),1,'#3a5468');
+  for(let i=0;i<40;i++){const wx=LAKE4[0]*T+hashD(i*7)*(x1-x0),X=R(wx-cx+Math.sin(gt*.7+i)*3),Y=R(y0+2+hashD(i*11)*(H-y0-4)),w=3+Math.floor(hashD(i*3)*8),f=.5+.5*Math.sin(gt*(1.2+hashD(i)*1.5)+i*2);
+    alpha(.35+.5*f*fk,()=>rect(X,Y,w,1,fk>.2?(i%3?'#d8702a':'#f0a040'):'#4a6a80'));} // the fire's glow shivering on the water
+  for(let i=0;i<5;i++){const k=((gt*.25+i/5)%1),X=x0+hashD(i*19)*(x1-x0);alpha((1-k)*.4,()=>{rect(R(X-4-k*10),y0+1,R(8+k*20),1,'#6a8aa0');});} // slow rings
+  if(fk>.2)for(let i=0;i<6;i++){const k=((gt*.3+i/6)%1),X=x0+hashD(i*29+3)*(x1-x0);alpha((1-k)*.3,()=>{ctx.fillStyle='#b8b8c0';ctx.beginPath();ctx.arc(R(X+Math.sin(gt+i)*4),R(y0-2-k*26),2+k*4,0,7);ctx.fill();});} // steam where embers hiss into it
+  // the banks: muddy edges
+  for(const [bx,d] of [[x0,1],[x1,-1]]){rect(R(bx)-(d>0?0:3),GROUND_Y,3,y0-GROUND_Y+3,'#1a120c');}}
 function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefined)resetTrees4();const bx=(t.c+.5)*T-cx,L=(t.to-(t.c+.5))*T;if(bx<-L-20||bx>W+20)continue;
   const ca=Math.cos(t.a),sa=Math.sin(t.a),py=GROUND_Y+2;ctx.save();ctx.translate(R(bx),py);ctx.rotate(t.a);
   // (user) a thick, burnt trunk: charred bark plates, glowing cracks, a few snapped branch stubs
-  const TH=14,y0=-4;ctx.fillStyle='#22150f';ctx.fillRect(0,y0,L,TH);ctx.fillStyle='#3e2618';ctx.fillRect(0,y0,L,3);ctx.fillStyle='#120a08';ctx.fillRect(0,y0+TH-2,L,2);
+  const TH=t.big?18:14,y0=-4;ctx.fillStyle='#22150f';ctx.fillRect(0,y0,L,TH);ctx.fillStyle='#3e2618';ctx.fillRect(0,y0,L,3);ctx.fillStyle='#120a08';ctx.fillRect(0,y0+TH-2,L,2);
   for(let i=3;i<L;i+=7){const h=hash(i*7+t.c),w=3+Math.floor(h*3);ctx.fillStyle='#160d0a';ctx.fillRect(i,y0+3+Math.floor(h*4),w,1);ctx.fillRect(i+2,y0+8+Math.floor(hash(i+t.c)*3),w,1);ctx.fillStyle='#4a3020';ctx.fillRect(i+1,y0+1,2,1);}
   for(let i=10;i<L-6;i+=19){ctx.fillStyle='#1a100c';ctx.fillRect(i,y0-3,3,3);ctx.fillRect(i+2,y0-5,2,2);} // snapped branch stubs
   for(let i=6;i<L;i+=8){const f=Math.sin(gt*9+i)*.5+.5;ctx.fillStyle=f>.5?'#ff9a30':'#ff5a18';const yy=y0+4+Math.floor(hash(i*3+t.c)*6);ctx.fillRect(i,yy,3,1);if(f>.7)ctx.fillRect(i+1,yy+1,1,1);} // glowing cracks in the bark
   ctx.restore();
+  if(t.st==='burn'){const k=t.bt||0;glow(R(bx),py-8,20+k*14,'rgb(255,120,40)',.35+k*.3);for(let i=0;i<5;i++){const h=6+k*10+Math.sin(gt*13+i*2)*3;rect(R(bx)-8+i*4,R(py-4-h),3,R(h),i%2?'#ff7a20':'#ffb040');}} // flames gnawing through the base
   rect(R(bx)-9,py-4,18,6,'#24160f');rect(R(bx)-9,py-4,18,1,'#3e2618');rect(R(bx)-6,py-3,2,1,'#ff7a20'); // the stump
   // flames running along the trunk
   for(let i=0;i<7;i++){const d=(i+.5)/7*L,fx=bx+ca*d,fy=py+sa*d,h=(t.st==='down'?4:7)+Math.sin(gt*11+i*2)*2;alpha(.9,()=>{rect(R(fx)-1,R(fy-4-h),3,h,'#ff7a20');rect(R(fx),R(fy-4-h*.6),1,h*.6,'#ffd060');});}}}
@@ -1321,7 +1341,7 @@ function groundY(c){for(let r=0;r<ROWS;r++){if(SOLID.has(map[r][c]))return r*T;}
 
 /* ================= boss: Ong Chúa (queen bee) ================= */
 let ARENA_X=LW-W,TREE_X=ARENA_X+292,LTREE_X=ARENA_X+28;const GROUND_Y=144;
-function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV===5?250+EXT5:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV===5?222+EXT5:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
+function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV===5?250+EXT5:LV===4?250+EXT4:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV===5?222+EXT5:LV===4?222+EXT4:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
 function queenFrame(up,stun,ph=0,kind=''){const wu=up===true?1:up===false?0:up,T=Math.PI*2,q=ph*T,dv=kind==='dive',lim=stun; // ph: slow body cycle (breathing abdomen, swinging legs, twitching antennae)
   const pump=dv?0:Math.sin(q)*2.2,lg=i=>dv?0:Math.sin(q+i*1.3)*(lim?1:2.4),an=i=>Math.sin(q*2+i*2)*1.6;return shapeSprite(28,23,'#1a1420',m0=>{
   const K=QK,S=v=>v*K;const m={cap:(a,b,c,d,r,col)=>m0.cap(S(a),S(b),S(c),S(d),Math.max(.6,r*K),col),disc:(x,y,r,col)=>m0.disc(S(x),S(y),Math.max(.6,r*K),col),
@@ -2494,18 +2514,19 @@ function buildMapN(){
     ground(153,169);ground(160,163,8);plat(155,158,5);plat(164,168,5);
     ground(173,190);plat(175,183,5);ground(186,189,8);
     ground(191,205);ground(196,199,8);plat(200,204,5);
-    ground(209,COLS-1);plat(209,213,5);
+    ground(EXT4_C,LAKE4[0]-1);ground(LAKE4[1]+1,EXT4_C+EXT4-1); // (user) new stretch: a shore, the wide lake, the far bank
+    ground(X4(209),COLS-1);plat(X4(209),X4(213),5);
   }
 }
 let fires4=[];
 function resetLevelN(){
   buildMapN();hoppers=[];pads=[];waves=[];enemies=[];drops=[];fishes=[];parts=[];fireK=LV===4&&!ign4Done?0:1;rainK=0;chase4=null;anim4=[];ign4=null;ffGone4=ign4Done?-99:null;
-  const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205]:LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,94,100,106,120,134,151,165,173,187,200,214]:[12,28,46,57,66,84,104,114,135,148,166,180,194,210];
+  const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205]:LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,94,100,106,120,134,151,165,173,187,200,214]:[12,28,46,57,66,84,104,114,135,148,166,180,194,210].map(c=>LV===4?X4(c):c);
   beetles.forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
-  const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]];
+  const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]].map(([c,r])=>[LV===4?X4(c):c,r]);
   fly.forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
-  flags=(LV===6?[22,52,76,116,146,168,196,EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,167,206]:[34,70,110,150,212]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
-  fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
+  flags=(LV===6?[22,52,76,116,146,168,196,EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,167,206]:[34,70,110,150,EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map(X4).map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
   // (user: no campfires in the middle of the dog arena any more; in phase 3 the dog burns itself on the closing fire walls instead)
   scareWob=0;if(LV===5)reset5();
   stats={fish:0,total:0,stomps:0};
@@ -2989,7 +3010,7 @@ function drawLife(cx){
    LV2 lotus pond: lotus buds bloom along the cat's steps, dragonflies on the reeds scatter
    LV5 city: one rooftop crowded with pigeons that take off past the neon sign, feathers drifting down */
 var mom=null;
-function momZone(len){let best=null;const c1=Math.floor(ARENA_X/T)-8;
+function momZone(len){let best=null;const c1=LV===4?222:Math.floor(ARENA_X/T)-8;
   for(let c=10;c<c1;){const y=groundY(c);if(y>=H||isGap(c)){c++;continue;}let e=c;while(e+1<c1&&groundY(e+1)===y&&!isGap(e+1))e++;
     const n=e-c+1;if(n>=(LV===6?5:8)&&(!best||n>best.n))best={c0:c,c1:e,n,y};c=e+1;}
   if(!best)return null;if(best.n>len){const m=Math.floor((best.c0+best.c1)/2);best.c0=m-Math.floor(len/2);best.c1=best.c0+len-1;}return {x0:best.c0*T+4,x1:best.c1*T+12,y:best.y};}
@@ -4878,6 +4899,7 @@ function updChase4(dt){if(LV!==4)return;
   const c=chase4;if(!c)return;c.t+=dt;
   if(!c.end){const gap=p.x-c.wall,tv=c.soft?(gap>170?70:gap<110?26:42)*Math.min(1,.4+c.t*.15):gap>125?118:gap<75?82:100;c.v+=(tv-c.v)*Math.min(1,dt*1.5);c.wall+=c.v*dt; // always looming close behind, never out of reach
     if(p.x>CH4_END()||boss&&boss.state==='intro'){c.end=true;return;} // the boss area: the fire stops here
+    if(lakeWait4()){c.wall=Math.min(c.wall,p.x-150+Math.sin(c.t*1.3)*12);c.v=Math.min(c.v,20);} // (user) at the lake shore the fire holds back (damp ground) while the big tree burns through
     if(c.wall>p.x-10&&state==='play'){c.wall=p.x-60;hurt(p.x,true);return;} // swallowed by the fire
     if(!c.soft)c.cd-=dt;if(c.cd<=0){c.cd=.9+Math.random()*1.1;const r=Math.random();spawnAnim4(r<.3?'deer':r<.65?'rabbit':'bird',c.wall-20);}
     if(Math.random()<dt*3)SFX.crackle();}
@@ -7080,7 +7102,7 @@ function drawWorld(){
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
   if(LV===2){drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(padSolid(d))drawPad(d,cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
   drawParts(cx);
-  drawFore(cx);
+  drawFore(cx);if(LV===4)drawLake4(cx); // the lake sits in front of the foreground band so the water reads clearly
   drawRat6Over(cx); // the rat fight's debris, dust and baby rats stay readable in front of the foreground strip
   if(shakeT>0)ctx.restore();
   if(LV===3){ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='#ffd8bc';ctx.fillRect(0,0,W,H);ctx.restore();{const dk=decayAt(cam+W/2);if(dk>0){ctx.save();ctx.globalCompositeOperation='saturation';ctx.globalAlpha=dk*.6;ctx.fillStyle='#808080';ctx.fillRect(0,147,W,H-147);ctx.restore();}}glow(205,100,170,'rgb(255,150,70)',.12);}
