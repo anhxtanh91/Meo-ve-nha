@@ -2329,8 +2329,13 @@ function updThrows5(dt){if(LV!==5||state!=='play'||fadeIn5>.3)return;
 const DRAIN5=[],DR_ON=2.8,DR_OFF=2.4,DR_WARN=.8,DR_DROP=56;
 // downpipes run straight down both side walls of the buildings next to each rooftop (user's sketch): the stream falls past the roof edge,
 // so the cat has to time its jump between the roof and the building's balconies
-function drainSpots5(){const out=[];for(const [r0,r1,top] of CITY_ROOFS){let L=null,Rb=null;for(const b of CITY_BLD){if(b[1]<r0&&(!L||b[1]>L[1]))L=b;if(b[0]>r1&&(!Rb||b[0]<Rb[0]))Rb=b;}
-    const oy=top*T-40;if(L)out.push({x:(L[1]+1)*T+6-4,oy});if(Rb)out.push({x:Rb[0]*T-6+4,oy});}return out.sort((a,b)=>a.x-b.x);}
+function drainSpots5(){const out=[];CITY_ROOFS.forEach(([r0,r1,top],i)=>{let L=null,Rb=null;for(const b of CITY_BLD){if(b[1]<r0&&(!L||b[1]>L[1]))L=b;if(b[0]>r1&&(!Rb||b[0]<Rb[0]))Rb=b;}
+    // a pipe down the face of the building to the left, ending just above its balcony nearest the roof
+    if(L){let bc=-1,br=-1;for(let r=0;r<ROWS;r++)for(let c=L[0];c<=L[1];c++)if(map[r][c]==='p'&&c>bc){bc=c;br=r;}
+      if(bc>=0)out.push({x:bc*T+4,oy:br*T-40,gy:br*T}); // pours onto the balcony nearest the roof: time the jump onto it
+      else out.push({x:(L[1]+1)*T+2,oy:top*T-40,gy:H+24});}
+    // the old rooftop drain: comes down the wall of the building to the right and juts out a little over the roof, pouring onto the path
+    if(Rb){const wx=Rb[0]*T-6+5;out.push({x:wx-22,wx,oy:top*T-DR_DROP,gy:top*T});}});return out.sort((a,b)=>a.x-b.x);}
 function drainPh5(d){const c=d.t%(DR_ON+DR_OFF);return c<DR_ON?'on':c>DR_ON+DR_OFF-DR_WARN?'warn':'off';}
 function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;const ph=drainPh5(d),near=Math.abs(d.x-p.x)<W*.7;
     if(near&&ph!==was){if(ph==='on'){hiss(.6,.05,700);tone(120,70,.4,'sawtooth',.03);}else if(ph==='warn')tone(220,140,.25,'sine',.025);}
@@ -2341,12 +2346,15 @@ function updDrains5(dt){for(const d of drains5){const was=drainPh5(d);d.t+=dt;co
         p.x=d.x+back*(p.hw+6);p.vx=back*170;if(p.onGround){p.vy=-150;p.onGround=false;}
         puff(d.x,p.y-6,8,'#9ab8d0',70,50,.4,300);}}}}
 function drawDrains5(cx){for(const d of drains5){const x=R(d.x-cx);if(x<-30||x>W+30)continue;const oy=d.oy,ph=drainPh5(d),c=d.t%(DR_ON+DR_OFF);
-    // a straight downpipe from the gutter, bracketed to the wall, pouring straight down onto the path
-    rect(x-3,-2,7,oy+4,'#3a4048');rect(x-2,-2,1,oy+4,'#6a7480');rect(x-1,-2,1,oy+4,'#4a525c');rect(x+3,-2,1,oy+4,'#262a30');
-    for(let y=6;y<oy-4;y+=20){rect(x-4,y,9,3,'#2a2e34');rect(x-4,y,9,1,'#5a6470');rect(x-5,y+1,1,1,'#1a1d22');rect(x+5,y+1,1,1,'#1a1d22');}
-    for(let y=16;y<oy-8;y+=20)rect(x-3,y,7,1,'#30363e'); // joints between the pipe sections
+    // a straight downpipe bolted to the building's wall; the roof drains turn out over the roof at the bottom
+    {const v=d.wx!=null?R(d.wx-cx):x,vb=d.wx!=null?oy-6:oy;
+    rect(v-3,-2,7,vb+4,'#3a4048');rect(v-2,-2,1,vb+4,'#6a7480');rect(v-1,-2,1,vb+4,'#4a525c');rect(v+3,-2,1,vb+4,'#262a30');
+    for(let y=6;y<vb-4;y+=20){rect(v-4,y,9,3,'#2a2e34');rect(v-4,y,9,1,'#5a6470');rect(v-5,y+1,1,1,'#1a1d22');rect(v+5,y+1,1,1,'#1a1d22');}
+    for(let y=16;y<vb-8;y+=20)rect(v-3,y,7,1,'#30363e');
+    if(d.wx!=null){const a=Math.min(v,x)-3,b=Math.max(v,x)+4;rect(v-4,vb-2,9,8,'#3a4048');rect(v-4,vb-2,9,1,'#6a7480');
+      rect(a,oy-6,b-a,6,'#3a4048');rect(a,oy-6,b-a,1,'#6a7480');rect(a,oy-1,b-a,1,'#262a30');rect(R((a+b)/2),oy-7,3,8,'#2a2e34');rect(R((a+b)/2),oy-7,3,1,'#5a6470');}
     rect(x-4,oy-1,9,5,'#3a4048');rect(x-4,oy-1,9,1,'#6a7480');rect(x-3,oy+3,7,1,'#0e1014');rect(x+4,oy-1,1,5,'#262a30');
-    for(const [rx,ry] of [[-2,oy-14],[1,24],[-1,48],[2,oy+1]])if(ry<oy+3&&ry>0)rect(x+rx,ry,2,2,'#7a4a2a');    // rust
+    for(const [rx,ry] of [[-2,vb-14],[1,24],[-1,48]])if(ry<vb&&ry>0)rect(v+rx,ry,2,2,'#7a4a2a');}
     if(ph==='on'){const k=Math.min(1,c/.25),end=ph==='on'&&c>DR_ON-.3?(DR_ON-c)/.3:1,len=(d.gy-oy-2)*k;
       alpha(.85*end,()=>{rect(x-3,oy+4,7,len,'#5a7890');rect(x-2,oy+4,5,len,'#8ab0c8');
         for(let i=0;i<6;i++){const yy=oy+4+((gt*140+i*11)%Math.max(1,len));rect(x-2+(i%3),R(yy),1,4,'#d8ecf8');}
@@ -2448,7 +2456,7 @@ function drawCity5Light(cx){
   if(boss&&boss.kind==='stray'&&!boss.hidden){const b=boss,sc=1.25;glow(b.x-cx+b.dir*7*sc,b.y-10*sc,3,'rgb(200,255,80)',.22);}
 }
 function reset5(){arr5=null;rats5=[];
-  walkers5=[{x:236,y:GROUND_Y+1,dir:-1,sp:24,ph:0,v:0,lead:1},{x:-30,y:GROUND_Y+1,dir:1,sp:20,ph:1,v:1},{x:150,y:GROUND_Y+1,dir:1,sp:22,ph:2,v:0},{x:250,y:GROUND_Y+1,dir:-1,sp:26,ph:3,v:1}];throws5=[];bags5=[];throwT5=3;fadeIn5=0;drains5=drainSpots5().map((q,i)=>({x:q.x,oy:q.oy,gy:H+24,t:i*1.3+(i%2)*(DR_ON+DR_OFF)/2}));
+  walkers5=[{x:236,y:GROUND_Y+1,dir:-1,sp:24,ph:0,v:0,lead:1},{x:-30,y:GROUND_Y+1,dir:1,sp:20,ph:1,v:1},{x:150,y:GROUND_Y+1,dir:1,sp:22,ph:2,v:0},{x:250,y:GROUND_Y+1,dir:-1,sp:26,ph:3,v:1}];throws5=[];bags5=[];throwT5=3;fadeIn5=0;drains5=drainSpots5().map((q,i)=>({...q,t:i*1.3+(i%2)*(DR_ON+DR_OFF)/2}));
   bins5=BINS5.map(dx=>({x:ARENA_X+dx,rat:0,eyes:0,lid:0,dent:0}));}
 /* the arrival: the cat pads in off a busy street, dodges hurrying feet, turns into the alley and climbs to the balconies */
 function updArrive5(dt){const t=st;if(!arr5){arr5={ph:'walk1',t:0,fade:0};if(!p.woke)p.x=8;p.y=GROUND_Y;p.onGround=true;}const a=arr5;a.t+=dt;
