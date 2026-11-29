@@ -2173,7 +2173,7 @@ function initCity5(){if(CITY5L)return;
   SMOKE5=(()=>{const [c,g]=mkCanvas(32,32);const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(120,130,130,1)');gr.addColorStop(1,'rgba(120,130,130,0)');g.fillStyle=gr;g.fillRect(0,0,32,32);return c;})();
   HAZE5=(()=>{const [c,g]=mkCanvas(90,20);g.scale(1,.22);const gr=g.createRadialGradient(45,45,0,45,45,45);gr.addColorStop(0,'rgba(110,126,126,.9)');gr.addColorStop(1,'rgba(110,126,126,0)');g.fillStyle=gr;g.fillRect(0,0,90,90);return c;})();
 }
-// now and then, far off between the mid and near skylines: a high-rise with lit windows, a rooftop billboard, a vertical neon sign (user)
+// now and then, far off between the mid and near skylines: high-rises with lit windows (user; rooftop billboards / neon letters removed at their request)
 function drawCityLights5(off){const o=((Math.floor(off)%LWID)+LWID)%LWID,X=x=>{let v=x-o;if(v<-80)v+=LWID;return v;};
   const hz=(a,b)=>hashD(a*131+b*17);
   // 1) a slim tower, a scatter of lit windows that come on and go off over time
@@ -2181,17 +2181,7 @@ function drawCityLights5(off){const o=((Math.floor(off)%LWID)+LWID)%LWID,X=x=>{l
     rect(x+w/2-1,top-10,2,10,'#142028');if(Math.sin(gt*2.4+seed)>.1)rect(x+w/2-1,top-11,2,1,'#ff4a3a');
     const slot=Math.floor(gt/3.5);
     for(let r=0;r*5+top+5<150;r++)for(let c=0;c*4+3<w-2;c++){const h=hz(seed*97+r,c);if(h>.78||(h>.7&&hz(slot+r,c+seed)>.5)){const warm=h>.9;rect(x+3+c*4,top+5+r*5,2,2,warm?'#e8c070':'#9ac8d8');}}
-    if(seed===2){const k=.5+.5*Math.sin(gt*1.6);rect(x,top,w,1,`rgb(${R(80+k*170)},${R(120+k*60)},255)`);glow(x+w/2,top,10,'rgb(120,160,255)',.15+.15*k);}}
-  // 2) a rooftop billboard on stilts, lit by two lamps, the advert changes every few seconds
-  {const x=X(178),y=92;if(x<W+40){rect(x-14,y+12,30,2,'#0c1418');rect(x+2,y+14,2,30,'#0c1418');rect(x+28,y+14,2,30,'#0c1418');for(let k=0;k<30;k+=5)rect(x+2+k,y+14+((k/5)%2?4:0),1,6,'#0c1418');
-      const ad=Math.floor(gt/6)%3,P=[['#d83a5a','#ffd060','PHỞ'],['#2a8ad8','#ffffff','CÀ PHÊ'],['#3aa858','#f8f0a0','SỮA']][ad],fl=Math.floor(gt*7)%41===0;
-      rect(x,y-4,32,16,'#0a0e10');rect(x+1,y-3,30,14,fl?'#40303a':P[0]);
-      if(!fl){vnTextC(P[2],x+16,y,P[1]);rect(x+3,y+8,26,1,P[1]);glow(x+16,y+4,22,'rgb(255,220,180)',.14);}
-      for(const lx of [6,26]){rect(x+lx,y+12,2,2,'#c8c0a0');alpha(.08,()=>{ctx.fillStyle='#fff0c0';ctx.beginPath();ctx.moveTo(x+lx+1,y+12);ctx.lineTo(x+lx-6,y-4);ctx.lineTo(x+lx+8,y-4);ctx.fill();});}}}
-  // 3) a tall vertical neon sign down the side of a building, one letter flickers now and then
-  {const x=X(300),y=62,txt=['K','A','R','A','O','K','E'];if(x<W+20){rect(x-2,y-2,12,txt.length*8+4,'#0a0c10');rect(x-1,y-1,10,txt.length*8+2,'#1a1220');
-      const bad=Math.floor(gt*.7)%txt.length,on=Math.sin(gt*31)>-.3;for(let i=0;i<txt.length;i++){if(i===bad&&!on)continue;vnTextC(txt[i],x+4,y+1+i*8,'#ff7ac8');}
-      glow(x+4,y+txt.length*4,18,'rgb(255,90,180)',.18+.05*Math.sin(gt*4));rect(x-6,y+10,4,1,'#0a0c10');rect(x-6,y+40,4,1,'#0a0c10');}}
+}
   // 4) a block of flats far off, a few windows lit
   {const x=X(470),top=78,w=30;if(x<W+10){rect(x,top,w,160-top,'#18242c');rect(x,top-2,w,2,'#22303a');
       for(let r=0;r<10;r++)for(let c=0;c<6;c++){const h=hz(r+40,c);if(h>.8)rect(x+2+c*5,top+4+r*7,3,3,h>.92?'#f0b860':'#d8a050');}}}
