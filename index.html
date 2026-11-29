@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.11</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.12</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -284,9 +284,9 @@ function shapeSprite(w,h,outline,fn){
   return {r:c,l:flipOf(c),w,h};
 }
 // (user: 24 frames for every character animation) in-between for a hand-drawn run: legs are the rows from L down, split at column sp;
-//  st: 'a' key A, 'a^' A lifted a pixel, 'm1' A with the legs right of sp from B, 'm2' B with the legs left of sp from A, '^' suffix lifts it
+//  st: 'a' key A, 'a^' A lifted a pixel, 'm1' A with the legs right of sp from B, 'm2' B with the legs left of sp from A, 'b' key B, '^' suffix lifts it
 function inbRows(A,B,L,sp,st){const up=st.endsWith('^');st=st.replace('^','');let o;
-  if(st==='a')o=A.slice();else{const bd=st==='m1'?A:B;o=bd.map((r,y)=>y<L?r:[...r].map((c,x)=>(x>=sp)===(st==='m1')?B[y][x]:A[y][x]).join(''));}
+  if(st==='a')o=A.slice();else if(st==='b')o=B.slice();else{const bd=st==='m1'?A:B;o=bd.map((r,y)=>y<L?r:[...r].map((c,x)=>(x>=sp)===(st==='m1')?B[y][x]:A[y][x]).join(''));}
   if(up)o.splice(L-1,0,o[L-1]);return o;}
 function strSprite(rows,pal){
   const h=rows.length,w=Math.max(...rows.map(r=>r.length));const [c,g]=mkCanvas(w,h);
@@ -3813,7 +3813,7 @@ const DOG={};
   for(let i=0;i<8;i++){DOG['stand'+i]=st;DOG['growl'+i]=gr[i%2];DOG['daze'+i]=dz;DOG['rear'+i]=re;DOG['kick'+i]=st;}
   for(let i=0;i<4;i++){DOG['sit'+i]=si;DOG['lie'+i]=li;}
   DOG.crouch=wolfPose('bow');}for(let i=0;i<8;i++){const sp=strSprite(WOLF_RUN[i],WOLF_RUN_PAL);sp._ex=WOLF_RUN_E[i][0];sp._ey=WOLF_RUN_E[i][1];sp._mx=WOLF_RUN_M[i][0];sp._my=WOLF_RUN_M[i][1];DOG['run'+i]=sp;}
- for(let i=0;i<8;i++)for(const [j,st] of ['a','m1^','m2'].entries()){const r=inbRows(WOLF_RUN[i],WOLF_RUN[(i+1)%8],14,31,st),sp=strSprite(r,WOLF_RUN_PAL),E=WOLF_RUN_E[st==='m2'?(i+1)%8:i],M=WOLF_RUN_M[st==='m2'?(i+1)%8:i],up=st.endsWith('^')?1:0;sp._ex=E[0];sp._ey=E[1];sp._mx=M[0];sp._my=M[1];DOG['rn'+(i*3+j)]=sp;} // 24-step dog run
+ for(let i=0;i<8;i++)for(const [j,st] of ['a','a^','b^'].entries()){const r=inbRows(WOLF_RUN[i],WOLF_RUN[(i+1)%8],14,31,st) /* (user: a leg went missing when legs were spliced) the dog's in-betweens only lift the whole frame, never split the legs */,sp=strSprite(r,WOLF_RUN_PAL),E=WOLF_RUN_E[st[0]==='b'?(i+1)%8:i],M=WOLF_RUN_M[st[0]==='b'?(i+1)%8:i],up=st.endsWith('^')?1:0;sp._ex=E[0];sp._ey=E[1];sp._mx=M[0];sp._my=M[1];DOG['rn'+(i*3+j)]=sp;} // 24-step dog run
  DOG.leapU=DOG.run1;DOG.leap=DOG.run2;DOG.leapD=DOG.run6;
  DOG.stand=DOG.stand0;DOG.growl=DOG.growl0;DOG.daze=DOG.daze0;DOG.runA=DOG.run0;DOG.runB=DOG.run2;DOG.runC=DOG.run4;DOG.runD=DOG.run6;}
 const DOG_DARK={stand:tintCv(DOG.stand.r,'#3a3450'),crouch:tintCv(DOG.crouch.r,'#3a3450'),leap:tintCv(DOG.leap.r,'#4a4060')};
