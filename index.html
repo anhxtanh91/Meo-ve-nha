@@ -91,6 +91,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 /* user: every menu's text at one small size (title, pause, sound, level select, album lists); thumbnail captions keep their own */.mi:not(.tc),.tmenu .mi,#mlist .mi,#slist .mi,#llist.lv .mi,#llist.cuts .mi,#llist.cuts .crow .mi,#llist.cuts .mi[data-a=back]{font-size:max(12px,2.2cqw)}#llist.thumbs .mi[data-a=back]{font-size:max(12px,2.2cqw);padding:.2em .7em}#llist.thumbs .tc{font-size:max(11px,1.9cqw)}
 .ov p{margin:0;font-size:max(16px,3.8cqw);max-width:60ch;text-shadow:0 2px 0 #000}
 .ov .sub{letter-spacing:.12em;text-transform:uppercase;font-size:max(14px,3.2cqw)}
+.ov .ver{position:absolute;right:1.2cqw;bottom:.9cqw;color:#d6cfe6;opacity:.6;font-size:max(7px,1.9cqw);pointer-events:none} /* (user) game version, small, bottom-right of the title screen */
 .ov .keys{color:#d6cfe6;font-size:max(7px,2.3cqw);white-space:nowrap}#ovBye{background:#000}#ovBye h2{color:#f2d84a}
 .ov.saving{justify-content:flex-end;align-items:flex-end;padding:0 4cqw 4cqw;background:none}
 .ov.saving p{font-size:max(15px,3.4cqw);background:rgba(10,8,14,.72);padding:.4em .9em;border-radius:.4em}
@@ -169,6 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
+    <span class="ver" id="gameVer">v3.0</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
