@@ -3579,7 +3579,7 @@ function ratHeaveP(u){let i=0;while(i<RAT_HV.length-2&&u>RAT_HV[i+1][0])i++;cons
   if(u>.42&&u<.72)A.sh[1]+=Math.sin(u*90)*.35; // trembling with the weight
   return A;}
 const RAT6={};
-{const add=(k,n)=>{RAT6[k]=[];for(let i=0;i<n;i++)RAT6[k].push(ratRig(ratPose(k,i/n)));};add('run',12);add('idle',8);add('bite',8);add('roar',6);add('daze',8);add('dig',6);add('climb',10);add('flail',6);for(const c of RAT6.climb)c._dy=10;
+{const add=(k,n)=>{RAT6[k]=[];for(let i=0;i<n;i++)RAT6[k].push(ratRig(ratPose(k,i/n)));};add('run',12);add('idle',8);add('bite',8);add('roar',6);add('daze',8);add('dig',12);add('climb',10);add('flail',6);for(const c of RAT6.climb)c._dy=10;
  RAT6.heave=[];for(let i=0;i<=40;i++)RAT6.heave.push(ratRig(ratHeaveP(i/40)));
  for(const k of ['leapU','leap','leapD'])RAT6[k]=ratRig(ratPose(k,0));}
 const RAT6_ICON=(()=>{const s=RAT6.idle[0],[c,g]=mkCanvas(16,16);g.imageSmoothingEnabled=false;g.drawImage(s.r,6,28,30,30,0,0,16,16);return c.toDataURL();})();
@@ -3638,6 +3638,14 @@ function updFx6(dt){const b=boss,G0=GROUND_Y;if(!b.frags)return;
   b.frags=b.frags.filter(f=>f.t<f.life);b.junk=b.junk.filter(f=>f.t<f.life);
   for(const d of b.dust){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=Math.pow(.4,dt);d.vy*=Math.pow(.4,dt);d.r+=dt*5;}
   b.dust=b.dust.filter(d=>d.t<d.life);}
+// a truck tyre seen side-on: tread blocks round the edge turning with it, dark sidewall, dull steel rim and hub bolts; clipY hides what is still buried
+function drawTyre6(X,Y,rot,clipY,sq){X=R(X);Y=R(Y);sq=sq||0;const cy=clipY===undefined?1e9:clipY;
+  const px=(x,y,c)=>{if(y<=cy)rect(x,y,1,1,c);};
+  for(let yy=-7;yy<=7;yy++)for(let xx=-7;xx<=7;xx++){const d=Math.hypot(xx,yy*(7/(7-sq/2)));if(d>7.4)continue;let c;
+    if(d>6.3){const a=Math.atan2(yy,xx)-rot,blk=((Math.floor((a/(Math.PI*2))*18)%2)+2)%2;c=blk?'#0a0a0c':'#26262c';if(yy<-4&&xx<0&&!blk)c='#3a3a42';}
+    else if(d>4.6)c=yy<-2&&xx<1?'#2e2e34':'#1a1a1e';else if(d>3.4)c=yy<0?'#8a8a92':'#5a5a62';else if(d>1.2)c='#3a3a40';else c='#6a6a72';px(X+xx,Y+yy,c);}
+  for(let k=0;k<5;k++){const a=rot+k*Math.PI*2/5;px(R(X+Math.cos(a)*2.4),R(Y+Math.sin(a)*2.4),'#a8a8b0');}
+  px(X-4,Y-4,'#4a4a52');px(X-5,Y-2,'#3a3a42');}
 function junkArt6(k){if(k==='tire'){for(let a=0;a<24;a++){const t=a/24*Math.PI*2;rect(Math.cos(t)*3.5-.5,Math.sin(t)*3.5-.5,1,1,a<12?'#2a2a30':'#141416');}rect(-1,-1,2,2,'#3a3a42');}
   else if(k==='can'){rect(-1.5,-2.5,3,5,'#c83a3a');rect(-1.5,-2.5,3,1,'#e0e0e0');rect(-1.5,0,3,1,'#f0d070');}
   else if(k==='bottle'){rect(-1,-2,2,5,'#4a9a5a');rect(-.5,-4,1,2,'#4a9a5a');rect(-1,-2,1,3,'#8ad09a');}
@@ -3688,7 +3696,7 @@ function updRat6Extras(dt){const b=boss,L=ARENA_X;
 function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
   const L=ARENA_X+WALL6L+16,Rr=ARENA_X+WALL6R-16,G0=GROUND_Y;
   const hitP=()=>{if(Math.abs(p.x-b.x)<b.hw+p.hw-4&&p.y>b.y-b.h+4&&p.y-p.h<b.y)ratHurtCat(b.x);};
-  const go=s=>ratSet(s),A=RAT6;b.spr=null;b.hold=null;if(/^e_|gone|intro|toss|collapse/.test(b.state))p.idleT=0; // never doze off during its cutscenes (user)
+  const go=s=>ratSet(s),A=RAT6;b.spr=null;b.hold=null;b.dig=null;if(/^e_|gone|intro|toss|collapse/.test(b.state))p.idleT=0; // never doze off during its cutscenes (user)
   if(b.state!=='toss')p.spin=0;
   if(b.state!=='intro')updRat6Extras(dt);updFx6(dt);if(b.crater>0&&b.state!=='intro')b.crater=Math.max(0,b.crater-dt*.4);
   switch(b.state){
@@ -3737,12 +3745,24 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
       break;}
     case 'top':case 'kick':case 'yelp':case 'toss':{b.dir=-1;b.x=ARENA_X+286;b.y=G0-72*b.mtn;const sp=1+b.p1*.2;
       if(b.state==='top'){if(b.t>Math.max(.8,1.8-b.p1*.35)){go('kick');b.kicks++;}}
-      else if(b.state==='kick'){const n=1+(b.kicks%2)+(b.p1>=2?1:0),D=1.6/(1+b.p1*.15),i=Math.floor(b.t/D),u=clamp((b.t-i*D)/D,0,1);
-        if(i<n){if(i!==b.ki){b.ki=i;b.ku=0;}const s=A.heave[Math.round(u*40)],[px,py]=ratPt6(s,s._px,s._py);b.spr=s;
-          if(u>.03&&u<.2&&Math.random()<.6)parts.push({x:px+(Math.random()*2-1)*4,y:py-1,vx:(Math.random()*2-1)*40,vy:-30-Math.random()*50,life:.5,max:.5,c:['#5a4a38','#7a6a52','#c8c0a8'][Math.floor(Math.random()*3)],g:500}); // pawing through the rubbish
-          if(u>=.2&&b.ku<.2){tone(140,260,.25,'sawtooth',.035);puff(px,py,6,'#5a4a38',40,40,.4);}
-          if(u>=.2&&u<.78)b.hold='tire';
-          if(u>=.78&&b.ku<.78){b.trash.push({k:'tire',x:px,y:py+5,vx:-(75+Math.random()*30)*sp,vy:-70,t:0,rot:0});hiss(.2,.06,1800);tone(160,90,.15,'sawtooth',.03);}
+      else if(b.state==='kick'){ // (user v239) dig the heap, find a buried tyre, wrench it out, heave it overhead and hurl it at the cat
+        const n=1+(b.kicks%2)+(b.p1>=2?1:0),D=3.1/(1+b.p1*.12),i=Math.floor(b.t/D),u=clamp((b.t-i*D)/D,0,1);b.dig=null;
+        if(i<n){if(i!==b.ki){b.ki=i;b.ku=0;b.dx=null;}
+          const HV=u<.36?0:u<.48?lerp(0,.2,(u-.36)/.12):u<.66?lerp(.2,.58,ease((u-.48)/.18)):u<.76?lerp(.58,.7,(u-.66)/.1):u<.8?lerp(.7,.78,(u-.76)/.04):lerp(.78,1,(u-.8)/.2);
+          let s;if(u<.36){s=A.dig[Math.floor(b.t*16)%A.dig.length];}else s=A.heave[Math.round(HV*40)];b.spr=s;
+          const [px,py]=ratPt6(s,s._px,s._py),face=-b.dir;
+          if(b.dx===null){b.dx=px+face*7;b.dy=G0-72*b.mtn;} // where the tyre lies buried, just under the paws
+          const sx=b.dx,sy=b.dy;
+          if(u<.36){const e=u/.36; // digging: rubbish sprays back between its legs, the hole deepens and a tyre's tread shows through
+            if(Math.random()<.7)parts.push({x:sx+(Math.random()*2-1)*3,y:sy-1,vx:-face*(30+Math.random()*60),vy:-50-Math.random()*70,life:.7,max:.7,c:['#5a4a38','#7a6a52','#c8c0a8','#3a4a5a','#8a3a2a'][Math.floor(Math.random()*5)],g:520});
+            if(Math.floor(b.t*8)!==Math.floor((b.t-dt)*8))tone(90+Math.random()*40,60,.06,'triangle',.02);
+            b.dig={x:sx,y:sy,e,ty:sy+9-7*Math.min(1,e*1.3),wob:0,held:0};}
+          else if(u<.48){const k=(u-.36)/.12,jerk=Math.sin(k*Math.PI*5)*(1-k)*1.5; // jaws and paws on the rim: wrenching at it, the tyre rocks and lifts
+            b.dig={x:lerp(sx,px,k*.6),y:sy,e:1,ty:lerp(sy+2,py-2,k*k)+jerk,wob:jerk,held:0};if(Math.random()<.35)parts.push({x:sx+(Math.random()*2-1)*6,y:sy-1,vx:(Math.random()-.5)*40,vy:-30-Math.random()*40,life:.5,max:.5,c:'#5a4a38',g:520});
+            if(u>=.46&&b.ku<.46){tone(140,260,.25,'sawtooth',.035);puff(sx,sy,10,'#5a4a38',60,50,.5);shakeT=Math.max(shakeT,.12);shakeA=1;}} // pop! it comes free
+          else if(u<.8)b.hold='tire';
+          if(u>=.8&&b.ku<.8){b.trash.push({k:'tire',x:px,y:py+5,vx:-(80+Math.random()*25)*sp,vy:-95,t:0,rot:0});hiss(.2,.06,1800);tone(160,90,.15,'sawtooth',.03);}
+          if(u>=.66&&u<.76&&Math.random()<.3)parts.push({x:px+(Math.random()*2-1)*6,y:py,vx:(Math.random()-.5)*20,vy:10,life:.6,max:.6,c:'#5a4a38',g:400}); // dirt still falling off it
           b.ku=u;}
         else b.spr=A.idle[Math.floor(gt*10)%8];
         if(b.t>n*D+.25){b.ki=-1;go('top');}}
@@ -3860,7 +3880,7 @@ function drawArena6(cx){const b=boss&&boss.kind==='rat6'?boss:null,X=ARENA_X-cx,
     // tails and noses of the babies still under the rubbish
     for(let i=b.buried.out.length;i<3;i++){if(b.state==='e_crash'&&b.buried.t<2.2+i*.55)continue;const tx=x0-12+i*12,w=Math.sin(gt*9+i*2);rect(tx,G0-16+i%2*3,1,4,'#d89aa0');rect(tx+R(w),G0-19+i%2*3,1,3,'#d89aa0');}}
   // falling rubbish, babies, thrown lids and bottles
-  if(b){for(const q of b.trash){const x=R(q.x-cx),y=R(q.y);if(q.k==='tire'){const sq=q.squash>0?2:0;for(let rr=4;rr<=7;rr++)for(let a=0;a<40;a++){const t=a/40*Math.PI*2;rect(R(x+Math.cos(t)*rr),R(y-7+sq/2+Math.sin(t)*(rr-sq/2)),1,1,rr===7?'#0c0c0e':rr===4?'#3a3a40':'#1c1c20');}for(let i=0;i<4;i++){const s=q.rot+i*Math.PI/2;rect(R(x+Math.cos(s)*6),R(y-7+Math.sin(s)*6),1,1,'#5a5a62');}}
+  if(b){for(const q of b.trash){const x=R(q.x-cx),y=R(q.y);if(q.k==='tire'){drawTyre6(x,y-7,q.rot,undefined,q.squash>0?2:0);}
       else if(q.k==='can'){const up=Math.floor(q.rot)%2;if(up){rect(x-2,y-5,4,5,'#c83a3a');rect(x-2,y-5,4,1,'#e8e8e8');}else{rect(x-3,y-3,6,3,'#c83a3a');rect(x+2,y-3,1,3,'#e8e8e8');}}
       else{rect(x-4,y-6,8,6,'#253042');rect(x-3,y-7,6,1,'#253042');rect(x-1,y-9,2,2,'#253042');rect(x-3,y-5,2,2,'#36445c');}}
     for(const o of b.proj){const x=R(o.x-cx),y=R(o.y);if(o.k==='box'){const f=Math.floor(o.rot*2)%2;rect(x-3,y-3,6,6,'#5a3a22');rect(x-3,y-3,6,6,'#a07848');rect(x-3,y-3,6,1,'#c89a60');rect(x+f*2-2,y-3,1,6,'#7a5a34');}else{const a=o.rot;for(let i=-3;i<=3;i++)rect(R(x+Math.cos(a)*i),R(y+Math.sin(a)*i),1,1,i>1?'#d8ecf0':'#6ab0d8');}}}}
@@ -3903,8 +3923,8 @@ function drawRatBoss0(cx){const b=boss;if(b.state==='gone')return;const x=b.x-cx
   {const dz=DZ;
     if(!dz&&b.state!=='dive'){const ex=sxp(spr._ex-.5),ey=top+R(spr._ey-.5),pl=.5+.5*Math.sin(gt*9);glow(ex,ey,3.5+pl*1.5,'rgb(255,190,40)',.32+pl*.2);}
     if(!dz&&Math.random()<.35){const mx=sxp(spr._mx)+cx,my=top+spr._my;parts.push({x:mx+(Math.random()*4-2),y:my,vx:(Math.random()-.5)*8,vy:10,life:.7,max:.7,c:Math.random()<.5?'#9adf5a':'#c8f080',g:320});}}
-  if(b.hold==='tire'){const [hx,hy]=ratPt6(spr,spr._px,spr._py),X0=R(hx-cx),Y0=R(hy)-2;for(let rr=4;rr<=7;rr++)for(let a=0;a<40;a++){const t=a/40*Math.PI*2;rect(R(X0+Math.cos(t)*rr),R(Y0+Math.sin(t)*rr),1,1,rr===7?'#0c0c0e':rr===4?'#3a3a40':'#1c1c20');}
-    for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;rect(R(X0+Math.cos(a)*6),R(Y0+Math.sin(a)*6),1,1,'#5a5a62');}rect(X0-6,Y0-2,1,3,'#4a4a52');}
+  if(b.hold==='tire'){const [hx,hy]=ratPt6(spr,spr._px,spr._py);drawTyre6(hx-cx,hy-2,gt*.5);}
+  if(b.dig){const d=b.dig;drawTyre6(d.x-cx,d.ty,d.wob*.2,d.e<1||d.wob?R(d.y):undefined);if(d.e<1||d.held===0){const hx=R(d.x-cx),hy=R(d.y);for(let k=-9;k<=9;k++){const h=R((1-Math.abs(k)/9)*2*(d.e||0));if(h>0)rect(hx+k,hy-h,1,h,k%3?'#5a4a38':'#7a6a52');}}}
   if(S==='bonk'||S==='stun'){const px0=R(x),py=R(b.y-b.h+2-(S==='bonk'?Math.max(0,10-b.t*40):0));rect(px0-18,py-1,36,7,'#16181c');rect(px0-17,py,34,2,'#a8b0bc');rect(px0-17,py,34,1,'#e0e6ee');for(let k=0;k<34;k++)rect(px0-17+k,py+2,1,3,((k>>1)&1)?'#f2c43a':'#1a1a1a');for(let k=0;k<(b.dents[b.plate]||0)&&k<3;k++)rect(px0-3+k*3,py,2,1,'#4a5058');}
   if(DZ){for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,x+Math.cos(a)*16,b.y-b.h-6+Math.sin(a)*3,1);}}
   if(b.state==='intro'&&b.t>4.65&&b.t<5.5)bubble(p.x-cx,p.y-22,GLY.ex);}
