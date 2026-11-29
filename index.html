@@ -1562,9 +1562,9 @@ function updFbSink(dt){const b=boss;if(!b||!b.sk)return;const calm=/^e_|intro|go
   for(const key in b.sk){const d=b.sk[key];d.t+=dt;
     if(calm){d.dip=Math.max(0,d.dip-dt*30);if(d.dip<=0){d.st='float';d.t=0;}d.on=0;continue;}
     if(d.st==='float'){d.dip=0;if(d.on){d.st='wobble';d.t=0;SFX.squish();if(key[0]==='r')hiss(.14,.035,3800);}}
-    else if(d.st==='wobble'){d.dip=.5+Math.abs(Math.sin(d.t*(d.t>1.2?18:9)))*(d.t>1.2?1.4:.7);if(d.t>1.7){d.st='sink';d.t=0;SFX.sink();}}
+    else if(d.st==='wobble'){d.dip=.5+Math.abs(Math.sin(d.t*(d.t>1.2?18:9)))*(d.t>1.2?1.4:.7);if(d.t>1.7){d.st='sink';d.t=0;SFX.sink();for(const k2 in b.sk){const o=b.sk[k2];if(o!==d&&(o.st==='under'||o.st==='sink')){o.st='rise';o.t=0;o.dip=Math.min(o.dip,18);}}}} // (user) as one goes down, the one under comes back up
     else if(d.st==='sink'){d.dip=1.5+d.t*30;if(d.t>.55){d.st='under';d.t=0;}}
-    else if(d.st==='under'){d.dip=18;if(d.t>1.3){d.st='rise';d.t=0;}}
+    else if(d.st==='under'){d.dip=18;if(d.t>3.5){d.st='rise';d.t=0;}}
     else if(d.st==='rise'){d.dip=18*(1-ease(clamp(d.t/.45,0,1)));if(d.t>.5){d.st='float';d.t=0;d.dip=0;SFX.bloop();}}
     d.on=0;}}
 function fbSurf(x){if(x<ARENA_X+FB_LB||x>ARENA_X+FB_RB)return GROUND_Y;for(const q of fbPlats())if(!q.gone&&x>=q.x0&&x<=q.x1)return q.top;return null;}
