@@ -391,24 +391,47 @@ const CAT_FR={"stand": ["...................oo.......", "...o.....o........osso.
 Object.assign(CAT_FR,{"runm0":["...o.....o..................","..opo...opo.................","..oppooopso.................","..osylllyso.............o...","..oyEccEyyo.ooooo....oooso..","..osEccEysooslslsoooosllo...","..occncccyolsysyslsllooo....","...occcccolysysysyyyyo......","....oooooyyyyyyyyyooo.......","....ooyosyyyyyyyyyoo........","...oyyssoooooooosoyyoo......","..oyocoo........oscoyco.....",".oco.o...........oo.oo......","..o........................."],"runm1":["...o.....o..................","..opo...opo.................","..oppooopso.............o...","..osylllyso...........ooso..","..oyEccEyyo.ooooo...oollo...","..osEccEysooslslsooolsoo....","..occncccyolsysyslslyo......","...occcccolysysysyyyo.......","....oooooyyyyyyyyyoo........",".....oyosyyyyyyyyyo.........","....oyoosooooooosoyo........","....oyoso......ossyyo.......","...ocooco.....occyoo........","....o..o.......ooo.........."],"runm2":["...o.....o..................","..opo...opo.............o...","..oppooopso............oso..","..osylllyso...........olo...","..oyEccEyyo.ooooo...oolo....","..osEccEysooslslsooolso.....","..occncccyolsysyslslyo......","...occcccolysysysyyyo.......","....ooooolyyyyyyyyoo........",".....oyosyyyyyyyyyo.........",".....oyosooooooosoyo........",".....oyooso....osoyo........","......oyoosoo.osyyo.........","......ocooco.occoo..........",".......o..o...oo............"],"runm3":["...o.....o..................","..opo...opo.............o...","..oppooopso............oso..","..osylllyso...........olo...","..oyEccEyyo.ooooo...oolo....","..osEccEysooslslsooolso.....","..occncccyolsysyslslyo......","...occcccolysysysyyyo.......","....ooooolyyyyyyyyoo........",".....oyosyyyyyyyyyo.........","......oyosoooooosoyo........","......oyooso....osoyo.......",".......ocooc.....osyo.......","........o..o.....occo.......","..................oo........"],"runm4":["...o.....o..................","..opo...opo.................","..oppooopso.............o...","..osylllyso...........ooso..","..oyEccEyyo.ooooo...oollo...","..osEccEysooslslsooolsoo....","..occncccyolsysyslslyo......","...occcccolysysysyyyo.......","....ooooolyyyyyyyyoo........",".....oyosyyyyyyyyyo.........","..oooyoosooooooosoyooo......",".ocyycsso.......ossyyyoo....","..oooooo.........oooooyco...","......................oo...."],"runm5":["...o.....o..................","..opo...opo.................","..oppooopso.................","..osylllyso.............o...","..oyEccEyyo.ooooo....oooso..","..osEccEysooslslsoooosllo...","..occncccyolsysyslsllooo....","...occcccolysysysyyyyo......","....ooooolyyyyyyyyooo.......","...ooyyssyyyyyyyyyoo........",".ooyyosooooooooossyyo.......","ocyooso.........ooscyoo.....",".oooco............oooyco....","....o................oo....."]});
 const CAT_HEADBOX_={"stand": [2, 10, 8], "walk": [3, 11, 7], "sit": [2, 10, 7], "wag1": [2, 10, 8], "wag2": [2, 10, 8]};
 const CAT_HEADBOX=Object.assign({},CAT_HEADBOX_);for(let i=0;i<6;i++)CAT_HEADBOX['sitw'+i]=CAT_HEADBOX_.sit;CAT_HEADBOX.groom0=CAT_HEADBOX.groom1=CAT_HEADBOX.groom2=CAT_HEADBOX.yawn=CAT_HEADBOX_.sit;CAT_HEADBOX.standB=CAT_HEADBOX_.stand;CAT_HEADBOX.sitB=CAT_HEADBOX_.sit;
+// (user: every cat action at least 12 frames) generated in-betweens:
+//  walk: 8 more steps, each taking the front legs of walk k and the hind legs of walk k+1 (16-step walk);
+//  yawn: the mouth opens in stages (yawn0..4), so the yawn plays as a 12-step sequence
+(()=>{const S=k=>CAT_FR[k].map(r=>r.split(''));const J=a=>a.map(r=>r.join(''));
+  for(let i=0;i<8;i++){const A=S('walk'+i),B=S('walk'+((i+1)%8));const o=A.map((r,y)=>y<12?r.slice():r.map((c,x)=>x<12?c:B[y][x]));
+    for(let y=12;y<o.length;y++)for(let x=11;x<14;x++)if(A[y][x]!=='.'&&o[y][x]==='.')o[y][x]=A[y][x];CAT_FR['walkm'+i]=J(o);CAT_HEADBOX['walkm'+i]=CAT_HEADBOX.walk;}
+  const sit=S('sit'),yw=S('yawn');const st=k=>{const o=sit.map(r=>r.slice());
+    if(k===1){o[7][5]='m';o[7][6]='m';}
+    if(k===2){for(let x=4;x<8;x++)o[7][x]='m';}
+    if(k===3){for(let y=0;y<9;y++)o[y]=yw[y].slice();}
+    if(k===4)return J(yw);return J(o);};
+  for(let k=0;k<5;k++){CAT_FR['yawn'+k]=st(k);CAT_HEADBOX['yawn'+k]=CAT_HEADBOX_.sit;}})();
 const catCache={};
 function catSprite(k,eye,look,pal,wph=-1){
   const key=k+'|'+eye+'|'+look+(pal?'|S':'')+(wph>=0?'|w'+wph:'');if(catCache[key])return catCache[key];
+  let vi=-1;{const m=k.match(/^(.*)~(\d+)$/);if(m){k=m[1];vi=+m[2];}}
   let rows=(CAT_FR[k]||CAT_FR[k.replace(/B$/,'')]||CAT_FR.stand).map(r=>r.split(''));
   if((k==='standB'||k==='sitB')&&!CAT_FR[k]){const j=rows.length-(k==='sitB'?7:5);rows.splice(j,0,rows[j].slice());}
+  if(vi>=0)rows=catVar(rows,k,vi);
   const H0=rows.length,Wd=rows[0].length;
   // eyes: E cells are 1 wide, 1-2 tall
   for(let y=0;y<H0;y++)for(let x=0;x<Wd;x++){if(rows[y][x]!=='E')continue;const lower=!(y+1<H0&&rows[y+1][x]==='E');
     if(eye==='closed'||eye==='happy')rows[y][x]=lower?'o':'y';else if(eye==='half')rows[y][x]=lower?'E':'y';}
   // look back: mirror the head
   const hb=CAT_HEADBOX[k];if(look<0&&hb){for(let y=0;y<=hb[2];y++){const seg=rows[y].slice(hb[0],hb[1]+1).reverse();for(let i=0;i<seg.length;i++)rows[y][hb[0]+i]=seg[i];}}
-  if(wph>=0)rows=catTailWave(rows,wph/8*Math.PI*2);
+  if(wph>=0)rows=catTailWave(rows,wph/12*Math.PI*2);
   const mk=flip=>{const [c,cx]=mkCanvas(Wd,H0);for(let y=0;y<H0;y++)for(let x=0;x<Wd;x++){const ch=rows[y][x];if(ch==='.')continue;const PL=pal||CAT_PAL;cx.fillStyle=PL[ch]||PL.y;cx.fillRect(flip?Wd-1-x:x,y,1,1);}return c;};
   return catCache[key]={l:mk(false),r:mk(true),h:H0,w:Wd};
 }
+// (user: 12 frames for every action) small variations of a still pose: breathing depth, an ear flick, the tail tip lifting
+function catVar(rows,k,i){const lie=/^(sleep|curl)/.test(k),H=rows.length,Wd=rows[0].length;let o=rows.map(r=>r.slice());
+  const br=lie?i%3:i&1,ear=lie?Math.floor(i/3)%4:(i>>1)&1,tip=lie?0:Math.floor(i/4)%3;
+  const ex=[];for(let x=0;x<Wd;x++)if(o[0][x]!=='.')ex.push(x); // ear tips sit on the top row
+  if(ex.length>=2&&ex[ex.length-1]-ex[0]<9){if(ear&1)o[0][ex[0]]='.';if(ear&2)o[0][ex[ex.length-1]]='.';} // the ear tip dips for a moment
+  if(tip){let xs=[];for(let x=Wd-1;x>=0&&xs.length<tip;x--){let any=false;for(let y=H-4;y<H;y++)if(o[y][x]!=='.')any=true;if(any)xs.push(x);}
+    for(const x of xs)for(let y=H-4;y<H;y++)if(o[y][x]!=='.'){o[y-1][x]=o[y][x];if(y===H-1||o[y+1][x]==='.')o[y][x]='.';}}
+  if(br){const j=o.length-(lie?(br===2?6:4):7);o.splice(j,0,o[j].slice());} // breathing: one row of the chest/back rises (two depths when lying)
+  return o;}
 function catFrameKey(P,t){
   switch(P.k){
-    case 'run':{const ph=((P.ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2);if(P.spd!==undefined&&P.spd<78)return 'walk'+(Math.floor(ph/(Math.PI*2)*8)%8); // starting off / slowing down: the 8-frame walk
+    case 'run':{const ph=((P.ph%(Math.PI*2))+Math.PI*2)%(Math.PI*2);if(P.spd!==undefined&&P.spd<78){const f=Math.floor(ph/(Math.PI*2)*16)%16;return f%2?'walkm'+((f-1)/2):'walk'+(f/2);} // starting off / slowing down: the 16-step walk
       const f=Math.floor(ph/(Math.PI*2)*12)%12;return f%2?'runm'+((f-1)/2):'run'+(f/2);}
     case 'stand':return Math.sin(t*2.4)>.35?'standB':'stand'; // breathing: the chest rises a pixel
     case 'up':case 'jumpup':return 'jumpup';
@@ -417,14 +440,14 @@ function catFrameKey(P,t){
     case 'crouch':return 'crouch';
     case 'stretch':return 'play';
     case 'wag':{const f=Math.floor(t*5)%4;return f===1?'wag1':f===3?'wag2':'stand';}
-    case 'sitwag':{// wag in bursts: ~2.4s swishing, ~1.6s still
-      const c=t%4;if(c>2.4)return 'sitw0';const seq=[0,1,2,3,4,3,2,1];return 'sitw'+seq[Math.floor(c*7)%8];}
-    case 'sleeping':{const br=Math.sin(t*2.1);if(Math.floor(t/7)%3===1&&(t%7)<.25)return 'sleepE';return br>.35?'sleepB':'sleep';}
+    case 'sitwag':{// wag in bursts: ~2.4s swishing, ~1.6s still; breathing on top gives 12 poses
+      const c=t%4,b=Math.sin(t*2.2)>.4?1:0;if(c>2.4)return 'sitw0~'+b;const seq=[0,1,2,3,4,5,4,3,2,1];return 'sitw'+seq[Math.floor(c*10/2.4)%10]+'~'+b;}
+    case 'sleeping':{const br=Math.sin(t*2.1);if(Math.floor(t/7)%3===1&&(t%7)<.25)return 'sleepE';const b=br>.45?2:br>-.2?1:0,e=(t%5.3)<.3?1:(t%7.9)<.3?2:(t%11.3)<.25?3:0;return 'sleep~'+(b+e*3);}
     case 'play':return 'play';
-    case 'groom':{const seq=['groom0','sit','groom0','sit','groom0','groom1','groom2','groom1','groom2','groom1','groom0','sit'];return seq[Math.floor((t%2.4)/.2)%seq.length];}
-    case 'curl':return Math.sin(t*1.9)>.2?'curlB':'curl';
-    case 'yawn':return 'yawn';
-    case 'sit':return Math.sin(t*2.2)>.4?'sitB':'sit';
+    case 'groom':{const seq=['groom0','sit','groom0','sit','groom0','groom1','groom2','groom1','groom2','groom1','groom0','sit'],i=Math.floor((t%2.4)/.2)%seq.length;return seq[i]+'~'+((i&1)+((t%3.7)<.3?2:0));}
+    case 'curl':{const br=Math.sin(t*1.9),b=br>.45?2:br>-.2?1:0,e=(t%4.7)<.3?1:(t%6.1)<.3?2:(t%9.7)<.25?3:0;return 'curl~'+(b+e*3);}
+    case 'yawn':{const q=P.yt!=null?clamp(P.yt,0,.999):(t%1.2)/1.2;const n=Math.floor(q*12);return 'yawn'+[0,1,2,3,4,4,4,4,3,2,1,0][n]+'~'+((n&1)+[0,0,0,1,1,2,2,2,1,1,0,0][n]*4);}
+    case 'sit':{const b=Math.sin(t*2.2)>.4?1:0,e=(t%3.9)<.3?1:0,tp=[0,0,1,2,2,1,0,0][Math.floor(t*1.6)%8];return 'sit~'+(b+e*2+tp*4);}
     case 'sleep':return P.k;
     default:return 'stand';
   }
@@ -447,9 +470,9 @@ function catTailWave(rows,ph){const H=rows.length,Wd=rows[0].length,src=rows.map
   return out;}
 function drawCatAt(P,t,x,y,face){
   const eye=P.eye||'open';const look=P.hf<-.45?-1:0;const fk=catFrameKey(P,t);
-  const wav=/^(stand|walk|run|crouch|jumpup|apex|fall|wag|play)/.test(fk),s=catSprite(fk,eye,look,undefined,wav?Math.floor(t*(P.k==='run'?9:5))%8:-1);
+  const wav=/^(stand|walk|run|crouch|jumpup|apex|fall|wag|play)/.test(fk),s=catSprite(fk,eye,look,undefined,wav?Math.floor(t*(P.k==='run'?13.5:7.5))%12:-1); // 12 tail phases
   // sitting frames keep the rump where the standing cat's hips were
-  const dx=(fk.startsWith('sit')||fk.startsWith('groom')||fk==='yawn')?5:0;
+  const dx=(fk.startsWith('sit')||fk.startsWith('groom')||fk.startsWith('yawn'))?5:0;
   x=R(x);y=R(y);
   ctx.drawImage(face>=0?s.r:s.l,x-12+(face>=0?-dx:dx),y-s.h);
 }
@@ -5643,7 +5666,7 @@ function updWake(dt){const w=wakeS;w.t+=dt;const t=w.t;let P=poseStand(gt);P.k='
   if(t<2.6){}
   else if(t<3.0){P.eye='half';}
   else if(t<3.3){P=poseSit(gt,1);P.k='sit';P.eye='half';}
-  else if(t<4.5){P=poseSit(gt,1);P.k='yawn';P.eye='closed';if(!w.yawned){w.yawned=1;SFX.yawn();}}
+  else if(t<4.5){P=poseSit(gt,1);P.k='yawn';P.yt=(t-3.3)/1.2;P.eye='closed';if(!w.yawned){w.yawned=1;SFX.yawn();}}
   else if(t<5.4){P=poseStand(gt);P.k='stretch';P.eye='half';}
   else if(t<7.4){P=poseSit(gt,1);P.k='groom';P.eye='closed';}
   else if(t<7.8){P=poseSit(gt,1);P.k='sit';}
