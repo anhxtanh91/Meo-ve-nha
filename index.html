@@ -5842,6 +5842,8 @@ function updEnemies(dt){updDrops(dt);
       }else if(p.inv<=0&&!(p.safe>0))hurt(e.x,false);
     }
   }
+  // (user: small enemies must not enter the boss area during the fight) clamp again after moving, by the whole body, so a swooping flyer can't poke in for a frame
+  for(const e of enemies){if(!e.alive||e.type==='minion')continue;const mx=ARENA_X-(e.hw||8)-6;if(e.x>mx){e.x=mx;if(e.vx>0)e.vx=0;if(e.type==='beetle')e.dir=-1;}}
 }
 function updFish(){
   for(const f of fishes){if(f.got)continue;if(Math.abs(p.x-f.x)<p.hw+5&&p.y>f.y-6&&p.y-p.h<f.y+2){f.got=true;stats.fish++;SFX.fish();puff(f.x,f.y-3,6,'#e7f4fb',40,40,.4);updateHud();}}
