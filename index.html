@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.7</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.8</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -237,6 +237,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 (()=>{
 'use strict';
 const W=320,H=176,T=16;
+const AF=24; // (user) every character animation cycle has 24 frames
 const cv=document.getElementById('c');
 const mainCtx=cv.getContext('2d');
 let ctx=mainCtx;
@@ -584,7 +585,7 @@ function sqF(k,ph){const T2=Math.PI*2;return shapeSprite(18,16,'#2a140a',m=>{con
   m.cap(7,10,hx,hy,.8,L); // arm
   if(k!=='throw'||ph<.6){m.disc(hx-.5,hy-.3,1.3,'#6a3a1a');m.px(Math.round(hx-1),Math.round(hy-1.4),'#3a5a1a');m.px(Math.round(hx-1),Math.round(hy-.8),'#a06a3a');} // the chestnut in its paws
   m.cap(7,15,9,15,.7,D);});}
-const SQ_IDLE=[...Array(12)].map((_,i)=>sqF('idle',i/12)),SQ_THROW=[...Array(12)].map((_,i)=>sqF('throw',i/12));
+const SQ_IDLE=[...Array(AF)].map((_,i)=>sqF('idle',i/AF)),SQ_THROW=[...Array(AF)].map((_,i)=>sqF('throw',i/AF));
 const NUT=shapeSprite(5,5,'#2a140a',m=>{m.disc(2.5,2.6,1.9,'#7a4220');m.px(2,1,'#4a6a1a');m.px(1,2,'#b0784a');});
 var SQB={},NUTS1=[]; // (user) the squirrels live up in the big background trees: they can't be reached or beaten, only dodged
 function buildSq1(){SQB={};NUTS1=[];}
@@ -610,11 +611,11 @@ function updSq1(dt){if(LV!==1||cutView)return;const cx=cam,k0=Math.floor(cx*.7/3
     if(!n.done&&state==='play'&&Math.abs(n.x-p.x)<p.hw+2&&n.y>p.y-p.h&&n.y<p.y+2&&n.b===0){n.done=1;n.life=0;if(p.inv<=0&&!(p.safe>0))hurt(n.x,false);puff(n.x,n.y,5,'#7a4220',40,30,.3);}}
   NUTS1=NUTS1.filter(n=>n.life>0&&n.y<H+30);}
 function drawBgSq1(k,cx){if(LV!==1||!sqHas(k))return;const sp=sqSpot(k,cx);if(!sp)return;const q=SQB[k]||{st:'hide',t:0,ph:k*5,dir:-1};
-  let dy=0,s=SQ_IDLE[Math.floor(gt*9+q.ph)%12];const step=n=>Math.min(11,Math.floor(n*12)); // 12 steps in and out
+  let dy=0,s=SQ_IDLE[Math.floor((gt*9+q.ph)*AF/12)%AF];const step=n=>Math.min(AF-1,Math.floor(n*AF)); // 24 steps in and out
   if(q.st==='hide'){const pk=Math.sin(gt*.9+k*2.3);dy=pk>.85?10:16;} // now and then the ears and eyes peek over the leaves
-  else if(q.st==='out')dy=16*(1-ease(step(q.t/.3)/11));
-  else if(q.st==='in')dy=16*ease(step(q.t/.25)/11);
-  else if(q.st==='throw')s=SQ_THROW[Math.min(11,Math.floor(q.t/.55*12))];
+  else if(q.st==='out')dy=16*(1-ease(step(q.t/.3)/(AF-1)));
+  else if(q.st==='in')dy=16*ease(step(q.t/.25)/(AF-1));
+  else if(q.st==='throw')s=SQ_THROW[Math.min(AF-1,Math.floor(q.t/.55*AF))];
   if(dy<16){ctx.save();ctx.beginPath();ctx.rect(R(sp[0]-12),0,24,R(sp[1]+2));ctx.clip();blit(s,sp[0],sp[1]+R(dy),-(q.dir||-1));ctx.restore();}
   blit(SQ_LEAVES,sp[0],sp[1]+7,1);}
 function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<-8||X>W+8)continue;alpha(clamp(n.life*2,0,1),()=>blit(NUT,X,n.y+2,Math.floor(n.spin)%2?1:-1));}}
@@ -674,7 +675,7 @@ function slideF(ph){const TAU=Math.PI*2,s1=Math.sin(ph*TAU),s2=Math.sin(ph*TAU*2
   const hy=R(3+bob*.5);m.cap(18,11,23.5,12.6,1.1,B);catHead5(m,17,hy,'slit');                                       // the cat's own face, eyes narrowed by the wind
   if(s1>.3)m.px(27,hy+6,'#8a8698');m.px(26,hy+7,'#8a8698');                                                          // whiskers swept back
 });}
-let SLIDE12_=null;const SLIDE12f=i=>(SLIDE12_||(SLIDE12_=[...Array(12)].map((_,k)=>slideF(k/12))))[i];
+let SLIDE12_=null;const SLIDE12f=i=>(SLIDE12_||(SLIDE12_=[...Array(AF)].map((_,k)=>slideF(k/AF))))[i];
 // the hop off the wire: spring up (stretched), tuck into a ball and roll once, open out ready to land (12 frames)
 function hopF(i){return shapeSprite(30,26,'#0b0910',m=>{const B='#2c2636',D='#221d2b',Cc='#3f394b',k=i/11;
   if(i<3){const e=i/2; // stretching up off the wire
@@ -687,12 +688,12 @@ function hopF(i){return shapeSprite(30,26,'#0b0910',m=>{const B='#2c2636',D='#22
   else{const e=(i-9)/2; // opening out: forelegs reach down for the landing, tail out behind for balance
     m.cap(9,13,17,13+e,3.2,B);m.disc(9,13.4,3.3,B);m.cap(17,14+e,20+e,19+e,1.2,B);m.cap(16,14+e,18,19+e,1.1,D);m.cap(9,15,7,19,1.3,B);m.cap(10,15,9,19.5,1.1,D);
     catHead5(m,16,R(4+e));m.cap(6,12,2,9-e,1.3,B);m.cap(2,9-e,0.6,5,1.1,B);}});}
-let HOP12_=null;const HOP12f=i=>(HOP12_||(HOP12_=[...Array(12)].map((_,k)=>hopF(k))))[i];
+let HOP12_=null;const HOP12f=i=>(HOP12_||(HOP12_=[...Array(AF)].map((_,k)=>hopF(k*11/(AF-1)))))[i];
 function drawCat5(cx){ // returns true when the city's cable poses drew the cat
   if(LV!==5)return false;
-  if(p.onCable){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const C=CABLES5[p.cab],wy=cabY5(C,p.x),s=SLIDE12f(Math.floor((p.slideT||0)*16)%12);
+  if(p.onCable){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const C=CABLES5[p.cab],wy=cabY5(C,p.x),s=SLIDE12f(Math.floor((p.slideT||0)*16*AF/12)%AF);
     ctx.save();ctx.translate(R(p.x-cx),R(wy+(p.mountY||0)));ctx.rotate(cabAng5(C,p.x));ctx.drawImage(s.r,-15,-21);ctx.restore();return true;}
-  if(p.cabAir&&p.cabJT<.5&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const f=Math.min(11,Math.floor(p.cabJT/.5*12)),s=HOP12f(f),rot=f<3||f>8?0:(f-2)/7*Math.PI*2;ctx.save();ctx.translate(R(p.x-cx),R(p.y-11));ctx.rotate(rot);ctx.drawImage(s.r,-15,-15);ctx.restore(); // spring, roll once, open out
+  if(p.cabAir&&p.cabJT<.5&&!p.onGround){if(p.inv>0&&Math.floor(p.inv*14)%2)return true;const f=Math.min(AF-1,Math.floor(p.cabJT/.5*AF)),s=HOP12f(f),f11=f*11/(AF-1),rot=f11<3||f11>8?0:(f11-2)/7*Math.PI*2;ctx.save();ctx.translate(R(p.x-cx),R(p.y-11));ctx.rotate(rot);ctx.drawImage(s.r,-15,-15);ctx.restore(); // spring, roll once, open out
     if(Math.random()<.5)parts.push({x:p.x-6,y:p.y-8,vx:-30,vy:0,life:.25,max:.25,c:'#4a4458',g:0});return true;}
   return false;}
 function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<42&&nb.dd>18,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
@@ -725,8 +726,8 @@ function drawCity5Extra(cx){if(LV!==5)return;
       glow(X,y+8,10,col==='#f0b030'?'rgb(255,200,90)':'rgb(255,110,60)',.35);}}
   for(const b of birds5()){const C=CABLES5[b.ci],ox=obX5(C,b.u),oy=cabY5(C,ox),f=b.vx<0?1:-1;
     if(b.st==='fly'){if(b.t>3)continue;const X=b.x-cx;if(X<-30||X>W+30)continue;
-      if(b.t<.18)blit(PG_CROUCH,ox-cx,oy+1,f);else{const fr=PG_FLY[Math.floor((b.t-.18)*26+b.ph*3)%12];alpha(clamp(3-b.t,0,1),()=>blit(fr,X,b.y+16,f));}continue;}
-    const X=ox-cx;if(X<-20||X>W+20)continue;const ph=((gt*(b.preen?1.3:.8)+b.ph)%1+1)%1;blit((b.preen?PG_PREEN:PG_IDLE)[Math.floor(ph*12)],X,oy+1,1);}
+      if(b.t<.18)blit(PG_CROUCH,ox-cx,oy+1,f);else{const fr=PG_FLY[Math.floor(((b.t-.18)*26+b.ph*3)*AF/12)%AF];alpha(clamp(3-b.t,0,1),()=>blit(fr,X,b.y+16,f));}continue;}
+    const X=ox-cx;if(X<-20||X>W+20)continue;const ph=((gt*(b.preen?1.3:.8)+b.ph)%1+1)%1;blit((b.preen?PG_PREEN:PG_IDLE)[Math.floor(ph*AF)],X,oy+1,1);}
 }
 
 /* ================= the cat: chunky outlined black cat, built from parts each frame ================= */
@@ -962,8 +963,8 @@ function ladyF(ph){const T=Math.PI*2,b=Math.round(Math.sin(ph*T*2)*.4);return sh
   const an=Math.round(Math.sin(ph*T));m.px(3,4+b,'#22161a');m.px(2,3+b+an,'#22161a');m.px(1,2+b+an,'#22161a');m.px(5,4+b,'#22161a');m.px(5,3+b-an,'#22161a');m.px(4,2+b-an,'#22161a');
   for(let i=0;i<3;i++)leg(5.5+i*3,ph*T+i*Math.PI,'#2e1e20'); // near legs
 });}
-const LADY12=[...Array(12)].map((_,i)=>ladyF(i/12));
-const BEETLE={a:LADY12[0],b:LADY12[6],f:LADY12,
+const LADY12=[...Array(AF)].map((_,i)=>ladyF(i/AF));
+const BEETLE={a:LADY12[0],b:LADY12[AF/2],f:LADY12,
   flat:shapeSprite(18,6,'#1a0f12',m=>{m.cap(3,3.5,15,3.5,1.6,'#b8462f');m.recolor((x,y)=>y<=2,'#e0744e');m.px(3,3,'#fff3d0');})};
 function beeFrame(up){return shapeSprite(15,12,'#1a1420',m=>{ // small worker bee (user: a little smaller than before)
   m.cap(6,7,10,7,2.6,'#f5c542');
@@ -987,8 +988,8 @@ function beeF(ph){const T=Math.PI*2,u=(1+Math.cos(ph*T))/2,bob=Math.sin(ph*T)*.4
   const an=Math.sin(ph*T*2)*.5;m.cap(3,4.8+bob,2,2.6+an+bob,.4,'#2a2230');m.px(1,Math.round(2.2+an+bob),'#2a2230');
   m.cap(8,4.2+bob,8-2.6*(1-u)+.6,1+3.6*(1-u)*.9+bob,1.35,'#e6f6ff');m.cap(8.2,4.2+bob,8-2.6*(1-u)+.6,1.4+3.6*(1-u)*.9+bob,.5,'#ffffff'); // near wing
 });}
-const BEE12=[...Array(12)].map((_,i)=>beeF(i/12));
-const BEE={a:BEE12[0],b:BEE12[6],f:BEE12};
+const BEE12=[...Array(AF)].map((_,i)=>beeF(i/AF));
+const BEE={a:BEE12[0],b:BEE12[AF/2],f:BEE12};
 const FISH=shapeSprite(14,8,'#24445c',m=>{
   m.cap(4,4,8,4,2.5,'#8cc3e3');
   for(let y=1;y<7;y++)for(let x=10;x<14;x++){if(Math.abs(y-4)<=(x-9))m.px(x,y,'#6aa5c8');}
@@ -1592,7 +1593,7 @@ function drawBossVignette(){const b=boss;if(!b||state!=='play'||b.state==='intro
   const g=ctx.createRadialGradient(W/2,H/2,H*.34,W/2,H/2,W*.6);g.addColorStop(0,'rgba(40,0,0,0)');g.addColorStop(1,`rgba(70,0,6,${a.toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
 function drawBossRaw(cx){
   if(!boss||boss.state==='gone')return;const b=boss;if(b.kind==='rat6'){drawRatBoss(cx);return;}if(b.kind==='stray'){drawStrayBoss(cx);return;}if(b.kind==='frog'){drawFrogBoss(cx);return;}if(b.kind==='dog'){drawDogBoss(cx);return;}if(b.kind==='crow2'){drawCrowBoss(cx);return;}
-  if(b.swarm){const f=Math.floor(gt*16)%2;for(const s of b.swarm){const sx=s.x-cx;if(sx<-20||sx>W+20||s.y<-20||s.y>H)continue;const dir=(s.out?s.vx:(s.tx-s.x))>0?1:-1;blit(BEE.f[(Math.floor(gt*30)+s.i*5)%12],sx,s.y+2,-dir);}}
+  if(b.swarm){const f=Math.floor(gt*16)%2;for(const s of b.swarm){const sx=s.x-cx;if(sx<-20||sx>W+20||s.y<-20||s.y>H)continue;const dir=(s.out?s.vx:(s.tx-s.x))>0?1:-1;blit(BEE.f[(Math.floor(gt*30*AF/12)+s.i*10)%AF],sx,s.y+2,-dir);}}
   if(b.state==='intro'&&b.t<5&&b.kind!=='crow')return;
   const QF=b.kind==='crow'?CROWB:QUEEN;
   const stun=b.state==='stun'||b.state==='q_fall'||b.state==='q_daze';
@@ -1827,7 +1828,7 @@ function frogF(k,ph){return shapeSprite(18,14,'#11301a',m=>{const G='#5fb544',D=
   const th=k==='tell'?1.6+1.4*(.5+.5*Math.sin(ph*T)):k==='sit'?.8+.9*Math.max(0,Math.sin(ph*T*2)):0;
   if(th>.9){m.disc(13,11+up,th,'#f2eaa8');m.px(12,Math.round(11+up-th+.6),'#ffffff');}
   m.cap(12,9+up,15.5,8.5+up,.5,'#1f4a24');m.px(13,7+up,'#f29ab8');});}
-FROG.sit12=[...Array(12)].map((_,i)=>frogF('sit',i/12));FROG.tell12=[...Array(12)].map((_,i)=>frogF('tell',i/12));FROG.hop12=[...Array(12)].map((_,i)=>frogF('hop',i/12));
+FROG.sit12=[...Array(AF)].map((_,i)=>frogF('sit',i/AF));FROG.tell12=[...Array(AF)].map((_,i)=>frogF('tell',i/AF));FROG.hop12=[...Array(AF)].map((_,i)=>frogF('hop',i/AF));
 // big frog boss rig: one pose = squash/stretch, legs, arms, gape, throat sac, head bob, eyes.
 // Drawn into a 56x46 canvas (art coords shifted +4,+7), faces right; the feet sit on the bottom.
 function bigFrogP(o){const sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.arm??0,gp=o.mouth??0,sac=o.sac??0,hd=o.head??0,cr=o.crown??0,ey=o.eye||'n',lean=o.lean??0;
@@ -2092,7 +2093,7 @@ function updFrogE(e,dt){
 }
 function drawFrogE(e,cx){
   if(!e.alive){if(e.dead>0)blit(FROG.flat,e.x-cx,e.y+1,e.dir);return;}
-  const s=!e.onGround?FROG.hop12[clamp(Math.floor(((e.vy||0)+260)/520*12),0,11)]:e.st==='tell'?FROG.tell12[Math.floor(e.t*18)%12]:e.st==='lick'?FROG.open:FROG.sit12[Math.floor(gt*7+e.x*.37)%12];
+  const s=!e.onGround?FROG.hop12[clamp(Math.floor(((e.vy||0)+260)/520*AF),0,AF-1)]:e.st==='tell'?FROG.tell12[Math.floor((e.t*18)*AF/12)%AF]:e.st==='lick'?FROG.open:FROG.sit12[Math.floor((gt*7+e.x*.37)*AF/12)%AF];
   blit(s,e.x-cx,e.y+1,e.dir);
   if(e.st==='lick'&&e.tg>1){const mx=e.x-cx+e.ldir*6,tip=mx+e.ldir*e.tg,y=e.y-6;const x0=Math.min(mx,tip),w=Math.abs(tip-mx);
     rect(x0,y,w,2,'#e0607e');rect(x0,y,w,1,'#ffa8bc');disc(tip,y+1,1.6,'#c8406a');rect(tip-e.ldir,y,1,1,'#ffd0dc');}
@@ -2325,7 +2326,7 @@ function fbFrame(b){const S=b.state,t=b.t,c=(k,u)=>{const A=BF[k],f=A[clamp(Math
   if(Math.sin(gt*1.1+b.x*.01)>.985)return c('blink',(gt*4)%1);
   return cyc('idle',9);}
 function drawFrogBoss(cx){
-  const b=boss;if(b.state==='intro'){const f=b.fr;if(f&&f.k){const s=f.k==='hop'?FROG.hop12[5]:f.k==='puff'?FROG.tell12[3]:FROG.sit12[Math.floor(gt*7)%12];blit(s,f.x-cx,f.y+1,f.dir);}
+  const b=boss;if(b.state==='intro'){const f=b.fr;if(f&&f.k){const s=f.k==='hop'?FROG.hop12[10]:f.k==='puff'?FROG.tell12[6]:FROG.sit12[Math.floor((gt*7)*AF/12)%AF];blit(s,f.x-cx,f.y+1,f.dir);}
     if(b.dark>0)drawFrogHorror(b,cx);
     if(p.bub)bubble(p.x-cx+7,p.y-20,GLY.ex);return;}
   if(b.state==='gone')return;
@@ -3539,8 +3540,8 @@ function roachF(ph){const T=Math.PI*2;return shapeSprite(16,9,'#120a06',m=>{
   m.disc(3.2,4.6,1.6,'#2a1a10');m.px(2,4,'#d8a868');m.px(4,4,'#5a3a20');
   const an=Math.sin(ph*T)*1.1;m.cap(2,3.4,0,1+an,.4,'#2a1a10');m.cap(0,1+an,0,0,.35,'#2a1a10');m.cap(3,3.2,2,.2-an*.6,.4,'#3a2414');
   m.cap(12.5,4,15,3.2+Math.sin(ph*T*2)*.5,.45,'#4a2812');m.cap(12.5,5,15,5.6,.4,'#4a2812');});}
-const ROACH12=[...Array(12)].map((_,i)=>roachF(i/12));
-const ROACH={a:ROACH12[0],b:ROACH12[6],f:ROACH12,flat:shapeSprite(15,3,'#120a06',m=>{m.cap(2,1.5,13,1.5,1.2,'#6a3a1c');m.px(6,1,'#a0622e');})};
+const ROACH12=[...Array(AF)].map((_,i)=>roachF(i/AF));
+const ROACH={a:ROACH12[0],b:ROACH12[AF/2],f:ROACH12,flat:shapeSprite(15,3,'#120a06',m=>{m.cap(2,1.5,13,1.5,1.2,'#6a3a1c');m.px(6,1,'#a0622e');})};
 function pigeonS(up){return shapeSprite(15,12,'#141418',m=>{m.cap(5.5,7,10.5,7,3,'#7c808a');m.recolor((x,y)=>y>=8,'#a4a8b0');m.cap(10,7,14,8,1.4,'#4a4e58');
   m.cap(3.5,6.5,6,7,1.8,'#4e7a6c');m.disc(3.5,4.5,2,'#6a6e78');m.px(1,5,'#d8b090');m.px(0,5,'#d8b090');m.px(3,4,'#ff8a3a');
   if(up)m.cap(7,6,11,1,1.6,'#9aa0aa');else m.cap(7,7,11,11,1.6,'#9aa0aa');m.cap(6,10,6,11,.5,'#d86a5a');});}
@@ -3578,9 +3579,9 @@ function pgFly(ph){const TAU=Math.PI*2;return shapeSprite(26,26,'#141418',m=>{
   m.disc(3.5,bodyY-2.5,2.2,'#6c707a');m.px(2,Math.round(bodyY-3.2),'#ff8a3a');m.px(1,Math.round(bodyY-2.4),'#e8e0d8');m.px(0,Math.round(bodyY-2),'#2a2a30');
   m.cap(12,bodyY+2.6,15,bodyY+3,.5,'#d86a5a');                                                               // tucked feet
   wing(0,'#9aa0aa','#3a3c44',9.5);});}                                                                         // near wing on top
-const PG_IDLE=[...Array(12)].map((_,i)=>pgPerch(i/12,'idle')),PG_PREEN=[...Array(12)].map((_,i)=>pgPerch(i/12,'preen')),PG_CROUCH=pgPerch(0,'crouch'),PG_FLY=[...Array(12)].map((_,i)=>pgFly(i/12));
-const PIG12=[...Array(12)].map((_,i)=>pigeonF(i/12));
-const PIGEON={a:PIG12[0],b:PIG12[6],f:PIG12};
+const PG_IDLE=[...Array(AF)].map((_,i)=>pgPerch(i/AF,'idle')),PG_PREEN=[...Array(AF)].map((_,i)=>pgPerch(i/AF,'preen')),PG_CROUCH=pgPerch(0,'crouch'),PG_FLY=[...Array(AF)].map((_,i)=>pgFly(i/AF));
+const PIG12=[...Array(AF)].map((_,i)=>pigeonF(i/AF));
+const PIGEON={a:PIG12[0],b:PIG12[AF/2],f:PIG12};
 
 /* ---------- sprites ---------- */
 // small crow (faces left like the bee sprite)
@@ -3595,8 +3596,8 @@ function crowF(ph){const T=Math.PI*2,u=(1+Math.cos(ph*T))/2,bob=(u-.5)*.8;return
   m.cap(6,5.6+bob,tx,ty,1.4,'#2c2838');m.cap(tx,ty,tx+1.6,ty+(u>.5?.4:-.4),.6,'#3c3650');m.px(Math.round(tx-1),Math.round(lerp(ty,6+bob,.5)),'#4a4466'); // near wing with a sheen
   m.cap(5.5,8.4+bob,6,9.6+bob,.35,'#a87020');
 });}
-const CROW12=[...Array(12)].map((_,i)=>crowF(i/12));
-const CROW_S={a:CROW12[0],b:CROW12[6],f:CROW12};
+const CROW12=[...Array(AF)].map((_,i)=>crowF(i/AF));
+const CROW_S={a:CROW12[0],b:CROW12[AF/2],f:CROW12};
 function batS(up){return shapeSprite(15,10,'#0a0610',m=>{m.disc(7,5,2.2,'#2a2032');m.px(6,2,'#2a2032');m.px(8,2,'#2a2032');
   if(up){m.cap(5,5,1,1,1,'#3e2c48');m.cap(9,5,13,1,1,'#3e2c48');m.cap(2,2,4,5,.8,'#3e2c48');m.cap(12,2,10,5,.8,'#3e2c48');}
   else{m.cap(5,5,1,8,1,'#3e2c48');m.cap(9,5,13,8,1,'#3e2c48');}
@@ -3607,8 +3608,8 @@ function batF(ph){const T=Math.PI*2,u=(1+Math.cos(ph*T))/2;return shapeSprite(15
   m.disc(7,5.6,2.3,'#2a2032');m.px(6,6,'#3a2e44');m.px(8,7,'#3a2e44');m.px(6,2,'#2a2032');m.px(8,2,'#2a2032');m.px(6,3,'#4a3050');m.px(8,3,'#4a3050');
   m.px(6,5,'#ff5a4a');m.px(8,5,'#ff5a4a');m.px(7,7,'#f0e8e0');
 });}
-const BAT12=[...Array(12)].map((_,i)=>batF(i/12));
-const BAT={a:BAT12[0],b:BAT12[6],f:BAT12};
+const BAT12=[...Array(AF)].map((_,i)=>batF(i/AF));
+const BAT={a:BAT12[0],b:BAT12[AF/2],f:BAT12};
 // sprites traced from the user's reference art (rat run + idle videos, crow flying + perched images)
 // small rats: copied from the user's reference (dark grey, pink ears/feet/long pink tail, no outline); the Rat King keeps the old outlined sprite
 const RAT_PAL={d:'#50575e',s:'#3c3f48',p:'#ad7a70',q:'#7e6a68',k:'#050505'};
@@ -3636,8 +3637,8 @@ function snakeS(f){return shapeSprite(28,15,'#0c140a',m=>{
   m.px(3,3,'#ffe030');m.px(3,4,'#1a0a08');m.px(1,5,'#1a0a08');
   const tg=f%1;if(tg>.15&&tg<.45){m.px(0,5,'#ff3040');m.px(0,6,'#ff3040');} // the tongue flicks twice a cycle
 });}
-const SNAKE12=[...Array(12)].map((_,i)=>snakeS(i/6));
-const SNAKE={a:SNAKE12[0],b:SNAKE12[6],f:SNAKE12,flat:shapeSprite(26,6,'#0c140a',m=>{m.cap(3,3.5,23,3.5,1.7,'#5cae3e');m.recolor((x,y)=>y<=2,'#8cd860');m.recolor((x,y)=>y>=5,'#f0dc70');m.px(3,3,'#ffe030');})};
+const SNAKE12=[...Array(AF)].map((_,i)=>snakeS(i/(AF/2)));
+const SNAKE={a:SNAKE12[0],b:SNAKE12[AF/2],f:SNAKE12,flat:shapeSprite(26,6,'#0c140a',m=>{m.cap(3,3.5,23,3.5,1.7,'#5cae3e');m.recolor((x,y)=>y<=2,'#8cd860');m.recolor((x,y)=>y>=5,'#f0dc70');m.px(3,3,'#ffe030');})};
 // crow boss "Quạ Đầu Đàn": same flight/dive/crash logic as the queen bee, faces left
 function crowBoss(up,stun){return shapeSprite(32,25,'#0a0810',m=>{
   const B='#1c1824',HI='#3a3450',FE='#2c2838';
@@ -3911,7 +3912,7 @@ function drawTurtle6(cx){const t=turtle6;if(!t||t.st==='gone')return;const X=R(t
   if(mv)F(fs+18,-1,4,1,'#c8d0b8'); // a flipper splash breaking the surface
 }
 function drawDivers6(cx){for(const d of divers6){const x=d.x-cx,y=d.y;const face=d.st==='in'||d.st==='aim'?(p.x<d.x?1:-1):(d.vx>0?-1:1);
-  const fr=d.st==='dive'?CROW_S.b:CROW_S.f[Math.floor(gt*26+d.s*6)%12];
+  const fr=d.st==='dive'?CROW_S.b:CROW_S.f[Math.floor((gt*26+d.s*6)*AF/12)%AF];
   if(d.dead){ctx.save();ctx.translate(R(x),R(y));ctx.rotate(d.rot||0);blit(fr,0,5,face);ctx.restore();continue;}
   blit(fr,x,y+5,face);if(d.st==='aim'){bubble(x,y-8,GLY.ex);rect(R(x)+(face>0?-6:5),R(y)-1,1,1,'#ff4a3a');}
   if(d.st==='dive'&&Math.random()<.5)parts.push({x:d.x-d.vx*.03,y:d.y,vx:0,vy:0,life:.2,max:.2,c:'#2c2838',g:0});}}
@@ -4087,7 +4088,7 @@ function drawGate6(cx){const X=R(GATE6_X-cx);if(X<-GATE6_W-10||X>W+10)return;con
   if(gateFly6<0&&state==='play'&&Math.abs(p.vx)>20){gateFly6=0;SFX.caw();}
   [[14,0,1],[35,2.1,1],[98,4.3,-1]].forEach(([ox,ph,f],k)=>{
     if(gateFly6>=0){const t=Math.max(0,gateFly6-k*.12);if(t<=0){blit(PERCH6.shake,X+ox,102,f);return;}
-      const x=X+ox+t*(60+k*14)+Math.sin(t*3+k)*6,y=102-t*(70-k*8)-t*t*20;if(y<-20)return;blit(CROW_S.f[Math.floor(gt*26+k*5)%12],x,y+2,-1);return;}
+      const x=X+ox+t*(60+k*14)+Math.sin(t*3+k)*6,y=102-t*(70-k*8)-t*t*20;if(y<-20)return;blit(CROW_S.f[Math.floor((gt*26+k*5)*AF/12)%AF],x,y+2,-1);return;}
     const t=(gt*.55+ph)%7;let fr=PERCH6.idle;
     if(t>1.2&&t<3.4)fr=Math.floor(t*4)%2?PERCH6.preen:PERCH6.preen2;else if(t>5.2&&t<5.6)fr=PERCH6.shake;else if(t>4&&t<4.15)fr=PERCH6.blink;
     blit(fr,X+ox,102,(t>3.6&&t<5)?-f:f);});}
@@ -4540,7 +4541,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
         if(b.x>=L0+252){b.cph='walk';b.ct=0;}}
       else if(b.cph==='slip'){const k=clamp(b.ct/.6,0,1);b.x-=40*dt*(1-k);b.y=mtnSurf6(b.x-L0);b.spr=k<.85?A.flail[Math.floor(gt*16)%6]:A.climb[2];if(k<1)deb(1);
         if(b.ct>1.1){b.cph='up2';tone(300,500,.2,'sawtooth',.03);}} // hangs on by its claws, then scrambles on
-      else if(b.cph==='walk'){b.x+=44*dt;b.y=G0-72;b.spr=A.run[Math.floor(gt*14)%12];if(b.x>=L0+286){b.x=L0+286;b.cph='turnT';b.ct=0;SFX.stomp();shakeT=.25;shakeA=1.5;}}
+      else if(b.cph==='walk'){b.x+=44*dt;b.y=G0-72;b.spr=A.run[Math.floor((gt*14)*AF/12)%AF];if(b.x>=L0+286){b.x=L0+286;b.cph='turnT';b.ct=0;SFX.stomp();shakeT=.25;shakeA=1.5;}}
       else if(b.cph==='turnT'){b.y=G0-72;b.spr=A.idle[Math.floor(gt*9)%8];if(b.ct>.3)b.dir=-1;if(b.ct>.7){b.cph=null;go('yelp');}}
       break;}
     case 'top':case 'kick':case 'yelp':case 'toss':{b.dir=-1;b.x=ARENA_X+286;b.y=G0-72*b.mtn;const sp=1+b.p1*.2;
@@ -5522,7 +5523,7 @@ function drawCrowBoss(cx){const b=boss;
     if(r.k)drawJunkItem(r.k,r.x-cx,r.y-6);else ctx.drawImage(ROCK_M,x-7,y-12);}
   // razor feathers: black quills with a blue sheen, point down
   for(const f of b.fth){const x=R(f.x-cx),y=R(f.y);rect(x,y-6,1,6,'#0a0810');rect(x+1,y-5,1,3,'#2a2640');rect(x-1,y-4,1,2,'#1a1624');rect(x,y,1,1,'#c8c8d8');}
-  for(const f of b.flock){const s=CROW_S.f[Math.floor(gt*20+f.ph*6)%12];blit(s,f.x-cx,f.y+4,f.vx<0?1:-1);}
+  for(const f of b.flock){const s=CROW_S.f[Math.floor((gt*20+f.ph*6)*AF/12)%AF];blit(s,f.x-cx,f.y+4,f.vx<0?1:-1);}
   if(b.rat&&b.rat.on===1){const r=b.rat,still=r.ph==='stop';
     const fr=!still?RAT_RUN[Math.floor(gt*13)%5]:(((gt-(r.st||0))%1.3)>.95?RAT_IDLE[2+Math.floor(gt*4)%2]:RAT_IDLE[Math.floor(gt*6)%2]);blit(fr,r.x-cx,GROUND_Y+RAT_DY,r.face||1);}
   if(b.rat&&b.rat.on===2)blit(RAT_RUN[Math.floor(gt*20)%5],b.rat.x-cx+Math.sin(gt*20),b.rat.y,1);
@@ -5552,7 +5553,7 @@ function drawCrowBoss(cx){const b=boss;
   if(b.state==='s_daze'||b.state==='s_fire'||b.state==='s_wait'||b.state==='s_run'||b.state==='s_leap'||b.state==='s_pull'||b.state==='s_down'||b.state==='s_guard')for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,b.x-cx+Math.cos(a)*9,b.y-24+Math.sin(a)*2,1);}
   if(p.bub===1&&b.state&&b.state.startsWith('s_'))bubble(p.x-cx+7,p.y-20,GLY.ex);
   if(b.state==='s_see'&&b.t>.4)bubble(b.x-cx+6,b.y-26,GLY.hrt);
-  if(b.crew)for(const c of b.crew){const s=CROW_S.f[Math.floor(gt*22+c.ph*6)%12];blit(s,c.x-cx,c.y+4,1);}
+  if(b.crew)for(const c of b.crew){const s=CROW_S.f[Math.floor((gt*22+c.ph*6)*AF/12)%AF];blit(s,c.x-cx,c.y+4,1);}
 }
 
 /* ---------- Chó hoang: stomping does nothing; lure it through the flaring fires ---------- */
@@ -6658,18 +6659,18 @@ function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RA
     if(st==='tense')bubble(e.x-cx,e.y-12,GLY.ex);if(st==='dash'&&Math.random()<.5)puff(e.x-e.dir*6,e.y,1,'#a89878',20,6,.25);
     if(st==='rest'){const k=Math.floor(gt*6)%2;rect(e.x-cx+e.dir*8,e.y-4+k,1,1,'#ffffff');}return;}
   if(LV===5){const air=e.st==='leap';ctx.save();ctx.translate(R(e.x-cx),R(e.y+1));ctx.scale(.5,.5);if(air)ctx.rotate(e.dir*(-.5+e.st_t*2.2));ctx.translate(-R(e.x-cx),-R(e.y+1));
-    blit(ROACH.f[Math.floor(gt*(Math.abs(e.vx||0)>1||air?30:6)+e.x*.3)%12],e.x-cx,e.y+1,-e.dir);ctx.restore();
+    blit(ROACH.f[Math.floor((gt*(Math.abs(e.vx||0)>1||air?30:6)+e.x*.3)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
     if(air){const fl=Math.floor(gt*30)%2;alpha(.6,()=>{rect(e.x-cx-2,e.y-4-fl,2,1,'#c8b89a');rect(e.x-cx+1,e.y-4-fl,2,1,'#c8b89a');});}return;}
   if(LV===4){const st=e.st||'idle',up=st==='rear'?Math.min(1,e.st_t/.3):st==='strike'||st==='back'?1:0,S=SNAKE_SC;
     if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-1-up*2*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,2,'#5cae3e');rect(R(xx),R(yy),1,1,'#8cd860');}}
-    ctx.save();ctx.translate(R(e.x-cx),R(e.y+1));ctx.scale(S,S*(1+up*.35));ctx.translate(-R(e.x-cx),-R(e.y+1));blit(SNAKE.f[Math.floor(gt*9+e.x*.2)%12],e.x-cx,e.y+1,-e.dir);ctx.restore();
+    ctx.save();ctx.translate(R(e.x-cx),R(e.y+1));ctx.scale(S,S*(1+up*.35));ctx.translate(-R(e.x-cx),-R(e.y+1));blit(SNAKE.f[Math.floor((gt*9+e.x*.2)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
     if(st==='rear'||st==='strike'){const hx=e.x-cx+e.dir*6,hy=e.y-3-up*2;rect(R(hx),R(hy),1,1,'#ff3a24');if(Math.floor(gt*14)%2)rect(R(hx+e.dir),R(hy+1),e.dir*2,1,'#e8466a');}return;}
-  blit(SK.f?SK.f[Math.floor(gt*14+e.x*.3)%12]:Math.floor(gt*8)%2?SK.a:SK.b,e.x-cx,e.y+1,-e.dir);}
+  blit(SK.f?SK.f[Math.floor((gt*14+e.x*.3)*AF/12)%AF]:Math.floor(gt*8)%2?SK.a:SK.b,e.x-cx,e.y+1,-e.dir);}
 function drawBee(e,cx){if(!e.alive&&e.y>H+20)return;const SK=LV===6?CROW_S:LV===5?PIGEON:LV===3?CROW_S:LV===4?BAT:BEE;
   if(LV===4&&e.alive&&(e.st==='idle'||e.st==='wake'&&e.st_t<.2)){ // hanging upside down, wings folded, asleep
     const x=R(e.x-cx),y=R(e.y);rect(x-7,y-10,14,2,'#3a2a1c');rect(x-1,y-9,3,1,'#2a1a2a');ctx.save();ctx.translate(x,y-4);ctx.scale(.75,-1);ctx.translate(-x,-(y-4));blit(SK.b,e.x-cx,e.y+2,-e.dir);ctx.restore();
     if(e.st==='idle'&&Math.floor(gt*.8+e.x0)%3===0)alpha(.7,()=>blit(GLY.z,x+5,y-6-((gt*8)%6),1));return;}
-  const fast=e.st==='aim'||e.st==='dash'||e.st==='chase'||e.st==='swoop'||e.st==='fetch'||e.st==='rise';const s=SK.f[Math.floor(gt*(LV>2?(fast?30:17):(fast?48:30))+(e.x0||0)*.7)%12];
+  const fast=e.st==='aim'||e.st==='dash'||e.st==='chase'||e.st==='swoop'||e.st==='fetch'||e.st==='rise';const s=SK.f[Math.floor((gt*(LV>2?(fast?30:17):(fast?48:30))+(e.x0||0)*.7)*AF/12)%AF];
   let ox=0;if(e.st==='aim')ox=Math.round(Math.sin(gt*70));
   blit(s,e.x-cx+ox,e.y+2,-e.dir);
   if(LV===1&&e.st==='aim'){const x=R(e.x-cx),y=R(e.y);rect(x+e.dir*5,y-2,e.dir*2,1,'#2a1a10');if(Math.floor(gt*12)%2)alpha(.8,()=>rect(x-4,y-11,1,3,'#ff4a3a'));}
