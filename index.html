@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.15</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.16</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3675,20 +3675,33 @@ const CROWN_SIT=strSprite(["....aaaa.....", "...aaaaaa....", ".aaaabaaaa...", "a
 const CROWN_SIT_PAL={a:'#050308',c:'#221d34',e:'#3c3666',b:'#ff2a1a',k:'#26242a',g:'#6e6c74',t:'#4a4236'};
 const CROWN_SIT2=[strSprite(["......aaaa..........", "....aaaaaaa.........", "...aacbaaaaa........", ".kkaaaaaaaaa........", "kgkkaaaaacaaa.......", ".kkkaaaaaacaa.......", "...aaaaaaaacaa......", "...aaacaaaaaaca.....", "..aacaaaaaaaaaaa....", "..aaaaaaacaaaaaaa...", "..acaaaaaecaaaaaa...", "..aacaaaeecaaacaaa..", "..aaaaaeecaaacaaaa..", "...acaaecaaacaaaaa..", "...aacaaaaacaaaaaa..", "....aacaaaacaaaaaa..", ".....aaaaacaaaaaaa..", "......aaaacaaaaaa...", ".......aaaaaaaaaa...", "........tatat.aaaa..", ".......t.t.t...aaaa.", "................aaaa", "................aaa.", ".................aaa", "..................a."],CROWN_SIT_PAL),strSprite(["......aaaa..........", "....aaaaaaa.........", "...aacbaaaaa........", ".kkaaaaaaaaa........", "kgkkaaaaacaaa.......", ".kkkaaaaaacaa.......", "...aaaaaaaacaa......", "...aaacaaaaaaca.....", "..aacaaaaaaaaaaa....", ".aaaaaaaacaaaaaaa...", ".aacaaaaaecaaaaaa...", ".aaacaaaeecaaacaaa..", ".aaaaaaeecaaacaaaa..", ".a.acaaecaaacaaaaa..", ".a.aacaaaaacaaaaaa..", "....aacaaaacaaaaaa..", ".....aaaaacaaaaaaa..", "......aaaacaaaaaa...", ".......aaaaaaaaaa...", "........tatat.aaaa..", ".......t.t.t...aaaa.", "................aaaa", "................aaa.", ".................aaa", "..................a."],CROWN_SIT_PAL),strSprite(["......aaaa..........", "....aaaaaaa.........", "kk.aacbaaaaa........", "gkkaaaaaaaaa........", "...kaaaaacaa........", "kkkkaaaaaacaa.......", ".kk.aaaaaaacaa......", "...aaacaaaaaaca.....", "..aacaaaaaaaaaaa....", "..aaaaaaacaaaaaaa...", "..acaaaaaecaaaaaa...", "..aacaaaeecaaacaaa..", "..aaaaaeecaaacaaaa..", "...acaaecaaacaaaaa..", "...aacaaaaacaaaaaa..", "....aacaaaacaaaaaa..", ".....aaaaacaaaaaaa..", "......aaaacaaaaaa...", ".......aaaaaaaaaa...", "........tatat.aaaa..", ".......t.t.t...aaaa.", "................aaaa", "................aaa.", ".................aaa", "..................a."],CROWN_SIT_PAL)];
 // Màn 3 ground enemy: slithering snake (faces left)
-function snakeS(f){return shapeSprite(28,15,'#0c140a',m=>{
-  const G='#5cae3e',HI='#8cd860',DK='#2e6a22',BY='#f0dc70';
-  // body: S-wave along the ground, tail to the right
-  for(let x=8;x<=26;x+=.4){const y=11.6+1.6*Math.sin(x*.6+f*Math.PI)*(.4+x/40);m.disc(x,y,x>23?1.1:x>19?1.6:2.1,G);}
-  // raised neck and head (strike pose)
-  m.cap(8,11,5.5,7,2,G);m.cap(5.5,7,4,4.6,1.9,G);m.cap(1.6,4.4,5.6,4,2.5,G);
+// (user: redraw the snake, lively and realistic) a green pit viper of the night forest: wedge-shaped viper head wider at the jaws,
+//  yellow eye with a dark brow ridge, pale lip, scale texture, a pale lateral stripe, cream belly and a red tail tip;
+//  the body ripples with a travelling wave and the raised neck sways in an S; the forked tongue flicks twice a cycle. f: 0..2 over the cycle.
+function snakeS(f){return shapeSprite(28,15,'#08100a',m=>{
+  const T=Math.PI*2,ph=f/2,G='#4a9a34',G2='#3c8a2c',HI='#7cc850',HI2='#a4e070',DK='#24581c',BE='#d8e4a0',ST='#e8f0b0',RD='#c8402a';
+  // body along the ground: a travelling wave, thick in the middle, tapering to the tail
+  const by=x=>11.4+Math.sin(x*.55-ph*T)*(.4+Math.min(1,(x-7)/10)*1.3),br=x=>x<9?1.5:x<17?1.8:x<23?1.8-(x-17)*.15:Math.max(.45,.9-(x-23)*.2);
+  for(let x=7;x<=27.2;x+=.25)m.disc(x,by(x),br(x),x>25.2?RD:G);
+  // raised neck: an S that sways with the stride
+  const sw=Math.sin(ph*T*2)*.6,nb=[7.2,by(7.2)],hd=[3.4+sw*.3,5.4+Math.abs(sw)*.2];
+  for(let t=0;t<=1;t+=.05){const c1=[9.5,6+sw],c2=[5.5,9.5-sw];const q=1-t,x=q*q*q*nb[0]+3*q*q*t*c1[0]+3*q*t*t*c2[0]+t*t*t*hd[0],y=q*q*q*nb[1]+3*q*q*t*c1[1]+3*q*t*t*c2[1]+t*t*t*hd[1];m.disc(x,y,1.5-t*.35,G);}
+  // head: a wedge, broad at the jaws, narrow snout
+  const hx=hd[0],hy=hd[1];m.cap(hx-2.9,hy+.3,hx,hy-.2,1.15,G);m.cap(hx-.5,hy-.3,hx+1.4,hy-.2,2.05,G); // narrow snout, broad jaws
+  // shading: lit back, darker flanks, scale texture, pale stripe, cream belly
   m.recolor((x,y,c)=>c===G&&m.get(x,y-1)===null,HI);
-  m.recolor((x,y,c)=>(c===G||c===HI)&&m.get(x,y+1)===null&&x>6,BY);
-  m.recolor((x,y,c)=>c===G&&x>8&&((x+y)%5===0),DK);
-  m.px(3,3,'#ffe030');m.px(3,4,'#1a0a08');m.px(1,5,'#1a0a08');
-  const tg=f%1;if(tg>.15&&tg<.45){m.px(0,5,'#ff3040');m.px(0,6,'#ff3040');} // the tongue flicks twice a cycle
+  m.recolor((x,y,c)=>c===G&&m.get(x,y-2)===null&&(x+y)%3===0,HI2);
+  m.recolor((x,y,c)=>c===G&&m.get(x,y+1)===null,BE);
+  m.recolor((x,y,c)=>c===G&&((x*2+y*3)%5===0),G2);
+  m.recolor((x,y,c)=>c===G&&((x+y*2)%7===0)&&x>8,DK);
+  // face: brow ridge, yellow eye with a dark slit, heat pit, pale lip
+  const ex=Math.round(hx),ey=Math.round(hy-1);m.px(ex,ey-1,DK);m.px(ex+1,ey-1,DK);m.px(ex,ey,'#f0d040');m.px(ex+1,ey,'#1a1208');
+  m.px(ex-2,ey+1,'#1a2a14');m.px(ex-3,ey+1,BE);m.px(ex-2,ey+2,BE);m.px(ex-1,ey+2,BE);
+  // tongue flicks twice a cycle
+  const tg=f%1;if(tg>.15&&tg<.45){const tx=Math.round(hx-4),ty=Math.round(hy);m.px(tx,ty,'#e83a4a');m.px(tx-1,ty-1,'#e83a4a');m.px(tx-1,ty+1,'#e83a4a');}
 });}
 const SNAKE12=[...Array(AF)].map((_,i)=>snakeS(i/(AF/2)));
-const SNAKE={a:SNAKE12[0],b:SNAKE12[AF/2],f:SNAKE12,flat:shapeSprite(26,6,'#0c140a',m=>{m.cap(3,3.5,23,3.5,1.7,'#5cae3e');m.recolor((x,y)=>y<=2,'#8cd860');m.recolor((x,y)=>y>=5,'#f0dc70');m.px(3,3,'#ffe030');})};
+const SNAKE={a:SNAKE12[0],b:SNAKE12[AF/2],f:SNAKE12,flat:shapeSprite(26,6,'#08100a',m=>{m.cap(3,3.5,23,3.5,1.7,'#4a9a34');m.cap(22,3.5,25,3.8,.9,'#c8402a');m.recolor((x,y)=>y<=2,'#7cc850');m.recolor((x,y)=>y>=5,'#d8e4a0');m.px(3,3,'#f0d040');})};
 // crow boss "Quạ Đầu Đàn": same flight/dive/crash logic as the queen bee, faces left
 function crowBoss(up,stun){return shapeSprite(32,25,'#0a0810',m=>{
   const B='#1c1824',HI='#3a3450',FE='#2c2838';
@@ -6730,7 +6743,7 @@ function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RA
     blit(ROACH.f[Math.floor((gt*(Math.abs(e.vx||0)>1||air?30:6)+e.x*.3)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
     if(air){const fl=Math.floor(gt*30)%2;alpha(.6,()=>{rect(e.x-cx-2,e.y-4-fl,2,1,'#c8b89a');rect(e.x-cx+1,e.y-4-fl,2,1,'#c8b89a');});}return;}
   if(LV===4){const st=e.st||'idle',up=st==='rear'?Math.min(1,e.st_t/.3):st==='strike'||st==='back'?1:0,S=SNAKE_SC;
-    if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-1-up*2*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,2,'#5cae3e');rect(R(xx),R(yy),1,1,'#8cd860');}}
+    if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-1-up*2*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,2,'#4a9a34');rect(R(xx),R(yy),1,1,'#7cc850');}}
     ctx.save();ctx.translate(R(e.x-cx),R(e.y+1));ctx.scale(S,S*(1+up*.35));ctx.translate(-R(e.x-cx),-R(e.y+1));blit(SNAKE.f[Math.floor((gt*9+e.x*.2)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
     if(st==='rear'||st==='strike'){const hx=e.x-cx+e.dir*6,hy=e.y-3-up*2;rect(R(hx),R(hy),1,1,'#ff3a24');if(Math.floor(gt*14)%2)rect(R(hx+e.dir),R(hy+1),e.dir*2,1,'#e8466a');}return;}
   blit(SK.f?SK.f[Math.floor((gt*14+e.x*.3)*AF/12)%AF]:Math.floor(gt*8)%2?SK.a:SK.b,e.x-cx,e.y+1,-e.dir);}
