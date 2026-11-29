@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--pix);margin:0;box-s
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;overflow:hidden;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-#pic1w{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#pic1w.view{z-index:9;background:#000;pointer-events:auto;cursor:pointer}#picCap{position:absolute;left:0;right:0;bottom:1.6cqw;text-align:center;font-family:var(--pix);font-size:max(13px,3cqw);color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;opacity:0;transition:opacity .5s;z-index:3;pointer-events:none}#pic1w.view #picCap{opacity:1}.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.2);transform-origin:50% 45%}.pic.on{opacity:1}
+#pic1w{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}#pic1w.view{z-index:9;background:#000;pointer-events:auto;cursor:pointer}#picCap{position:absolute;left:0;right:0;bottom:1.6cqw;text-align:center;font-family:var(--pix);font-size:max(13px,3cqw);color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;opacity:0;transition:opacity .5s;z-index:3;pointer-events:none}#pic1w.view #picCap{opacity:1}#picCap .mcT{display:block;font-size:1.1em;margin-bottom:.5cqw}#picCap .mcD{display:block;font-size:.8em;line-height:1.5;max-width:80%;margin:0 auto;color:#f4ead8}.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.2);transform-origin:50% 45%}.pic.on{opacity:1}
 #wrap{position:relative;width:min(100%, calc((100dvh - 70px) * 320 / 176));aspect-ratio:320/176;max-width:100%;
   container-type:inline-size;background:#000;box-shadow:0 0 0 3px var(--frame),0 0 0 6px var(--line),0 18px 60px rgba(0,0,0,.6)}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -290,12 +290,12 @@ function strSprite(rows,pal){
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
 var MEMS=[
-  {lv:1,id:'m1',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2},
-  {lv:6,id:'m6',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3},
-  {lv:3,id:'m3',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2},
-  {lv:4,id:'m4',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
-  {lv:2,id:'m2',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
-  {lv:5,id:'m5',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2}];
+  {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2},
+  {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3},
+  {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2},
+  {lv:4,id:'m4',desc:'Cuộn len đỏ với hai que đan của bà. Cả buổi chiều mèo lăn nó khắp nhà không chán.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
+  {lv:2,id:'m2',desc:'Chiếc cần câu tre cũ đã gãy làm đôi. Ông vẫn dắt mèo ra hồ câu cá mỗi sáng sớm.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
+  {lv:5,id:'m5',desc:'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2}];
 const MEM_KEY='meo-ve-nha-mem';
 function memGot(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||'[]');}catch(e){return [];}}
 function memSave(id){try{const g=new Set(memGot());g.add(id);localStorage.setItem(MEM_KEY,JSON.stringify([...g]));}catch(e){}}
@@ -540,8 +540,9 @@ function drawSq1(cx){if(LV!==1)return;for(const n of NUTS1){const X=n.x-cx;if(X<
 
 /* (user) LV5 city additions on top of the existing map: chimneys breathing hot air (jump into the plume and ride it up),
    and a cable strung with paper lanterns between two rooftops that the cat can hang from and slide down */
-var CHIM5=[{c:49,top:7},{c:84,top:8},{c:166,top:7}];
-var CABLE5={ax:124*16+10,ay:6*16-34,bx:157*16+6,by:7*16-30,sag:18};
+const EXT5=44,EXT5_C=206; // (user) the city is EXTENDED by 44 columns after col 205 (see CITY_BLD)
+var CHIM5=[{c:EXT5_C+7,top:8}];
+var CABLE5={ax:(EXT5_C+19)*16+10,ay:4*16-16,bx:(EXT5_C+33)*16+6,by:7*16-24,sag:12};
 const cabY5=x=>{const C=CABLE5,u=clamp((x-C.ax)/(C.bx-C.ax),0,1);return lerp(C.ay,C.by,u)+Math.sin(u*Math.PI)*C.sag;};
 function city5Collide(){if(LV!==5)return;
   for(const c of CHIM5){const x=(c.c+.5)*T,base=c.top*T-18;if(Math.abs(p.x-x)<9&&p.y<base+2&&p.y>12&&!p.onGround){p.vy=Math.max(-210,p.vy-1700*(1/60));p.updraft=.15;}}
@@ -549,7 +550,7 @@ function city5Collide(){if(LV!==5)return;
   if(p.onCable){p.x+=150/60;p.vx=150;p.vy=0;p.onGround=false;p.y=cabY5(p.x)+15;
     if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.4;p.vy=keys.J?-220:0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
   p.cabJ=keys.J;
-  if(!p.onGround&&!(p.cabCd>0)&&p.x>C.ax+6&&p.x<C.bx-20&&p.vy>-80){const cy=cabY5(p.x);if(Math.abs((p.y-15)-cy)<6){p.onCable=1;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);}}}
+  if(!p.onGround&&!(p.cabCd>0)&&p.x>C.ax-4&&p.x<C.bx-20&&p.vy>-80){const cy=cabY5(Math.max(p.x,C.ax));if(Math.abs((p.y-15)-cy)<9){p.onCable=1;p.y=cy+15;p.vy=0;tone(1400,900,.08,'triangle',.03);}}}
 function drawCity5Extra(cx){if(LV!==5)return;
   for(const c of CHIM5){const x=R((c.c+.5)*T-cx),base=c.top*T;if(x<-30||x>W+30)continue;
     glow(x,base-22,14,'rgb(255,160,80)',.45);rect(x-5,base-18,10,18,'#8a4a3a');rect(x-5,base-18,1,18,'#b06a50');for(let y=base-16;y<base;y+=4)rect(x-5+((y/4)%2?0:2),y,5,1,'#4a2620');rect(x-7,base-20,14,3,'#4a4a52');rect(x-7,base-20,14,1,'#7a7a84');
@@ -1233,7 +1234,7 @@ function groundY(c){for(let r=0;r<ROWS;r++){if(SOLID.has(map[r][c]))return r*T;}
 
 /* ================= boss: Ong Chúa (queen bee) ================= */
 let ARENA_X=LW-W,TREE_X=ARENA_X+292,LTREE_X=ARENA_X+28;const GROUND_Y=144;
-function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
+function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV===5?250+EXT5:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV===5?222+EXT5:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
 function queenFrame(up,stun,ph=0,kind=''){const wu=up===true?1:up===false?0:up,T=Math.PI*2,q=ph*T,dv=kind==='dive',lim=stun; // ph: slow body cycle (breathing abdomen, swinging legs, twitching antennae)
   const pump=dv?0:Math.sin(q)*2.2,lg=i=>dv?0:Math.sin(q+i*1.3)*(lim?1:2.4),an=i=>Math.sin(q*2+i*2)*1.6;return shapeSprite(28,23,'#1a1420',m0=>{
   const K=QK,S=v=>v*K;const m={cap:(a,b,c,d,r,col)=>m0.cap(S(a),S(b),S(c),S(d),Math.max(.6,r*K),col),disc:(x,y,r,col)=>m0.disc(S(x),S(y),Math.max(.6,r*K),col),
@@ -2429,13 +2430,14 @@ function resetLevelN(){
 
 /* ================= Màn 5 (LV 5): Phố đêm — rainy city alleys, hopping between balconies, a stray-cat boss ================= */
 // facades the balconies hang on: [firstCol,lastCol,topRow,palette]
-const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]];
+const X5=c=>c>=EXT5_C?c+EXT5:c; // (user) the city is EXTENDED: 44 new columns after col 205 hold the chimney and the lantern cable; the old map is untouched
+const CITY_BLD=[[24,41,1,0],[52,75,0,1],[88,110,1,2],[126,155,0,0],[170,193,1,1],[207,218,2,2],[229,236,1,0],[237,242,2,2],[243,250,1,1]].map(([a,b,t,k])=>[X5(a),X5(b),t,k]).concat([[EXT5_C+21,EXT5_C+31,1,2]]);
 // lower buildings whose flat roofs you walk on: [firstCol,lastCol,roofRow]
-const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8]];
+const CITY_ROOFS=[[43,50,7],[77,86,8],[112,124,6],[157,168,7],[195,205,8],[EXT5_C+2,EXT5_C+9,8],[EXT5_C+12,EXT5_C+19,4],[EXT5_C+33,EXT5_C+43,7]];
 const DUMP5=[20,22];
 const BINS5=[70,160,250];
 const PUDDLES5=[[36,20],[128,16],[196,22],[262,14]];
-const LAMPS5=[{x:112,d:1},{x:236,d:-1},{x:3520,d:1},{x:3702,d:1},{x:3958,d:-1}];
+const LAMPS5=[{x:112,d:1},{x:236,d:-1},{x:3520+EXT5*16,d:1},{x:3702+EXT5*16,d:1},{x:3958+EXT5*16,d:-1}];
 const CAMMIN5=24*16,START5=[26*16+8,6*16];let streak5=null,throws5=[],bags5=[],throwT5=3,fadeIn5=0,drains5=[];
 let SMOKE5=null,HAZE5=null,FAC5=[],ROOF5=[],STREET5=null,CITY5L=null,SKY5=null,FOG5=null,walkers5=[],bins5=[],rats5=[],arr5=null;
 function buildCity5(ground,plat){
@@ -2450,9 +2452,10 @@ function buildCity5(ground,plat){
   ground(157,168,7);
   plat(171,174,5);plat(177,180,6);plat(183,186,4);plat(189,192,6);
   ground(195,205,8);
-  plat(208,211,6);plat(214,217,7);
-  ground(220,COLS-1);
-  plat(232,235,6);plat(238,241,4);plat(244,247,6); // boss yard: a balcony on each building, one high in the middle
+  ground(EXT5_C+2,EXT5_C+9,8);ground(EXT5_C+12,EXT5_C+19,4);ground(EXT5_C+33,EXT5_C+43,7); // (user) new stretch: chimney roof, a tall roof, the cable down to a third roof
+  const X=c=>c+EXT5;plat(X(208),X(211),6);plat(X(214),X(217),7);
+  ground(X(220),COLS-1);
+  plat(X(232),X(235),6);plat(X(238),X(241),4);plat(X(244),X(247),6); // boss yard: a balcony on each building, one high in the middle
 }
 const inRoof5=c=>CITY_ROOFS.some(([a,b])=>c>=a&&c<=b);
 function skipTile5(c,r,t){if(t==='p')return true;if(t==='D'&&inRoof5(c))return true;return false;}
@@ -2628,7 +2631,7 @@ function drawBalc5(cx){
   for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){if(map[r][c]!=='p'||tileAt(c-1,r)==='p')continue;let e=c;while(tileAt(e+1,r)==='p')e++;drawBalcony(c*T-cx,r*T,(e-c+1)*T,c*13+r);}
 }
 const balLit5=seed=>hashD(seed)<.6&&!(hashD(seed*17)<.3&&Math.sin(gt*19+seed)>.55&&Math.sin(gt*2.3+seed)>.2);
-const NEON5=[[54*16+40,10,'NHA TRO','255,90,160'],[90*16+60,22,'BAR','80,220,255'],[128*16+70,12,'HOTEL','255,90,160'],[172*16+50,22,'NHA TRO','120,255,140'],[3790,40,'BAR','255,90,160']];
+const NEON5=[[54*16+40,10,'NHA TRO','255,90,160'],[90*16+60,22,'BAR','80,220,255'],[128*16+70,12,'HOTEL','255,90,160'],[172*16+50,22,'NHA TRO','120,255,140'],[3790+EXT5*16,40,'BAR','255,90,160']];
 function drawNeon5(cx){for(const [nx,ny,txt,rgb] of NEON5){const x=nx-cx;if(x<-90||x>W+20)continue;const s0=nx*.01;
   const dead=Math.sin(gt*2.1+s0)>.85&&Math.sin(gt*27+s0)>-.2;let lx=R(x);
   rect(lx-3,ny-3,txt.length*12+4,16,'#0c0a0e');
@@ -2845,7 +2848,7 @@ function buildLife(){tufts=[];birds=[];piles=[];leaves=[];pud2=[];
   if(LV!==5)for(let c=4;c<COLS-2;c++){if(hashD(c*73+LV*3)>(LV===6?.12:.32))continue;const x=c*T+1+hashD(c*19)*14,y=groundY(c);if(!ok(x,y))continue;
     tufts.push({x,y,a:0,va:0,h:(LV===2?11:LV===3?9:6)+Math.floor(hashD(c*23)*4),ph:hashD(c*7)*6});}
   const nb={1:7,3:7,6:8,5:6,2:4,4:0}[LV]||0;
-  for(let i=0;i<nb;i++){let x,y;if(LV===5){const r=CITY_ROOFS[i%CITY_ROOFS.length];x=(r[0]+2+hashD(i*31)*(r[1]-r[0]-3))*T;y=r[2]*T;}
+  for(let i=0;i<nb;i++){let x,y;if(LV===5){const r=CITY_ROOFS[i%5];x=(r[0]+2+hashD(i*31)*(r[1]-r[0]-3))*T;y=r[2]*T;}
     else{const c=12+Math.floor(hashD(i*37+LV)*(Math.floor(ARENA_X/T)-20));x=c*T+8;y=groundY(c);if(!ok(x,y))continue;}
     const n=1+Math.floor(hashD(i*13)*3);for(let j=0;j<n;j++)birds.push({x:x+j*7-(n-1)*3,y,hx:x+j*7-(n-1)*3,hy:y,st:'peck',t:hashD(i*7+j)*3,vx:0,vy:0,f:hashD(i+j*3)<.5?1:-1,ph:hashD(i*5+j)*6,back:0});}
   if(LV===4||LV===1||LV===3)for(let c=10;c<COLS-2;c++){if(hashD(c*97+LV*11)>(LV===4?.08:.035))continue;const x=c*T+8,y=groundY(c);if(!ok(x,y))continue;piles.push({x,y,full:1,re:0});}}
@@ -5635,7 +5638,7 @@ function memBigArt(id){if(memBigC[id])return memBigC[id];const [c,g]=mkCanvas(96
     L([470,290,500,300],'#e87a8a',3);L([485,280,485,310],'#e87a8a',3);} // a little stitched patch
   const vg=g.createRadialGradient(480,270,260,480,270,600);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,15,5,.45)');g.fillStyle=vg;g.fillRect(0,0,960,540);
   return memBigC[id]=c.toDataURL('image/png');}
-function viewMem(id){const m=MEMS.find(x=>x.id===id);if(!m)return;$('memBig').src=memBigArt(id);albumPic='memBig';albumAt=performance.now();show('ovMenu',false);$('picCap').textContent=`${m.name}: ${m.note}`;$('pic1w').classList.add('view');picOn('memBig',true,true);}
+function viewMem(id){const m=MEMS.find(x=>x.id===id);if(!m)return;$('memBig').src=memBigArt(id);albumPic='memBig';albumAt=performance.now();show('ovMenu',false);$('picCap').innerHTML=`<b class="mcT">${m.name}</b><span class="mcD">${m.desc||m.note}</span>`;$('pic1w').classList.add('view');picOn('memBig',true,true);}
 function closePic(){if(!albumPic)return;picOn(albumPic,false);albumPic=null;const w=$('pic1w');setTimeout(()=>{if(!albumPic)w.classList.remove('view');},500);show('ovMenu',true);menuMark();}
 $('pic1w').addEventListener('click',()=>{if(albumPic&&performance.now()-albumAt>300)closePic();});
 let cvT=0,cvEnd=0;
