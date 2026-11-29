@@ -437,7 +437,7 @@ function ffLights4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;{cons
   for(const f of ffList4()){const X=f.x-cx;if(X<-60||X>W+60)continue;const fl=(.75+.25*Math.sin(gt*3+f.ph))*fa;lightPool(X,f.y,52,`rgba(225,250,150,${fl*.8})`);lightPool(X,f.y,16,`rgba(255,255,200,${.8*fl})`);}}
 function drawFF4(cx){if(LV!==4)return;const fa=ffFade4();if(fa<=0)return;for(const f of ffList4()){const X=R(f.x-cx);if(X<-10||X>W+10)continue;const fl=(.6+.4*Math.sin(gt*3+f.ph))*fa;alpha(fl,()=>{rect(X,R(f.y),1,1,'#f4ffa0');glow(X,f.y,7,'rgb(220,255,120)',.6);});}}
 /* (user) burning trees that topple as the cat comes near and land across a pit as a new path (added beside the existing pits) */
-const EXT4=35,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+18],/* (user) lake cut to 2/3: 16 -> 11 tiles */LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
+const EXT4=32,EXT4_C=209,LAKE4=[EXT4_C+8,EXT4_C+15],/* (user) lake cut to 8 tiles */LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
 const X4=c=>c>=EXT4_C?c+EXT4:c;
 var TREES4=[{c:168,to:174.4},{c:201,to:207.2},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:3.4,big:1}]; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
 const lakeWait4=()=>LV===4&&p.x>EXT4_C*T&&p.x<LAKE4[0]*T+8&&(TREES4[2].st!=='down'||gt-(TREES4[2].downAt||0)<1.6);
@@ -457,8 +457,15 @@ function logCollide4(){if(LV!==4)return;
   if(p.vy<0)return;for(const t of TREES4){if(t.st!=='down')continue;const x0=(t.c+.5)*T,x1=t.to*T,top=GROUND_Y;
   if(p.x>x0&&p.x<x1&&p.prevY<=top+3&&p.y>=top){p.y=top;p.vy=0;p.onGround=true;}}}
 // (user) the wide lake: dark water mirroring the burning forest, ripples, drifting ash and steam where embers land
-function drawLake4(cx){const x0=LAKE4[0]*T-cx,x1=(LAKE4[1]+1)*T-cx;if(x1<-10||x0>W+10)return;const fk=fireK,y0=LAKE4_Y;
+let REFL4=null;
+function drawLake4(cx){const x0=LAKE4[0]*T-cx,x1=(LAKE4[1]+1)*T-cx;if(x1<-10||x0>W+10)return;const fk=fireK,y0=GROUND_Y+1; // drawn brim-full to the banks (the drowning depth still uses LAKE4_Y)
   for(let y=y0;y<H;y++){const d=(y-y0)/(H-y0);rect(R(x0),y,R(x1-x0),1,d<.15?'#1a2838':d<.5?'#122030':'#0a1622');}
+  // (user) the burning forest mirrored in the water: rows above the waterline copied upside down, rippling, darker with depth
+  {const a=Math.max(0,R(x0)),b=Math.min(W,R(x1)),n=H-y0;if(b>a&&ctx===mainCtx){if(!REFL4)REFL4=mkCanvas(W,H);const [rc,rg]=REFL4;rg.clearRect(0,0,W,H);rg.drawImage(mainCtx.canvas,0,0);
+    for(let k=1;k<n;k++){const sy=y0-2-k*1.5,off=Math.sin(gt*2.2+k*.7)*(.6+k*.07)+Math.sin(gt*1.3+k*.23)*.8;if(sy<0)break;
+      alpha(clamp(.9-k/n*.45,.4,.9),()=>ctx.drawImage(rc,a,R(sy),b-a,1,a+R(off),y0+k,b-a,1));}
+    ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='#b8b0c8';ctx.fillRect(a,y0+1,b-a,n);ctx.restore(); // the water's own dark tint
+    if(fireK>.2){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.1*fireK;ctx.fillStyle='#ff7a30';ctx.fillRect(a,y0+1,b-a,n);ctx.restore();}}}
   rect(R(x0),y0,R(x1-x0),1,'#3a5468');
   for(let i=0;i<40;i++){const wx=LAKE4[0]*T+hashD(i*7)*(x1-x0),X=R(wx-cx+Math.sin(gt*.7+i)*3),Y=R(y0+2+hashD(i*11)*(H-y0-4)),w=3+Math.floor(hashD(i*3)*8),f=.5+.5*Math.sin(gt*(1.2+hashD(i)*1.5)+i*2);
     alpha(.35+.5*f*fk,()=>rect(X,Y,w,1,fk>.2?(i%3?'#d8702a':'#f0a040'):'#4a6a80'));} // the fire's glow shivering on the water
@@ -481,7 +488,7 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
 
 /* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
    and a whirlpool that drags the trash rafts of one stretch of water toward it */
-const EXT2=24,EXT2_C=214,KOIGAP2=[-99,-99],WHGAP2=[EXT2_C+6,EXT2_C+19]; // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
+const EXT2=46,EXT2_C=214,KOIGAP2=[-99,-99],WHGAP2=[EXT2_C+6,EXT2_C+19],WH2GAP2=[EXT2_C+28,EXT2_C+41]; // (user) EXTENDED again: a second whirlpool sits in the MIDDLE of its water, rafts drift in from both sides // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
 var KOI2=[];
 const KOI_CYC=4.6;
 function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
@@ -490,11 +497,13 @@ function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
 function koiCollide2(){if(LV!==2)return;const was=p.onKoi;p.onKoi=0;if(p.vy<0)return;for(const k of KOI2){const S=koiState(k);if(!(S.st==='hang'||S.st==='rise'&&S.y<WATER_Y-12||S.st==='dive'&&S.y<WATER_Y-16))continue;const top=S.y-6;
   if(Math.abs(p.x-k.x)<15+p.hw-2&&(p.prevY<=top+2||was)&&p.y>=top-3&&p.y<=top+8){p.y=top;p.vy=0;p.onGround=true;p.onKoi=1;return;}}}
 var WHIRL2={gap:WHGAP2,v:-16};
-function updPond2(dt){if(LV!==2)return;const [a]=WHIRL2.gap,vx=a*T+14;updBolt2(dt);
-  for(const d of pads){if(!d.wh)continue;const dx=WHIRL2.v*dt;d.x+=dx; // the whirl rafts never stop drifting, so their spacing stays even
+const whMid2=()=>(WH2GAP2[0]*T+(WH2GAP2[1]+1)*T)/2; // the second vortex: halfway across its water
+function updPond2(dt){if(LV!==2)return;const [a]=WHIRL2.gap,vx=a*T+14,mx=whMid2();updBolt2(dt);
+  for(const d of pads){if(!d.wh)continue;const dx=(d.wh===2?d.dir*12:WHIRL2.v)*dt;d.x+=dx; // the whirl rafts never stop drifting, so their spacing stays even
     if(d.st==='float'&&p.onGround&&!p.onKoi&&Math.abs(p.x-d.x)<PAD_W/2+p.hw&&Math.abs(p.y-padTop(d))<1.5)moveX(p,dx);
-    if(d.st==='float'&&d.x<vx+12){d.st='sink';d.t=0;d.whirl=1;SFX.sink&&SFX.sink();} // sucked down by the vortex (with the cat, if it is still aboard)
-    if(d.whirl&&d.st==='under'){d.x+=200;d.st='rise';d.t=0;d.whirl=0;}}} // and pushed back up at the far end of the stretch
+    const pulled=d.wh===2?(d.dir>0?d.x>mx-14:d.x<mx+14):d.x<vx+12;
+    if(d.st==='float'&&pulled){d.st='sink';d.t=0;d.whirl=1;SFX.sink&&SFX.sink();} // sucked down by the vortex (with the cat, if it is still aboard)
+    if(d.whirl&&d.st==='under'){d.x+=d.wh===2?-d.dir*84:200;d.st='rise';d.t=0;d.whirl=0;}}} // and pushed back up at the far end of its stretch
 /* (user) lotus pond: now and then lightning strikes the ground. Before it hits, static gathers at the spot (a crackling glow,
    sparks hopping off the surface, a ring tightening) so the cat has time to get clear */
 var BOLT2=null,bolt2T=4.5;const BOLT_CH=1.25,BOLT_HIT=.32;
@@ -536,10 +545,10 @@ function drawBolt2(cx){const b=BOLT2;if(!b||LV!==2)return;const X=b.x-cx,Y=b.y;i
   if(u<1)glow(X,Y-1,8,'rgb(255,190,90)',.4*(1-u));
   for(let i=0;i<3;i++){const q=((gt*.7+i/3)%1);alpha(f*(1-q)*.5,()=>rect(R(X-2+i*2+Math.sin(gt*3+i)*2*q),R(Y-3-q*16),2,2,'#8a9098'));}}
 function drawPond2(cx){if(LV!==2)return;
-  {const [a]=WHIRL2.gap,X=a*T+14-cx;if(X>-40&&X<W+40){ctx.save();ctx.translate(R(X),WATER_Y+1);ctx.scale(1,.32); // the whirlpool: a spiral turning on the surface
+  for(const [vxw,mid] of [[WHIRL2.gap[0]*T+14,0],[whMid2(),1]]){const X=vxw-cx;if(X>-40&&X<W+40){ctx.save();ctx.translate(R(X),WATER_Y+1);ctx.scale(1,.32); // the whirlpool: a spiral turning on the surface
     for(let r=28;r>2;r-=4){const sp=gt*(3.2-r*.08);ctx.strokeStyle=r>12?'rgba(225,245,250,.7)':'rgba(20,40,50,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,sp,sp+Math.PI*1.2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,r-2,sp+Math.PI,sp+Math.PI*2.1);ctx.stroke();}
     ctx.fillStyle='#14242c';ctx.beginPath();ctx.arc(0,0,3,0,7);ctx.fill();ctx.restore();
-    for(let i=0;i<4;i++){const k=((gt*.5+i/4)%1),fx=R(X+30+(1-k)*60),a2=(1-k);alpha(a2*.6,()=>rect(fx,WATER_Y-1,4,1,'#d8eef4'));}}} // drift lines show the pull
+    for(let i=0;i<4;i++){const k=((gt*.5+i/4)%1),a2=(1-k);for(const sd of mid?[1,-1]:[1]){const fx=R(X+sd*(30+(1-k)*60)-(sd<0?4:0));alpha(a2*.6,()=>rect(fx,WATER_Y-1,4,1,'#d8eef4'));}}}} // drift lines show the pull
   for(const k of KOI2){const X=k.x-cx;if(X<-40||X>W+40)continue;const S=koiState(k);
     if(S.st==='tell'){for(let i=0;i<3;i++){const q=((gt*1.6+i/3)%1);alpha(1-q,()=>{ctx.strokeStyle='#cfeef7';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(R(X),WATER_Y,4+q*12,1+q*3,0,0,7);ctx.stroke();});}continue;}
     if(S.st==='hide')continue;drawKoi(X,S.y,k.dir,S.st);
@@ -2433,7 +2442,7 @@ function drawDockPosts(cx){
     if(t==='p'&&LV!==2&&(tileAt(c-1,r)!=='p'||tileAt(c+1,r)!=='p')){const px=tileAt(c-1,r)!=='p'?X+5:X+8;rect(px,r*T+8,3,gy-r*T-8,'#4a2a14');rect(px+1,r*T+8,1,gy-r*T-8,'#7a4a26');}
     if(t==='q'&&tileAt(c-1,r)==='q'&&tileAt(c+1,r)!=='q'){const sx=X-2,sw=Math.round(Math.sin(gt*1.4+c)*.6);for(let y=r*T+5;y<gy;y++){const o=Math.round(Math.sin((y-r*T)*.12)*1.5)+sw;rect(sx+o,y,2,1,'#3f8a3c');rect(sx+o,y,1,1,'#5aa64a');}}}
 }
-const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],[200,213],WHGAP2];
+const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],[200,213],WHGAP2,WH2GAP2];
 function buildMap2(){
   map=[...Array(ROWS)].map(()=>Array(COLS).fill(' '));
   const ground=(c0,c1,top=9,type='G')=>{for(let c=c0;c<=c1;c++)for(let r=top;r<ROWS;r++)map[r][c]=r===top?type:'D';};
@@ -2448,7 +2457,7 @@ function buildMap2(){
   // second half: longer swims, a third log, more raised lotus leaves
   ground(187,199);tl(191,194,6,'q');
   tl(198,215,8,'p'); // log over the rubbish-choked pond
-  ground(EXT2_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXT2_C+EXT2-1); // (user) the new stretch: a bank, the whirlpool
+  ground(EXT2_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,WH2GAP2[0]-1);ground(WH2GAP2[1]+1,EXT2_C+EXT2-1); // (user) the new stretch: a bank, the whirlpool
   const X=c=>c+EXT2;ground(X(214),X(245));ground(X(222),X(225),8);tl(X(216),X(219),5,'q');ground(X(258),COLS-1); // the boss arena is a pond (cols 246-257, shifted) between two banks
 }
 function resetLevel2(){
@@ -2457,10 +2466,11 @@ function resetLevel2(){
   const frog=(c,y)=>enemies.push({type:'frog',x:c*T+8,y:y!==undefined?y:groundY(c),vx:0,vy:0,hw:6,h:9,dir:-1,alive:true,dead:0,onGround:true,st:'sit',t:hash(c)*2,hopT:2+hash(c*3)*2,cool:.5,tg:0,ldir:-1});
   [14,34,46,66,75,93,100,122,131,155,161,190,197,218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(193,6*T);frog(217+EXT2,5*T);
   pads=[];let i=0;
-  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0]||a===WHGAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
+  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0]||a===WHGAP2[0]||a===WH2GAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
   for(let k=0;k<4;k++)pads.push({x:WHGAP2[0]*T+44+k*50,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%3,raft:true,wh:1,on:false}); // (user) whirlpool: 4 evenly spaced rafts ride the current toward the vortex
+  {const x0=WH2GAP2[0]*T,x1=(WH2GAP2[1]+1)*T;for(const [x,dir] of [[x0+20,1],[x0+48,1],[x0+76,1],[x1-20,-1],[x1-48,-1],[x1-76,-1]])pads.push({x,dir,top0:WATER_Y-2,st:'float',t:0,dip:0,v:(x>>3)%3,raft:true,wh:2,on:false});} // second whirlpool: three rafts from each bank drift in, packed close, so the hard part is the leap over the vortex
   jumpers=GAPS2.filter(([a])=>a!==TRASH_GAP[0]&&a<EXT2_C).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
-  flags=[62,119,160,196,EXT2_C+1,232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  flags=[62,119,160,196,EXT2_C+1,WH2GAP2[0]-3,232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
   p=LV===5?newPlayer(START5[0],START5[1]):newPlayer(56,144);
   bus={x:-400,door:0,vx:0,leaving:false,gone:true,dist:0};
