@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.6</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.7</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -490,10 +490,10 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
 
 /* (user) lotus pond additions on top of the existing map: big koi that leap up and hang in the air for a moment as a platform,
    and a whirlpool that drags the trash rafts of one stretch of water toward it */
-// (user) two inserted stretches, far apart: A (22 cols) at old col 187, BEFORE the log over the rubbish pond, holds the first whirlpool;
-// B (24 cols) after the rubbish pond holds the second (vortex mid-water). Old cols >= 187 shift by EXTA, old cols >= 214 by EXTA+EXTB.
-const EXTA=22,EXTA_C=187,EXTB=24,EXTB_C=214+EXTA,EXT2=EXTA+EXTB,EXT2_C=EXTB_C,KOIGAP2=[-99,-99],WHGAP2=[EXTA_C+4,EXTA_C+17],WH2GAP2=[EXTB_C+6,EXTB_C+19];
-const XA2=c=>c>=EXTA_C?c+EXTA:c; // (user) EXTENDED again: a second whirlpool sits in the MIDDLE of its water, rafts drift in from both sides // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
+// (user) two inserted stretches, BOTH before the log over the rubbish pond and far apart: A (22 cols) at old col 150 holds the first
+// whirlpool (current to the left); B (24 cols) at old col 187 holds the second (vortex mid-water). Old cols >= 150 shift by EXTA, >= 187 by EXTA+EXTB.
+const EXTA=22,EXTA_C=150,EXTB=24,EXTB_C=187+EXTA,EXT2=EXTA+EXTB,EXT2_C=EXTB_C,KOIGAP2=[-99,-99],WHGAP2=[EXTA_C+4,EXTA_C+17],WH2GAP2=[EXTB_C+6,EXTB_C+19];
+const XA2=c=>c>=187?c+EXT2:c>=EXTA_C?c+EXTA:c; // old column -> new column // (user) EXTENDED again: a second whirlpool sits in the MIDDLE of its water, rafts drift in from both sides // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
 var KOI2=[];
 const KOI_CYC=4.6;
 function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
@@ -521,7 +521,7 @@ function updBolt2(dt){
     if(b.t<BOLT_CH&&Math.random()<dt*9)hiss(.05,.012,6000+Math.random()*3000); // crackle
     if(b.t>BOLT_CH+2.6)BOLT2=null;return;}
   if(state!=='play'||boss||cutView||clearK>0)return;bolt2T-=dt;if(bolt2T>0)return;bolt2T=3+Math.random()*4; // (user) a strike every 3-7 s
-  const x=p.x+(p.vx>=0?1:-1)*(10+Math.random()*90)+(Math.random()-.5)*30;if(x<40||x>(EXTB_C+EXTB)*T)return;
+  const x=p.x+(p.vx>=0?1:-1)*(10+Math.random()*90)+(Math.random()-.5)*30;if(x<40||x>(214+EXT2)*T)return;
   BOLT2={x,y:surfY2(x),t:0,seed:Math.floor(Math.random()*1e6),hit:0};}
 function boltPath2(x0,y0,x1,y1,seed,rough){const pts=[[x0,y0]];const n=Math.max(6,Math.round((y1-y0)/9));let x=x0;
   for(let i=1;i<n;i++){const k=i/n;x+=(hashD(seed+i*17)-.5)*rough;x=lerp(x,lerp(x0,x1,k),.25);pts.push([x,lerp(y0,y1,k)]);}pts.push([x1,y1]);return pts;}
@@ -2447,7 +2447,7 @@ function drawDockPosts(cx){
     if(t==='p'&&LV!==2&&(tileAt(c-1,r)!=='p'||tileAt(c+1,r)!=='p')){const px=tileAt(c-1,r)!=='p'?X+5:X+8;rect(px,r*T+8,3,gy-r*T-8,'#4a2a14');rect(px+1,r*T+8,1,gy-r*T-8,'#7a4a26');}
     if(t==='q'&&tileAt(c-1,r)==='q'&&tileAt(c+1,r)!=='q'){const sx=X-2,sw=Math.round(Math.sin(gt*1.4+c)*.6);for(let y=r*T+5;y<gy;y++){const o=Math.round(Math.sin((y-r*T)*.12)*1.5)+sw;rect(sx+o,y,2,1,'#3f8a3c');rect(sx+o,y,1,1,'#5aa64a');}}}
 }
-const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],[176,186],WHGAP2,[222,235],WH2GAP2]; // [222,235] = the rubbish pond (old 200-213, shifted by EXTA)
+const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],WHGAP2,[176+22,186+22],WH2GAP2,[246,259]]; // old gaps after col 150 shifted: [198,208] the raft pond, [246,259] the rubbish pond
 function buildMap2(){
   map=[...Array(ROWS)].map(()=>Array(COLS).fill(' '));
   const ground=(c0,c1,top=9,type='G')=>{for(let c=c0;c<=c1;c++)for(let r=top;r<ROWS;r++)map[r][c]=r===top?type:'D';};
@@ -2458,25 +2458,24 @@ function buildMap2(){
   ground(89,102);ground(95,97,8);
   ground(117,134);tl(124,127,6,'q');
   tl(133,149,8,'p');
-  ground(148,175);
+  ground(148,EXTA_C-1);ground(EXTA_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXTA_C+EXTA-1);ground(XA2(150),XA2(175)); // (user) stretch A (first whirlpool) cut into the long bank
   // second half: longer swims, a third log, more raised lotus leaves
-  ground(EXTA_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXTA_C+EXTA-1); // (user) stretch A: a bank, the first whirlpool, a bank
+  ground(EXTB_C,WH2GAP2[0]-1);ground(WH2GAP2[1]+1,EXTB_C+EXTB-1); // (user) stretch B: a bank, the second whirlpool, a bank
   ground(XA2(187),XA2(199));tl(XA2(191),XA2(194),6,'q');
-  tl(XA2(198),XA2(215),8,'p'); // log over the rubbish-choked pond
-  ground(EXTB_C,WH2GAP2[0]-1);ground(WH2GAP2[1]+1,EXTB_C+EXTB-1); // stretch B: a bank, the second whirlpool, a bank // (user) the new stretch: a bank, the whirlpool
+  tl(XA2(198),XA2(215),8,'p'); // log over the rubbish-choked pond // (user) the new stretch: a bank, the whirlpool
   const X=c=>c+EXT2;ground(X(214),X(245));ground(X(222),X(225),8);tl(X(216),X(219),5,'q');ground(X(258),COLS-1); // the boss arena is a pond (cols 246-257, shifted) between two banks
 }
 function resetLevel2(){
   buildMap2();clearK=0;sprout=null;BOLT2=null;bolt2T=4.5;
   enemies=[];fishes=[];parts=[];waves=[];shakeT=0;
   const frog=(c,y)=>enemies.push({type:'frog',x:c*T+8,y:y!==undefined?y:groundY(c),vx:0,vy:0,hw:6,h:9,dir:-1,alive:true,dead:0,onGround:true,st:'sit',t:hash(c)*2,hopT:2+hash(c*3)*2,cool:.5,tg:0,ldir:-1});
-  [14,34,46,66,75,93,100,122,131,155,161,XA2(190),XA2(197),218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(XA2(193),6*T);frog(217+EXT2,5*T);
+  [14,34,46,66,75,93,100,122,131,XA2(155),XA2(161),XA2(190),XA2(197),218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(XA2(193),6*T);frog(217+EXT2,5*T);
   pads=[];let i=0;
   for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===KOIGAP2[0]||a===WHGAP2[0]||a===WH2GAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
   for(let k=0;k<4;k++)pads.push({x:WHGAP2[0]*T+44+k*50,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%3,raft:true,wh:1,on:false}); // (user) whirlpool: 4 evenly spaced rafts ride the current toward the vortex
   {const x0=WH2GAP2[0]*T,x1=(WH2GAP2[1]+1)*T;for(const [x,dir] of [[x0+20,1],[x0+48,1],[x0+76,1],[x1-20,-1],[x1-48,-1],[x1-76,-1]])pads.push({x,dir,top0:WATER_Y-2,st:'float',t:0,dip:0,v:(x>>3)%3,raft:true,wh:2,on:false});} // second whirlpool: three rafts from each bank drift in, packed close, so the hard part is the leap over the vortex
   jumpers=GAPS2.filter(([a])=>a!==TRASH_GAP[0]&&a!==WHGAP2[0]&&a!==WH2GAP2[0]).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
-  flags=[62,119,160,EXTA_C+1,XA2(196),EXTB_C+3,232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  flags=[62,119,EXTA_C+1,XA2(160),EXTB_C+3,XA2(196),232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
   p=LV===5?newPlayer(START5[0],START5[1]):newPlayer(56,144);
   bus={x:-400,door:0,vx:0,leaving:false,gone:true,dist:0};
@@ -6688,7 +6687,7 @@ function decor2(c,r,X,Y){
   if(hash(c*29+r)>.88){const bx=X+2;rect(bx,Y-2,8,2,'#3f8a46');rect(bx+1,Y-3,6,1,'#5aa64a');}
 }
 // how ruined the land is at world x: 0 far from the boss, 1 in the boss arena
-function decayAt(x){if(LV>3)return 0;if(LV===2){const L0=262*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXTB_C+EXTB)*T)x-=EXT2*T;else if(x>=EXTB_C*T)x=214*T;else if(x>=(EXTA_C+EXTA)*T)x-=EXTA*T;else if(x>=EXTA_C*T)x=EXTA_C*T;return clamp((x-s0)/(e0-s0),0,1);} // the pond's old stretch keeps its old look
+function decayAt(x){if(LV>3)return 0;if(LV===2){const L0=262*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXTB_C+EXTB)*T)x-=EXT2*T;else if(x>=EXTB_C*T)x=187*T;else if(x>=(EXTA_C+EXTA)*T)x-=EXTA*T;else if(x>=EXTA_C*T)x=EXTA_C*T;return clamp((x-s0)/(e0-s0),0,1);} // the pond's old stretch keeps its old look
   const s0=LW*.38,e0=ARENA_X-40;return clamp((x-s0)/(e0-s0),0,1);}
 function witherAt(c){if(LV>3)return LV===4&&(c>FIRE_C+2||(fireK>.3&&c>FIRE_C-14))?4:0; // the camp's grass scorches as soon as the fire breaks out
 if(c*T>=ARENA_X-24)return 3;return clamp(Math.floor(decayAt(c*T)*4+(hashD(c*5+11)-.5)*1.3),0,3);}
@@ -6727,7 +6726,7 @@ const BARREL_T=shapeSprite(26,18,'#14120c',m=>{m.rect(2,3,20,15,'#d8b030');m.rec
   for(const x of [6,16])m.rect(x,3,1,15,'#6a5418');m.rect(9,7,6,5,'#f0e080');m.px(11,9,'#14120c');m.px(12,9,'#14120c');m.rect(10,10,4,1,'#14120c');
   m.disc(22,10,3.4,'#3a3420');m.disc(22,10,2,'#6ac030');m.cap(23,12,25,17,1.2,'#86e03a');m.px(4,15,'#8a5a2a');});
 const isPourGap=(a,b)=>LV===2&&decayAt(a*T)>.2&&map[8][a-1]!=='p';
-const TRASH_GAP=[200+22,213+22]; // shifted by the inserted stretch A (EXTA)
+const TRASH_GAP=[200+46,213+46]; // shifted by both inserted stretches (EXT2)
 let trashCv=null;
 function makeTrash(){const w=(TRASH_GAP[1]-TRASH_GAP[0]+1)*T,h=H-WATER_Y+8;const [c,g]=mkCanvas(w,h);const rnd=mulberry(777);const P=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),a,b);};
   P(0,6,w,h,'#2e2c1e');for(let i=0;i<w*h/6;i++)P(rnd()*w,6+rnd()*h,1,1,['#3e3a26','#24221a','#4a5a24','#3a2e22'][Math.floor(rnd()*4)]);
