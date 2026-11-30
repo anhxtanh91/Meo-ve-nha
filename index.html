@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.27</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.28</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -298,7 +298,7 @@ function strSprite(rows,pal){
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
 var MEMS=[
-  {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:133},
+  {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:167},
   {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3},
   {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2},
   {lv:4,id:'m4',desc:'Cuộn len đỏ với hai que đan của bà. Cả buổi chiều mèo lăn nó khắp nhà không chán.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
@@ -533,8 +533,8 @@ function starGlint(x,y,s,a){if(a<=0||s<=0)return;x=R(x);y=R(y);const L=Math.max(
   if(L>2){const d=Math.max(1,Math.round(L*.35));for(let i=1;i<=d;i++){rect(x-i,y-i,1,1,'rgba(255,240,200,.45)');rect(x+i,y-i,1,1,'rgba(255,240,200,.45)');rect(x-i,y+i,1,1,'rgba(255,240,200,.45)');rect(x+i,y+i,1,1,'rgba(255,240,200,.45)');}}
   rect(x,y,1,1,'#ffffff');ctx.restore();}
 function drawDen1(){const d=den1;ctx.drawImage(denArt1(),0,0);
-  if(!memNow.got){const ox=DEN_OBJ,oy=DEN_FLOOR-3,pl=(Math.sin(gt*2.6)+1)/2;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ox,oy-4,0,ox,oy-4,26);g.addColorStop(0,`rgba(255,220,140,${.28+.18*pl})`);g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(ox-26,oy-30,52,52);ctx.restore();
-    {const k=.6+.4*Math.sin(gt*3.1);starGlint(ox,oy-4,4+2*k,.75+.25*k);} // (user) no object to see, only a sparkle among the leaves
+  if(!memNow.got){const ox=DEN_OBJ,oy=DEN_FLOOR-3,pl=(Math.sin(gt*2.6)+1)/2;
+    // (user) no object and no glowing blob: only star glints flashing among the leaves
     for(let i=0;i<5;i++){const per=1.6+i*.23,q=((gt+i*.37)/per)%1,cyc=Math.floor((gt+i*.37)/per),k=Math.sin(Math.min(1,q/.55)*Math.PI);if(q>.55)continue;starGlint(ox-9+hash(i*5+cyc*3)*18,oy-16+hash(i*9+cyc*7)*14,(i===0?6:2+hash(i+cyc)*3)*k,k);}
     for(let i=0;i<6;i++){const q=((gt*.25+i/6)%1),x=ox-10+hash(i*13)*20+Math.sin(gt+i)*3,y=oy-4-q*34;starGlint(x,y,1,Math.sin(q*Math.PI)*.8);}} // star glints flashing on it, and tiny ones rising
   {const sx=DEN_R-30,sy=40+Math.sin(gt*.45)*8+8;rect(sx,26,1,R(sy)-26,'rgba(170,170,180,.35)');rect(sx-1,R(sy),3,2,'#3a2a1e');rect(sx,R(sy)+2,1,1,'#4a3626');rect(sx,R(sy),1,1,'#6a5040');for(const o of [-1,1]){rect(sx+o*2,R(sy),1,1,'#2a1e16');rect(sx+o*2,R(sy)+2,1,1,'#2a1e16');}} // a little spider bobbing on its thread
@@ -1072,7 +1072,7 @@ function catSprite(k,eye,look,pal,wph=-1){
   if(tw>=0&&rows.length===17)rows=sitTail(rows,tw/24); // (user: smoother tail) the sitting tail is drawn as a smooth curve, 24 phases
   if((k==='standB'||k==='sitB')&&!CAT_FR[k]){const j=rows.length-(k==='sitB'?7:5);rows.splice(j,0,rows[j].slice());}
   if(vi>=0)rows=catVar(rows,k,vi);
-  if(sw>=0)rows=swipeRows(rows,sw/AF,!/^stand/.test(k));
+  if(sw>=0)rows=swipeRows(rows,sw/AF,/^sit/.test(k)?'sit':/^stand/.test(k)?'stand':'move');
   const H0=rows.length,Wd=rows[0].length;
   // eyes: E cells are 1 wide, 1-2 tall
   for(let y=0;y<H0;y++)for(let x=0;x<Wd;x++){if(rows[y][x]!=='E')continue;const lower=!(y+1<H0&&rows[y+1][x]==='E');
@@ -1086,11 +1086,12 @@ function catSprite(k,eye,look,pal,wph=-1){
 // (user) paw swipe, 24 frames: the front paw lifts forward, swats down and scoops low ahead, then comes back to the ground.
 //  Standing, the near front leg IS the swiping paw (the far one stays planted); on the move the paw is drawn over the stride.
 const SWIPE_KEY=[[0,90,4],[.3,196,5.5],[.42,165,6.5],[.56,140,6.5],[.75,115,5.5],[1,90,4]];
-function swipeRows(rows,f,moving){const H=rows.length,Wd=rows[0].length,o=rows.map(r=>r.slice());
-  let ey=-1;for(let y=0;y<H&&ey<0;y++)if(rows[y].includes('E'))ey=y;if(ey<0)return rows;const sy=ey+5,sx=7;
+function swipeRows(rows,f,mode){const H=rows.length,Wd=rows[0].length,o=rows.map(r=>r.slice()),moving=mode==='move',sit=mode==='sit';
+  let ey=-1;for(let y=0;y<H&&ey<0;y++)if(rows[y].includes('E'))ey=y;if(ey<0)return rows;const sy=ey+(sit?7:5),sx=sit?4:7;
   let i=0;while(i<SWIPE_KEY.length-2&&f>SWIPE_KEY[i+1][0])i++;const A=SWIPE_KEY[i],B=SWIPE_KEY[i+1],u=clamp((f-A[0])/(B[0]-A[0]),0,1),e=u*u*(3-2*u);
   const ang=(A[1]+(B[1]-A[1])*e)*Math.PI/180,L=A[2]+(B[2]-A[2])*e,px=sx+.5+Math.cos(ang)*L,py=sy+.5+Math.sin(ang)*L;
-  if(!moving){for(let y=sy+1;y<H;y++)for(let x=3;x<=10;x++)o[y][x]='.';
+  if(sit){for(let y=sy+1;y<H-1;y++){for(let x=1;x<=5;x++)o[y][x]='.';o[y][6]='o';}} // (user) sitting too: the near front leg lifts, the far one stays down
+  else if(!moving){for(let y=sy+1;y<H;y++)for(let x=3;x<=10;x++)o[y][x]='.';
     for(let y=sy+1;y<H-1;y++){o[y][8]='c';o[y][9]='o';o[y][7]=o[y][7]==='.'?'o':o[y][7];}o[H-1][7]='o';o[H-1][8]='o';o[H-1][9]='o';o[H-2][8]='y';} // the far front leg stays planted
   const fill=new Set(),dseg=(x,y)=>{const ax=sx+.5,ay=sy+.5,dx=px-ax,dy=py-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-ax-dx*t,y-ay-dy*t);};
   for(let y=0;y<H;y++)for(let x=0;x<Wd;x++){const cx=x+.5,cy=y+.5;if(dseg(cx,cy)<=1.05||Math.hypot(cx-px,cy-py)<=1.45)fill.add(y*Wd+x);}
@@ -1159,7 +1160,7 @@ function catTailWave(rows,ph){const H=rows.length,Wd=rows[0].length,src=rows.map
   return out;}
 function drawCatAt(P,t,x,y,face){
   const eye=P.eye||'open';const look=P.hf<-.45?-1:0;let fk=catFrameKey(P,t);
-  const sw=P===p.pose&&p.swT>0?1-p.swT/SWIPE_T:P.sw;if(sw>=0&&/^(stand|walk|run|jumpup|apex|fall)/.test(fk))fk=fk.replace(/[~^].*$/,'')+'@'+Math.min(AF-1,Math.floor(sw*AF));
+  const sw=P===p.pose&&p.swT>0?1-p.swT/SWIPE_T:P.sw;if(sw>=0&&/^(stand|walk|run|jumpup|apex|fall|sit)/.test(fk))fk=(/^sit/.test(fk)?'sit':fk.replace(/[~^].*$/,''))+'@'+Math.min(AF-1,Math.floor(sw*AF));
   const wav=/^(stand|walk|run|crouch|jumpup|apex|fall|wag|play)/.test(fk),s=catSprite(fk,eye,look,undefined,wav?Math.floor(t*(P.k==='run'?27:15))%24:-1); // 24 tail phases
   // sitting frames keep the rump where the standing cat's hips were
   const dx=(fk.startsWith('sit')||fk.startsWith('groom')||fk.startsWith('yawn'))?5:0;
@@ -3233,7 +3234,7 @@ function buildProps(){props=[];dands=[];seeds=[];if(LV===5)return; // the city k
   if(LV===1||LV===3)for(let c=5;c<COLS-2;c++){if(hashD(c*59+LV)>.22)continue;const x=c*T+2+hashD(c*29)*12;if(x>ARENA_X-24)break;const y=groundY(c);if(y>=H||propWall(x,y))continue;
     dands.push({x,y,full:1,re:0,h:6+Math.floor(hashD(c*31)*4),ph:hashD(c)*6});}
   // Màn 1: a whole meadow of dandelion clocks around the third flag; the cat running in sets the entire field off (user)
-  if(LV===1){let i=0;for(let x=143*T+4;x<170*T+12;x+=2+hashD(i*7)*3,i++){const y=groundY(Math.floor(x/T));if(y>=H)continue;
+  if(LV===1){let i=0;const sx1=(MEMS.find(q=>q.lv===1).stump||-99)*T+8;for(let x=143*T+4;x<170*T+12;x+=2+hashD(i*7)*3,i++){const y=groundY(Math.floor(x/T));if(y>=H||Math.abs(x-sx1)<34)continue; // (user) the stump stands at the end of the meadow
     dands.push({x,y,full:1,re:0,h:5+Math.floor(hashD(i*31)*7),ph:hashD(i*3)*6,field:1,fz:0});}}}
 function kickProp(l,k){ // the cat bumps into a lying prop: shares part of its speed, heavier things move less and may hop a little
   if(l.cool>0||state!=='play')return;const dx=l.x-p.x;if(Math.abs(dx)>p.hw+2||Math.abs(p.y-l.y)>5)return;
@@ -3270,7 +3271,7 @@ function swipeHit(){const f=p.face>=0?1:-1,x0=p.x,x1=p.x+f*(p.hw+14),lo=Math.min
   return hit;}
 function updSwipe(dt){ePressed-=dt;
   if(p.swT>0){const was=p.swT;p.swT-=dt;const h=SWIPE_T*(1-.42);if(was>h&&p.swT<=h){const n=swipeHit();if(!n)hiss(.08,.012,5200);}}
-  else if(ePressed>0&&state==='play'&&p.ctrl&&!den1&&!cutView){ePressed=0;p.swT=SWIPE_T;}}
+  else if(ePressed>0&&state==='play'&&p.ctrl&&!den1&&!cutView){ePressed=0;p.swT=SWIPE_T;if(p.idleT>3.18)p.idleT=Math.min(p.idleT,6);}} // sitting, it swipes from where it sits; lying or asleep, it sits up to swipe
 function updProps(dt){for(const l of props)stepProp(l,dt);if(props.some(l=>l.gone))props=props.filter(l=>!l.gone);
   // dandelion clocks burst into seeds when the cat brushes past or lands near them, then slowly grow back
   for(const d of dands){if(!d.full){d.re+=dt;if(d.re>(d.field?40:25)){d.full=1;d.re=0;}continue;}
