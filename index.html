@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.10</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.11</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6117,7 +6117,7 @@ function sp4Reset(){if(LV!==4)return;subBar(false);const A=sp4A();
   SP4={t:0,swp:p.swT||0,dk:0,stuck:null,threads:[],cocoons:[],babies:[],shreds:[],cover:0,fin:SPD4?1:0,
     web:{drop:SPD4?1:0},
     anchors:SP4_ANC.map(([x,y])=>({x:A.x0+x,y})) /* (user) six anchors to claw before the web falls */.map(a=>({...a,hp:2,cut:SPD4,snap:0,sw:0})),
-    lans:[{x:A.x0+116,y0:68,k:0,dh:Math.PI+.25,dd:-2.35},{x:A.x0+136,y0:36,k:1,dh:.32,dd:-.75},{x:A.x0+204,y0:68,k:0,dh:-Math.PI/2-.3,dd:-1.35}].map((l,i)=>({...l,y:l.y0,st:'hang',vy:0,cd:0,fl:0,used:0,ph:i*2.3,sw:0})),
+    lans:[{x:A.x0+86,y0:68,k:0,dh:-.35,dd:-1.05},{x:A.x0+136,y0:36,k:1,dh:.32,dd:-.75},{x:A.x0+234,y0:68,k:0,dh:Math.PI+.35,dd:-2.1}] /* (user: a lamp was out of reach) the side lamps hang over the tips of the shortened middle branches, aimed in at the spider */.map((l,i)=>({...l,y:l.y0,st:'hang',vy:0,cd:0,fl:0,used:0,ph:i*2.3,sw:0})),
     b:{st:SPD4?'gone':'idle',t:0,ph:1,hits:0,stomp:0,x:A.cx,y:-70,sc:.8,ang:Math.PI,z:1,cool:2.2,atk:0,gait:0,step:0,tx:A.cx,ty:80,al:1,eye:0,flash:0,title:0,
       ly:0,dir:1,hx:0,hy:0,lan:0,walls:0,pose:'hang',drops:0,vy:0,sx:0,cyc:0}};}
 function sp4Cam(){const b=SP4&&SP4.b;return LV===4&&b&&b.st!=='idle'&&b.st!=='gone'?sp4A().x0:null;}
