@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.29</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.30</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1094,7 +1094,9 @@ function swipeRows(rows,f,mode){const moving=mode==='move',sit=mode==='sit';if(s
   let ey=-1;for(let y=0;y<H&&ey<0;y++)if(rows[y].includes('E'))ey=y;if(ey<0)return rows;const sy=ey+(sit?6:5),sx=sit?SWIPE_PAD+5:7,KEY=sit?SWIPE_KEY_SIT:SWIPE_KEY;
   let i=0;while(i<KEY.length-2&&f>KEY[i+1][0])i++;const A=KEY[i],B=KEY[i+1],u=clamp((f-A[0])/(B[0]-A[0]),0,1),e=u*u*(3-2*u);
   const ang=(A[1]+(B[1]-A[1])*e)*Math.PI/180,L=A[2]+(B[2]-A[2])*e,px=sx+.5+Math.cos(ang)*L,py=sy+.5+Math.sin(ang)*L;
-  if(sit){const X=SWIPE_PAD;for(let y=12;y<H-1;y++){for(let x=X+1;x<=X+5;x++)o[y][x]='.';o[y][X+6]=o[y][X+6]==='.'?'o':o[y][X+6];o[y][X+5]='o';}o[H-1][X+2]='.';o[H-1][X+3]='.';o[H-1][X+4]='.';} // (user) sitting too: the near front leg lifts, the far one stays down
+  if(sit){const X=SWIPE_PAD;for(let y=12;y<H-1;y++)for(let x=X+1;x<=X+9;x++)o[y][x]='.'; // (user: 'where is the other leg') redraw the far front leg, planted, under the chest
+    for(let y=12;y<H-1;y++){o[y][X+4]='o';o[y][X+5]=y<H-3?'c':'y';o[y][X+6]='y';o[y][X+7]='y';o[y][X+8]=y>=H-3?'y':'s';o[y][X+9]='o';}
+    for(let x=X+3;x<=X+10;x++)o[H-1][x]='o';o[H-2][X+3]='o';o[H-2][X+4]='c';o[H-2][X+5]='c';o[H-2][X+10]='o';o[H-3][X+3]='.';} // (user) sitting too: the near front leg lifts, the far one stays down
   else if(!moving){for(let y=sy+1;y<H;y++)for(let x=3;x<=10;x++)o[y][x]='.';
     for(let y=sy+1;y<H-1;y++){o[y][8]='c';o[y][9]='o';o[y][7]=o[y][7]==='.'?'o':o[y][7];}o[H-1][7]='o';o[H-1][8]='o';o[H-1][9]='o';o[H-2][8]='y';} // the far front leg stays planted
   const fill=new Set(),dseg=(x,y)=>{const ax=sx+.5,ay=sy+.5,dx=px-ax,dy=py-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-ax-dx*t,y-ay-dy*t);};
