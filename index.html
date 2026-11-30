@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.52</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.53</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -477,7 +477,7 @@ function drawBanyan3(cx){const X=R(BAN_X0()-cx);if(X>W+20||X+BAN_W<-20)return;ct
     const t=(gt*.55+ph)%7;let fr=PERCH6.idle;
     if(t>1.2&&t<3.4)fr=Math.floor(t*4)%2?PERCH6.preen:PERCH6.preen2;else if(t>5.2&&t<5.6)fr=PERCH6.shake;else if(t>4&&t<4.15)fr=PERCH6.blink;
     blit(fr,bx,by,(t>3.6&&t<5)?-f:f);});
-  if(nearNest3())keyHint(nx-10,ny-26,'NHẶT');
+  if(nearNest3())keyHint(nx+14,Math.max(12,ny-26),'NHẶT'); /* the nest is on the top row: keep the hint on screen, beside the nest */
   // leaves drift down from the canopy now and then
   for(let i=0;i<5;i++){const q=(gt*.07+i*.21)%1,x=X+220+i*42+Math.sin(gt*.9+i*2)*14,y=40+q*104;alpha(Math.min(1,(1-q)*3)*.85,()=>rect(R(x),R(y),2,1,i%2?'#6aa844':'#d8b040'));}}
 function nearNest3(){return state==='play'&&!memNow.got&&p.onGround&&Math.abs(p.x-nestX3())<22&&Math.abs(p.y-nestY3())<2;}
