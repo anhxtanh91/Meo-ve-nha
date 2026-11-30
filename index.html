@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.45</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.46</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -449,39 +449,44 @@ function drawDig6(cx){const X=R(digX6()-cx),Y=digY6();if(X<-40||X>W+40)return;co
 let BAN3=null;
 const BAN_X0=()=>EXT3_C*T,BAN_W=EXT3*T,nestX3=()=>memNow.m.nest*T+8,nestY3=()=>BANYAN3[3][2]*T;
 function banyanArt3(){if(BAN3)return BAN3;const w=BAN_W,h=H,[c,g]=mkCanvas(w,h),img=g.createImageData(w,h),d=img.data,rnd=mulberry(3131),GY=GROUND_Y;
+  // (user's reference) an ancient banyan: a huge fluted trunk flaring into roots that crawl over the ground, a few great limbs
+  // spreading out and up, leaf clusters at their ends (the tiers the cat climbs), curtains of thin aerial roots hanging straight down
   const put=(x,y,col)=>{x|=0;y|=0;if(x<0||y<0||x>=w||y>=h)return;const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;};
-  const BK=['#2a2420','#3e342c','#56483c','#706050','#8c7c68','#a89880'].map(hex); // pale grey-brown banyan bark
-  const TX=(232-EXT3_C)*T+8; // trunk centre
-  const limb=(ax,ay,bx,by,r0,r1,arc=0)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)*1.5),mx=(ax+bx)/2,my=(ay+by)/2-arc;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx+Math.sin(t*9+ax)*1.2,y=u*u*ay+2*u*t*my+t*t*by+Math.sin(t*13+ay)*.8,rr=lerp(r0,r1,Math.sqrt(t))*(1+Math.sin(t*20+ax)*.08);
-      for(let yy=-Math.ceil(rr);yy<=Math.ceil(rr);yy++)for(let xx=-Math.ceil(rr);xx<=Math.ceil(rr);xx++){if(xx*xx+yy*yy>rr*rr)continue;const u=yy/rr;put(x+xx,y+yy,BK[u<-.5?4:u<0?3:u<.5?2:1]);}}};
-  // the far canopy: a dark, wide dome of leaves behind everything
-  const DARK=['#3d6a2e','#2e5a28','#22482a','#1a3a24','#132c1c','#0c1e12'].map(hex);
-  let cl=crownClumps(TX,40,128,38,9,rnd,.25);paintClumps(img,w,cl,DARK,rnd); // (user: the top and the back canopy smaller) one dome just round the tiers
-  // aerial roots hanging from the canopy: thin strands, a few thick ones that reached the ground and became pillars
-  for(let i=0;i<54;i++){const x=TX-116+rnd()*232,y0=50+rnd()*30,y1=rnd()<.25?GY+1:y0+20+rnd()*60,sw=rnd()*6;for(let y=y0;y<y1;y++){const xx=x+Math.sin(y*.05+i)*sw*.3;put(xx,y,BK[rnd()<.2?4:2]);if(rnd()<.03)put(xx+1,y,BK[3]);}
-    if(y1<GY)for(let k=0;k<3;k++)put(x+(rnd()-.5)*3,y1+k,BK[3]);}
-  for(const px of [TX-110]){ /* (user: 'bỏ') the right-hand pillar root is gone */const top=58+rnd()*14;for(let y=top;y<=GY+1;y++){const hw=1.6+(y-top)/(GY-top)*1.8+(y>GY-6?(y-GY+6)*.5:0);for(let x=-Math.ceil(hw);x<=Math.ceil(hw);x++){const u=x/hw;put(px+x+Math.sin(y*.07)*1.2,y,BK[u<-.5?4:u<.3?3:u<.7?2:1]);}}}
-  // the great trunk: many stems fused together, flaring into buttress roots
-  const stems=[[-34,9],[-19,11],[-4,12],[12,11],[27,9],[40,6],[-44,6]];
-  for(const [ox,sw] of stems)for(let y=34;y<=GY+1;y++){const t=(y-34)/(GY-34),fl=t>.75?((t-.75)/.25)**2*(sw*1.6):0,x0=TX+ox+Math.sin(y*.06+ox)*2.2-(ox<0?fl:0),x1=TX+ox+sw+Math.sin(y*.06+ox)*2.2+(ox>0?fl:0)+(ox===-2?fl*.5:0);
-    for(let x=Math.floor(x0);x<=Math.ceil(x1);x++){const u=(x-x0)/Math.max(1,x1-x0);let k=u<.18?4:u<.45?3:u<.8?2:1;const gr=Math.sin(y*.5+x*1.3+ox);if(gr>.85)k=Math.max(0,k-2);if(((y+ox*3)%11)===0&&rnd()<.5)k=Math.min(5,k+1);put(x,y,BK[k]);}
-    for(let x=Math.floor(x0);x<=Math.ceil(x0)+1;x++)put(x,y,BK[0]);}
-  for(const [ax,dx] of [[-34,-1],[-20,-1],[30,1],[40,1]])limb(TX+ax,GY-6,TX+ax+dx*26,GY+1,4,1.5); // buttress roots
-  for(let i=0;i<10;i++){const x=TX-30+rnd()*60,y=60+rnd()*70;put(x,y,BK[0]);put(x+1,y,BK[0]);put(x,y+1,BK[1]);} // knots and hollows
-  // limbs out to each tier
-  // limbs: gnarled, arching and tapering out from the trunk to hold each tier, with side twigs
-  // (user: a tree needs branches holding it up, growing out of the trunk) a limb from the trunk up under each tier, with a twig or two
-  for(const [a,b,r] of BANYAN3){const mx=((a+b+1)/2-EXT3_C)*T,y=r*T,sd=mx<TX-4?-1:1,sx=TX+sd*16,sy=y+30;limb(sx,sy,mx,y+7,5.5,2.4,10);
-    limb(lerp(sx,mx,.5),sy-14,lerp(sx,mx,.5)+sd*10,y+4,1.8,.8,3);limb(mx,y+8,mx-sd*12,y+5,2,1,2);}
-  // the stems split at the top into big limbs that vanish into the dome
-  for(const [ox,dx,dy] of [[-30,-50,-22],[-12,-30,-28],[0,-6,-30],[14,28,-28],[30,52,-22]])limb(TX+ox,40,TX+ox+dx,40+dy,6,2,10);
-  {const k=crownClumps(TX,22,110,20,9,rnd,.3);paintClumps(img,w,k,DARK,rnd);} // leaves closing over the top of the trunk
-  // the tiers: bright, flat-topped pads of leaves the cat stands on
-  for(const [a,b,r] of BANYAN3){const x0=(a-EXT3_C)*T,x1=(b+1-EXT3_C)*T,cx=(x0+x1)/2,ry=10,cy=r*T+ry-1;let k=crownClumps(cx,cy,(x1-x0)/2-1,ry,4,rnd,-.15); /* (user) small but thick */for(const q of k)if(q.y<r*T+4)q.y=r*T+4+(q.y-r*T-4)*.25;paintClumps(img,w,k,LEAF,rnd);}
-  outlineImg(img,w,LEAF[5],BK[0]);
+  const BK=['#140f08','#221a10','#342818','#4a3a22','#64502e','#80683c','#9c8a4c'].map(hex); // dark olive-brown bark, mossy highlights
+  const TX=(231.5-EXT3_C)*T,FORK=84; // trunk centre; where it splits into limbs
+  const limb=(ax,ay,bx,by,r0,r1,arc,cb)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)*1.6),mx=(ax+bx)/2,my=(ay+by)/2-arc;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx,y=u*u*ay+2*u*t*my+t*t*by,rr=lerp(r0,r1,t*t*(3-2*t))+Math.sin(t*17+ax)*.3;
+      for(let yy=-Math.ceil(rr);yy<=Math.ceil(rr);yy++)for(let xx=-Math.ceil(rr);xx<=Math.ceil(rr);xx++){if(xx*xx+yy*yy>rr*rr)continue;const v=(yy-xx*.3)/rr;put(x+xx,y+yy,BK[v<-.6?6:v<-.25?5:v<.2?4:v<.6?3:2]);}
+      if(cb&&i%3===0)cb(x,y+rr,t);}};
+  const hang=[]; // anchor points for aerial roots
+  // the canopy: leaf clusters at the limb ends; [x,y,rx,ry,tier?] — far ones darker, tier ones bright and flat-topped
+  const DARK=['#4a7a30','#36622a','#284e24','#1c3c1e','#142e18','#0c1e10'].map(hex),MID=['#c8d860','#88b844','#5a9636','#3c7630','#285a28','#163a1c'].map(hex);
+  const far=[[-96,40,26,14],[-52,14,30,15],[-2,6,30,13],[48,14,30,15],[92,40,26,14],[-74,64,20,11],[76,66,20,11],[-28,30,24,12],[28,30,24,12],[-114,72,14,9],[114,72,14,9]]; // (user) about 3/4 of the screen wide
+  const tiers=BANYAN3.map(([a,b,r])=>[((a+b+1)/2-EXT3_C)*T-TX,r*T,((b-a+1)*T)/2,9,1]);
+  // 1) far clusters + their limbs (behind)
+  for(const [x,y,rx,ry] of far){const ex=TX+x,ey=y+ry*.6,sx=TX+Math.sign(x||1)*Math.min(18,Math.abs(x)*.2);limb(sx,FORK+4,ex,ey+4,7.5,2.5,Math.abs(x)>100?26:18,(hx,hy)=>hang.push([hx,hy]));
+    for(let k=0;k<2;k++){const t=.5+k*.25,bx=lerp(sx,ex,t),by=lerp(FORK,ey,t)-8;limb(bx,by,bx+Math.sign(x||1)*(10+rnd()*12),by-12-rnd()*8,2,.8,4);}}
+  for(const [x,y,rx,ry] of far){const k=crownClumps(TX+x,y+ry*.4,rx,ry,6,rnd,.2);paintClumps(img,w,k,DARK,rnd);}
+  // 2) limbs to the tiers (in front of the far leaves)
+  for(const [x,y] of tiers){const ex=TX+x,sx=TX+Math.sign(x||1)*Math.min(14,Math.abs(x)*.25);limb(sx,FORK+10,ex,y+9,7,3,Math.abs(x)>40?22:8,(hx,hy)=>hang.push([hx,hy]));}
+  // 3) the trunk: fused, fluted stems, flaring hard at the foot
+  for(let y=FORK-6;y<=GY+1;y++){const t=(y-FORK)/(GY-FORK),hw=26+Math.max(0,t)*12+Math.pow(Math.max(0,t-.55)/.45,2.2)*44,ox=Math.sin(y*.045)*2;
+    for(let x=Math.floor(-hw);x<=Math.ceil(hw);x++){const u=x/hw,flute=Math.sin((x+ox)*.55+Math.sin(y*.09+x*.05)*1.6),lit=u*.8-.1; // light from the upper right
+      let k=Math.round(3+lit*2+flute*1.3);if(Math.abs(u)>.92)k=1;if(flute<-.85)k=Math.max(0,k-2);put(TX+ox+x,y,BK[clamp(k,0,6)]);}
+    if(y>FORK+6&&rnd()<.05){const x=TX+ox+(rnd()-.5)*hw*1.4;put(x,y,BK[0]);put(x,y+1,BK[0]);put(x+1,y,BK[1]);}} // knots and hollows
+  // the fork: stems parting at the top
+  for(const [ox,dx] of [[-14,-26],[-4,-8],[6,10],[16,28]])limb(TX+ox,FORK+14,TX+ox+dx,FORK-10,9,6,4);
+  // 4) roots crawling out over the ground from the foot
+  for(let i=0;i<14;i++){const sd=i%2?1:-1,len=18+rnd()*40,x0=TX+sd*(30+rnd()*36);let x=x0,y=GY-3-rnd()*6,r=3.2+rnd()*1.6;
+    for(let k=0;k<len;k++){x+=sd*(.9+rnd()*.3);y+=Math.sin(k*.18+i)*.35+(y<GY-1?.12:-.05);r=Math.max(.8,r-.035);for(let yy=-Math.ceil(r);yy<=Math.ceil(r);yy++){const v=yy/r;if(Math.abs(v)>1)continue;put(x,Math.min(GY+2,y+yy),BK[v<-.4?5:v<.3?3:1]);}}}
+  // 5) aerial roots: thin, straight, hanging in curtains from the limbs; a few reach the ground
+  const AR=['#6a6236','#544c2a','#7e7440','#463e22'].map(hex);
+  for(const [hx,hy] of hang){if(rnd()<.72||Math.abs(hx-TX)<40)continue;const L=rnd()<.08?GY-hy:10+rnd()*rnd()*55,col=AR[Math.floor(rnd()*4)];for(let y=0;y<L;y++){put(hx+Math.sin(y*.04+hx)*.6,hy+y,col);}if(L<GY-hy)put(hx,hy+L,AR[2]);}
+  // 6) the tier clusters (front): bright, flat-topped pads where the cat stands
+  for(const [x,y,rx] of tiers){const k=crownClumps(TX+x,y+9,rx+2,9,4.5,rnd,-.2);for(const q of k)if(q.y<y+4)q.y=y+4+(q.y-y-4)*.25;paintClumps(img,w,k,MID,rnd);}
+  outlineImg(img,w,MID[5],BK[0]);
   g.putImageData(img,0,0);
-  // glossy leaf glints and figs dotted over the tiers and the dome
-  for(let i=0;i<100;i++){const x=Math.floor(TX-132+rnd()*264),y=Math.floor(rnd()*100);const a=g.getImageData(x,y,1,1).data;if(!a[3])continue;g.fillStyle=rnd()<.15?'#d84a3a':rnd()<.5?'#9ad060':'#5a9a3a';g.fillRect(x,y,rnd()<.15?2:1,1);}
+  // sun flecks on the leaves and a few red figs
+  for(let i=0;i<120;i++){const x=Math.floor(TX-190+rnd()*380),y=Math.floor(rnd()*110);const a=g.getImageData(x,y,1,1).data;if(!a[3]||a[1]<a[0])continue;g.fillStyle=rnd()<.12?'#d84a3a':rnd()<.5?'#d8e070':'#8ac050';g.fillRect(x,y,rnd()<.15?2:1,1);}
   // the nest on the top tier: a woven bowl of twigs
   {const nx=(231-EXT3_C)*T+8,ny=BANYAN3[3][2]*T;for(let y=-5;y<=1;y++){const hw=y<-3?10:10-(y+3)*1.5;for(let x=-hw;x<=hw;x++){const tw=((x*3+y*5)&3)===0;g.fillStyle=y<-4?'#a88a58':tw?'#6a4e2a':((x+y)&1)?'#8a6a3a':'#5a4226';g.fillRect(nx+x,ny+y,1,1);}}
     g.fillStyle='#2a1e10';g.fillRect(nx-7,ny-5,15,1);for(const [x,y,c2] of [[-12,-4,'#8a6a3a'],[11,-5,'#a88a58'],[-11,-6,'#6a4e2a'],[12,-3,'#8a6a3a'],[-4,-7,'#a88a58']]){g.fillStyle=c2;g.fillRect(nx+x,ny+y,3,1);}}
