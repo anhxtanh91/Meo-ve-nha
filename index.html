@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.8</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.9</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6058,7 +6058,7 @@ function drawEyes(cx){
     const a=clamp(k/.08,0,1)*clamp((.55-k)/.08,0,1)*(1-sp4Dark());if(a<.02)continue;alpha(a,()=>{const s=e.big?2:1;rect(x,e.y,s,s,e.col);rect(x+e.gap+s,e.y,s,s,e.col);glow(x+e.gap/2,e.y,6,'rgb(255,230,120)',.18*a);});}
 }
 function drawNight(cx){const fv=fireAt(cx+W/2);
-  LG.globalCompositeOperation='source-over';LG.fillStyle=sp4Dark()>0?mixHex('#1c2036','#020308',sp4Dark()*.94):mixHex('#1c2036','#c07050',fv*.7);LG.fillRect(0,0,W,H);LG.globalCompositeOperation='lighter'; // (user) a dark night: only fireflies and firelight show the way
+  LG.globalCompositeOperation='source-over';LG.fillStyle=sp4Dark()>0?mixHex('#1c2036','#070b16',sp4Dark()*.6):mixHex('#1c2036','#c07050',fv*.7);LG.fillRect(0,0,W,H);LG.globalCompositeOperation='lighter'; // (user) a dark night: only fireflies and firelight show the way
   lightPool(p.x-cx,p.y-8,46*(1-sp4Dark()*.55),'rgba(150,150,175,.9)');ffLights4(cx);sp4Lights(cx);
   if(fv>0){const g=LG.createLinearGradient(0,50,0,150);g.addColorStop(0,'rgba(255,140,60,0)');g.addColorStop(1,`rgba(255,150,70,${.75*fv})`);LG.fillStyle=g;LG.fillRect(0,50,W,100);}
   const cf=FIRE_X-18-cx;if(cf>-80&&cf<W+80)lightPool(cf,GROUND_Y-8,70*Math.max(.3,fireK),'rgba(255,150,80,.9)');
@@ -6097,7 +6097,7 @@ function drawRain4(cx){alpha(.1*rainK,()=>rect(0,0,W,H,'#9aa8b8'));for(let i=0;i
    Then a short walk to the campsite. ===== */
 var SP4=null,SPD4=false,SPI4=false,SPB4=null,SPBK4=null,SPWEB4=null,SPAR4=null,SPCOC4=null,SPIDER_ICON=null;
 /* (user: the side anchors could not be clawed) the knot is in reach when it is level with the cat's body or just under its feet */
-function sp4Reach(a,dx){return Math.abs(p.x-a.x)<dx&&a.y>=p.y-24&&a.y<=p.y+7;}
+function sp4Reach(a,dx){return Math.abs(p.x-a.x)<dx+8&&a.y>=p.y-28&&a.y<=p.y+10;}
 var SP4_LED=[[7,13,17],[5,14,16],[3,19,24],[5,27,29],[7,26,30]]; /* (user) the two middle branches shorter */ // kept below the boss bar
 var SP4_MND=[[5,7],[12,14],[18,19],[24,25],[29,31],[40,43],[48,49]];
 var SP4_HANG=[[2,34,0],[7,22,1],[10,40,2],[13,18,3],[31,24,1],[35,46,0],[39,30,2],[45,20,3],[52,38,1]]; // col, thread length, variant
@@ -6332,7 +6332,7 @@ function updSP4Decor(dt){if(LV!==4||!SP4)return;const D=sp4Decor();for(const r o
 function sp4NewSwipe(){return (p.swT||0)>(SP4.swp||0)+.01;}
 function sp4Click(b,dt,moved,vol){b.step+=moved;if(b.step>9){b.step=0;tone(2400+Math.random()*900,1700,.02,'square',vol);if(Math.random()<.5)tone(3200+Math.random()*600,2600,.015,'square',vol*.7,.03);}}
 function sp4To(b,x,y,v,dt){const dx=x-b.x,dy=y-b.y,d=Math.hypot(dx,dy);if(d<.5)return 0;const m=Math.min(d,v*dt);b.x+=dx/d*m;b.y+=dy/d*m;return m;}
-function sp4Hurt(x){if(p.inv<=0&&!cheat){if(SP4.stuck)SP4.stuck=null;hurt(x,false);}}
+function sp4Hurt(x){if(p.inv<=0&&!cheat){if(SP4.stuck)SP4.stuck=null;hurt(x,false);}else if(cheat&&!(p.chB>gt)){p.chB=gt+.5;for(let i=0;i<5;i++)parts.push({x:p.x,y:p.y-6,vx:(Math.random()*2-1)*50,vy:-30-Math.random()*40,life:.35,max:.35,c:'#ff4a3a',g:200});tone(500,300,.05,'square',.03);}} /* in god mode a bite still shows */
 function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=sp4A(),G=GROUND_Y;S.t+=dt;b.t+=dt;
   const newSw=sp4NewSwipe();S.swp=p.swT||0;const fight=sp4Fight();
   subBar(fight&&(b.st!=='intro'||b.title>0)&&!['flee','out','wake2','drag'].includes(b.st),spiderIcon(),1-(b.stomp+b.hits)/4);
@@ -6368,8 +6368,8 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
   // ---- lanterns: phase 2 only; claw one down (or flick a fallen one's switch) next to the spider
   for(const l of S.lans){l.cd-=dt;l.fl=Math.max(0,l.fl-dt);l.sw=Math.max(0,l.sw-dt*3);
     const can=b.ph===2&&b.st!=='roar'&&b.st!=='drag';
-    if(can&&l.st==='hang'&&newSw&&Math.abs(p.x-l.x)<18&&p.y>l.y0-2&&p.y<l.y0+20){l.st='fall';l.vy=0;l.fl=1.5;l.hit=0;l.sw=1;l.cd=SP4_LCD;tone(1200,1200,.04,'square',.04);tone(200,120,.2,'triangle',.04,.05);}
-    else if(can&&l.st==='down'&&newSw&&l.cd<=0&&Math.abs(p.x-l.x)<16&&Math.abs(p.y-l.y)<14){l.fl=1.5;l.cd=SP4_LCD;l.hit=0;tone(1500,1500,.04,'square',.04);}
+    if(can&&l.st==='hang'&&newSw&&Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34){l.st='fall';l.vy=0;l.fl=1.5;l.hit=0;l.sw=1;l.cd=SP4_LCD;tone(1200,1200,.04,'square',.04);tone(200,120,.2,'triangle',.04,.05);}
+    else if(can&&l.st==='down'&&newSw&&l.cd<=0&&Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18){l.fl=1.5;l.cd=SP4_LCD;l.hit=0;tone(1500,1500,.04,'square',.04);}
     if(l.st==='fall'){l.vy+=700*dt;l.y+=l.vy*dt;const f=sp4Floor(l.x,l.y0+4);if(l.y>=f){l.y=f;l.st='down';tone(400,200,.08,'square',.05);tone(1800,900,.05,'square',.03,.05);for(let i=0;i<6;i++)parts.push({x:l.x,y:f-2,vx:(Math.random()*2-1)*50,vy:-30-Math.random()*40,life:.4,max:.4,c:'#c8d0d8',g:300});}}
     if(l.fl>.9&&!l.hit){ // the harsh light: blinds the spider if it hangs close, burns the spiderlings
       for(const k of S.babies)if(k.st==='walk'&&sp4InBeam(l,k.x,k.y-3)){k.st='dead';k.t=0;}
@@ -6383,7 +6383,7 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     if(k.air){k.vy+=700*dt;k.x+=k.vx*dt;k.y+=k.vy*dt;const f=sp4Floor(k.x,k.y-k.vy*dt-1);if(k.vy>0&&k.y>=f){k.y=f;k.air=false;}}
     else{const flee=['flee','out','wake2'].includes(b.st)||!fight||k.t>16,dir=flee?(k.x<A.cx?-1:1):Math.sign(p.x-k.x)||1,nx=k.x+dir*(flee?70:44)*dt,f=sp4Floor(nx,k.y-17);
       if(f<k.y-1)k.y=Math.max(f,k.y-70*dt);else if(f>k.y+1){k.air=true;k.vy=0;k.vx=dir*20;}k.x=nx;if(flee&&(k.x<A.x0-30||k.x>A.x1+30))k.st='gone';
-      k.pc=(k.pc==null?.8+Math.random():k.pc)-dt;if(!flee&&k.st==='walk'&&k.pc<=0&&Math.abs(p.x-k.x)<60&&Math.abs(p.x-k.x)>8&&Math.abs(p.y-k.y)<40){k.pc=1.5+Math.random()*1.2;k.air=true;k.vy=-175;k.vx=Math.sign(p.x-k.x)*115;tone(2600,3600,.05,'square',.02);}} /* (user) they leap at the cat */
+      k.pc=(k.pc==null?.8+Math.random():k.pc)-dt;if(!flee&&k.st==='walk'&&k.pc<=0&&Math.abs(p.x-k.x)<70&&(Math.abs(p.x-k.x)>6||k.y-p.y>20)&&p.y<k.y+10&&k.y-p.y<110){const dy=Math.max(0,k.y-p.y)+14,vy=-Math.sqrt(2*700*dy),ta=(-vy+Math.sqrt(Math.max(0,vy*vy-2*700*(dy-14))))/700;k.pc=1.3+Math.random()*1.1;k.air=true;k.vy=vy;k.vx=clamp((p.x-k.x)/Math.max(.25,ta),-160,160);k.silk=k.y;tone(2600,3600,.05,'square',.02);}} /* (user) they leap at the cat, even up onto the branches, on a silk line */ /* (user) they leap at the cat */
     if(k.st==='walk'&&Math.abs(p.x-k.x)<8&&Math.abs(p.y-k.y)<9){if(p.vy>0&&p.prevY<=k.y-3){k.st='dead';k.t=0;p.vy=-230;SFX.stomp();}else sp4Hurt(k.x);}}
   S.babies=S.babies.filter(k=>k.st!=='gone'&&!(k.st==='dead'&&k.t>.8));
   // ---- the spider
@@ -6534,7 +6534,7 @@ function drawSP4(cx){if(LV!==4||!SP4)return;drawSP4Decor(cx);const S=SP4,b=S.b,A
     for(let y=0;y<ey;y++)rect(R(x+(ex-x)*y/ey),y,1,1,'#7a8a98');ctx.save();ctx.translate(R(ex),R(ey));ctx.rotate(sw);ctx.drawImage(CC[v],-7,0);ctx.restore();}
   const ax=A.x0-cx;if(A.x1-cx<-80||A.x0-cx>W+80)return;const Ar=sp4ArenaCv();ctx.drawImage(Ar.c,R(ax-Ar.OX),0);
   // anchor knots: wads of silk wound round the wood
-  if(b.ph===1&&S.web.drop<.05)for(const a of S.anchors){if(a.cut)continue;const near=sp4Reach(a,24);if(a.hp<2||near)clawBar(a.x-cx,a.y-16,(2-a.hp)/2,a);}
+  if(b.ph===1&&S.web.drop<.05)for(const a of S.anchors){if(a.cut)continue;const near=sp4Reach(a,24);ctx.save();ctx.globalAlpha*=near||a.hp<2?1:.45;clawBar(a.x-cx,a.y-16,(2-a.hp)/2,a);ctx.restore();}
   if(b.ph===1||S.web.drop<1)for(const a of S.anchors){if(a.cut&&a.snap<=0)continue;const X=R(a.x-cx),sh=a.sw>0?Math.round(Math.sin(gt*60)*1.5):0;if(a.cut){alpha(a.snap/.6,()=>disc(X,a.y,3,'#c8d4dc'));continue;}
     disc(X+sh,a.y,5,'#7a8a98');disc(X+sh,a.y,4,'#c8d4dc');for(let i=0;i<5;i++)rect(X+sh-4+i*2,a.y-3+(i%2)*3,2,1,'#f0f6fa');if(a.hp<2){rect(X+sh-1,a.y-2,1,4,'#3a4a5a');}
     if(b.ph===1&&b.st!=='intro'&&Math.abs(p.x-a.x)<22&&Math.abs(p.y-(a.y+12))<6)keyHint(X-4,a.y-10,'CÀO');}
@@ -6548,6 +6548,7 @@ function drawSP4(cx){if(LV!==4||!SP4)return;drawSP4Decor(cx);const S=SP4,b=S.b,A
     if(q.st==='fall')for(let y=0;y<q.y-21;y++)if(y%2)rect(X,y,1,1,'#7a8a98');}
   // spiderlings
   for(const k of S.babies){const X=R(k.x-cx),Y=R(k.y);if(k.st==='dead'){alpha(1-k.t/.8,()=>{rect(X-2,Y-3,4,3,'#2a2018');for(let i=0;i<4;i++)rect(X-3+i*2,Y-5+Math.round(Math.sin(gt*30+i)),1,2,'#2a2018');});continue;}
+    if(k.air&&k.silk!=null&&k.vy<0)for(let y=Y;y<R(k.silk);y+=2)rect(X,y,1,1,'#8a9aa8');if(!k.air)k.silk=null;
     sp4Kid(X,Y,k.ph,k.x<p.x?1:-1,!k.air);}
   // the spider when it is down here with the cat
   if(b.z<=.5&&b.st!=='ambL'){sp4Thread(b,cx,false);if(b.st==='drag')sp4ReelSilk(S,cx);drawSpider4(b,cx,b.pose,false);}
@@ -6609,6 +6610,11 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
     if(b.st==='deep'||b.st==='ambA'){const s0={...b,sc:b.st==='ambA'?b.sc*1.6:b.sc*1.8};sp4EyesAt(s0,cx,(b.st==='ambA'?1:.65)*(.5+.5*dk),true);}
     else if(b.st!=='ambL'||b.t<.6)sp4EyesAt(b,cx,ek*dim*(b.ph===2?1:.75),b.ph===2);}
   for(const l of S.lans)if(l.fl>0){const f=Math.min(1,l.fl/.6);alpha(f*.9,()=>{glow(l.x-cx,l.y-6,26,'rgb(255,250,230)',.8);rect(R(l.x-cx)-1,R(l.y-7),3,3,'#ffffff');});}
+  if(b.ph===2&&b.st!=='drag'&&b.st!=='roar'&&!['flee','out','wake2','gone'].includes(b.st))for(const l of S.lans){if(l.fl>0)continue;const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)continue; /* (user: too dark to find the lights) */
+    const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);
+    if(ready){glow(X,Y-5,14,'rgb(255,210,120)',.5*pu);alpha(.85,()=>{rect(X-7,Y-11,14,1,'#ffd890');rect(X-7,Y,14,1,'#ffd890');rect(X-7,Y-11,1,12,'#ffd890');rect(X+6,Y-11,1,12,'#ffd890');});rect(X-1,Y-6,2,2,'#fff2c0');
+      const nr=l.st==='hang'?Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34:Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18;if(nr)keyHint(X-3,Y-16,'');}
+    else{const k=clamp(1-l.cd/SP4_LCD,0,1);rect(X-7,Y-14,14,3,'#17131f');rect(X-6,Y-13,R(12*k),1,'#ffb050');glow(X,Y-5,8,'rgb(255,150,80)',.2);}}
   // hints
   
 }
