@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v6.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v6.4</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6255,14 +6255,22 @@ function sp4Decor(){if(SPDEC4)return SPDEC4;const rnd=mulberry(2468),webs=[],dan
   for(let x=spX(-30);x<spX(48);x+=26+rnd()*30){const k=sp4WebK(x);if(rnd()>k)continue;if(x>sp4A().x0-20&&x<sp4A().x1+20)continue;dang.push({x,L:20+rnd()*70,ph:rnd()*6,sp:.6+rnd()*.8});}
   for(let x=spX(-28);x<spX(48);x+=20+rnd()*26){const k=sp4WebK(x);if(rnd()>k*1.2)continue;if(x>sp4A().x0-20&&x<sp4A().x1+20)continue;run.push({hx:x,x,dir:rnd()<.5?-1:1,t:rnd()*3,st:0,ph:rnd()*6,gone:0});}
   return SPDEC4={webs,dang,run};}
+/* (user) redesigned spiderling: a round banded abdomen with an orange chevron, a small head with red eyes and pale fangs, eight jointed legs (knees up) that step in a wave */
+function sp4Kid(X,Y,ph,face,run){const g=gt*(run?26:14)+ph,ln=(x0,y0,x1,y1,c)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));for(let i=0;i<=n;i++)rect(R(x0+(x1-x0)*i/n),R(y0+(y1-y0)*i/n),1,1,c);};
+  for(let i=0;i<4;i++)for(const s2 of [-1,1]){const st=Math.sin(g+i*1.6+(s2>0?0:Math.PI)),lift=Math.max(0,st)*1.5,bx=X+face*.5+s2*1.5,by=Y-3,kx=X+s2*(2.5+i*.9)+st*.6,ky=Y-6+(i===0||i===3?1:0)-lift*.5,fx=X+s2*(3.5+i*1.5)+st*1.2,fy=Y-lift;
+    ln(bx,by,kx,ky,'#140e0a');ln(kx,ky,fx,fy,'#140e0a');rect(R(kx),R(ky),1,1,'#3a2c20');}
+  const ax=X-face*2;rect(R(ax)-3,Y-6,6,4,'#24180f');rect(R(ax)-2,Y-7,4,1,'#24180f');rect(R(ax)-2,Y-2,4,1,'#24180f');rect(R(ax)-2,Y-6,3,1,'#4a3a2a');
+  rect(R(ax)-1,Y-5,2,1,'#c8642a');rect(R(ax)-2,Y-4,1,1,'#c8642a');rect(R(ax)+1,Y-4,1,1,'#c8642a');
+  const hx=X+face*2;rect(R(hx)-1,Y-5,3,3,'#1c120b');rect(R(hx)+(face>0?1:-1),Y-5,1,1,'#ff4a2a');rect(R(hx),Y-5,1,1,'#ff7a4a');rect(R(hx)+(face>0?2:-2),Y-3,1,1,'#d8c8a8');}
 function sp4Tiny(X,Y,ph,col){const g=gt*20+ph;for(let i=0;i<4;i++)for(const s of [-1,1]){const lg=Math.sin(g+i*1.6+(s>0?0:Math.PI));rect(R(X+s*(2+i*.6+lg*.5)),R(Y-2-(i===0?1:0)),1,1,col);rect(R(X+s*(3+i*.7+lg)),R(Y-1),1,1,col);}rect(R(X-1),R(Y-4),3,2,'#2e231a');rect(R(X-1),R(Y-5),2,1,'#4a3a2a');}
 function drawSP4Decor(cx){if(LV!==4||!SP4)return;const D=sp4Decor(),WS=sp4WebSpr();if(spX(48)-cx<-40||spX(-34)-cx>W+40)return;
   for(const w of D.webs){const X=R(w.x-cx);if(X<-40||X>W+40)continue;const sw=w.v===1?0:Math.round(Math.sin(gt*.6+w.x)*.6);ctx.save();ctx.translate(X+(w.fl&&w.v===1?WS[1].width:0),w.y+sw);if(w.fl&&w.v===1)ctx.scale(-1,1);ctx.globalAlpha=.75;ctx.drawImage(WS[w.v],0,0);ctx.restore();
     if(w.v===0&&Math.sin(gt*.4+w.x)>.6)rect(X+16,w.y+14,2,2,'#2e231a');}
   for(const d of D.dang){const X=R(d.x-cx);if(X<-10||X>W+10)continue;const y=d.L*(.75+.25*Math.sin(gt*d.sp+d.ph));for(let yy=0;yy<y;yy+=1)if(yy%2===0)rect(X,yy,1,1,'#7a8ea0');sp4Tiny(X,y+5,d.ph,'#1a120c');}
-  for(const r of D.run){if(r.gone)continue;const X=R(r.x-cx);if(X<-10||X>W+10)continue;sp4Tiny(X,GROUND_Y,r.ph,'#1a120c');}}
-function updSP4Decor(dt){if(LV!==4||!SP4)return;const D=sp4Decor();for(const r of D.run){if(Math.abs(r.x-p.x)>W)continue;r.t-=dt;const d=r.x-p.x;
-  if(Math.abs(d)<36&&p.onGround){r.dir=d>0?1:-1;r.x+=r.dir*90*dt;r.ph+=dt*30;}else{if(r.t<=0){r.t=.6+Math.random()*2;r.st=Math.random()<.5?1:0;r.dir=Math.random()<.5?-1:1;}if(r.st){r.x+=r.dir*24*dt;r.ph+=dt*8;}r.x+=(r.hx-r.x)*dt*.2;}}}
+  for(const r of D.run){if(r.gone)continue;const X=R(r.x-cx);if(X<-10||X>W+10)continue;const y=groundY(Math.floor(r.x/T));if(y>H)continue;sp4Kid(X,y,r.ph,r.dir,r.st||Math.abs(r.x-p.x)<36);}}
+function updSP4Decor(dt){if(LV!==4||!SP4)return;const D=sp4Decor();for(const r of D.run){if(Math.abs(r.x-p.x)>W)continue;r.t-=dt;const d=r.x-p.x,x0=r.x,gy=groundY(Math.floor(x0/T));
+  if(Math.abs(d)<36&&p.onGround){r.dir=d>0?1:-1;r.x+=r.dir*90*dt;r.ph+=dt*30;}else{if(r.t<=0){r.t=.6+Math.random()*2;r.st=Math.random()<.5?1:0;r.dir=Math.random()<.5?-1:1;}if(r.st){r.x+=r.dir*24*dt;r.ph+=dt*8;}r.x+=(r.hx-r.x)*dt*.2;}
+    if(groundY(Math.floor((r.x+r.dir*5)/T))!==gy||groundY(Math.floor(r.x/T))!==gy){r.x=x0;r.dir=-r.dir;r.hx=x0;}}} /* never walks into a dirt bank or off into a pit */
 
 /* ---------- update ---------- */
 function sp4NewSwipe(){return (p.swT||0)>(SP4.swp||0)+.01;}
@@ -6420,8 +6428,7 @@ function drawSP4(cx){if(LV!==4||!SP4)return;drawSP4Decor(cx);const S=SP4,b=S.b,A
     if(q.st==='fall')for(let y=0;y<q.y-21;y++)if(y%2)rect(X,y,1,1,'#7a8a98');}
   // spiderlings
   for(const k of S.babies){const X=R(k.x-cx),Y=R(k.y);if(k.st==='dead'){alpha(1-k.t/.8,()=>{rect(X-2,Y-3,4,3,'#2a2018');for(let i=0;i<4;i++)rect(X-3+i*2,Y-5+Math.round(Math.sin(gt*30+i)),1,2,'#2a2018');});continue;}
-    const g=gt*18+k.ph;for(let i=0;i<4;i++)for(const s of [-1,1]){const lg=Math.sin(g+i*1.6+(s>0?0:Math.PI))*1.2;rect(X+s*(2+i*.6+lg*.5),Y-2-(i===0?1:0),1,1,'#1a120c');rect(X+s*(3.5+i*.8+lg),Y-1+(i>1?0:-1),1,1,'#1a120c');}
-    rect(X-2,Y-4,5,3,'#2e231a');rect(X-1,Y-5,3,1,'#3a2c22');rect(X+(k.x<p.x?1:-2),Y-4,2,2,'#1a120c');rect(X-1,Y-4,1,1,'#5a4a38');}
+    sp4Kid(X,Y,k.ph,k.x<p.x?1:-1,!k.air);}
   // the spider when it is down here with the cat
   if(b.z<=.5&&b.st!=='ambL'){sp4Thread(b,cx,false);drawSpider4(b,cx,b.pose,false);}
   // silk shreds
