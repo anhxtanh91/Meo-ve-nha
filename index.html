@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v5.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v5.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6048,7 +6048,7 @@ function drawRain4(cx){alpha(.1*rainK,()=>rect(0,0,W,H,'#9aa8b8'));for(let i=0;i
    the 3 toughened roof panels; with all 3 cut the roof caves in, the sun pours in and the plant withers back to its normal size.
    Then the cat walks out of the far door onto the old fields. ===== */
 var GH3=null,GHD3=false,GHI3=false,GHBK3=null;
-var GH_MIST3=[6,48],GH_COV3=[{k:'pot',g0:12,g1:14},{k:'pipe',g0:22,g1:25},{k:'pot',g0:33,g1:35},{k:'pipe',g0:42,g1:45}];
+var GH_MIST3=[6,77],GH_COV3=[{k:'pot',g0:12,g1:14},{k:'pipe',g0:22,g1:25},{k:'pot',g0:33,g1:35},{k:'pipe',g0:42,g1:45},{k:'pot',g0:74,g1:76}]; // (user) the sprayers run over the UV-switch racks too: hide under the shelves
 var GH_TOW3=[[[7,50,52],[5,52,54],[3,50,53]],[[7,62,64],[5,64,66],[3,62,65]]];
 var GH_GATE3=[{g0:57,g1:59,sw:51.5},{g0:70,g1:72,sw:63.5}];
 var GH_A3=80,GH_SCAF3=[[7,1,3],[5,3,5],[3,1,6],[7,16,18],[5,14,16],[3,13,18],[3,8,11]];
@@ -6067,7 +6067,8 @@ function ghReset3(){if(LV!==3)return;subBar(false);
     b:{st:GHD3?'done':'idle',t:0,k:GHD3?0:0,w:GHD3?1:0,wl:0,door:GHD3?1:0,cuts:0,atk:null,cool:1.4,stun:0,flash:0,seeds:[],spores:[],title:0,jar:null,
       latches:[56,160,264].map(dx=>({dx,hp:3,cut:GHD3,sw:0,open:GHD3?1:0})),fall:[],lit:GHD3?1:0,fl:[0,0,0]}};}
 function gh3Cam(){const b=GH3&&GH3.b;return LV===3&&b&&b.st!=='idle'&&b.st!=='done'?ghArena().x0:null;}
-function ghCovered3(){const G=GROUND_Y;if(p.y<G-1)return false;for(const c of GH_COV3){const a=ghg(c.g0)-1,b=ghg(c.g1+1)+1;if(p.x>a&&p.x<b)return true;}return false;}
+function ghShelfY3(x,y){const c=Math.floor(x/T);let r0=-1;for(let r=0;r<ROWS;r++)if(map[r][c]==='s'&&r*T<y-10)r0=r;return r0<0?null:r0*T;} // the lowest shelf over a point
+function ghCovered3(){const G=GROUND_Y;if(ghShelfY3(p.x-4,p.y)!==null&&ghShelfY3(p.x+4,p.y)!==null)return true;if(p.y<G-1)return false;for(const c of GH_COV3){const a=ghg(c.g0)-1,b=ghg(c.g1+1)+1;if(p.x>a&&p.x<b)return true;}return false;}
 function ghSpray3(){const ph=GH3.mt%7;return ph>=3;}
 function ghWarn3(){const ph=GH3.mt%7;return ph>=2.2&&ph<3;}
 function ghNewSwipe3(){const n=p.swT>GH3.swp+.01;return n;}
@@ -6075,7 +6076,7 @@ function ghNewSwipe3(){const n=p.swT>GH3.swp+.01;return n;}
 function updGH3(dt){if(LV!==3||!GH3||state!=='play')return;const S=GH3,G=GROUND_Y,b=S.b,A=ghArena();subBar(b.st==='fight'||b.st==='wake'||b.st==='collapse'||b.st==='wither'||(b.st==='intro'&&b.title>0),flowerIcon(),(3-b.cuts)/3);S.mt+=dt;const newSw=ghNewSwipe3();S.swp=p.swT;
   const inMist=p.x>ghg(GH_MIST3[0])&&p.x<ghg(GH_MIST3[1]);
   // ---- the sprayers: mist falls from the nozzles; out of cover the cat chokes
-  if(ghSpray3()){for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){const x=ghg(g)+8;if(Math.abs(x-p.x)>W)continue;if(Math.random()<dt*9)S.mist.push({x:x+(Math.random()*2-1)*2,y:17,vx:(Math.random()*2-1)*22,vy:40+Math.random()*30,l:2.4,r:2+Math.random()*2});}
+  if(ghSpray3()){for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){if(GH_GATE3.some(q=>Math.abs(g-q.g0-1)<2))continue;const x=ghg(g)+8;if(Math.abs(x-p.x)>W)continue;if(Math.random()<dt*9)S.mist.push({x:x+(Math.random()*2-1)*2,y:17,vx:(Math.random()*2-1)*22,vy:40+Math.random()*30,l:2.4,r:2+Math.random()*2});}
     if(Math.floor(S.mt*6)!==Math.floor((S.mt-dt)*6)&&Math.abs(p.x-(ghg(27)))<W)hiss(.18,.018,2600);
     if(inMist&&!ghCovered3()&&!cutView){S.exp+=dt;if(Math.random()<dt*6)parts.push({x:p.x+p.face*6,y:p.y-8,vx:p.face*20,vy:-20,life:.4,max:.4,c:'#c8d890',g:-20});
       if(S.exp>.5&&p.inv<=0){S.exp=0;hurt(p.x-p.face*12,false);tone(500,300,.2,'square',.03);}}else S.exp=Math.max(0,S.exp-dt*2);}
@@ -6083,7 +6084,8 @@ function updGH3(dt){if(LV!==3||!GH3||state!=='play')return;const S=GH3,G=GROUND_
   if(ghWarn3()&&Math.floor(S.mt*5)!==Math.floor((S.mt-dt)*5)&&inMist)tone(1400,1400,.06,'square',.015);
   if(inMist&&ghWarn3()&&S.hint<1)S.hint=Math.min(1,S.hint+dt*.4);
   for(const q of S.mist){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.exp(-dt*.8);q.vy=Math.max(16,q.vy*Math.exp(-dt*1.5));q.r+=dt*2.2;q.l-=dt;if(q.y>G-2){q.y=G-2;q.vy=0;q.vx+=(Math.random()*2-1)*8;}
-    for(const c of GH_COV3){const top=G-(c.k==='pot'?22:18);if(q.x>ghg(c.g0)&&q.x<ghg(c.g1+1)&&q.y>top-2){q.y=top-2;q.vy=0;}}}
+    for(const c of GH_COV3){const top=G-(c.k==='pot'?22:18);if(q.x>ghg(c.g0)&&q.x<ghg(c.g1+1)&&q.y>top-2){q.y=top-2;q.vy=0;}}
+    {const c=Math.floor(q.x/T),r=Math.floor(q.y/T);if(tileAt(c,r)==='s'&&q.y-r*T<5&&q.vy>0){q.y=r*T-1;q.vy=0;q.vx+=(Math.random()*2-1)*6;}}}
   S.mist=S.mist.filter(q=>q.l>0);
   // ---- the drones
   for(const d of S.drones){d.t+=dt;if(d.st==='dead'){d.vy+=500*dt;d.y+=d.vy*dt;d.ang+=dt*9;if(d.y>G-4){if(!d.dead){d.dead=1;puff(d.x,G-4,10,'#8a8a94',60,40,.5);tone(200,60,.3,'sawtooth',.04);for(let i=0;i<10;i++)parts.push({x:d.x,y:G-4,vx:(Math.random()*2-1)*80,vy:-40-Math.random()*80,life:.6,max:.6,c:['#ffd060','#c8c8d0','#6aa83a'][i%3],g:300});}d.y=G-4;d.vy=0;}continue;}
@@ -6192,6 +6194,11 @@ function ghPlantCv3(){if(GHPL3)return GHPL3;const G=GROUND_Y,rnd=mulberry(4242);
   const pal=['#16280f','#2e5a20','#5a9a3a'],palD=['#0e1a0a','#1e3a16','#3a6a2a'];
   // --- the creeping vines over the whole arena (W x G), core base at (160, G)
   const [bc,bg]=mkCanvas(W,G);const cxL=160;
+  // (user) the plant overgrows the WHOLE room: a dense mat of dark leaves hides the glass, then a net of thick vines across it
+  for(let y=4;y<G;y+=5)for(let x=-4;x<W+4;x+=5){const j=rnd();gDisc3(bg,x+rnd()*4,y+rnd()*4,2+Math.floor(j*3),j<.5?'#0c1608':'#12200c');}
+  for(let y=2;y<G;y+=7)for(let x=-6;x<W+6;x+=8){gLeaf3(bg,x+rnd()*6,y+rnd()*6,rnd()*6.28,7+rnd()*9,2+rnd()*2,rnd,true);}
+  for(let i=0;i<7;i++){const y0=18+i*(G-36)/6+rnd()*8,am=6+rnd()*10,ph=rnd()*6,pts=[];for(let x=-8;x<W+8;x+=1.5)pts.push([x,y0+Math.sin(x*.022+ph)*am]);gStem3(bg,pts,3+(i%2),2,palD,rnd,11);}
+  for(let i=0;i<6;i++){const x0=20+i*56+rnd()*16,am=5+rnd()*8,ph=rnd()*6,pts=[];for(let y=0;y<G;y+=1.5)pts.push([x0+Math.sin(y*.035+ph)*am,y]);gStem3(bg,pts,3,2,palD,rnd,12);}
   const path=(x0,y0,pts)=>{const o=[[x0,y0]];for(const [x,y] of pts){const [px,py]=o[o.length-1],n=Math.max(2,Math.round(Math.hypot(x-px,y-py)/1.5));for(let i=1;i<=n;i++)o.push([px+(x-px)*i/n+Math.sin(i*.6+x)*.8,py+(y-py)*i/n]);}return o;};
   // roots along the floor and up both walls, then along the roof
   for(const s of [-1,1]){gStem3(bg,path(cxL,G-4,[[cxL+s*60,G-8],[cxL+s*120,G-5],[cxL+s*156,G-20],[cxL+s*152,G-70],[cxL+s*158,G-118],[cxL+s*140,14],[cxL+s*90,10],[cxL+s*40,12]]),6,2,palD,rnd,7);
@@ -6222,14 +6229,28 @@ function ghPlantCv3(){if(GHPL3)return GHPL3;const G=GROUND_Y,rnd=mulberry(4242);
     for(let k=0;k<12;k++){const t=k/12*TAU6,x0=c+Math.cos(t)*(mr+1.5),y0=c+Math.sin(t)*(mr+1.5);for(let j=0;j<3;j++){fg.fillStyle=j<2?'#f4ecd8':'#c8bca8';fg.fillRect(Math.round(x0-Math.cos(t)*j),Math.round(y0-Math.sin(t)*j),1,1);}}
     if(op>.3){gDisc3(fg,c,c+1,2,'#e85a7a');fg.fillStyle='#c8ff70';fg.fillRect(c,c+mr-1,1,3);}
     fl.push(fc);}
-  return GHPL3={bg:bc,core:cc,fl,bgW:hueCv(bc,'#6a4a28',.62),coreW:hueCv(cc,'#7a5a30',.6),flW:fl.map(f=>hueCv(f,'#8a5a3a',.6))};}
+  {bg.globalCompositeOperation='source-atop';bg.globalAlpha=.42;bg.fillStyle='#040803';bg.fillRect(0,0,W,G);bg.globalAlpha=1;bg.globalCompositeOperation='source-over';} // pushed back so the scaffold and the cat read
+  // --- the front overgrowth (W x H, drawn over the scaffold and the floor, behind the cat): vines coil round every shelf and post,
+  // roots buckle the floor, leaves hang off the shelf edges
+  const [frc,frg]=mkCanvas(W,H);
+  for(const [r,a,bb] of GH_SCAF3){const x0=a*T,x1=(bb+1)*T,y=r*T;
+    {const pts=[];for(let x=x0-3;x<=x1+3;x+=1)pts.push([x,y+6+Math.sin(x*.45)*2]);gStem3(frg,pts,1.5,1.5,pal,rnd,8);}
+    for(const px of [x0+2,x1-2]){const pts=[];for(let yy=G+4;yy>y+6;yy-=1)pts.push([px+Math.sin(yy*.4)*2.5,yy]);gStem3(frg,pts,1,1,pal,rnd,0);}
+    for(let x=x0;x<x1;x+=5)if(rnd()<.7)gLeaf3(frg,x+rnd()*3,y+7,Math.PI/2+(rnd()-.5)*1.2,6+rnd()*6,2+rnd()*1.5,rnd,rnd()<.5);
+    for(let x=x0+4;x<x1;x+=10)if(rnd()<.5){const L=6+rnd()*14,pts=[];for(let yy=y+3;yy<y+3+L;yy+=1)pts.push([x+Math.sin(yy*.3)*1.5,yy]);gStem3(frg,pts,1,1,pal,rnd,0);gGland3(frg,pts[pts.length-1][0],pts[pts.length-1][1]+1,2);}}
+  for(const s of [-1,1])for(let i=0;i<3;i++){const pts=[];for(let x=cxL+s*20;Math.abs(x-cxL)<170;x+=s*1.5)pts.push([x,G+2+i*3+Math.sin(x*.07+i*3)*2]);gStem3(frg,pts,4-i,2,i?palD:pal,rnd,6);}
+  for(let x=0;x<W;x+=6){if(rnd()<.6)gLeaf3(frg,x+rnd()*4,G+rnd()*4,-Math.PI/2+(rnd()-.5)*1.6,5+rnd()*6,2+rnd(),rnd,rnd()<.6);}
+  for(let i=0;i<22;i++){const x=rnd()*W,L=4+rnd()*16,pts=[];for(let yy=0;yy<L;yy+=1)pts.push([x+Math.sin(yy*.2+i)*2,yy]);gStem3(frg,pts,2,1,palD,rnd,0);gLeaf3(frg,pts[pts.length-1][0],L,Math.PI/2+(rnd()-.5),5+rnd()*5,2,rnd,true);}
+  return GHPL3={fr:frc,frW:hueCv(frc,'#6a4a28',.62),bg:bc,core:cc,fl,bgW:hueCv(bc,'#6a4a28',.62),coreW:hueCv(cc,'#7a5a30',.6),flW:fl.map(f=>hueCv(f,'#8a5a3a',.6))};}
 function ghRw3(b){return lerp(5,34,b.k*(1-b.w));}
 function ghTop3(b){return lerp(GROUND_Y-14,34,b.k*(1-b.w*.95));}
 // the flowers: 0 left, 1 right, 2 top (they attack), 3 and 4 just bloom
 function ghFlowers3(b,A){const G=GROUND_Y,k=b.k*(1-b.w*.9),dr=b.w*10,sw=t=>Math.sin(gt*1.3+t)*2*(1-b.w);
   return [[A.cx-lerp(4,58,k)+sw(0),G-lerp(8,66,k)+dr],[A.cx+lerp(4,62,k)+sw(1),G-lerp(10,98,k)+dr],[A.cx+sw(2),G-lerp(12,118,k)+dr],[A.cx+lerp(3,36,k)+sw(3),G-lerp(6,40,k)+dr],[A.cx-lerp(3,40,k)+sw(4),G-lerp(9,106,k)+dr]];}
-function ghPlantBack3(b,A,cx){const k=b.k,w=b.w;if(k<.05)return;const P=ghPlantCv3(),X=A.x0-cx,rr=Math.pow(k,1.4)*380*(1-w*.85),bx=A.cx-cx;
+function ghPlantBack3(b,A,cx){const k=b.k,w=b.w;if(k<.05)return;const P=ghPlantCv3(),X=A.x0-cx,rr=Math.pow(k,1.4)*380*(1-w),bx=A.cx-cx;
   ctx.save();ctx.beginPath();ctx.arc(bx,GROUND_Y,Math.max(1,rr),0,TAU6);ctx.clip();ctx.drawImage(P.bg,R(X),0);if(w>0)alpha(Math.min(1,w*1.6),()=>ctx.drawImage(P.bgW,R(X),0));ctx.restore();}
+function ghPlantFront3(b,A,cx){const k=b.k,w=b.w;if(k<.05)return;const P=ghPlantCv3(),X=A.x0-cx,rr=Math.pow(k,1.4)*380*(1-w*.92),bx=A.cx-cx;
+  ctx.save();ctx.beginPath();ctx.arc(bx,GROUND_Y,Math.max(1,rr),0,TAU6);ctx.clip();ctx.drawImage(P.fr,R(X),0);if(w>0)alpha(Math.min(1,w*1.6),()=>ctx.drawImage(P.frW,R(X),0));ctx.restore();}
 function ghPlant3(b,A,cx){const G=GROUND_Y,X=A.cx-cx,k=b.k,w=b.w,ke=k*(1-w*.97);
   if(ke<.06){rect(X-9,G-11,18,11,'#9a4a24');rect(X-10,G-13,20,3,'#b8683a');rect(X-10,G-13,20,1,'#d8885a');rect(X-7,G-10,2,8,'#b8683a');rect(X-9,G-2,18,2,'#7a3a1a');
     for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.38,sw=Math.sin(gt*1.3+i)*.6,L=7+(i%3)*2;for(let j=0;j<L;j++)rect(R(X+Math.cos(a)*j+sw*j/L),R(G-13+Math.sin(a)*j),j>3?2:1,1,j>L-3?'#9ad85a':j>3?'#7cc048':'#4f9a3f');}
@@ -6369,7 +6390,7 @@ function drawGH3(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-cx<-
     for(let x=Math.floor((cx+a)/96)*96;x<cx+z;x+=96){const sx=R(x-cx+40);if(hashD(x)<.45)alpha(.2+.1*Math.sin(gt*1.5+x),()=>rect(sx+3,G+5,4,1,'#f0fff0'));}}}
   // the ceiling spray main over the mist zone, with nozzles and a warning lamp
   {const a=ghg(GH_MIST3[0])-cx,z=ghg(GH_MIST3[1])-cx;if(z>-10&&a<W+10){rect(R(a),12,R(z-a),3,'#8a949a');rect(R(a),12,R(z-a),1,'#c8d0d4');const sp=ghSpray3(),wn=ghWarn3();
-      for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){const x=R(ghg(g)+8-cx);if(x<-6||x>W+6)continue;rect(x-1,15,3,3,'#5a646a');rect(x,18,1,1,sp?'#c8ff70':'#3a4448');if(wn&&Math.floor(gt*10)%2)rect(x,19,1,2,'#c8e890');}
+      for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){if(GH_GATE3.some(q=>Math.abs(g-q.g0-1)<2))continue;const x=R(ghg(g)+8-cx);if(x<-6||x>W+6)continue;rect(x-1,15,3,3,'#5a646a');rect(x,18,1,1,sp?'#c8ff70':'#3a4448');if(wn&&Math.floor(gt*10)%2)rect(x,19,1,2,'#c8e890');}
       for(let g=GH_MIST3[0];g<GH_MIST3[1];g+=10){const x=R(ghg(g)-cx);rect(x,9,4,3,'#2a2a30');rect(x+1,10,2,2,sp?'#ff3a2a':wn&&Math.floor(gt*8)%2?'#ffa02a':'#5a2a2a');}}}
   // covers (behind the cat): benches with huge pots; the back half of the pipes
   for(const c of GH_COV3){const x=ghg(c.g0)-cx;if(x<-60||x>W+20)continue;if(c.k==='pot')ghBench3(R(x),G,c.g0*7);else ghPipeBack3(R(x),R(ghg(c.g1+1)-cx),G);}
@@ -6397,6 +6418,7 @@ function drawGH3(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-cx<-
     for(const [r,a,bb] of GH_SCAF3){const x=R(ax+a*T),w=(bb-a+1)*T;for(const px of [x+1,x+w-3]){rect(px,r*T,3,G-r*T,'#b86a20');rect(px,r*T,1,G-r*T,'#f0a840');}
       for(let i=0;i+16<=w;i+=16)for(let y=r*T+4;y<G-8;y+=24){for(let j=0;j<12;j++)rect(x+i+2+j,y+j*.9,1,1,'#8a5a20');}
       ghShelf3(x,r*T,w);}
+    ghPlantFront3(b,A,cx);
     // the jar stand
     const sx=R(A.stand-cx),wob=b.st==='intro'&&b.t<.6?Math.round(Math.sin(b.t*40)*(1-b.t/.6)*2):0;rect(sx-6+wob,G-24,12,2,'#7a848a');rect(sx-5,G-22,1,22,'#5a646a');rect(sx+4,G-22,1,22,'#5a646a');rect(sx-5,G-8,10,1,'#5a646a');
     if(!b.jar&&b.st==='idle'){rect(sx-3+wob,G-33,6,9,'#c8e8d8');rect(sx-2+wob,G-30,4,5,'#7af04a');rect(sx-2+wob,G-35,4,2,'#c83a2a');rect(sx-3+wob,G-29,6,2,'#e8c040');}
@@ -6417,10 +6439,10 @@ function drawGH3Over(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-
   for(const c of GH_COV3)if(c.k==='pipe'){const x0=ghg(c.g0)-cx,x1=ghg(c.g1+1)-cx;if(x1>-10&&x0<W+10)ghPipeFront3(R(x0),R(x1),G);}
   // mist: the falling spray and a haze that stops above the covers
   const sp=ghSpray3(),ph=S.mt%7,hz=sp?Math.min(1,(ph-3)/.6)*Math.min(1,(7-ph)/.6):0;
-  if(hz>0){const a=ghg(GH_MIST3[0])-cx,z=ghg(GH_MIST3[1])-cx;for(let x=Math.max(0,R(a));x<Math.min(W,R(z));x+=2){let bot=G;for(const c of GH_COV3){const ca=ghg(c.g0)-cx,cb=ghg(c.g1+1)-cx;if(x>=ca&&x<cb)bot=G-(c.k==='pot'?24:18);}
+  if(hz>0){const a=ghg(GH_MIST3[0])-cx,z=ghg(GH_MIST3[1])-cx;for(let x=Math.max(0,R(a));x<Math.min(W,R(z));x+=2){let bot=G;for(const c of GH_COV3){const ca=ghg(c.g0)-cx,cb=ghg(c.g1+1)-cx;if(x>=ca&&x<cb)bot=G-(c.k==='pot'?24:18);}{const c=Math.floor((x+cx)/T);for(let r=0;r<ROWS;r++)if(tileAt(c,r)==='s'){bot=Math.min(bot,r*T);break;}}
       alpha(hz*(.24+.06*Math.sin((x+cx)*.05+gt*2)),()=>rect(x,16,2,bot-16,'#c8e070'));}}
   for(const q of S.mist){const x=q.x-cx;if(x<-10||x>W+10)continue;alpha(Math.min(1,q.l)*.35,()=>disc(R(x),R(q.y),Math.max(1,Math.round(q.r)),'#d8e8a0'));}
-  if(S.hint>0&&!GHD3)alpha(Math.min(1,S.hint*2),()=>{rect(W/2-78,22,156,11,'#17131f');vnTextC('NẤP DƯỚI CHẬU HAY TRONG ỐNG',W/2,24,'#e8f0c0');});
+  if(S.hint>0&&!GHD3)alpha(Math.min(1,S.hint*2),()=>{rect(W/2-78,22,156,11,'#17131f');vnTextC(p.x>ghg(48)?'NẤP DƯỚI KỆ  CHỜ NGỪNG PHUN':'NẤP DƯỚI CHẬU HAY TRONG ỐNG',W/2,24,'#e8f0c0');});
   for(const d of S.drones)ghDrone3(d,cx);
   // boss bits
   if(A.x1-cx>-20&&A.x0-cx<W+20){
