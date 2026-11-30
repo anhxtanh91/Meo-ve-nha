@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.35</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.36</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4268,7 +4268,7 @@ function heapAt(c,r){for(const h of heaps6)if(c>=h.c0&&c<=h.c1&&(r===undefined||
 const heapDust=(x0,x1,y)=>{if(Math.random()<.5)parts.push({x:x0+Math.random()*(x1-x0),y:y+1,vx:(Math.random()*2-1)*20,vy:-20-Math.random()*30,life:.5,max:.5,c:['#6a5a44','#3a3a44','#c8c0a8','#8a4a3a'][Math.floor(Math.random()*4)],g:300});};
 function shakeHeap(h,t0){if(h.st!=='ok')return;h.st='shake';h.t=t0||0;tone(140,90,.25,'sawtooth',.03);}
 function killByJunk(e,how){if(!e.alive)return;e.alive=false;e.dead=.5;e.hid=false;if(!cutView)addKill(enemyName(e));puff(e.x,e.y-4,10,'#c8c0a8',60,50,.5);tone(1600,700,.12,'square',.04);if(how)puff(e.x,e.y-2,6,'#5a4a38',50,40,.5);}
-function spawnTyre(x,y,dir){tyres6.push({x,y,vx:dir*(70+Math.random()*25),vy:-120,hw:5,h:10,a:0,life:5,onGround:false});}
+function spawnTyre(x,y,dir){tyres6.push({x,y,vx:dir*(70+Math.random()*25),vy:-120,hw:5,h:10,a:0,life:5,onGround:false,noStep:1});} // (user: tyres rolled up the hills) a tyre never climbs a step; it only rolls down
 function updHeaps6(dt){if(LV!==6)return;updTurtle6(dt);if(gateFly6>=0)gateFly6+=dt;
   for(const R0 of ridges6){if(R0.fired&&R0.segs.every(h=>h.st==='ok'))R0.fired=false;}
   for(const h of heaps6){const x0=h.c0*T,x1=(h.c1+1)*T,topY=h.cur*T;
@@ -4293,7 +4293,7 @@ function updHeaps6(dt){if(LV!==6)return;updTurtle6(dt);if(gateFly6>=0)gateFly6+=
     else if(h.st==='gone'){h.t+=dt;const inside=p.x+p.hw>x0&&p.x-p.hw<x1&&p.y>h.top*T&&p.y-p.h<(h.bot+1)*T;
       if(h.t>4.5&&!inside&&!enemies.some(e=>e.alive&&e.x>x0-4&&e.x<x1+4&&e.y>h.top*T)){for(let c=h.c0;c<=h.c1;c++)for(let r=h.top;r<=h.bot;r++)map[r][c]='J';h.cur=h.top;h.st='ok';h.t=0;puff((x0+x1)/2,h.top*T+4,10,'#7a6a52',50,30,.5);}}}
   // rolling tyres: bowl over rats, bounce off walls, hurt the cat unless it hops on top
-  for(const y of tyres6){y.life-=dt;y.vy=Math.min(y.vy+G*dt,FALLMAX);const wasG=y.onGround;moveX(y,y.vx*dt);if(y.hitWall){y.vx*=-.7;}moveY(y,y.vy*dt);
+  for(const y of tyres6){y.life-=dt;y.vy=Math.min(y.vy+G*dt,FALLMAX);const wasG=y.onGround,v0=y.vx;moveX(y,y.vx*dt);if(y.hitWall){y.vx=-v0*.35;}moveY(y,y.vy*dt);
     if(y.onGround&&!wasG&&Math.abs(y.vy)<1){}if(y.onGround)y.vx*=Math.pow(.85,dt);y.a+=y.vx*dt/6;if(y.y>H+30)y.life=0;
     if(Math.abs(y.vx)<12&&y.onGround)y.life=Math.min(y.life,.6);
     for(const e of enemies)if(e.alive&&e.type==='beetle'&&Math.abs(e.x-y.x)<e.hw+5&&Math.abs(e.y-y.y)<8)killByJunk(e,0);
@@ -6419,7 +6419,7 @@ function drawParts(cx){for(const q of parts){const big=q.life>q.max*.5;rect(q.x-
 /* ================= physics ================= */
 function moveX(e,dx){
   e.x+=dx;e.hitWall=0;
-  if(LV===6&&e.onGround&&!(e.vy<0)&&dx){ // trash hills: walk up a one-row step without jumping
+  if(LV===6&&e.onGround&&!(e.vy<0)&&dx&&!e.noStep){ // trash hills: walk up a one-row step without jumping
     const c=Math.floor((e.x+Math.sign(dx)*e.hw)/T),rf=Math.floor((e.y-.5)/T);
     if(tileAt(c,rf)==='J'){let ok=true;for(let r=Math.floor((rf*T-e.h+.5)/T);r<rf;r++)if(SOLID.has(tileAt(c,r))||SOLID.has(tileAt(Math.floor(e.x/T),r)))ok=false;
       if(ok){e.y=rf*T;e.stepV=(e.stepV||0)+T;}}}
