@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.60</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.61</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -326,6 +326,9 @@ const MEM_ART={
       {p:'#f2a0b0',g:'#a8a8b4',k:'#18141c',e:'#e87a8a',t:'#e8b0b8'}]};
 const memSpr={};function memSprite(id){return memSpr[id]||(memSpr[id]=strSprite(MEM_ART[id][0],MEM_ART[id][1]));}
 function memThumb(id,ok){const [c,g]=mkCanvas(160,88);const gr=g.createLinearGradient(0,0,0,88);gr.addColorStop(0,ok?'#f6e2c0':'#4a4450');gr.addColorStop(1,ok?'#e8b890':'#2e2a34');g.fillStyle=gr;g.fillRect(0,0,160,88);
+  const im={m1:MEM1_IMG,m6:MEM6_IMG,m2:MEM2_IMG,m5:MEM5_IMG}[id]; /* (user) thumbnails use their paintings too: in colour once found, a grey silhouette while locked */
+  if(im&&im.complete&&im.naturalWidth){const k=Math.min(150/im.naturalWidth,80/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;const [t,tg]=mkCanvas(Math.ceil(w),Math.ceil(h));tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(im,0,0,w,h);
+    if(!ok){tg.globalCompositeOperation='source-in';tg.fillStyle='#8a8490';tg.fillRect(0,0,w,h);g.globalAlpha=.45;}g.drawImage(t,80-w/2,44-h/2);return c.toDataURL();}
   const s=memSprite(id),k=5;g.globalAlpha=ok?1:.35;g.drawImage(s.r,80-s.w*k/2,46-s.h*k/2,s.w*k,s.h*k);return c.toDataURL();}
 let memNow=null; // this level's keepsake {m,x,y,got,t}
 function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump&&!m.dig&&!m.nest)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
