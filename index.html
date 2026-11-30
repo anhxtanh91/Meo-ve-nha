@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.14</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.15</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -781,7 +781,7 @@ function ffLights4(cx){if(LV!==4)return;const fa=ffFade4()*(1-sp4Dark()*.95);if(
   for(const f of ffList4()){const X=f.x-cx;if(X<-60||X>W+60)continue;const fl=(.75+.25*Math.sin(gt*3+f.ph))*fa;lightPool(X,f.y,52,`rgba(225,250,150,${fl*.8})`);lightPool(X,f.y,16,`rgba(255,255,200,${.8*fl})`);}}
 function drawFF4(cx){if(LV!==4)return;const fa=ffFade4()*(1-sp4Dark());if(fa<=0)return;for(const f of ffList4()){const X=R(f.x-cx);if(X<-10||X>W+10)continue;const fl=(.6+.4*Math.sin(gt*3+f.ph))*fa;alpha(fl,()=>{rect(X,R(f.y),1,1,'#f4ffa0');glow(X,f.y,7,'rgb(220,255,120)',.6);});}}
 /* (user) burning trees that topple as the cat comes near and land across a pit as a new path (added beside the existing pits) */
-const EXTS4=56,EXTP4=40,SH4=EXTS4+EXTP4,SP4_C=101+EXTP4; /* (user, v6.6) 40 more columns of night forest (EXTP4) before the spider's old forest */ /* (user, v6.0) the old forest with the giant spider: 56 new columns before the campsite */
+const EXTS4=56,EXTP4=40,EXTW4=56,SH4=EXTS4+EXTP4+EXTW4,SP4_C=101+EXTP4,WK4_C=SP4_C+EXTS4; /* (user, v7.15) a long night-forest walk (EXTW4) after the spider, before the campsite */ /* (user, v6.6) 40 more columns of night forest (EXTP4) before the spider's old forest */ /* (user, v6.0) the old forest with the giant spider: 56 new columns before the campsite */
 const EXT4=32,EXT4_C=209+SH4,LAKE4=[EXT4_C+8,EXT4_C+15],/* (user) lake cut to 8 tiles */LAKE4_Y=144+5; // (user) the burning forest is EXTENDED: 40 new columns after col 208 hold a wide lake; the old map is untouched
 const X4=c=>c>=209?c+EXT4+SH4:c>=101?c+SH4:c;
 var TREES4=[{c:168+SH4,to:174.4+SH4},{c:201+SH4,to:207.2+SH4},{c:LAKE4[0]-2,to:LAKE4[1]+2.6,wait:1,big:1,far:340}] /* (user) the fire never slows at the lake: the big tree catches early (far), timed so a cat running at full speed has it on screen for the whole slow 1.3s fall and reaches the shore just after it lands */; // (user) the lake: a huge burning tree on the near bank has to burn through and fall before the cat can cross
@@ -3050,7 +3050,7 @@ function buildMapN(){
     ground(45,48,6);ground(49,53,8);ground(54,60,9);plat(50,53,5);plat(56,59,3);  // cliff down, then climb branches
     ground(64,72);ground(68,70,8);                                             // after the deep ravine: a fallen log mound
     ground(75,80,8);ground(81,87,9);ground(88,92,7);plat(84,87,5);            // uneven floor
-    plat(95,98,6);sp4Pre(ground,plat);sp4Map(ground);ground(X4(101),X4(126));                                             // branch over the ravine, then the campsite
+    plat(95,98,6);sp4Pre(ground,plat);sp4Map(ground);sp4Walk(ground);ground(X4(101),X4(126));                                             // branch over the ravine, then the campsite
     // burning zone: fires on the forest floor, mounds between them, branches above as an escape route
     ground(X4(127),X4(138));ground(X4(133),X4(136),8);plat(X4(127),X4(131),5);
     ground(X4(139),X4(152));plat(X4(143),X4(149),5);
@@ -3065,13 +3065,13 @@ let fires4=[];
 function resetLevelN(){
   buildMapN();hoppers=[];pads=[];waves=[];enemies=[];drops=[];fishes=[];parts=[];fireK=LV===4&&!ign4Done?0:1;rainK=0;chase4=null;anim4=[];ign4=null;ffGone4=ign4Done?-99:null;
   const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205].map(X6):LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,94,100,106,120,134,151,165,173,187,200,214].map(X3):[12,28,46,57,66,84,104,114,135,148,166,180,194,210].map(c=>LV===4?X4(c):c);
-  const camp4=c=>LV===4&&c>=92&&c<=X4(132); // (user) no small monsters at the campsite or around it
+  const camp4=c=>LV===4&&c>=92&&c<=X4(132)&&!(c>=WK4_C&&c<WK4_C+EXTW4); // (user) no small monsters at the campsite or around it
   beetles.filter(c=>!camp4(c)).forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
   const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]].map(([c,r])=>[X6(c),r]):LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4],[237,2]].map(([c,r])=>[XB3(c),r]):[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]].map(([c,r])=>[LV===4?X4(c):c,r]);
   if(LV===4)for(const c of [105,124,135])enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}); /* the new stretch before the spider */
-  if(LV===4)fly.push([114,4],[130,3]);
-  fly.filter(([c])=>!camp4(c)||(LV===4&&c<SP4_C)).forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
-  flags=(LV===6?[22,52,76,116,SL6_C+1,SL6_C+14,SL6_C+44,...[146,168,196].map(X6),EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,GI3+2,GH3_C+5,GH3_C+49,GH3_C+74,GH3_C+GH_A3-2,GH3_C+GH_A3+22,X3(167),X3(206)]:[34,70,101+2,101+32 /* (user: the cat fell in a pit and froze) was 101+30, over the pit at 129-131 */,SP4_C+2,SP4_C+34,X4(110),X4(150),EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  if(LV===4)fly.push([114,4],[130,3],[WK4_C+17,4],[WK4_C+44,3]);if(LV===4)for(const c of [WK4_C+6,WK4_C+22,WK4_C+33,WK4_C+52])enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}); /* the walk after the spider */
+  fly.filter(([c])=>!camp4(c)||(LV===4&&(c<SP4_C||c>=WK4_C&&c<WK4_C+EXTW4))).forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
+  flags=(LV===6?[22,52,76,116,SL6_C+1,SL6_C+14,SL6_C+44,...[146,168,196].map(X6),EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,GI3+2,GH3_C+5,GH3_C+49,GH3_C+74,GH3_C+GH_A3-2,GH3_C+GH_A3+22,X3(167),X3(206)]:[34,70,101+2,101+32 /* (user: the cat fell in a pit and froze) was 101+30, over the pit at 129-131 */,SP4_C+2,SP4_C+34,WK4_C+31,X4(110),X4(150),EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
   fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map(X4).map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
   // (user: no campfires in the middle of the dog arena any more; in phase 3 the dog burns itself on the closing fire walls instead)
   scareWob=0;if(LV===5)reset5();
@@ -6107,6 +6107,11 @@ function sp4A(){const x0=spX(12);return {x0,x1:x0+W,cx:x0+W/2};}
 /* (user, v6.6) a longer walk before the spider: landing after the ravine, root steps, two gaps crossed on branches, a fallen-log mound */
 function sp4Pre(ground,plat){const P=101;ground(P,P+7);ground(P+8,P+11,8);ground(P+12,P+15,7);plat(P+15,P+17,5);
   ground(P+20,P+27);plat(P+22,P+25,5);ground(P+24,P+25,8);ground(P+31,P+EXTP4-1);ground(P+33,P+36,8);plat(P+37,P+39,6);}
+/* (user, v7.15) the long walk after the spider fight: root mounds and steps, three gaps to jump, a fallen-log hill */
+function sp4Walk(ground){const P=WK4_C;ground(P,P+15);ground(P+10,P+12,8);
+  ground(P+19,P+27);ground(P+21,P+23,8);ground(P+24,P+26,7);
+  ground(P+30,P+42);ground(P+34,P+38,8);ground(P+35,P+37,7);
+  ground(P+46,P+EXTW4-1);ground(P+49,P+51,8);}
 function sp4Map(ground){
   ground(SP4_C,SP4_C+EXTS4-1);
   for(const [a,b] of SP4_MND)ground(SP4_C+a,SP4_C+b,8);
@@ -6117,7 +6122,7 @@ function sp4Reset(){if(LV!==4)return;subBar(false);const A=sp4A();
   SP4={t:0,swp:p.swT||0,dk:0,stuck:null,threads:[],cocoons:[],babies:[],shreds:[],cover:0,fin:SPD4?1:0,
     web:{drop:SPD4?1:0},
     anchors:SP4_ANC.map(([x,y])=>({x:A.x0+x,y})) /* (user) six anchors to claw before the web falls */.map(a=>({...a,hp:2,cut:SPD4,snap:0,sw:0})),
-    lans:[{x:A.x0+86,y0:68,k:0,dh:-.35,dd:-1.05},{x:A.x0+136,y0:36,k:1,dh:.32,dd:-.75},{x:A.x0+234,y0:68,k:0,dh:Math.PI+.35,dd:-2.1}] /* (user: a lamp was out of reach) the side lamps hang over the tips of the shortened middle branches, aimed in at the spider */.map((l,i)=>({...l,y:l.y0,st:'hang',vy:0,cd:0,fl:0,used:0,ph:i*2.3,sw:0})),
+    lans:[{x:A.x0+86,y0:68,k:0,dh:-.35,dd:-1.05},{x:A.x0+136,y0:36,k:1,dh:.32,dd:-.75},{x:A.x0+234,y0:68,k:0,dh:Math.PI+.35,dd:-2.1},{x:A.x0+20,y0:144,k:0,dd:-1.25,down:1},{x:A.x0+300,y0:144,k:0,dd:-1.9,down:1},{x:A.x0+184,y0:36,k:1,dh:Math.PI-.5,dd:Math.PI+.25},{x:A.x0+56,y0:100,k:1,dh:-Math.PI/2,dd:-.4}] /* (user, v7.15: more lamps, each aimed a different way, so every hang spot can be lit) two camp lamps stand on the floor in the corners, one more torch on the top branch, one over the low left branch */ /* (user: a lamp was out of reach) the side lamps hang over the tips of the shortened middle branches, aimed in at the spider */.map((l,i)=>({...l,y:l.y0,st:l.down?'down':'hang',vy:0,cd:0,fl:0,used:0,ph:i*2.3,sw:0})),
     b:{st:SPD4?'gone':'idle',t:0,ph:1,hits:0,stomp:0,x:A.cx,y:-70,sc:.8,ang:Math.PI,z:1,cool:2.2,atk:0,gait:0,step:0,tx:A.cx,ty:80,al:1,eye:0,flash:0,title:0,
       ly:0,dir:1,hx:0,hy:0,lan:0,walls:0,pose:'hang',drops:0,vy:0,sx:0,cyc:0}};}
 function sp4Cam(){const b=SP4&&SP4.b;return LV===4&&b&&b.st!=='idle'&&b.st!=='gone'?sp4A().x0:null;}
@@ -6439,7 +6444,7 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     else if(t<12){b.pose='flail';b.x=mx+Math.sin(t*5)*14;b.y=my-12;if(Math.floor(t*6)!==Math.floor((t-dt)*6))tone(2400,1800,.03,'square',.015);} /* binds them in place with silk */
     else{b.st='deep';b.t=0;b.sc=.3;b.y=64;p.ctrl=true;}}
   else if(st==='deep'){b.z=1;b.sc=.3;b.al=1;b.x=A.cx+Math.sin(S.t*.45)*110;b.y=62+Math.sin(S.t*.8)*10;b.ang=Math.PI;
-    if(t>2.2){b.cyc++;if(b.cyc%2){b.st='cocA';b.t=0;let i=Math.floor(Math.random()*3);if(i===b.lan&&b.cyc>1)i=(i+1)%3;b.lan=i;const l=S.lans[i],ly=l.st==='hang'?sp4Floor(l.x,l.y0+4):l.y;
+    if(t>2.2){b.cyc++;if(b.cyc%2){b.st='cocA';b.t=0;let i=Math.floor(Math.random()*S.lans.length);if(i===b.lan&&b.cyc>1)i=(i+1)%S.lans.length;b.lan=i;const l=S.lans[i],ly=l.st==='hang'?sp4Floor(l.x,l.y0+4):l.y;
         const SP=[[44,62],[78,54],[178,44],[196,18],[250,64],[286,70],[118,96],[30,92]];let j=Math.floor(Math.random()*SP.length);if(j===b.spot)j=(j+3)%SP.length;b.spot=j;b.hx=A.x0+SP[j][0];b.hy=SP[j][1];b.x=b.hx;b.y=-50;b.z=0;b.sc=.9;b.drops=0;}
       else{b.st='ambA';b.t=0;b.dir=p.x<A.cx?-1:1;b.sx=A.x0+(b.dir<0?270:50);}}}
   else if(st==='ambA'){b.z=1;b.x=lerp(b.x,b.sx,dt*3);b.ly=Math.min(p.y,G)-8;b.y=lerp(b.y,b.ly,dt*3);b.sc=lerp(b.sc,.42,dt*2);if(t>.4&&!b.hs){b.hs=1;hiss(.6,.05,1600);}
