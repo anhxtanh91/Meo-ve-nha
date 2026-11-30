@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v4.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v4.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4356,19 +4356,27 @@ function updSL6(dt){if(LV!==6)return;
 }
 function updSlide6(dt){const S=SL6;S.t+=dt;if(lvS&&!cutView)lvS.t+=dt;p.inv=Math.max(0,p.inv-dt);jumpPressed-=dt;
   if(S.ph==='tilt'){const k=Math.min(1,S.t/.9),e=ease(k);S.K=SL6_K*e;S.Y0=lerp(S.Y00,SL6_Y,e);S.cx=lerp(S.cx0,SL6_CX,e);S.v=lerp(20,SL6_V0,k);if(k>=1){S.ph='slide';S.t=0;}}
-  else if(S.ph==='slide'){S.v=Math.min(SL6_VMAX,S.v+dt*9);const dir=(keys.R?1:0)-(keys.L?1:0);S.cx=clamp(S.cx+dir*60*dt,70,190);if(S.d>=SL6_LIP-200){S.ph='lip';S.t=0;}}
+  else if(S.ph==='slide'){S.v=Math.min(SL6_VMAX,S.v+dt*9);const dir=(keys.R?1:0)-(keys.L?1:0);S.cx=clamp(S.cx+dir*60*dt,70,190);if(S.d>=SL6_LIP-200&&S.h<=0){S.ph='flat';S.t=0;S.K0=S.K;S.Y00=S.Y0;S.pu=S.d+S.cx+330;}} // (user) no cliff: the slope eases out onto flat ground
   else if(S.ph==='lip'){S.Y0=lerp(S.Y0,54,1-Math.exp(-dt*3));}
-  if(S.ph!=='lip'&&S.ph!=='fly'&&S.ph!=='bury')S.d+=S.v*dt;
+  if(S.ph!=='lip'&&S.ph!=='fly'&&S.ph!=='bury'&&S.ph!=='roll')S.d+=S.v*dt;
   // the cat: hops off the slope
   if(S.ph==='slide'||S.ph==='tilt'||S.ph==='lip'){
-    if(S.ph!=='tilt'&&jumpPressed>0&&S.h<=0){S.vh=-JV;S.jumping=true;jumpPressed=0;SFX.jump();}
+    if(S.ph!=='tilt'&&jumpPressed>0&&S.h<=0){S.vh=-JV;S.jumping=true;S.jt=0;jumpPressed=0;SFX.jump();}S.jt=(S.jt||0)+dt;S.st=(S.st||0)+dt;
     if(S.jumping&&!keys.J&&S.vh>120)S.vh=120;if(S.vh<=0)S.jumping=false;
     S.h+=S.vh*dt;S.vh-=G*dt;if(S.h<=0){if(S.vh<-220)for(let i=0;i<5;i++)S.parts.push({u:S.d+S.cx+(Math.random()*2-1)*5,y:0,vx:-20-Math.random()*40,vy:-30-Math.random()*40,l:.5,c:'#8a7a5a'});S.h=0;S.vh=0;}
     if(S.h<=0&&Math.random()<dt*30)S.parts.push({u:S.d+S.cx-6,y:-1,vx:-30-Math.random()*50,vy:-20-Math.random()*50,l:.45+Math.random()*.3,c:['#8a7a5a','#6a5a40','#b8a888'][Math.floor(Math.random()*3)]});
     if(S.ph==='lip'){S.cx+=S.v*dt;if(S.d+S.cx>=SL6_LIP){S.ph='fly';S.t=0;S.air={x:S.cx,y:sl6Y(S,S.cx)-S.h,vx:S.v*.75,vy:-40};SFX.jump();}}}
   else if(S.ph==='fly'){const A=S.air;A.vy+=G*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;const py=pile6Top(S);if(A.y>=py&&A.vy>0){A.y=py;S.ph='bury';S.t=0;S.bt=0;shakeT=.25;shakeA=1.5;tone(160,60,.3,'triangle',.06);hiss(.4,.05,900);
       for(let i=0;i<22;i++)S.parts.push({u:S.d+A.x+(Math.random()*2-1)*14,y:A.y-sl6Y(S,A.x)-4,vx:(Math.random()*2-1)*80,vy:-60-Math.random()*90,l:.8,c:['#1e2420','#2e3a30','#3a4a5a','#c8c0a8','#8a3a2a','#e8e0c8'][Math.floor(Math.random()*6)]});}}
-  else if(S.ph==='bury'){if(S.t>.6){finishSlide6();return;}}
+  else if(S.ph==='flat'){const k=Math.min(1,S.t/1.1),e=ease(k);S.K=S.K0*(1-e);S.Y0=lerp(S.Y00,GROUND_Y,e);S.v=Math.max(150,S.v-dt*20);S.st=(S.st||0)+dt;
+    if(Math.random()<dt*30)S.parts.push({u:S.d+S.cx-6,y:-1,vx:-30-Math.random()*50,vy:-20-Math.random()*50,l:.5,c:'#8a7a5a'});
+    if(k>=1){S.ph='roll';S.t=0;S.rx=S.cx;S.rv=S.v;S.rot=0;tone(220,110,.15,'triangle',.05);for(let i=0;i<8;i++)S.parts.push({u:S.d+S.cx,y:-1,vx:(Math.random()*2-1)*50,vy:-40-Math.random()*40,l:.5,c:'#8a7a5a'});}}
+  else if(S.ph==='roll'){ // (user) touching the flat ground the cat tumbles head over heels and rolls into the rubbish heap
+    S.rv=Math.max(110,S.rv-dt*40);S.rx+=S.rv*dt;S.rot+=S.rv*dt/6;if(Math.random()<dt*40)S.parts.push({u:S.d+S.rx-5,y:-1,vx:-20-Math.random()*40,vy:-20-Math.random()*50,l:.5,c:['#8a7a5a','#b8a888'][Math.floor(Math.random()*2)]});
+    const px=S.pu-S.d;if(S.rx>=px-16){S.ph='bury';S.t=0;shakeT=.5;shakeA=3;tone(140,50,.5,'sawtooth',.06);hiss(.8,.08,700);S.dust=[];
+      for(let i=0;i<46;i++)S.parts.push({u:S.pu+(Math.random()*2-1)*16,y:-6-Math.random()*12,vx:(Math.random()*2-1)*140,vy:-80-Math.random()*150,l:.7+Math.random()*.6,c:['#1e2420','#2e3a30','#3a4a5a','#c8c0a8','#8a3a2a','#e8e0c8','#d8a83a','#8a7a5a','#b8a888'][Math.floor(Math.random()*9)]});
+      for(let i=0;i<16;i++)S.dust.push({x:px+(Math.random()*2-1)*12,y:sl6Y(S,px)-8-Math.random()*10,vx:(Math.random()*2-1)*60,vy:-10-Math.random()*30,r:4+Math.random()*5,l:1.2+Math.random()*.6});}}
+  else if(S.ph==='bury'){for(const q of S.dust||[]){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.exp(-dt*2);q.r+=dt*7;q.l-=dt;}if(S.t>1){finishSlide6();return;}}
   // junk lying on the slope
   const top=S.h,catOn=S.ph==='slide'||S.ph==='lip';
   for(const o of S.obs){if(o.gone)continue;const sx=o.u-S.d,A=slArt6(o.k);if(sx<-60)continue;
@@ -4383,8 +4391,8 @@ function updSlide6(dt){const S=SL6;S.t+=dt;if(lvS&&!cutView)lvS.t+=dt;p.inv=Math
   for(const q of S.parts){q.u+=q.vx*dt;q.y+=q.vy*dt;q.vy+=300*dt;q.l-=dt;}S.parts=S.parts.filter(q=>q.l>0);
 }
 function slHurt6(S){hurt(p.x+20,false);S.vh=170;S.h=Math.max(S.h,1);shakeT=.3;shakeA=2;}
-function finishSlide6(){SL6=null;SLD6=true;p.x=SL6_PILE();p.y=GROUND_Y;p.vx=0;p.vy=0;p.onGround=true;p.ctrl=false;p.fadeA=0;p.face=1;LAND6={t:0,pop:false};SLFADE6=.6;cam=clamp(p.x-W*.42,0,LW-W);
-  for(let i=0;i<16;i++)parts.push({x:p.x+(Math.random()*2-1)*16,y:GROUND_Y-10-Math.random()*8,vx:(Math.random()*2-1)*50,vy:-30-Math.random()*50,life:.8,max:.8,c:['#1e2420','#2e3a30','#c8c0a8'][Math.floor(Math.random()*3)],g:200});}
+function finishSlide6(){SL6=null;SLD6=true;p.x=SL6_PILE();p.y=GROUND_Y;p.vx=0;p.vy=0;p.onGround=true;p.ctrl=false;p.fadeA=0;p.face=1;LAND6={t:0,pop:false};SLFADE6=.3;cam=clamp(p.x-W*.42,0,LW-W);
+  for(let i=0;i<30;i++)parts.push({x:p.x+(Math.random()*2-1)*20,y:GROUND_Y-8-Math.random()*16,vx:(Math.random()*2-1)*60,vy:-20-Math.random()*60,life:.9,max:.9,c:['#b8a888','#8a7a5a','#c8c0a8','#2e3a30'][Math.floor(Math.random()*4)],g:120});}
 function pile6Top(S){const lx=SL6_LIP-S.d;return Math.min(H-26,sl6Y(S,lx)+56);}
 /* ---- art: the junk on the slope (flat front views, sheared onto the slope when drawn) ---- */
 const SLART6={};
@@ -4454,7 +4462,7 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   // tumbling bits of junk far behind
   for(let i=0;i<6;i++){const q=((gt*.22+i/6)%1),x=W*(1-q)*1.2-30+Math.sin(i*3)*20,y=sl6Y(S,x)-40-hash(i*7)*20+Math.abs(Math.sin(gt*5+i))*-4;rect(R(x),R(y),2,2,['#3a3024','#6a5a40','#2e4a7a'][i%3]);}
   // the slope; past the lip it drops away into a pit with a soft heap of bags at the bottom
-  const lx=SL6_LIP-S.d;
+  const lx=1e9; // (user) no cliff at the bottom any more: the slope eases onto flat ground
   if(lx<W+20){const ly=sl6Y(S,lx),py=pile6Top(S),by=py+14,x0=R(lx);
     // past the lip the rubbish drops away into a shadowed hollow: a dark back wall of junk, then the soft heap at the bottom
     {const g=ctx.createLinearGradient(0,ly-30,0,by);g.addColorStop(0,'#3a2e22');g.addColorStop(.25,'#221a12');g.addColorStop(1,'#0c0806');ctx.fillStyle=g;
@@ -4464,17 +4472,24 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   ctx.save();if(lx<W+20){const ly=sl6Y(S,lx);ctx.beginPath();ctx.moveTo(-10,-10);ctx.lineTo(lx+1,-10);ctx.lineTo(lx+1,ly-2);for(let y=ly;y<H+10;y+=3)ctx.lineTo(lx-(y-ly)*.45+Math.sin(y*.8)*2,y);ctx.lineTo(-10,H+10);ctx.closePath();ctx.clip();}
   shearStrip6(S,tx.slope,S.d,-7);ctx.restore();
   if(lx<W+20){const ly=sl6Y(S,lx);for(let y=R(ly);y<H;y++){const ex=lx-(y-ly)*.45+Math.sin(y*.8)*2;rect(R(ex)-1,y,2,1,'#140e0a');}}
+  if(S.pu){const px=S.pu-S.d;if(px<W+40)drawPile6(px,sl6Y(S,px)-1,S.ph==='bury'?S.t:-1);}
   // junk lying on the slope
   for(const o of S.obs){if(o.gone)continue;const sx=o.u-S.d,A=slArt6(o.k);if(sx<-30||sx>W+30)continue;const y=sl6Y(S,sx);
-    ctx.save();ctx.translate(R(sx),R(y)+2);ctx.transform(1,S.K,0,1,0,0);ctx.drawImage(A,-Math.floor(A.width/2),-A.height);ctx.restore();}
+    // (user: the TV looked skewed) junk stands upright; its bottom sinks into the rubbish, clipped along the slope line so the uphill side is buried
+    const hw=Math.floor(A.width/2),sink=Math.ceil(hw*S.K)+1;ctx.save();ctx.beginPath();ctx.moveTo(sx-hw-2,-10);ctx.lineTo(sx+hw+2,-10);ctx.lineTo(sx+hw+2,sl6Y(S,sx+hw+2)+1);ctx.lineTo(sx-hw-2,sl6Y(S,sx-hw-2)+1);ctx.closePath();ctx.clip();
+    ctx.drawImage(A,R(sx)-hw,R(y)+sink-A.height);ctx.restore();
+    for(let i=-hw-1;i<=hw+1;i++)if(hashD(i*7+o.u)<.5)rect(R(sx+i),R(sl6Y(S,sx+i)),1,1,'#3a2e22');}
   // dust kicked up
   for(const q of S.parts){const x=q.u-S.d;alpha(Math.min(1,q.l*2),()=>rect(R(x),R(sl6Y(S,x)+q.y),1,1,q.c));}
-  // the cat, crouched low and sliding, leaning with the slope
-  if(S.ph!=='bury'&&!(p.inv>0&&Math.floor(p.inv*14)%2)){let x,y,lean,P;
-    if(S.ph==='fly'){x=S.air.x;y=S.air.y;lean=0;P={k:S.air.vy<-40?'jumpup':S.air.vy<80?'apex':'fall'};}
-    else{x=S.cx;y=sl6Y(S,x)-S.h;lean=S.K*clamp(1-S.h/18,0,1);P=S.h>0?{k:S.vh>70?'jumpup':S.vh>-60?'apex':'fall'}:{k:'crouch'};
-      if(S.h>0)alpha(.35,()=>{for(let i=-5;i<=5;i++)rect(R(x+i),R(sl6Y(S,x+i))-1,1,2,'#000');});}
-    ctx.save();ctx.translate(R(x),R(y)+(S.h>0||S.ph==='fly'?0:Math.round(Math.sin(gt*30)*.5)));ctx.transform(1,lean,0,1,0,0);drawCatAt(P,gt,0,0,1);ctx.restore();}
+  // (user: like the city's cable) the cat surfs down in the cable-slide pose, tilted with the slope; a hop springs up, rolls once and opens out
+  if(S.ph!=='bury'&&!(p.inv>0&&Math.floor(p.inv*14)%2)){
+    if(S.ph==='roll'){const sp=HOP12f(Math.round(5*(AF-1)/11)),y=sl6Y(S,S.rx);ctx.save();ctx.translate(R(S.rx),R(y-7));ctx.rotate(S.rot);ctx.drawImage(sp.r,-15,-13);ctx.restore();}
+    else if(S.ph==='fly'){const A=S.air,f=Math.min(AF-1,Math.floor(Math.min(.999,S.t/.45)*AF)),sp=HOP12f(f),f11=f*11/(AF-1),rot=f11<3||f11>8?0:(f11-2)/7*TAU6;ctx.save();ctx.translate(R(A.x),R(A.y-11));ctx.rotate(rot);ctx.drawImage(sp.r,-15,-15);ctx.restore();}
+    else if(S.h>0){const x=S.cx,y=sl6Y(S,x)-S.h;alpha(.35,()=>{for(let i=-5;i<=5;i++)rect(R(x+i),R(sl6Y(S,x+i))-1,1,2,'#000');});
+      if(S.jt<.5){const f=Math.min(AF-1,Math.floor(S.jt/.5*AF)),sp=HOP12f(f),f11=f*11/(AF-1),rot=f11<3||f11>8?0:(f11-2)/7*TAU6;ctx.save();ctx.translate(R(x),R(y-11));ctx.rotate(rot);ctx.drawImage(sp.r,-15,-15);ctx.restore();
+        if(Math.random()<.5)S.parts.push({u:S.d+x-6,y:-S.h-8,vx:-30,vy:0,l:.25,c:'#4a4458'});}
+      else drawCatAt({k:S.vh>-60?'apex':'fall'},gt,x,y,1);}
+    else{const x=S.cx,y=sl6Y(S,x),sp=SLIDE12f(Math.floor((S.st||0)*16*AF/12)%AF);ctx.save();ctx.translate(R(x),R(y)+1);ctx.rotate(Math.atan(S.K));ctx.drawImage(sp.r,-15,-21);ctx.restore();}}
   // drums and tyres rolling down from behind, with a warning at the edge before they show
   for(const r of S.rolls){const sx=r.u-S.d,y=sl6Y(S,sx)-7-r.b;
     if(sx<-6){if(sx>-150&&Math.floor(gt*8)%2){const wy=sl6Y(S,8)-22;rect(4,R(wy),9,11,'#17131f');rect(5,R(wy)+1,7,9,'#e8c040');rect(8,R(wy)+2,1,5,'#17131f');rect(8,R(wy)+8,1,1,'#17131f');}continue;}
@@ -4483,6 +4498,7 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   // near rubbish in front, flying past faster (low so the slope stays readable)
   for(let i=0;i<5;i++){const per=W+120,x=((i*97-S.d*1.4)%per+per)%per-60,y=H-6+((i*5)%7);const k=i%3;
     if(k===0){rect(R(x),y-4,9,6,'#0c0e0c');rect(R(x)+1,y-5,6,1,'#1a1e1a');rect(R(x)+2,y-4,2,1,'#2e3a30');}else if(k===1){rect(R(x),y-2,6,4,'#16120c');rect(R(x),y-2,6,1,'#2a2016');}else{rect(R(x),y-3,3,5,'#0e1a24');rect(R(x),y-3,1,5,'#1e3448');}}
+  for(const q of S.dust||[])if(q.l>0)alpha(Math.min(.75,q.l*.6),()=>disc(R(q.x),R(q.y),R(q.r),'#b8a888'));
   if(S.ph==='tilt')alpha(1-Math.min(1,S.t/.25),()=>rect(0,0,W,H,'#3a2e22'));
 }
 // the soft heap of rubbish bags the cat drops into (same art in the slide and in the world)
