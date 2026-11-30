@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.0</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6151,7 +6151,7 @@ function sp4BackCv(){if(SPBK4)return SPBK4;const rnd=mulberry(5151);
   return SPBK4={sky:s,far,mid,can,fog:fc,midT};}
 
 // the web (W x G), hub at (160, 80); frame anchored left (40,52), top (160,20), right (280,52) and guyed to two roots
-const SP4_ANC=[[116,36],[204,36],[284,68],[270,132],[50,132],[36,68]]; /* (user) the web fills the screen; two corners are pinned on the floor */ /* (user) the six anchors are the six corners of the web */
+const SP4_ANC=[[100,36],[220,36],[284,84],[220,132],[100,132],[36,84]]; /* (user) a balanced hexagon */ /* (user) the web fills the screen; two corners are pinned on the floor */ /* (user) the six anchors are the six corners of the web */
 function sp4WebCv(){if(SPWEB4)return SPWEB4;const [c,g]=mkCanvas(W,GROUND_Y),rnd=mulberry(313),C=[160,84];
   const fr=[];for(let i=0;i<6;i++){const a=SP4_ANC[i],b=SP4_ANC[(i+1)%6];for(let k=0;k<3;k++){const t=k/3,sg=k?Math.sin(t*Math.PI)*-4:0,mx=lerp(a[0],b[0],t),my=lerp(a[1],b[1],t),dx=mx-C[0],dy=my-C[1],L=Math.hypot(dx,dy)||1;fr.push([mx+dx/L*sg,my+dy/L*sg]);}}const N=fr.length;
   const line=(x0,y0,x1,y1,col,sag=0)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const t=i/n,s=Math.sin(Math.PI*t)*sag;g.fillStyle=col;g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t+s),1,1);}};
