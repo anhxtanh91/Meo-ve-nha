@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -305,7 +305,7 @@ var MEMS=[
   {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:167},
   {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3,dig:148},
   {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2,nest:230+EXTG3},
-  {lv:4,id:'m4',desc:'Cuộn len có mùi của chó và mèo.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
+  {lv:4,id:'m4',desc:'Cuộn len có mùi của chó và mèo.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3,stump:105} /* (user) inside a hollow stump, like keepsake 1 */,
   {lv:2,id:'m2',desc:'Chiếc cần câu tre bị gãy.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
   {lv:5,id:'m5',desc:'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2}];
 const MEM_KEY='meo-ve-nha-mem';
@@ -6569,7 +6569,6 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
   for(const l of S.lans)if(l.fl>0){const f=Math.min(1,l.fl/.6);alpha(f*.9,()=>{glow(l.x-cx,l.y-6,26,'rgb(255,250,230)',.8);rect(R(l.x-cx)-1,R(l.y-7),3,3,'#ffffff');});}
   // hints
   
-  if(b.title>0)alpha(Math.min(1,b.title),()=>{rect(W/2-70,44,140,11,'#17131f');vnTextC('NHỆN RỪNG KHỔNG LỒ',W/2,47,'#ff8a6a');});
 }
 
 /* ---------- wild dog boss ---------- */
@@ -7130,7 +7129,7 @@ function drawGH3Over(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-
     if(b.lit>0){alpha(b.lit*.2,()=>rect(R(A.x0-cx),0,W,G,'#fff0c0'));ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=b.lit*.12;ctx.fillStyle='#ffe8a0';for(let i=0;i<5;i++){const x=R(A.x0-cx)+20+i*64+Math.sin(gt*.5+i)*4;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+18,0);ctx.lineTo(x+40,G);ctx.lineTo(x+10,G);ctx.closePath();ctx.fill();}ctx.restore();}
     if(b.st==='collapse'&&b.t<.25)alpha(1-b.t/.25,()=>rect(0,0,W,H,'#ffffff'));
     // HUD
-    if(b.title>0&&b.st!=='done')alpha(Math.min(1,b.title),()=>{rect(W/2-72,38,144,11,'#17131f');vnTextC('HOA ĂN THỊT ĐỘT BIẾN',W/2,40,'#f0a0c0');});}
+}
   // a faint sickly green inside
   {const a=Math.max(0,X0-cx),z=Math.min(W,X1-cx);if(z>a)alpha(.06*(1-b.lit),()=>rect(a,0,z-a,H,'#a8d040'));}
 }
@@ -8443,7 +8442,7 @@ const VNF={A:["010","101","111","101","101"],B:["110","101","110","101","110"],C
   '0':["111","101","101","101","111"],'1':["01","11","01","01","01"],'2':["111","001","111","100","111"],'3':["111","001","011","001","111"],'5':["111","100","111","001","111"],'6':["111","100","111","101","111"],'8':["111","101","111","101","111"],'9':["111","101","111","001","111"]};
 const VNDEC={'Á':'A/','À':'A\\','Ả':'A?','Ã':'A~','Ạ':'A.','Ấ':'A^/','Ầ':'A^\\','Ậ':'A^.','Â':'A^','Ô':'O^','Ố':'O^/','Ồ':'O^\\','Ổ':'O^?','Ỏ':'O?','Ó':'O/','Ò':'O\\','Ọ':'O.',
   'Ỉ':'I?','Í':'I/','Ì':'I\\','Ị':'I.','Ừ':'Ư\\','Ứ':'Ư/','Ự':'Ư.','Ữ':'Ư~','Ử':'Ư?','Ờ':'Ơ\\','Ớ':'Ơ/','Ỡ':'Ơ~','Ở':'Ơ?','Ợ':'Ơ.','É':'E/','È':'E\\','Ê':'E^','Ễ':'E^~','Ể':'E^?','Ã':'A~','Ế':'E^/','Ệ':'E^.','Ú':'U/','Ù':'U\\','Ủ':'U?','Ụ':'U.','Ý':'Y/','Ỳ':'Y\\','Đ':'Đ'};
-VNF['Đ']=["0110","0101","1101","0101","0110"];
+VNF['Q']=["010","101","101","110","011"];VNF['Đ']=["0110","0101","1101","0101","0110"];
 // draws text with its top-left letter row at y (marks go up to 3px above, dot below 1px under); returns the width
 const VNMK={'\u0301':'/','\u0300':'\\','\u0309':'?','\u0303':'~','\u0323':'.','\u0302':'^'};
 function vnDec(ch){const n=ch.normalize('NFD');if(n.length<2)return ch;let m='';for(const c of n.slice(1))if(VNMK[c])m+=VNMK[c];return n[0]+(m.includes('^')?'^'+m.replace('^',''):m);} // any accented capital the table misses (Ộ, Ẽ …)
@@ -9962,6 +9961,20 @@ const POST={1:{bl:0,top:'rgba(255,230,150,.24)',bot:'rgba(30,90,30,.24)',mote:'#
   2:{bl:0,top:'rgba(170,230,230,.21)',bot:'rgba(10,70,70,.24)',mote:'#d8fff0',mn:10},
   5:{bl:.5,top:'rgba(40,30,110,.28)',bot:'rgba(130,40,120,.21)',mote:null,mn:0}};
 const [BLC,BLX]=mkCanvas(80,44);const POSTG={};
+/* (user) every boss and mini-boss gets the same name card when its health bar first shows */
+const BT_MAIN={1:['ONG CHÚA','#ffd040'],6:['CHUỘT CHÚA','#e0a878'],3:['QUẠ ĐẦU ĐÀN','#ff5a48'],4:['CHÓ HOANG','#ff8a3a'],2:['ẾCH CHÚA','#9ae060'],5:['MÈO HOANG','#c8a8ff']};
+const BT_SUB={6:['GIUN ĐẤT KHỔNG LỒ','#f0a090'],3:['HOA ĂN THỊT ĐỘT BIẾN','#f0a0c0'],4:['NHỆN RỪNG KHỔNG LỒ','#ff8a6a']};
+let BTc=null,btWas=false,btSeen={},btLV=0;
+function drawBossTitle(){if(btLV!==LV||state==='title'){btLV=LV;btSeen={};BTc=null;}
+  const el=$('bossBar'),vis=!el.hidden&&(state==='play'||state==='boss'||!!boss);
+  if(vis&&!btWas){const key=subBarOn?'s':'m',d=(subBarOn?BT_SUB:BT_MAIN)[LV];if(d&&!btSeen[key]){btSeen[key]=1;BTc={n:d[0],c:d[1],t0:gt};}}
+  btWas=vis;if(!BTc)return;const t=gt-BTc.t0;if(t<0||t>3.4){BTc=null;return;}
+  const inK=ease(clamp(t/.45,0,1)),out=clamp((3.4-t)/.5,0,1),a=Math.min(1,t/.25)*out,cy=50,w=vnText(BTc.n,0,0,'#fff',false)*2,hw=R((w/2+22)*inK);
+  alpha(a*.82,()=>{for(let i=0;i<24;i++){const f=1-Math.abs(i-11.5)/12;alpha(.35+.65*f,()=>rect(W/2-hw-10,cy-13+i,hw*2+20,1,'#0c0910'));}});
+  alpha(a,()=>{rect(W/2-hw,cy-12,hw*2,1,BTc.c);rect(W/2-hw,cy+9,hw*2,1,BTc.c);
+    for(const s of [-1,1]){const x=W/2+s*hw;rect(x-(s<0?0:1),cy-14,1,4,BTc.c);rect(x-(s<0?0:1),cy+7,1,4,BTc.c);rect(R(x+s*3)-1,cy-1,2,2,BTc.c);}
+    const sw=R((t*90)%(hw*2+40))-20;alpha(.5*out,()=>rect(W/2-hw+sw,cy-12,6,1,'#ffffff'));
+    if(t>.3){const k=clamp((t-.3)/.3,0,1);ctx.save();ctx.globalAlpha*=k;ctx.translate(0,R((1-k)*3));ctx.scale(2,2);vnTextC(BTc.n,W/4,(cy-3)/2,'#1a0a10');vnTextC(BTc.n,W/4,(cy-4)/2,BTc.c);ctx.restore();}});}
 function drawPost(){if(LV===4&&boss&&boss.kind==='dog'&&boss.blk>0)alpha(Math.min(1,boss.blk),()=>rect(0,0,W,H,'#000'));const P=POST[LV];if(!P)return;const c=ctx;
   if(P.bl>0){// bloom: a quarter-size copy raised to the 8th power (multiplied by itself) so only bright light survives, then screened back on blurry
   BLX.globalCompositeOperation='copy';BLX.imageSmoothingEnabled=true;BLX.drawImage(c.canvas,0,0,80,44);
@@ -10005,7 +10018,7 @@ function render(){
   drawWorld();
   drawPost();drawSlideFade6();
   if(den1)alpha(clamp(den1.t/.4,0,1),()=>rect(0,0,W,H,'#000'));if(denFade>0)alpha(denFade/.45,()=>rect(0,0,W,H,'#000'));
-  if(bossWarn)drawBossWarn();
+  if(bossWarn)drawBossWarn();drawBossTitle();
   if(state==='outro'||(state==='arrive'&&wakeS))drawDream();
   if(state==='arrive'&&!wakeS){rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');if(st<.7&&LV!==1)alpha(1-st/.7,()=>rect(0,0,W,H,'#000'));if(LV===5&&arr5&&arr5.fade>0)alpha(arr5.fade,()=>rect(0,0,W,H,'#000'));}
   if(LV===5&&fadeIn5>0&&state==='play')alpha(clamp(fadeIn5,0,1),()=>rect(0,0,W,H,'#000'));
