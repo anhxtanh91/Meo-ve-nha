@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.4</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -356,7 +356,7 @@ function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(
 
 /* ===== LV1 hollow stump (user): the keepsake hides inside an old stump with a hole at its foot. At the hole, E takes the cat inside:
    a hollow full of rotting leaves with a glinting keepsake. Walk up to it and press E to take it; at the way out press E to go back ===== */
-let den1=null,denFade=0,ePressed=0,STUMP1=null,DEN1=null;
+let den1=null,denFade=0,ePressed=0,STUMP1=null,STUMP4=null,DEN1=null;
 const stumpX1=()=>memNow.m.stump*T+8,DEN_FLOOR=150,DEN_OBJ=198,DEN_EXIT=98,DEN_L=82,DEN_R=240;
 // (user: the stump looked ugly) an old broken stump, 76x56: a round trunk lit from the upper left (cylinder shading with bark plates and
 //  deep furrows), a snapped jagged top showing pale splintered heartwood, big gnarled roots gripping the ground, a deep hole at its foot
@@ -397,8 +397,47 @@ function stumpArt1(){if(STUMP1)return STUMP1;const w=76,h=56,[c,g]=mkCanvas(w,h)
   fern(cx0-R0-6,h-3,1);fern(cx0-R0-4,h-2,-1);fern(cx0+R0+4,h-2,-1);fern(cx0+R0+2,h-3,1);
   for(const [x,y] of [[hx-7,h-5],[hx-5,h-4],[hx+hw+5,h-5]]){P(x,y-1,'#d84a3a');P(x+1,y-1,'#d84a3a');P(x-1,y,'#c83a2a');P(x+2,y,'#c83a2a');P(x,y,'#f0e0d0');P(x+1,y,'#f0e0d0');P(x,y+1,'#f0e8d8');}
   return STUMP1=c;}
+/* (user) the night-forest stump differs from Màn 1's: wider and lower, grey-green old bark, a two-pronged broken top, shaggy moss and hanging moss, glowing blue mushrooms and a cobweb */
+function stumpArt4(){if(STUMP4)return STUMP4;const w=76,h=56,[c,g]=mkCanvas(w,h),rnd=mulberry(417),cx0=38,R0=25;
+  const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
+  const BARK=['#14140e','#1e2016','#2a2c1e','#383a28','#4a4c34','#5e6242'];
+  const top=x=>{const u=(x-(cx0-R0))/(2*R0);return 16+Math.round(Math.abs(Math.sin(u*6.1+1.2))*4+Math.sin(u*31)*1.4-(Math.abs(u-.22)<.07?9:0)-(Math.abs(u-.7)<.06?6:0));}; // jagged snapped top, a tall splinter on the left
+  // roots first, so the trunk sits over them
+  const root=(x0,y0,dx,len,th)=>{let x=x0,y=y0;for(let i=0;i<len;i++){const t=i/len,r=th*(1-t*.75);x+=dx*(.9+Math.sin(i*.5)*.2);y+=.38+t*.3;
+      for(let yy=-Math.ceil(r);yy<=Math.ceil(r);yy++)for(let xx=-1;xx<=1;xx++){if(yy*yy>r*r)continue;const sh=yy<-r*.4?5:yy<0?3:yy<r*.5?2:1;P(Math.round(x+xx),Math.round(y+yy),BARK[sh]);}}};
+  root(cx0-R0+4,h-12,-1,16,3.4);root(cx0-R0+10,h-8,-.7,12,2.4);root(cx0+R0-4,h-12,1,17,3.6);root(cx0+R0-12,h-7,.6,10,2.2);
+  // trunk: cylinder shading + bark plates + furrows
+  for(let x=cx0-R0;x<=cx0+R0;x++){const u=(x-cx0)/R0,lit=Math.cos((u+.35)*1.3),flare=Math.round((1-Math.cos(u*Math.PI))*0)+0,t0=top(x);
+    for(let y=t0;y<h-4+(Math.abs(u)>.8?2:0);y++){let k=Math.round(1.6+lit*2.6);
+      const fur=Math.sin(x*1.9+Math.sin(y*.21+x)*1.4);if(fur>.82)k-=2;else if(fur<-.9)k+=1; // deep furrows and raised ridges
+      if(((y+Math.floor(x/4)*3)%7)===0&&rnd()<.6)k-=1; // plate edges
+      if(Math.abs(u)>.93)k=Math.min(k,1);
+      P(x,y,BARK[clamp(k,0,5)]);}}
+  // splintered heartwood at the top: pale wood with dark rot inside
+  for(let x=cx0-R0+2;x<=cx0+R0-2;x++){const t0=top(x);P(x,t0,'#9a8a62');P(x,t0+1,rnd()<.5?'#7a6a48':'#5e5034');if(x>cx0-R0+5&&x<cx0+R0-5)P(x,t0+2,'#2a180c');
+    if(rnd()<.35){P(x,t0-1,'#b0a070');}}
+  
+  // the hole at the foot: an arch with depth, rim lit on the left, roots crossing its sill
+  const hx=cx0-6,hw=13,hy=h-18;for(let y=0;y<14;y++){const half=y<6?Math.sqrt(Math.max(0,36-(6-y)**2))/6*hw/2:hw/2-(y>11?(y-11)*.6:0); // (user: a smaller hole)
+    for(let x=Math.round(hx+hw/2-half);x<Math.round(hx+hw/2+half);x++){const d=(x-hx)/hw;P(x,hy+y,y<2?'#1e1008':d<.2?'#140a04':'#0a0502');}}
+  for(let y=3;y<13;y++){P(hx-1,hy+y,'#5e6242');P(hx-2,hy+y,'#4a4c34');P(hx+hw,hy+y,'#2a180c');}for(let x=hx+2;x<hx+hw-2;x++)P(x,hy-1,'#5e6242');
+  for(let x=hx-2;x<hx+hw+3;x++){P(x,hy+14,'#2a2c1e');if(x%5<3)P(x,hy+13,'#383a28');}
+  // moss creeping over the shoulders and down the lit side
+  for(let x=cx0-R0;x<=cx0+R0;x++){const t0=top(x);const n=Math.max(0,Math.round(6+Math.sin(x*.4)*3+(x<cx0?2:0)));for(let y=0;y<n;y++){if(rnd()<.8)P(x,t0+2+y,y===0?'#7ab850':y<3?'#4e8a34':'#2e5e24');}
+    if(x%4===1&&rnd()<.7){const L=4+Math.floor(rnd()*8);for(let y=0;y<L;y++)if(rnd()<.85)P(x+(y>4?1:0),t0+2+n+y,y<L-2?'#3e6e2a':'#5a8a3a');}} // shaggy moss on the shoulders, strands hanging down
+  for(let i=0;i<14;i++){const x=cx0-R0+1+Math.floor(rnd()*8),y=26+Math.floor(rnd()*22);P(x,y,'#4e8a34');P(x+1,y,'#6aa840');}
+  // bracket fungi stepping up the right side
+  for(const [x,y] of [[cx0+R0-3,30],[cx0+R0-1,35],[cx0+R0-5,40],[cx0-R0+5,44],[cx0+R0+2,h-6],[hx+hw+3,h-6]]){P(x,y-2,'#bff4ff');P(x-1,y-1,'#5ad0f0');P(x,y-1,'#8ae8ff');P(x+1,y-1,'#5ad0f0');P(x,y,'#d8e8e0');} // glowing blue mushrooms
+  for(let i=0;i<9;i++){const a=-.2+i*.2;for(let r=2;r<14;r++)if(r%3||i%2)P(Math.round(cx0+R0-2+Math.cos(a+Math.PI*.55)*r*.9),Math.round(top(cx0+R0-2)+4+Math.sin(a+Math.PI*.55)*r*.6),'#8a9aa8');}
+  // ivy climbing the left
+  for(let i=0;i<12;i++){const x=cx0-R0+3+Math.round(Math.sin(i*.8)*2),y=h-8-i*3;P(x,y,'#2e6a22');P(x+1,y-1,i%2?'#4e9a34':'#62b040');P(x-1,y-1,'#3a7a2a');}
+  // ferns and little mushrooms at the base
+  const fern=(x0,y0,d)=>{for(let i=0;i<7;i++){const x=x0+d*i,y=y0-Math.round(i*.9-i*i*.06);P(x,y,'#4e8a34');if(i%2===0){P(x,y-1,'#6aa840');P(x+d,y+1,'#3a7a2a');}}};
+  fern(cx0-R0-6,h-3,1);fern(cx0-R0-4,h-2,-1);fern(cx0+R0+4,h-2,-1);fern(cx0+R0+2,h-3,1);
+  for(const [x,y] of [[hx-7,h-5],[hx-5,h-4],[hx+hw+5,h-5]]){P(x,y-1,'#d84a3a');P(x+1,y-1,'#d84a3a');P(x-1,y,'#c83a2a');P(x+2,y,'#c83a2a');P(x,y,'#f0e0d0');P(x+1,y,'#f0e0d0');P(x,y+1,'#f0e8d8');}
+  return STUMP4=c;}
 function keyHint(x,y,label){x=R(x);y=R(y+Math.sin(gt*4)*1.2);const w=label?vnText(label,0,0,'#fff',false)+12:9;rect(x-4,y-9,w,10,'#17131f');rect(x-3,y-8,7,8,'#f4ecd8');rect(x-3,y-1,7,1,'#b8ac98');vnText('E',x-1,y-7,'#17131f');if(label)vnText(label,x+5,y-7,'#f4ecd8');}
-function drawStump1(cx){const a=stumpArt1(),X=R(stumpX1()-cx-a.width/2);if(X>W+10||X+a.width<-10)return;ctx.drawImage(a,X,GROUND_Y+2-a.height);
+function drawStump1(cx){const a=LV===4?stumpArt4():stumpArt1(),X=R(stumpX1()-cx-a.width/2);if(X>W+10||X+a.width<-10)return;ctx.drawImage(a,X,GROUND_Y+2-a.height);
   if(!memNow.got){const g=(gt*.7)%2.4;if(g<.5){const k=Math.sin(g/.5*Math.PI);starGlint(X+38,GROUND_Y-9,k*3,k);}} // a star glint from deep inside the hole
   if(nearStump1()&&!den1)keyHint(stumpX1()-cx-14,GROUND_Y-60,'CHUI VÀO');}
 /* ===== LV6 dig spot (user): on a hilltop of the dump a patch of freshly turned earth glints now and then. Stand by it and press E:
