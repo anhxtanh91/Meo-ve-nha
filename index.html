@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.26</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.27</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -298,7 +298,7 @@ function strSprite(rows,pal){
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
 var MEMS=[
-  {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:96},
+  {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:133},
   {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3},
   {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2},
   {lv:4,id:'m4',desc:'Cuộn len đỏ với hai que đan của bà. Cả buổi chiều mèo lăn nó khắp nhà không chán.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
@@ -324,7 +324,7 @@ const memSpr={};function memSprite(id){return memSpr[id]||(memSpr[id]=strSprite(
 function memThumb(id,ok){const [c,g]=mkCanvas(160,88);const gr=g.createLinearGradient(0,0,0,88);gr.addColorStop(0,ok?'#f6e2c0':'#4a4450');gr.addColorStop(1,ok?'#e8b890':'#2e2a34');g.fillStyle=gr;g.fillRect(0,0,160,88);
   const s=memSprite(id),k=5;g.globalAlpha=ok?1:.35;g.drawImage(s.r,80-s.w*k/2,46-s.h*k/2,s.w*k,s.h*k);return c.toDataURL();}
 let memNow=null; // this level's keepsake {m,x,y,got,t}
-function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
+function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
   memNow={m,x:(m.c0+m.c1+1)*T/2,y:m.r*T-2,got:memGot().includes(m.id),t:0,seen:0};}
 function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
   if(Math.abs(p.x-M.x)<p.hw+6&&p.y>M.y-16&&p.y-p.h<M.y+2){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
@@ -332,7 +332,7 @@ function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(
     memToast(M.m);}}
 function memToast(m){const el=$('memToast');if(!el)return;el.innerHTML=`<b>Kỷ vật bí mật</b>${m.name}<i>đã thêm vào Album</i>`;el.classList.add('on');clearTimeout(memToast.t);memToast.t=setTimeout(()=>el.classList.remove('on'),3400);}
 // the ledge: themed per level, faint until the cat is near
-function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump&&(x0>W+20||x0+w<-20)){drawStump1(cx);return;} // (user bug) the stump is drawn wherever it is on screen, not only while the old ledge is
+function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;} // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
   if(x0>W+20||x0+w<-20)return;
   const d=Math.abs(p.x-(M.x));ctx.save();ctx.globalAlpha=clamp(1.15-(d-30)/110,.14,1);
   if(LV===1){ctx.restore();const gy=Math.min(H+2,groundY(Math.floor((m.c0+m.c1+1)/2))),img=makePlatTree(w,gy-y+3,m.c0*7+m.r);ctx.drawImage(img,R(x0+w/2-img.width/2),y-1);ctx.save();} // (user) the photo rests in the crown of a tall tree
