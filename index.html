@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.39</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.40</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -299,7 +299,7 @@ function strSprite(rows,pal){
    while the keepsake up there glints now and then so a curious player looks up */
 var MEMS=[
   {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:167},
-  {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3},
+  {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3,dig:148},
   {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2},
   {lv:4,id:'m4',desc:'Cuộn len đỏ với hai que đan của bà. Cả buổi chiều mèo lăn nó khắp nhà không chán.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
   {lv:2,id:'m2',desc:'Chiếc cần câu tre cũ đã gãy làm đôi. Ông vẫn dắt mèo ra hồ câu cá mỗi sáng sớm.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
@@ -324,15 +324,15 @@ const memSpr={};function memSprite(id){return memSpr[id]||(memSpr[id]=strSprite(
 function memThumb(id,ok){const [c,g]=mkCanvas(160,88);const gr=g.createLinearGradient(0,0,0,88);gr.addColorStop(0,ok?'#f6e2c0':'#4a4450');gr.addColorStop(1,ok?'#e8b890':'#2e2a34');g.fillStyle=gr;g.fillRect(0,0,160,88);
   const s=memSprite(id),k=5;g.globalAlpha=ok?1:.35;g.drawImage(s.r,80-s.w*k/2,46-s.h*k/2,s.w*k,s.h*k);return c.toDataURL();}
 let memNow=null; // this level's keepsake {m,x,y,got,t}
-function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
+function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump&&!m.dig)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
   memNow={m,x:(m.c0+m.c1+1)*T/2,y:m.r*T-2,got:memGot().includes(m.id),t:0,seen:0};}
-function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
+function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(M&&M.m.dig){updDig6(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
   if(Math.abs(p.x-M.x)<p.hw+6&&p.y>M.y-16&&p.y-p.h<M.y+2){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
     for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:M.x,y:M.y-6,vx:Math.cos(a)*50,vy:Math.sin(a)*50-20,life:.8,max:.8,c:i%2?'#fff3a0':'#ffffff',g:30});}
     memToast(M.m);}}
 function memToast(m){const el=$('memToast');if(!el)return;el.innerHTML=`<b>Kỷ vật bí mật</b>${m.name}<i>đã thêm vào Album</i>`;el.classList.add('on');clearTimeout(memToast.t);memToast.t=setTimeout(()=>el.classList.remove('on'),3400);}
 // the ledge: themed per level, faint until the cat is near
-function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;} // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
+function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;}if(m.dig)return; // drawn later, in front of the heaps (drawDig6) // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
   if(x0>W+20||x0+w<-20)return;
   const d=Math.abs(p.x-(M.x));ctx.save();ctx.globalAlpha=clamp(1.15-(d-30)/110,.14,1);
   if(LV===1){ctx.restore();const gy=Math.min(H+2,groundY(Math.floor((m.c0+m.c1+1)/2))),img=makePlatTree(w,gy-y+3,m.c0*7+m.r);ctx.drawImage(img,R(x0+w/2-img.width/2),y-1);ctx.save();} // (user) the photo rests in the crown of a tall tree
@@ -394,6 +394,45 @@ function keyHint(x,y,label){x=R(x);y=R(y+Math.sin(gt*4)*1.2);const w=label?vnTex
 function drawStump1(cx){const a=stumpArt1(),X=R(stumpX1()-cx-a.width/2);if(X>W+10||X+a.width<-10)return;ctx.drawImage(a,X,GROUND_Y+2-a.height);
   if(!memNow.got){const g=(gt*.7)%2.4;if(g<.5){const k=Math.sin(g/.5*Math.PI);starGlint(X+38,GROUND_Y-9,k*3,k);}} // a star glint from deep inside the hole
   if(nearStump1()&&!den1)keyHint(stumpX1()-cx-14,GROUND_Y-60,'CHUI VÀO');}
+/* ===== LV6 dig spot (user): on a hilltop of the dump a patch of freshly turned earth glints now and then. Stand by it and press E:
+   the cat paws at it, dirt and scraps fly out behind, and the keepsake (the broken plate) comes up in a burst of glints ===== */
+let DIG6=null;
+const digX6=()=>memNow.m.dig*T+16,digY6=()=>groundY(memNow.m.dig);
+function digArt6(){if(DIG6)return DIG6;const out=[];for(const dug of [0,1]){const w=40,h=14,[c,g]=mkCanvas(w,h),rnd=mulberry(66+dug*7);
+  const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
+  const SOIL=['#24180e','#3e2a1a','#5a4028','#76583a','#94744e','#b4946a']; // fresh-turned earth, paler than the rubbish around it
+  if(!dug){ // a low mound of loose dark earth, lit from the upper left, with clods, paw scratches and scraps poking out
+    for(let x=4;x<36;x++){const u=(x-20)/16,top=Math.round(h-3-Math.max(0,1-u*u)*7-Math.sin(x*1.7)*.6);
+      for(let y=top;y<h-1;y++){const d=y-top,lit=(x<20?1:0)+(d<1?2:d<3?1:0);let k=1+lit+(rnd()<.25?-1:0);P(x,y,SOIL[clamp(k,0,5)]);}
+      if(rnd()<.4)P(x,top-1,SOIL[rnd()<.5?2:3]);}
+    for(let i=0;i<9;i++){const x=6+Math.floor(rnd()*28),y=h-3-Math.floor(rnd()*5);P(x,y,SOIL[5]);P(x+1,y,SOIL[4]);P(x,y+1,SOIL[1]);} // clods
+    for(const sx of [15,18,21])for(let k=0;k<3;k++)P(sx+k,h-9+k,SOIL[0]); // old claw marks
+    P(26,h-8,'#f4f2ea');P(27,h-8,'#3a5ac8');P(27,h-9,'#f4f2ea');P(28,h-9,'#8aa0e0'); // a sliver of blue-rimmed china
+    P(9,h-4,'#9a9aa4');P(10,h-4,'#c8c8d0');P(31,h-4,'#a84a2a');P(32,h-5,'#c8642e'); // a ring-pull, a rusty cap
+  }else{ // dug out: a dark hole with the spoil thrown up behind it
+    for(let x=10;x<30;x++){const u=(x-20)/10,d=Math.round(Math.max(0,1-u*u)*4);for(let y=h-3;y<h-2+d;y++)P(x,y,y>h-2?SOIL[0]:'#0e0906');P(x,h-4,SOIL[2]);}
+    for(let x=10;x<30;x++)P(x,h-3,x<20?SOIL[3]:SOIL[1]);
+    for(const [a,b,dir] of [[2,12,-1],[28,38,1]])for(let x=a;x<b;x++){const u=(x-(a+b)/2)/((b-a)/2),top=Math.round(h-3-Math.max(0,1-u*u)*3);for(let y=top;y<h-1;y++)P(x,y,SOIL[clamp((y===top?4:2)+(rnd()<.3?-1:0),0,5)]);}
+    for(let i=0;i<6;i++){const x=3+Math.floor(rnd()*34);if(x>10&&x<30)continue;P(x,h-4-Math.floor(rnd()*2),SOIL[5]);}}
+  const d=g.getImageData(0,0,w,h).data,A=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!A(i,j)&&(A(i-1,j)||A(i+1,j)||A(i,j+1)))P(i,j,'#140c06'); // outline
+  out.push(c);}return DIG6=out;}
+function nearDig6(){return state==='play'&&!boss&&!memNow.got&&!memNow.dgT&&p.onGround&&Math.abs(p.x-digX6())<16&&Math.abs(p.y-digY6())<3;}
+function updDig6(dt){const M=memNow;ePressed-=dt;
+  if(!M.dgT){if(ePressed>0&&nearDig6()&&!cutView){ePressed=0;M.dgT=.001;p.face=digX6()>=p.x?1:-1;M.px=digX6()-p.face*13;p.ctrl=false;p.vx=0;keys.L=keys.R=false;}return;}
+  if(M.dgT<0)return;M.dgT+=dt;const t=M.dgT,f=p.face;p.vx=0;p.x+=(M.px-p.x)*Math.min(1,dt*10);
+  if(t<2.2){if(p.swT<=0)p.swT=SWIPE_T*.8; // paw after paw at the earth
+    if(Math.random()<dt*26){const x=digX6()-f*3,y=digY6()-2;parts.push({x,y,vx:-f*(30+Math.random()*70),vy:-(50+Math.random()*80),life:.7,max:.7,c:['#3a281a','#4c3624','#5e4630','#2a1c12','#9a9aa4'][Math.floor(Math.random()*5)],g:320});}
+    if(Math.random()<dt*3)hiss(.05,.02,900+Math.random()*600);}
+  else if(!M.got){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);p.swT=0;
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:digX6(),y:digY6()-6,vx:Math.cos(a)*48,vy:Math.sin(a)*40-30,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}
+    memToast(M.m);}
+  if(t>3.4){p.ctrl=true;M.dgT=-1;}}
+function drawDig6(cx){const X=R(digX6()-cx),Y=digY6();if(X<-40||X>W+40)return;const [a0,a1]=digArt6(),M=memNow;
+  const k=M.got?1:M.dgT>0?clamp(M.dgT/2.2,0,1):0;
+  if(k<1)alpha(1-k,()=>ctx.drawImage(a0,X-20,Y+2-a0.height));if(k>0)alpha(k,()=>ctx.drawImage(a1,X-20,Y+2-a1.height));
+  if(!M.got&&!(M.dgT>0)){const g=(gt*.7)%2.4;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X+6,Y-5,q*3,q);}} // a glint from under the earth
+  if(M.got&&M.dgT>2.2){const u=M.dgT-2.2;for(let i=0;i<5;i++){const q=(u*1.2+i/5)%1;starGlint(X-6+i*3+Math.sin(i*2+u*4)*3,Y-4-q*18-u*6,(1-q)*2.5,(1-q)*clamp(1.2-u/1.2,0,1));}} // the keepsake rises as a cloud of glints
+  if(nearDig6())keyHint(X-10,Y-30,'ĐÀO');}
 function nearStump1(){return state==='play'&&!boss&&Math.abs(p.x-stumpX1())<12&&Math.abs(p.y-GROUND_Y)<2;}
 function updStump1(dt){ePressed-=dt;if(den1||cutView)return;if(ePressed>0&&nearStump1()){ePressed=0;den1={ph:'in',t:0,x:DEN_EXIT+8,face:1,wp:0,mv:0,sp:[]};p.ctrl=false;p.vx=0;keys.L=keys.R=false;SFX.jump&&SFX.jump();}}
 function updDen1(dt){const d=den1;d.t+=dt;ePressed-=dt;
@@ -7619,7 +7658,7 @@ function drawWorld(){
   drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);drawSq1(cx);drawCity5Extra(cx);
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);}
   drawDecay(cx);
-  drawLife(cx);drawMoment(cx);drawProps(cx); // kickable apples, cans, pine cones, pebbles and dandelions
+  drawLife(cx);drawMoment(cx);if(LV===6&&memNow&&memNow.m.dig)drawDig6(cx);drawProps(cx); // kickable apples, cans, pine cones, pebbles and dandelions
   if(LV!==2)drawSprout(cx);
   if(LV===5){drawDeco5(cx);drawLitter5(cx);} // litter lies behind the cat, walkers and foreground (user)
   if(LV===4){drawCamp(cx);drawFires4(cx);drawChase4(cx);drawBed(cx,0);drawArenaFX4(cx);} // the hollow stump (sleep spot) sits behind the closing fire walls (user)
