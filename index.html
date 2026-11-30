@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.33</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.34</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4753,9 +4753,14 @@ function frag6(src,sx,sy,w,h,x,y,vx,vy,life){boss.frags.push({src,sx,sy,w,h,x,y,
 function dust6(x,y,r,vx,vy,life){boss.dust.push({x,y,r,vx,vy,t:0,life:life||2,c:Math.random()<.5?'#8a7a62':'#a09070'});}
 function junk6(x,y,vx,vy,life){const K=['tire','can','bottle','bag','box','paper','can','bottle'];boss.junk.push({k:K[Math.floor(Math.random()*K.length)],x,y,vx,vy,rot:Math.random()*6,vr:(Math.random()*2-1)*12,t:0,b:0,w:6,h:6,life:life||3.5});}
 function updFx6(dt){const b=boss,G0=GROUND_Y;if(!b.frags)return;
-  for(const f of b.frags.concat(b.junk)){f.t+=dt;if(f.b<3){f.vy+=G*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;const fl=G0-Math.min(f.w,f.h)/2;
-      if(f.y>=fl&&f.vy>0){f.y=fl;f.vy*=-.32;f.vx*=.5;f.vr*=.4;f.b++;if(f.b===1&&f.w>5){puff(f.x,G0-1,2,'#6a5a44',30,20,.3);if(Math.random()<.3)tone(140+Math.random()*80,70,.05,'square',.012);}}}
-    else{f.vx*=Math.pow(.02,dt);f.x+=f.vx*dt;f.vr=0;}}
+  // (user bug: tyres rolled back up the slope) junk lands on the rubbish mountain's surface, not the flat ground under it; a tyre keeps
+  //  rolling down the slope and spins the way it rolls
+  const flAt=(f)=>(f.k&&mtnOn6()?mtnSurf6(f.x-ARENA_X):G0)-Math.min(f.w,f.h)/2;
+  for(const f of b.frags.concat(b.junk)){f.t+=dt;const tyre=f.k==='tire';
+    if(f.b<3){f.vy+=G*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=tyre?f.vx*dt/3.5:f.vr*dt;const fl=flAt(f);
+      if(f.y>=fl&&f.vy>0){f.y=fl;f.vy*=-.32;f.vx*=tyre?.85:.5;f.vr*=.4;f.b++;if(f.b===1&&f.w>5){puff(f.x,f.y+2,2,'#6a5a44',30,20,.3);if(Math.random()<.3)tone(140+Math.random()*80,70,.05,'square',.012);}}}
+    else if(tyre){const fl=flAt(f),onSlope=fl<G0-Math.min(f.w,f.h)/2-1;if(onSlope)f.vx-=170*dt;else f.vx*=Math.pow(.3,dt);f.x+=f.vx*dt;f.y=flAt(f);f.rot+=f.vx*dt/3.5;}
+    else{f.vx*=Math.pow(.02,dt);f.x+=f.vx*dt;f.vr=0;const fl=flAt(f);if(f.y>fl)f.y=fl;}}
   b.frags=b.frags.filter(f=>f.t<f.life);b.junk=b.junk.filter(f=>f.t<f.life);
   for(const d of b.dust){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=Math.pow(.4,dt);d.vy*=Math.pow(.4,dt);d.r+=dt*5;}
   b.dust=b.dust.filter(d=>d.t<d.life);}
