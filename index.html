@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.13</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.14</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3071,7 +3071,7 @@ function resetLevelN(){
   if(LV===4)for(const c of [105,124,135])enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}); /* the new stretch before the spider */
   if(LV===4)fly.push([114,4],[130,3]);
   fly.filter(([c])=>!camp4(c)||(LV===4&&c<SP4_C)).forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
-  flags=(LV===6?[22,52,76,116,SL6_C+1,SL6_C+14,SL6_C+44,...[146,168,196].map(X6),EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,GI3+2,GH3_C+5,GH3_C+49,GH3_C+74,GH3_C+GH_A3-2,GH3_C+GH_A3+22,X3(167),X3(206)]:[34,70,101+2,101+30,SP4_C+2,SP4_C+34,X4(110),X4(150),EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  flags=(LV===6?[22,52,76,116,SL6_C+1,SL6_C+14,SL6_C+44,...[146,168,196].map(X6),EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,GI3+2,GH3_C+5,GH3_C+49,GH3_C+74,GH3_C+GH_A3-2,GH3_C+GH_A3+22,X3(167),X3(206)]:[34,70,101+2,101+32 /* (user: the cat fell in a pit and froze) was 101+30, over the pit at 129-131 */,SP4_C+2,SP4_C+34,X4(110),X4(150),EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
   fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map(X4).map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
   // (user: no campfires in the middle of the dog arena any more; in phase 3 the dog burns itself on the closing fire walls instead)
   scareWob=0;if(LV===5)reset5();
@@ -6631,7 +6631,7 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
     ctx.restore();alpha(f*.9,()=>{glow(X,sy,10,'rgb(255,250,230)',.8);rect(R(X)-1,R(sy)-1,3,3,'#ffffff');});}
   if(b.ph===2&&b.st!=='drag'&&b.st!=='roar'&&!['flee','out','wake2','gone'].includes(b.st))for(const l of S.lans){if(l.fl>0)continue;const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)continue; /* (user: too dark to find the lights) */
     const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);ctx.save();const bk=ready?sp4Blink(l):0;ctx.globalAlpha=ready?1:.6;sp4DrawLamp(l,cx,bk?2:0);ctx.restore();
-    if(ready){const [sx,sy]=sp4Src(l),an=sp4Dir(l),LX=R(sx-cx),LY=R(sy);glow(LX,LY,bk?16:8,'rgb(255,220,140)',bk?.8:.25);{const qx=R(LX-Math.cos(an)*6),qy=R(LY-Math.sin(an)*6);alpha(.85*pu+.15,()=>{for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x0=qx+dx*10,y0=qy+dy*9;rect(dx<0?x0:x0-3,y0,4,1,'#ffd890');rect(x0,dy<0?y0:y0-3,1,4,'#ffd890');}});}
+    if(ready){const [sx,sy]=sp4Src(l),an=sp4Dir(l),LX=R(sx-cx),LY=R(sy);glow(LX,LY,bk?16:8,'rgb(255,220,140)',bk?.8:.25);/* (user: no frame needed now the bulb blinks) */
       for(const e of [-1,0,1])for(let i=4;i<46;i+=3)alpha((e?.35:.5)*pu*(1-i/46),()=>rect(R(LX+Math.cos(an+e*SP4_BW)*i),R(LY+Math.sin(an+e*SP4_BW)*i),1,1,'#ffe8b0')); /* a dotted cone: where it will shine */
       const nr=l.st==='hang'?Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34:Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18;if(nr)keyHint(X-4,Y-20,l.st==='hang'?'CÀO':'BẬT');}
     else{const k=clamp(1-l.cd/SP4_LCD,0,1);rect(X-7,Y-14,14,3,'#17131f');rect(X-6,Y-13,R(12*k),1,'#ffb050');glow(X,Y-5,8,'rgb(255,150,80)',.2);}}
@@ -8055,7 +8055,7 @@ function overlap(a,b){return Math.abs(a.x-b.x)<a.hw+b.hw&&a.y>b.y-b.h&&b.y>a.y-a
 const ACC=950,AIR=720,DEC=1200,MAXV=112,G=980,JV=-318,FALLMAX=430;
 let cheat=false;
 const RESPAWN_INV=3; // seconds the cat can't be hurt after it comes back (user)
-function respawnAtCheckpoint(){releaseKeys();const lives=p.lives;resetLevel();p.lives=lives;p.inv=RESPAWN_INV;p.ctrl=true;if(bus)bus.gone=true;updateHud();}
+function respawnAtCheckpoint(){releaseKeys();const lives=p.lives;resetLevel();{let c=Math.floor(p.x/T),k=0;while(groundY(c)>H&&k++<40)c++;if(k){p.x=c*T+8;p.y=groundY(c);p.spawnX=p.x;cam=clamp(p.x-W*.42,0,LW-W);}} /* never respawn over a pit */p.lives=lives;p.inv=RESPAWN_INV;p.ctrl=true;if(bus)bus.gone=true;updateHud();}
 function hurt(fromX,pit){
   if(cheat){p.inv=.8;if(pit&&!boss){respawnAtCheckpoint();return;}if(pit){p.x=p.spawnX;p.y=groundY(Math.floor(p.spawnX/T))-1;p.vx=0;p.vy=0;cam=clamp(p.x-W*.42,0,LW-W);}else{p.vx=(p.x<fromX?-1:1)*130;p.vy=-190;}return;}
   p.lives--;SFX.hurt();updateHud();if(lvS&&!cutView)lvS.hurts++;
