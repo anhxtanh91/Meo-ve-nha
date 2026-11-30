@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.9</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.10</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6323,7 +6323,9 @@ function drawSP4Decor(cx){if(LV!==4||!SP4)return;const D=sp4Decor(),WS=sp4WebSpr
   for(const w of D.webs){const X=R(w.x-cx);if(X<-40||X>W+40)continue;const sw=w.v===1?0:Math.round(Math.sin(gt*.6+w.x)*.6);ctx.save();ctx.translate(X+(w.fl&&w.v===1?WS[1].width:0),w.y+sw);if(w.fl&&w.v===1)ctx.scale(-1,1);ctx.globalAlpha=.75;ctx.drawImage(WS[w.v],0,0);ctx.restore();
     if(w.v===0&&Math.sin(gt*.4+w.x)>.6)rect(X+16,w.y+14,2,2,'#2e231a');}
   for(const d of D.dang){const X=R(d.x-cx);if(X<-10||X>W+10)continue;const y=d.L*(.75+.25*Math.sin(gt*d.sp+d.ph));for(let yy=0;yy<y;yy+=1)if(yy%2===0)rect(X,yy,1,1,'#7a8ea0');sp4Tiny(X,y+5,d.ph,'#1a120c');}
-  for(const r of D.run){if(r.gone)continue;const X=R(r.x-cx);if(X<-10||X>W+10)continue;const y=groundY(Math.floor(r.x/T));if(y>H)continue;sp4Kid(X,y,r.ph,r.dir,r.st||Math.abs(r.x-p.x)<36);}}
+}
+/* (user: the spiders kept vanishing) the roaming spiderlings are drawn in front of the foreground bushes so they never pop in and out behind them */
+function drawSP4Runners(cx){const D=sp4Decor();for(const r of D.run){if(r.gone)continue;const X=R(r.x-cx);if(X<-10||X>W+10)continue;const y=groundY(Math.floor(r.x/T));if(y>H)continue;sp4Kid(X,y,r.ph,r.dir,r.st||Math.abs(r.x-p.x)<36);}}
 function updSP4Decor(dt){if(LV!==4||!SP4)return;const D=sp4Decor();for(const r of D.run){if(Math.abs(r.x-p.x)>W)continue;r.t-=dt;const d=r.x-p.x,x0=r.x,gy=groundY(Math.floor(x0/T));
   if(Math.abs(d)<36&&p.onGround){r.dir=d>0?1:-1;r.x+=r.dir*90*dt;r.ph+=dt*30;}else{if(r.t<=0){r.t=.6+Math.random()*2;r.st=Math.random()<.5?1:0;r.dir=Math.random()<.5?-1:1;}if(r.st){r.x+=r.dir*24*dt;r.ph+=dt*8;}r.x+=(r.hx-r.x)*dt*.2;}
     if(groundY(Math.floor((r.x+r.dir*5)/T))!==gy||groundY(Math.floor(r.x/T))!==gy){r.x=x0;r.dir=-r.dir;r.hx=x0;}}} /* never walks into a dirt bank or off into a pit */
@@ -6353,9 +6355,9 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
   // ---- the web falls once all three are cut; it is woven again if the spider climbs back
   if(b.ph===1&&allCut&&S.web.drop<1&&b.st!=='rise')S.web.drop=Math.min(1,S.web.drop+dt/.9);
   // ---- sticky silk on the cat: mash jump to tear free, or get bitten
-  if(S.stuck){const k=S.stuck;k.t+=dt;let tug=false;if(p.vy<-100){tug=true;}if(jumpPressed>0&&!k.jp)tug=true;k.jp=jumpPressed>0;if(tug){jumpPressed=0;k.n++;k.jp=true;tone(700+k.n*90,500,.04,'triangle',.03);for(let i=0;i<3;i++)S.shreds.push({x:p.x+(Math.random()*2-1)*6,y:p.y-4,vx:(Math.random()*2-1)*50,vy:-30-Math.random()*40,l:.7});}
+  if(S.stuck){const k=S.stuck;k.t+=dt;let tug=false;if(p.vy<-100){tug=true;}const jd=jumpPressed>0||!!keys.J;if(jd&&!k.jp)tug=true;k.jp=jd;if(tug){jumpPressed=0;k.n++;k.jp=true;tone(700+k.n*90,500,.04,'triangle',.03);for(let i=0;i<3;i++)S.shreds.push({x:p.x+(Math.random()*2-1)*6,y:p.y-4,vx:(Math.random()*2-1)*50,vy:-30-Math.random()*40,l:.7});}
     p.x=k.x;p.y=k.y;p.vx=0;p.vy=0;if(k.ground)p.onGround=true;
-    if(k.n>=5){S.stuck=null;p.vy=-150;p.onGround=false;tone(500,900,.1,'square',.04);}
+    if(k.n>=5||k.t>(k.ground?2.4:1.6)||b.ph!==1||S.web.drop>0){S.stuck=null;p.vy=k.n>=5?-150:0;p.onGround=false;tone(500,900,.1,'square',.04);} /* (user: caught in mid-air and never came down) the silk always lets go after a moment, sooner in the air */
     else if(k.t>2.2&&b.ph===1&&(b.st==='web'||b.st==='rRec')){b.st='bite';b.t=0;hiss(.3,.05,2200);}}
   // ---- razor threads in flight
   for(const th of S.threads){th.l-=dt;if(th.st==='fly'){th.x+=th.vx*dt;th.y+=th.vy*dt;
@@ -6546,10 +6548,7 @@ function drawSP4(cx){if(LV!==4||!SP4)return;drawSP4Decor(cx);const S=SP4,b=S.b,A
   for(const q of S.cocoons){const X=R(q.x-cx);if(q.st==='open'){alpha(1-q.t/2.5,()=>{ctx.save();ctx.translate(X,R(q.y));ctx.scale(1.1,.45);ctx.drawImage(CC[q.v],-7,-22);ctx.restore();});continue;}
     const wob=q.st==='sit'&&q.t>2?Math.sin(gt*30)*.08*(q.t-2):0;ctx.save();ctx.translate(X,R(q.y));ctx.rotate(wob);const s2=q.st==='sit'?1+Math.sin(gt*6)*.04:1;ctx.scale(s2,s2);ctx.drawImage(CC[q.v],-7,-21);ctx.restore();
     if(q.st==='fall')for(let y=0;y<q.y-21;y++)if(y%2)rect(X,y,1,1,'#7a8a98');}
-  // spiderlings
-  for(const k of S.babies){const X=R(k.x-cx),Y=R(k.y);if(k.st==='dead'){alpha(1-k.t/.8,()=>{rect(X-2,Y-3,4,3,'#2a2018');for(let i=0;i<4;i++)rect(X-3+i*2,Y-5+Math.round(Math.sin(gt*30+i)),1,2,'#2a2018');});continue;}
-    if(k.air&&k.silk!=null&&k.vy<0)for(let y=Y;y<R(k.silk);y+=2)rect(X,y,1,1,'#8a9aa8');if(!k.air)k.silk=null;
-    sp4Kid(X,Y,k.ph,k.x<p.x?1:-1,!k.air);}
+
   // the spider when it is down here with the cat
   if(b.z<=.5&&b.st!=='ambL'){sp4Thread(b,cx,false);if(b.st==='drag')sp4ReelSilk(S,cx);drawSpider4(b,cx,b.pose,false);}
   // silk shreds
@@ -6575,18 +6574,29 @@ function sp4Src(l){return [l.x,l.st==='down'?l.y-3:l.y-5];}
 function sp4InBeam(l,x,y){const [sx,sy]=sp4Src(l),dx=x-sx,dy=y-sy,d=Math.hypot(dx,dy);if(d>SP4_BR)return false;let da=Math.atan2(dy,dx)-sp4Dir(l);da=Math.atan2(Math.sin(da),Math.cos(da));return Math.abs(da)<SP4_BW+6/Math.max(d,20);}
 function sp4Lantern(l,cx,ph2){const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)return;const fl=.35+.35*Math.max(0,Math.sin(gt*7+l.ph))*(Math.sin(gt*23+l.ph*3)>.2?1:.2);
   if(l.st==='hang'){const sw=Math.round(Math.sin(gt*1.1+l.ph)*1);for(let y=0;y<Y-10;y++)rect(X+(y>Y-24?sw:0),y,1,1,'#3a3a36');}
-  const tilt=l.st==='down'?1:0;
-  if(l.k===0){ // a camping lantern: green frame, cracked glass, a dim bulb
-    if(tilt){rect(X-6,Y-6,12,6,'#2a5a32');rect(X-5,Y-5,10,4,'#c8c8a0');rect(X-6,Y-6,12,1,'#4a8a4a');rect(X+6,Y-5,2,4,'#1a3a20');}
-    else{rect(X-1,Y-12,3,2,'#1a3a20');rect(X-4,Y-10,8,2,'#2a5a32');rect(X-3,Y-8,6,7,'#a8a888');rect(X-4,Y-8,1,7,'#2a5a32');rect(X+3,Y-8,1,7,'#2a5a32');rect(X-4,Y-1,8,2,'#2a5a32');rect(X-2,Y-6,1,3,'#e8e8c8');rect(X+1,Y-7,1,2,'#5a5a48');}
-    if(l.fl<=0)alpha(fl,()=>rect(X-1,Y-(tilt?4:5),2,2,'#ffe8a0'));}
-  else{ // a hiker's torch
-    if(tilt){rect(X-6,Y-3,10,3,'#d8b830');rect(X+4,Y-4,3,5,'#8a7a20');rect(X-6,Y-3,10,1,'#f0e070');}
-    else{rect(X-1,Y-12,2,2,'#3a3a36');rect(X-2,Y-10,4,8,'#d8b830');rect(X-2,Y-10,1,8,'#f0e070');rect(X-3,Y-2,6,2,'#8a7a20');}
-    if(l.fl<=0)alpha(fl,()=>rect(tilt?X+5:X-1,tilt?Y-3:Y-1,2,1,'#ffe8a0'));}
-  if(ph2&&l.fl<=0&&(l.st==='hang'||l.cd<=0)&&Math.abs(p.x-l.x)<(l.st==='hang'?20:18)&&Math.abs(p.y-(l.st==='hang'?l.y0+12:l.y))<14)keyHint(X-4,(l.st==='hang'?l.y0:l.y)-16,l.st==='hang'?'CÀO':'BẬT');}
+  /* (user: the beam must come out where the lamp points) each lamp is drawn turned to its beam direction, lens at the light's source */
+  const a=sp4Dir(l),[sx,sy]=sp4Src(l),on=l.fl>0,ready=ph2&&(l.st==='hang'||l.cd<=0);
+  sp4DrawLamp(l,cx,on?2:fl>.5?1:0);
+  if(on)alpha(Math.min(1,l.fl/.6),()=>glow(sx-cx+Math.cos(a)*1,sy+Math.sin(a)*1,6,'rgb(255,250,230)',.9));}
+function sp4DrawLamp(l,cx,lit){const a=sp4Dir(l),[sx,sy]=sp4Src(l),im=sp4LampArt(l.k,lit);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(R(sx-cx),R(sy));ctx.rotate(a);ctx.drawImage(im,-im.width+1,-Math.floor(im.height/2));ctx.restore();}
+const SP4_LAMP={};function sp4LampArt(k,lit){const key=k+':'+lit;if(SP4_LAMP[key])return SP4_LAMP[key];
+  const lens=lit===2?'#ffffff':lit===1?'#ffe8a0':'#8a8a70';let c;
+  if(k===0){ /* a square camping spotlight: green body, handle on top, a grey reflector rim, the lens facing +x */
+    const [cv,g]=mkCanvas(13,11);c=cv;const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+    P(0,2,8,7,'#2a5a32');P(0,2,8,1,'#4a8a4a');P(0,8,8,1,'#1a3a20');P(2,0,4,1,'#1a3a20');P(2,0,1,2,'#1a3a20');P(5,0,1,2,'#1a3a20');P(2,4,3,1,'#c8c8a0');P(2,6,3,1,'#c8c8a0');
+    P(8,1,3,9,'#6a6a64');P(8,1,3,1,'#9a9a90');P(11,2,2,7,lens);if(lit)P(12,3,1,5,'#ffffff');}
+  else{ /* a hiker's torch: yellow barrel, ridged grip, a wider black head, the lens facing +x */
+    const [cv,g]=mkCanvas(14,7);c=cv;const P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+    P(0,2,9,3,'#d8b830');P(0,2,9,1,'#f0e070');P(0,4,9,1,'#a08a20');for(let x=1;x<6;x+=2)P(x,2,1,3,'#b89a28');P(4,1,2,1,'#3a3a36');
+    P(9,1,3,5,'#3a3a36');P(9,1,3,1,'#5a5a54');P(12,0,1,7,'#2a2a28');P(13,1,1,5,lens);}
+  return SP4_LAMP[key]=c;}
 // in front of the foreground: the lunging spider, flying threads, the silk on a stuck cat
-function drawSP4Over(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b;
+function drawSP4Over(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b;drawSP4Runners(cx);
+  // spiderlings (in front of the foreground too)
+  for(const k of S.babies){const X=R(k.x-cx),Y=R(k.y);if(k.st==='dead'){alpha(1-k.t/.8,()=>{rect(X-2,Y-3,4,3,'#2a2018');for(let i=0;i<4;i++)rect(X-3+i*2,Y-5+Math.round(Math.sin(gt*30+i)),1,2,'#2a2018');});continue;}
+    if(k.air&&k.silk!=null&&k.vy<0)for(let y=Y;y<R(k.silk);y+=2)rect(X,y,1,1,'#8a9aa8');if(!k.air)k.silk=null;
+    sp4Kid(X,Y,k.ph,k.x<p.x?1:-1,!k.air);}
+
   for(const th of S.threads){const X=th.x-cx,c=th.neon?'#3affb0':'#e8f0f8',a=th.st==='fly'?1:Math.min(1,th.l);
     alpha(a*.35,()=>{const n=Math.ceil(Math.hypot(th.x-th.ox,th.y-th.oy)/2);for(let i=0;i<n;i+=1)rect(R(th.ox-cx+(th.x-th.ox)*i/n),R(th.oy+(th.y-th.oy)*i/n),1,1,c);});
     if(th.st==='fly'){const L=Math.hypot(th.vx,th.vy)||1;for(let i=0;i<18;i++)alpha(a*(1-i/20),()=>rect(R(X-th.vx/L*i),R(th.y-th.vy/L*i),1,1,i<2?'#ffffff':c));if(th.neon)glow(X,th.y,5,'rgb(60,255,170)',.5);}}
@@ -6611,9 +6621,10 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
     else if(b.st!=='ambL'||b.t<.6)sp4EyesAt(b,cx,ek*dim*(b.ph===2?1:.75),b.ph===2);}
   for(const l of S.lans)if(l.fl>0){const f=Math.min(1,l.fl/.6);alpha(f*.9,()=>{glow(l.x-cx,l.y-6,26,'rgb(255,250,230)',.8);rect(R(l.x-cx)-1,R(l.y-7),3,3,'#ffffff');});}
   if(b.ph===2&&b.st!=='drag'&&b.st!=='roar'&&!['flee','out','wake2','gone'].includes(b.st))for(const l of S.lans){if(l.fl>0)continue;const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)continue; /* (user: too dark to find the lights) */
-    const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);
-    if(ready){glow(X,Y-5,14,'rgb(255,210,120)',.5*pu);alpha(.85,()=>{rect(X-7,Y-11,14,1,'#ffd890');rect(X-7,Y,14,1,'#ffd890');rect(X-7,Y-11,1,12,'#ffd890');rect(X+6,Y-11,1,12,'#ffd890');});rect(X-1,Y-6,2,2,'#fff2c0');
-      const nr=l.st==='hang'?Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34:Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18;if(nr)keyHint(X-3,Y-16,'');}
+    const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);ctx.save();ctx.globalAlpha=ready?.95:.6;sp4DrawLamp(l,cx,ready&&pu>.6?1:0);ctx.restore();
+    if(ready){const [sx,sy]=sp4Src(l),an=sp4Dir(l),LX=R(sx-cx),LY=R(sy);glow(LX,LY,14,'rgb(255,210,120)',.5*pu);{const qx=R(LX-Math.cos(an)*6),qy=R(LY-Math.sin(an)*6);alpha(.85*pu+.15,()=>{for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x0=qx+dx*10,y0=qy+dy*9;rect(dx<0?x0:x0-3,y0,4,1,'#ffd890');rect(x0,dy<0?y0:y0-3,1,4,'#ffd890');}});}
+      for(let i=3;i<14;i+=2)alpha(.5*pu*(1-i/14),()=>rect(R(LX+Math.cos(an)*i),R(LY+Math.sin(an)*i),1,1,'#ffe8b0')); /* a dotted hint of where it will shine */
+      const nr=l.st==='hang'?Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34:Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18;if(nr)keyHint(X-4,Y-20,l.st==='hang'?'CÀO':'BẬT');}
     else{const k=clamp(1-l.cd/SP4_LCD,0,1);rect(X-7,Y-14,14,3,'#17131f');rect(X-6,Y-13,R(12*k),1,'#ffb050');glow(X,Y-5,8,'rgb(255,150,80)',.2);}}
   // hints
   
