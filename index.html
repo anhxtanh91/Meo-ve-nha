@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.11</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.12</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6619,11 +6619,18 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
   if(b.st!=='idle'&&b.st!=='gone'){const ek=b.st==='intro'?b.eye:1;const inBack=b.z>.5,dim=inBack&&b.ph===1?.6:1;
     if(b.st==='deep'||b.st==='ambA'){const s0={...b,sc:b.st==='ambA'?b.sc*1.6:b.sc*1.8};sp4EyesAt(s0,cx,(b.st==='ambA'?1:.65)*(.5+.5*dk),true);}
     else if(b.st!=='ambL'||b.t<.6)sp4EyesAt(b,cx,ek*dim*(b.ph===2?1:.75),b.ph===2);}
-  for(const l of S.lans)if(l.fl>0){const f=Math.min(1,l.fl/.6);alpha(f*.9,()=>{glow(l.x-cx,l.y-6,26,'rgb(255,250,230)',.8);rect(R(l.x-cx)-1,R(l.y-7),3,3,'#ffffff');});}
+  /* (user: the beam was hard to see) a bright visible cone above the dark: soft core, crisp edges, dust drifting in it */
+  for(const l of S.lans)if(l.fl>0){const f=Math.min(1,l.fl/.6),[sx,sy]=sp4Src(l),an=sp4Dir(l),X=sx-cx,Rr=SP4_BR;
+    ctx.save();ctx.globalCompositeOperation='lighter';const gr=ctx.createRadialGradient(X,sy,2,X,sy,Rr);gr.addColorStop(0,`rgba(255,248,215,${.42*f})`);gr.addColorStop(.6,`rgba(255,236,180,${.28*f})`);gr.addColorStop(1,'rgba(255,230,170,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(X,sy);ctx.arc(X,sy,Rr,an-SP4_BW,an+SP4_BW);ctx.closePath();ctx.fill();
+    const g2=ctx.createRadialGradient(X,sy,1,X,sy,Rr*.8);g2.addColorStop(0,`rgba(255,255,240,${.36*f})`);g2.addColorStop(1,'rgba(255,255,240,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(X,sy);ctx.arc(X,sy,Rr*.8,an-SP4_BW*.4,an+SP4_BW*.4);ctx.closePath();ctx.fill();
+    for(const e of [-1,1]){const ea=an+e*SP4_BW;for(let r=4;r<Rr;r+=1){const k=1-r/Rr;if(r%2)continue;ctx.globalAlpha=.55*f*k;ctx.fillStyle='#fff4d0';ctx.fillRect(R(X+Math.cos(ea)*r),R(sy+Math.sin(ea)*r),1,1);}}
+    for(let i=0;i<14;i++){const u=((gt*.18+hashD(i*7+l.k))%1),r=10+u*(Rr-20),aa=an+(hashD(i*13)*2-1)*SP4_BW*.85+Math.sin(gt+i)*.02;ctx.globalAlpha=f*.8*Math.sin(u*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(R(X+Math.cos(aa)*r),R(sy+Math.sin(aa)*r),1,1);}
+    ctx.restore();alpha(f*.9,()=>{glow(X,sy,10,'rgb(255,250,230)',.8);rect(R(X)-1,R(sy)-1,3,3,'#ffffff');});}
   if(b.ph===2&&b.st!=='drag'&&b.st!=='roar'&&!['flee','out','wake2','gone'].includes(b.st))for(const l of S.lans){if(l.fl>0)continue;const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)continue; /* (user: too dark to find the lights) */
     const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);ctx.save();ctx.globalAlpha=ready?.95:.6;sp4DrawLamp(l,cx,ready&&pu>.6?1:0);ctx.restore();
     if(ready){const [sx,sy]=sp4Src(l),an=sp4Dir(l),LX=R(sx-cx),LY=R(sy);glow(LX,LY,14,'rgb(255,210,120)',.5*pu);{const qx=R(LX-Math.cos(an)*6),qy=R(LY-Math.sin(an)*6);alpha(.85*pu+.15,()=>{for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x0=qx+dx*10,y0=qy+dy*9;rect(dx<0?x0:x0-3,y0,4,1,'#ffd890');rect(x0,dy<0?y0:y0-3,1,4,'#ffd890');}});}
-      for(let i=3;i<14;i+=2)alpha(.5*pu*(1-i/14),()=>rect(R(LX+Math.cos(an)*i),R(LY+Math.sin(an)*i),1,1,'#ffe8b0')); /* a dotted hint of where it will shine */
+      for(const e of [-1,0,1])for(let i=4;i<46;i+=3)alpha((e?.35:.5)*pu*(1-i/46),()=>rect(R(LX+Math.cos(an+e*SP4_BW)*i),R(LY+Math.sin(an+e*SP4_BW)*i),1,1,'#ffe8b0')); /* a dotted cone: where it will shine */
       const nr=l.st==='hang'?Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34:Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18;if(nr)keyHint(X-4,Y-20,l.st==='hang'?'CÀO':'BẬT');}
     else{const k=clamp(1-l.cd/SP4_LCD,0,1);rect(X-7,Y-14,14,3,'#17131f');rect(X-6,Y-13,R(12*k),1,'#ffb050');glow(X,Y-5,8,'rgb(255,150,80)',.2);}}
   // hints
