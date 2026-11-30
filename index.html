@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v5.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v5.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4455,6 +4455,8 @@ function slTex6(){if(SLTEX6)return SLTEX6;const TW=512,rnd=mulberry(9191);const 
   out.mid=strip(150,313,['#2e261c','#3a3024','#463a2c','#544634','#62523e'],TM,(P,x,y,r)=>{const k=r();
     if(k<.2){P(x,y,5,3,'#1e2420');P(x+1,y,2,1,'#3a443c');}else if(k<.3){P(x,y,3,4,'#2e4a7a');P(x,y,1,4,'#4a6a9a');}else if(k<.42){P(x,y,3,1,'#b8b098');}
     else if(k<.5){for(let a=0;a<12;a++){const t=a/12*TAU6;P(x+Math.cos(t)*4,y+Math.sin(t)*4,1,1,'#141416');}}else if(k<.58){P(x,y,2,2,'#8a3a2a');}else if(k<.64){P(x,y,6,5,'#c8c2ac');P(x+1,y+1,4,1,'#8a867a');}else P(x,y,2,1,'#6a5a40');},420);
+  // (user: the slide and the ground did not match in colour) tint the slide's rubbish to the world's red-brown heaps and dark ground
+  out.far=hueCv(out.far,'#8a5038',.42);out.mid=hueCv(out.mid,'#6e3c2a',.38);out.slope=hueCv(out.slope,'#4a2c20',.4);
   SLTEX6=out;return out;}
 const TAU6=Math.PI*2;
 // draw a strip sheared so its row 0 runs along a line parallel to the slope, offset dy above it, scrolled by off
@@ -4468,7 +4470,7 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   for(let i=0;i<5;i++){const a=gt*.35+i*1.3,x=((i*67+Math.cos(a)*30-S.d*.15)%(W+40)+W+40)%(W+40)-20,y=40+Math.sin(a)*10+i*4-rise*.6;const f=Math.floor(gt*5+i)%2,c='#2a2630';rect(x,y,1,1,c);rect(x-1,y-f,1,1,c);rect(x+1,y-f,1,1,c);rect(x-2,y-1+f,1,1,c);rect(x+2,y-1+f,1,1,c);}
   // walls of rubbish beside the slope, behind it, scrolling slower
   shearStrip6(S,tx.far,S.d*.35,-104);
-  alpha(.18,()=>rect(0,0,W,H,'#d8c8a8'));
+  alpha(.08,()=>rect(0,0,W,H,'#c8b8a0'));
   shearStrip6(S,tx.mid,S.d*.62,-62);
   // tumbling bits of junk far behind
   for(let i=0;i<6;i++){const q=((gt*.22+i/6)%1),x=W*(1-q)*1.2-30+Math.sin(i*3)*20,y=sl6Y(S,x)-40-hash(i*7)*20+Math.abs(Math.sin(gt*5+i))*-4;rect(R(x),R(y),2,2,['#3a3024','#6a5a40','#2e4a7a'][i%3]);}
