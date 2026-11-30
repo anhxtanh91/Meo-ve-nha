@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v4.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v4.4</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4332,12 +4332,12 @@ function buildDump6(ground,plat){
    walks on to the Kỳ Đà (monitor lizard) mini-boss, and once that is beaten the old map carries on ================= */
 var SL6=null,SLD6=false,MB6=null,MBD6=false,LAND6=null,SLFADE6=0;
 const SL6_HOLE=[SL6_C+4,SL6_C+9],SL6_K=.36,SL6_CX=112,SL6_Y=96,SL6_V0=125,SL6_VMAX=186,SL6_LIP=3560;
-const SL6_TRIG=()=>(SL6_C+5)*T+4,SL6_PILE=()=>(SL6_C+12)*T+8,MB6_X0=()=>(SL6_C+22)*T,MB6_X1=()=>(SL6_C+42)*T;
+const SL6_FOOT=()=>SL6_PILE()-232,SL6_TRIG=()=>(SL6_C+5)*T+4,SL6_PILE=()=>(SL6_C+12)*T+8,MB6_X0=()=>(SL6_C+22)*T,MB6_X1=()=>(SL6_C+42)*T;
 // junk lying on the slope: [distance along the slope, kind]
-const SL6_OBS=[[560,'bags'],[1160,'tv'],[1730,'chair'],[2000,'fridge'],[2560,'crate'],[3080,'drum']];
+const SL6_OBS=[[420,'bags'],[570,'crate'],[880,'tv'],[1035,'tyres'],[1450,'chair'],[1600,'bags'],[1750,'crate'],[2300,'fridge'],[2455,'bags'],[2860,'tv'],[3010,'crate'],[3160,'drum']]; // (user) more junk, in runs of two or three that need jumps back to back
 // things rolling down from behind: [scroll distance when it starts rolling, kind]
 const SL6_ROLL=[[312,'barrel'],[884,'tyre'],[1651,'barrel'],[2255,'tyre'],[2681,'barrel']]; // timed to reach the cat between the junk on the slope, never right as it lands
-function sl6Reset(pit){SL6=null;BURST6=[];LAND6=null;SLFADE6=0;SLD6=lastCheck>=(SL6_C+14)*T;if(SLD6)pit(SL6_HOLE[0],SL6_HOLE[1]);MBD6=lastCheck>=MB6_X1();MB6=MBD6?null:newMB6();}
+function sl6Reset(pit){SL6=null;BURST6=[];LAND6=null;SLFADE6=0;SLD6=lastCheck>=(SL6_C+14)*T;MBD6=lastCheck>=MB6_X1();MB6=MBD6?null:newMB6();}
 function sl6Y(S,x){return S.Y0+(x-SL6_CX)*S.K;}
 function updSL6(dt){if(LV!==6)return;
   if(!SL6&&!SLD6&&!cutView&&!boss&&state==='play'&&p.x>SL6_TRIG()&&p.x<(SL6_HOLE[1]+1)*T){
@@ -4347,11 +4347,12 @@ function updSL6(dt){if(LV!==6)return;
     if(Math.random()<dt*40){const c=SL6_HOLE[0]+Math.random()*(SL6_HOLE[1]-SL6_HOLE[0]+1);parts.push({x:c*T,y:GROUND_Y-1,vx:(Math.random()*2-1)*30,vy:-30-Math.random()*60,life:.7,max:.7,c:['#3a2e22','#5e4e38','#8a7a5a','#2a2018'][Math.floor(Math.random()*4)],g:300});}
     if(S.t>.75){for(let c=SL6_HOLE[0];c<=SL6_HOLE[1];c++)for(let r=0;r<ROWS;r++)map[r][c]=' ';
       const hx0=SL6_HOLE[0]*T,hx1=(SL6_HOLE[1]+1)*T,out=a=>a.filter(q=>!(q.x>hx0-4&&q.x<hx1+4));tufts=out(tufts);birds=out(birds);props=out(props);
-      S.ph='tilt';S.t=0;S.cx0=clamp(p.x-cam,40,260);S.cx=S.cx0;S.Y00=p.y;S.Y0=p.y;p.vx=0;tone(70,40,1.2,'sawtooth',.05);hiss(1.2,.06,700);}}
+      for(let c=SL6_HOLE[0];c<=SL6_HOLE[1];c++){map[9][c]='G';map[10][c]='D';}S.ph='tilt';S.t=0;S.cx0=clamp(p.x-cam,40,260);S.cx=S.cx0;S.Y00=p.y;S.Y0=p.y;p.vx=0;tone(70,40,1.2,'sawtooth',.05);hiss(1.2,.06,700);}}
   if(LAND6){const L=LAND6;L.t+=dt;
     if(!L.pop&&L.t>.5){L.pop=true;for(let i=0;i<10;i++){const a=Math.PI*(1+Math.random());puff6(BURST6,SL6_PILE()+Math.cos(a)*6,GROUND_Y-8,Math.cos(a)*50,Math.sin(a)*40,2.5+Math.random()*2.5,6,.9+Math.random()*.5);}hiss(.4,.05,1500);p.fadeA=undefined;p.vy=-330;p.vx=100;p.face=1;p.onGround=false;SFX.jump();
       for(let i=0;i<18;i++)parts.push({x:SL6_PILE()+(Math.random()*2-1)*12,y:GROUND_Y-12,vx:(Math.random()*2-1)*70,vy:-60-Math.random()*90,life:.9,max:.9,c:['#1e2420','#2e3a30','#3a4a5a','#c8c0a8','#8a3a2a'][Math.floor(Math.random()*5)],g:320});}
     if(L.t>1.15){p.ctrl=true;LAND6=null;}}
+  if(SLD6&&state==='play'&&p.x<SL6_FOOT()+10&&p.x>SL6_FOOT()-60){p.x=SL6_FOOT()+10;p.vx=Math.max(0,p.vx);}
   if(SLFADE6>0)SLFADE6-=dt;
   if(BURST6.length)updBurst6(BURST6,dt,GROUND_Y);
 }
@@ -4456,6 +4457,9 @@ function slTex6(){if(SLTEX6)return SLTEX6;const TW=512,rnd=mulberry(9191);const 
 const TAU6=Math.PI*2;
 // draw a strip sheared so its row 0 runs along a line parallel to the slope, offset dy above it, scrolled by off
 function shearStrip6(S,cv,off,dy){ctx.save();ctx.transform(1,S.K,0,1,0,S.Y0-SL6_CX*S.K+dy);const TW=cv.width,o=((off%TW)+TW)%TW;for(let x=-o-TW;x<W+TW;x+=TW)ctx.drawImage(cv,R(x),0);ctx.restore();}
+// (user: the join after the slide did not match) the run-out fades into the real world view, so the roll and the heap happen in the world itself
+var XC6=null;function slWorld6(S,a){if(!XC6)XC6=mkCanvas(W,H);const [cv,g]=XC6,o=ctx,fa=p.fadeA,sh=shakeT;cam=clamp(SL6_PILE()-(S.pu-S.d),0,LW-W);ctx=g;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,W,H);p.fadeA=0;shakeT=0;
+  try{drawWorld();}finally{ctx=o;p.fadeA=fa;shakeT=sh;}if(a<1)alpha(a,()=>ctx.drawImage(cv,0,0));else ctx.drawImage(cv,0,0);}
 function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   ctx.drawImage(SKY6,0,0);glow(232,40,40,'rgb(255,240,200)',.25);disc(232,40,9,'#f4ecd8');disc(232,40,7,'#fff8e8');
   const rise=Math.min(18,S.d*.006);wrapDraw(FAR6,(cam+S.d)*.05,-rise*.5);wrapDraw(MOUNT6,(cam+S.d)*.12,-rise);
@@ -4484,6 +4488,7 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
     const hw=Math.floor(A.width/2),sink=Math.ceil(hw*S.K)+1;ctx.save();ctx.beginPath();ctx.moveTo(sx-hw-2,-10);ctx.lineTo(sx+hw+2,-10);ctx.lineTo(sx+hw+2,sl6Y(S,sx+hw+2)+1);ctx.lineTo(sx-hw-2,sl6Y(S,sx-hw-2)+1);ctx.closePath();ctx.clip();
     ctx.drawImage(A,R(sx)-hw,R(y)+sink-A.height);ctx.restore();
     for(let i=-hw-1;i<=hw+1;i++)if(hashD(i*7+o.u)<.5)rect(R(sx+i),R(sl6Y(S,sx+i)),1,1,'#3a2e22');}
+  {const wa=S.ph==='flat'?ease(clamp((S.t-.1)/.9,0,1)):(S.ph==='roll'||S.ph==='bury')?1:0;S.wa=wa;if(wa>0)slWorld6(S,wa);}
   // dust kicked up
   for(const q of S.parts){const x=q.u-S.d;alpha(Math.min(1,q.l*2),()=>rect(R(x),R(sl6Y(S,x)+q.y),1,1,q.c));}
   // (user: like the city's cable) the cat surfs down in the cable-slide pose, tilted with the slope; a hop springs up, rolls once and opens out
@@ -4501,8 +4506,8 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
     if(r.k==='tyre'){if(r.b>1)alpha(.3,()=>{for(let i=-5;i<=5;i++)rect(R(sx+i),R(sl6Y(S,sx+i))-1,1,2,'#000');});drawTyre6(sx,y,r.rot);}else drawDrumEnd6(sx,y,r.rot);
     if(Math.random()<.3)S.parts.push({u:r.u-6,y:-1,vx:-20,vy:-30-Math.random()*30,l:.35,c:'#8a7a5a'});}
   // near rubbish in front, flying past faster (low so the slope stays readable)
-  for(let i=0;i<5;i++){const per=W+120,x=((i*97-S.d*1.4)%per+per)%per-60,y=H-6+((i*5)%7);const k=i%3;
-    if(k===0){rect(R(x),y-4,9,6,'#0c0e0c');rect(R(x)+1,y-5,6,1,'#1a1e1a');rect(R(x)+2,y-4,2,1,'#2e3a30');}else if(k===1){rect(R(x),y-2,6,4,'#16120c');rect(R(x),y-2,6,1,'#2a2016');}else{rect(R(x),y-3,3,5,'#0e1a24');rect(R(x),y-3,1,5,'#1e3448');}}
+  if((S.wa||0)<1)alpha(1-(S.wa||0),()=>{for(let i=0;i<5;i++){const per=W+120,x=((i*97-S.d*1.4)%per+per)%per-60,y=H-6+((i*5)%7);const k=i%3;
+    if(k===0){rect(R(x),y-4,9,6,'#0c0e0c');rect(R(x)+1,y-5,6,1,'#1a1e1a');rect(R(x)+2,y-4,2,1,'#2e3a30');}else if(k===1){rect(R(x),y-2,6,4,'#16120c');rect(R(x),y-2,6,1,'#2a2016');}else{rect(R(x),y-3,3,5,'#0e1a24');rect(R(x),y-3,1,5,'#1e3448');}}});
   drawBurst6(S.fx,0);
   if(S.ph==='tilt')alpha(1-Math.min(1,S.t/.25),()=>rect(0,0,W,H,'#3a2e22'));
 }
@@ -4529,6 +4534,7 @@ function updBurst6(L,dt,G){for(const q of L){q.l-=dt;
   else if(q.k==='bag'||q.k==='paper'){q.vy+=(q.k==='bag'?260:150)*dt;const dr=Math.exp(-dt*(q.k==='bag'?1.6:3.2));q.vx*=dr;if(q.vy>0)q.vy*=Math.exp(-dt*(q.k==='bag'?2:5));q.x+=(q.vx+Math.sin(q.l*7+q.s)*(q.vy>0?22:0))*dt;q.y+=q.vy*dt;q.a=(q.a||0)+(q.va||8)*dt;
     if(q.y>G-1){q.y=G-1;q.vy=0;q.vx*=.6;}}
   else if(q.k==='can'){q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.vx*dt/2;if(q.y>G-2){q.y=G-2;if(q.vy>60){q.vy*=-.42;q.vx*=.7;tone(1400+Math.random()*600,900,.04,'square',.015);}else{q.vy=0;q.vx*=Math.exp(-dt*3);}}}
+  else if(q.k==='art'){q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.va*dt;if(q.y>G-q.sh/2){q.y=G-q.sh/2;if(q.vy>80){q.vy*=-.35;q.vx*=.6;q.va*=.5;tone(300+Math.random()*200,120,.06,'square',.02);}else{q.vy=0;q.vx*=Math.exp(-dt*5);q.va*=Math.exp(-dt*6);}}}
   else if(q.k==='mote'){q.x+=(q.vx+Math.sin(q.l*3+q.s)*6)*dt;q.y+=q.vy*dt;q.vy*=Math.exp(-dt*.8);}}
   for(let i=L.length-1;i>=0;i--)if(L[i].l<=0)L.splice(i,1);}
 function drawBurst6(L,ox){
@@ -4540,7 +4546,8 @@ function drawBurst6(L,ox){
   for(const q of P){const a=Math.min(1,q.l/q.max*1.7)*.8,X=q.x-ox;alpha(a,()=>{disc(R(X-q.r*.28),R(q.y-q.r*.32),Math.max(1,R(q.r*.55)),'#d4c8aa');if(q.r>4)disc(R(X-q.r*.4),R(q.y-q.r*.45),Math.max(1,R(q.r*.22)),'#e8dfc8');
       for(let k=0;k<4;k++){const b=q.s+k*1.9;rect(R(X+Math.cos(b)*q.r*.6),R(q.y+Math.sin(b)*q.r*.5),1,1,k%2?'#8a7a5a':'#9a8c6a');}});}
   for(const q of L){const X=R(q.x-ox),Y=R(q.y),fa=Math.min(1,q.l*2);
-    if(q.k==='bag')alpha(fa,()=>{const w=Math.abs(Math.cos(q.a))>.5;rect(X-1,Y-1,w?4:2,w?2:3,q.c);rect(X,Y-1,1,1,'#4a564c');});
+    if(q.k==='art'){alpha(Math.min(1,q.l*1.5),()=>{ctx.save();ctx.translate(X,Y);ctx.rotate(Math.round(q.a/(TAU6/AF))*(TAU6/AF));ctx.drawImage(q.img,q.sx,q.sy,q.sw,q.sh,-Math.round(q.sw/2),-Math.round(q.sh/2),q.sw,q.sh);ctx.restore();});}
+    else if(q.k==='bag')alpha(fa,()=>{const w=Math.abs(Math.cos(q.a))>.5;rect(X-1,Y-1,w?4:2,w?2:3,q.c);rect(X,Y-1,1,1,'#4a564c');});
     else if(q.k==='paper')alpha(fa,()=>{const f=Math.sin(q.a);rect(X,Y,Math.abs(f)>.4?3:1,Math.abs(f)>.4?1:2,q.c);});
     else if(q.k==='can')alpha(fa,()=>{const v=Math.abs(Math.cos(q.a))>.5;rect(X-1,Y-1,v?2:3,v?3:2,q.c);rect(X-1,Y-1,1,1,'#e8e8f0');});
     else if(q.k==='mote'){const tw=(Math.sin(q.l*9+q.s)+1)/2;if(tw>.3)alpha(Math.min(1,q.l)*(.4+.5*tw),()=>rect(X,Y,1,1,'#efe6cc'));}}}
@@ -4553,7 +4560,11 @@ function drawTumble6(S){const y0=sl6Y(S,S.rx),sp=HOP12f(Math.round(5*(AF-1)/11))
 function drawSL6World(cx){if(LV!==6)return;
   if(SL6&&SL6.ph==='crack'){const k=Math.min(1,SL6.t/.6);for(let c=SL6_HOLE[0];c<=SL6_HOLE[1];c++){const x=c*T-cx;if(x<-20||x>W+20)continue;
       for(let i=0;i<3;i++){const x0=x+hash(c*9+i)*14,len=Math.round((4+hash(c*5+i)*10)*k);for(let j=0;j<len;j++)rect(R(x0+Math.sin(j*1.7+i)*2),GROUND_Y+j,1,1,'#120e0a');}}}
-  if(SLD6||LAND6){const x=SL6_PILE()-cx;if(x>-40&&x<W+40)drawPile6(x,GROUND_Y-1,LAND6&&!LAND6.pop?LAND6.t:-1);}}
+  const hand=SL6&&SL6.pu&&(SL6.ph==='flat'||SL6.ph==='roll'||SL6.ph==='bury');
+  if(SLD6||hand){const fx=SL6_FOOT()-cx;if(fx>-10){const tx=slTex6(),S={K:SL6_K,Y0:GROUND_Y+(SL6_CX-fx)*SL6_K};ctx.save();ctx.beginPath();ctx.moveTo(-10,-10);ctx.lineTo(fx,-10);ctx.lineTo(fx,GROUND_Y-4);ctx.quadraticCurveTo(fx+6,GROUND_Y+1,fx+16,GROUND_Y+2);ctx.lineTo(fx+16,H+10);ctx.lineTo(-10,H+10);ctx.closePath();ctx.clip();
+      shearStrip6(S,tx.slope,cx*.0,-7);ctx.restore();for(let i=0;i<5;i++){const x=fx+2+i*3,y=GROUND_Y-2+((i*5)%3);rect(R(x),R(y),2+(i%2),2,['#3a2e22','#5e4e38','#2e3a30'][i%3]);}}} // (user) the foot of the rubbish slope the cat came down
+  if(hand){const x=SL6_PILE()-cx;drawPile6(x,GROUND_Y-1,SL6.ph==='bury'?SL6.t:-1);}
+  else if(SLD6||LAND6){const x=SL6_PILE()-cx;if(x>-40&&x<W+40)drawPile6(x,GROUND_Y-1,LAND6&&!LAND6.pop?LAND6.t:-1);}}
 function drawSlideFade6(){if(SLFADE6>0)alpha(clamp(SLFADE6/.6,0,1)*.85,()=>rect(0,0,W,H,'#4a3c2c'));}
 
 /* ---- (user) the mini-boss: Giun Đất Khổng Lồ, a giant earthworm that lives in the rubbish and eats it. It tunnels under the arena:
@@ -4562,13 +4573,13 @@ function drawSlideFade6(){if(SLFADE6>0)alpha(clamp(SLFADE6/.6,0,1)*.85,()=>rect(
    jump on its head. Three hits and it eats its way out through the junk wall on the right ---- */
 const WG_N=34,WG_SP=4.6; // body segments and their spacing
 function newMB6(){return {st:'sleep',t:0,hp:3,on:false,wl:0,wr:1,hurtT:0,title:0,x0:MB6_X1()-90,x1:MB6_X1()-90,dir:-1,u:0,n:0,hs:0,xs:0,balls:[],eat:[],brk:null,mound:MB6_X1()-90};}
-function mb6Cam(){const m=MB6;return m&&m.on&&m.st!=='leave'&&m.st!=='done'?MB6_X0():null;}
+function mb6Cam(){const m=MB6;return m&&m.on&&m.st!=='done'?MB6_X0():null;}
 // a point of the leaping arc: below ground on the way up (u<0), the arc above ground (0..1), below ground again on the way down (u>1)
-function wgArc(m,u){const G=GROUND_Y,dx=m.x1-m.x0,top=46;if(u<0)return [m.x0,G+26-u*70];if(u>1)return [m.x1,G+26+(u-1)*70];
+function wgArc(m,u){const G=GROUND_Y,dx=m.x1-m.x0,top=m.top||46;if(u<0)return [m.x0,G+26-u*70];if(u>1)return [m.x1,G+26+(u-1)*70];
   return [m.x0+dx*u,G+26-(top+26)*Math.sin(Math.PI*u)];}
 // the body as points [x,y,radius], head first
 function wgBody(m){const pts=[],G=GROUND_Y,r=i=>{const u=i/(WG_N-1);return 7.5-u*3.4+(Math.abs(u-.16)<.05?1.2:0);}; // the clitellum band is a bit fatter
-  if(m.st==='burst'||m.st==='dive'){if(!m.L){let L=0,q=wgArc(m,0);for(let k=1;k<=40;k++){const n=wgArc(m,k/40);L+=Math.hypot(n[0]-q[0],n[1]-q[1]);q=n;}m.L=L;}for(let i=0;i<WG_N;i++){const [x,y]=wgArc(m,m.u-i*WG_SP/m.L);pts.push([x,y,r(i)]);}return pts;}
+  if(m.st==='burst'||m.st==='dive'||m.st==='ram'){if(!m.L){let L=0,q=wgArc(m,0);for(let k=1;k<=40;k++){const n=wgArc(m,k/40);L+=Math.hypot(n[0]-q[0],n[1]-q[1]);q=n;}m.L=L;}for(let i=0;i<WG_N;i++){const [x,y]=wgArc(m,m.u-i*WG_SP/m.L);pts.push([x,y,r(i)]);}return pts;}
   // standing up out of a hole at m.xs: a curve from the hole up to the head, which leans toward the cat; groggy: the head flops onto the ground
   const hs=m.hs,d=m.dir,gro=m.st==='groggy'||m.st==='hit'?1:m.st==='flop'?Math.min(1,m.t/.4):0;
   const bx=m.xs,by=G+10,hx=m.xs+d*(10+hs*8+gro*34)+(m.st==='eat'?Math.sin(gt*7)*1.5:0),hy=lerp(G-hs*58,G-7,gro),cx2=m.xs-d*6+gro*d*8,cy2=lerp(G-hs*70,G-34,gro);
@@ -4589,7 +4600,7 @@ function wgPick(m){const X0=MB6_X0(),wL=X0+20,wR=MB6_X1()-20;m.n++;
 function updMB6(dt){const m=MB6;if(LV!==6||!m||state!=='play')return;m.t+=dt;m.hurtT=Math.max(0,m.hurtT-dt);m.title=Math.max(0,m.title-dt);
   const X0=MB6_X0(),X1=MB6_X1(),wL=X0+20,wR=X1-20,G=GROUND_Y,spd=1+(3-m.hp)*.18;
   if(m.on&&m.wl<1)m.wl=Math.min(1,m.wl+dt*2.4);
-  if(m.brk){m.brk.t+=dt;m.wr=Math.max(0,1-m.brk.t/1.6);}
+  if(m.brk){m.brk.t+=dt;m.wr=0;}
   if(m.on&&m.st!=='done'&&m.st!=='leave'){if(p.x<wL+6){p.x=wL+6;p.vx=Math.max(0,p.vx);}if(m.wr>.5&&p.x>wR-6){p.x=wR-6;p.vx=Math.min(0,p.vx);}}
   const go=s=>{m.st=s;m.t=0;};
   if(m.st==='sleep'){if(p.x>X0+64&&p.x<wR-8&&!cutView){m.on=true;m.title=3;shakeT=.5;shakeA=2;tone(80,40,.8,'sawtooth',.06);m.n=0;
@@ -4607,24 +4618,30 @@ function updMB6(dt){const m=MB6;if(LV!==6||!m||state!=='play')return;m.t+=dt;m.h
   else if(m.st==='eat'){ // gulps the rubbish: bits fly into its mouth and the cat is pulled toward it
     const hd=wgBody(m)[0];if(Math.random()<dt*14){const sx=m.xs+m.dir*(60+Math.random()*120);m.eat.push({x:sx,y:G-2-Math.random()*20,c:['#1e2420','#c8c0a8','#2e4a7a','#8a3a2a','#d8a83a','#9a9aa4'][Math.floor(Math.random()*6)],w:1+Math.floor(Math.random()*3)});}
     for(const e of m.eat){const dx=hd[0]-e.x,dy=hd[1]-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*150*dt;e.y+=dy/d*150*dt;e.done=d<6;}m.eat=m.eat.filter(e=>!e.done);
-    if(p.onGround&&Math.abs(p.x-m.xs)<170)p.x+=Math.sign(m.xs-p.x)*34*dt;
+    {const d=Math.abs(p.x-m.xs);if(d<230&&d>8){const k=Math.min(1,m.t/.4)*(p.onGround?84:52)*(1.2-d/280);p.x+=Math.sign(m.xs-p.x)*k*dt;}} // (user) a strong pull: the cat has to run hard to hold its ground
+    if(Math.random()<dt*26){const sd=m.dir,x=m.xs+sd*(40+Math.random()*170),y=G-4-Math.random()*44;parts.push({x,y,vx:-sd*(160+Math.random()*80),vy:(hd[1]-y)*.9,life:.45,max:.45,c:Math.random()<.5?'#e8dcc0':'#b8ac90',g:0});}
     if(m.t>2.1){m.eat=[];go('spit');m.sp=0;}}
   else if(m.st==='spit'){const hd=wgBody(m)[0];if(m.t>.35+m.sp*.45&&m.sp<3){m.sp++;const tx=p.x+(m.sp-2)*26,dx=tx-hd[0],tt=.85;m.balls.push({x:hd[0]+m.dir*6,y:hd[1],vx:dx/tt,vy:(G-6-hd[1])/tt-.5*420*tt,r:4,rot:0});tone(300,120,.18,'square',.05);}
     if(m.t>1.9)go('flop');}
   else if(m.st==='flop'){if(m.t>.4){go('groggy');tone(400,200,.4,'triangle',.04);}}
   else if(m.st==='groggy'){if(m.t>2.6/Math.sqrt(spd))go('sink');}
-  else if(m.st==='hit'){if(m.t>.6){if(m.hp<=0){m.xs=wR-30;m.dir=1;m.hs=0;go('leave');shakeT=.4;shakeA=2;}else go('sink');}}
+  else if(m.st==='hit'){if(m.t>.6){if(m.hp<=0){m.dir=1;go('lsink');}else go('sink');}}
   else if(m.st==='sink'){m.hs=Math.max(0,1-m.t/.6);if(m.t>.7){m.hs=0;go('under');}}
-  else if(m.st==='leave'){ // it rises by the right wall and eats its way through the junk
-    m.hs=Math.min(1,m.t/.6);if(m.t>.7&&!m.brk){m.brk={t:0};tone(110,50,1.6,'sawtooth',.05);}
-    if(m.brk&&Math.random()<dt*30)parts.push({x:wR+(Math.random()*2-1)*10,y:G-10-Math.random()*40,vx:-20-Math.random()*60,vy:-30-Math.random()*60,life:.6,max:.6,c:['#d8d2bc','#8a4a26','#6a5038','#2e4a7a'][Math.floor(Math.random()*4)],g:300});
-    if(m.brk&&m.brk.t>1.9){m.hs=Math.max(0,m.hs-dt*2);if(m.brk.t>2.6){go('done');MBD6=true;SFX.win();}}}
+  // (user) the finale: it dives, then charges along the ground and rams the wall, which bursts apart
+  else if(m.st==='lsink'){m.hs=Math.max(0,m.hs-dt*2);if(m.t>.55){m.hs=0;m.x0=wR-128;m.x1=wR+80;m.top=20;m.L=0;go('lrum');}}
+  else if(m.st==='lrum'){if(Math.random()<dt*40)parts.push({x:m.x0+(Math.random()*2-1)*14,y:G-1,vx:(Math.random()*2-1)*40,vy:-50-Math.random()*70,life:.5,max:.5,c:['#3a2e22','#5e4e38','#8a7a5a'][Math.floor(Math.random()*3)],g:300});
+    shakeT=Math.max(shakeT,.05);shakeA=1.2;if(Math.floor(m.t*8)!==Math.floor((m.t-dt)*8))hiss(.12,.04,350);
+    if(m.t>1){go('ram');m.u=-.12;tone(120,50,.6,'sawtooth',.07);hiss(.6,.08,600);shakeT=.3;shakeA=2.5;
+      for(let i=0;i<24;i++)parts.push({x:m.x0+(Math.random()*2-1)*8,y:G-2,vx:(Math.random()*2-1)*90,vy:-90-Math.random()*120,life:.9,max:.9,c:['#3a2e22','#1e2420','#c8c0a8','#2e4a7a','#8a3a2a'][i%5],g:340});}}
+  else if(m.st==='ram'){m.u+=dt*(m.brk?.7:1.25);const hd=wgBody(m)[0];
+    if(!m.brk&&hd[0]>=wR-9){m.brk={t:0};m.wr=0;wallBurst6(wR,G);}
+    if(m.u>1+WG_N*WG_SP/Math.max(1,m.L)+.1&&m.brk&&m.brk.t>1.2){go('done');MBD6=true;SFX.win();}}
   // spat balls of trash
   for(const b of m.balls){b.vy+=420*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=dt*8;
     if(p.inv<=0&&Math.hypot(p.x-b.x,p.y-6-b.y)<b.r+6){b.dead=true;hurt(b.x,false);}
     if(b.y>G-3){b.dead=true;tone(200,90,.1,'square',.03);for(let i=0;i<8;i++)parts.push({x:b.x,y:G-3,vx:(Math.random()*2-1)*60,vy:-40-Math.random()*50,life:.5,max:.5,c:['#1e2420','#c8c0a8','#8a3a2a','#2e4a7a'][i%4],g:300});}}
   m.balls=m.balls.filter(b=>!b.dead);
-  if(m.st==='done'||m.st==='leave')return;
+  if(m.st==='done'||m.st==='lsink'||m.st==='lrum'||m.st==='ram')return;
   // the body hurts to touch while it moves; when it lies dizzy the cat can jump on its head
   const pts=(m.st==='burst'||m.st==='dive'||m.hs>0||m.st==='groggy'||m.st==='flop'||m.st==='hit')?wgBody(m):[];
   if(m.st==='groggy'&&m.hurtT<=0){const hd=pts[0];if(p.vy>0&&Math.abs(p.x-hd[0])<hd[2]+5&&p.y>=hd[1]-hd[2]-6&&p.y<=hd[1]+2&&p.prevY<=hd[1]-hd[2]+1){mbHit6(m);return;}}
@@ -4634,6 +4651,7 @@ function drawMB6(cx){const m=MB6;if(LV!==6)return;const X0=MB6_X0(),X1=MB6_X1(),
   // the arena walls: a heap that slides down behind the cat, and an old fridge and crates the worm eats its way through
   {const x=wL-cx;if(x>-40&&x<W+40&&m&&m.on){const yOff=Math.round((1-ease(m.wl))*-150);mbWall6(x,GROUND_Y+yOff,0);}}
   {const x=wR-cx;if(x>-40&&x<W+40&&(!m||m.wr>0)&&!MBD6){if(m&&m.brk){ctx.save();ctx.beginPath();ctx.rect(x-20,GROUND_Y-70+Math.round((1-m.wr)*70),40,80);ctx.clip();mbWall6(x,GROUND_Y,1);ctx.restore();}else mbWall6(x,GROUND_Y,1);}}
+  if(m&&m.brk||MBD6){const x=R(wR-cx);if(x>-40&&x<W+40){for(let i=-16;i<=22;i++){const h=Math.max(0,Math.round(Math.cos(i/22*Math.PI/2)*6-(i>0?i*.12:0)));if(h>0)rect(x+i,GROUND_Y-h,1,h,i%3?'#4a3c2c':'#3a2e22');}rect(x-6,GROUND_Y-6,4,3,'#c8c8d0');rect(x+4,GROUND_Y-5,5,2,'#8a4a26');rect(x+12,GROUND_Y-3,3,2,'#2e4a7a');}}
   // before the fight: a heap of rubbish that slowly heaves as something big breathes under it
   if(m&&m.st==='sleep'){const x=R(m.mound-cx),b=Math.round(Math.sin(gt*1.6)*1.2);if(x>-40&&x<W+40){for(let i=-14;i<=14;i++){const h=Math.round(Math.cos(i/14*Math.PI/2)*(7+b));rect(x+i,GROUND_Y-h,1,h,i%3?'#4a3c2c':'#3a2e22');}rect(x-3,GROUND_Y-8-b,3,2,'#c8c0a8');rect(x+5,GROUND_Y-6-b,3,2,'#2e4a7a');rect(x-9,GROUND_Y-5-b,2,2,'#8a3a2a');}}}
 function drawMB6Over(cx){const m=MB6;if(LV!==6||!m||m.st==='done'||m.st==='sleep')return;const G=GROUND_Y;
@@ -4641,11 +4659,11 @@ function drawMB6Over(cx){const m=MB6;if(LV!==6||!m||m.st==='done'||m.st==='sleep
   if(m.st==='rumble'){const x=R(m.x0-cx),k=Math.min(1,m.t*1.2),j=Math.round(Math.sin(gt*50)*k);for(let i=-12;i<=12;i++){const h=Math.round(Math.cos(i/12*Math.PI/2)*5*k);if(h>0)rect(x+i+j,G-h,1,h,i%2?'#4a3c2c':'#5e4e38');}
     for(let i=0;i<4;i++){const a=i*1.7+gt*3;rect(x+Math.round(Math.cos(a)*9),G-2-Math.round(Math.abs(Math.sin(gt*20+i))*3*k),2,1,'#2a2018');}}
   const hole=x=>{x=R(x-cx);rect(x-9,G-1,19,2,'#1a120c');rect(x-7,G-1,15,1,'#0c0806');rect(x-11,G-2,4,2,'#5e4e38');rect(x+8,G-2,4,2,'#5e4e38');};
-  if(m.st==='burst'||m.st==='dive'){hole(m.x0);if(m.u>.6)hole(m.x1);}else if(m.hs>0||m.st==='groggy'||m.st==='flop'||m.st==='hit'||m.st==='eat'||m.st==='spit')hole(m.xs);
+  if(m.st==='burst'||m.st==='dive'||m.st==='ram'){hole(m.x0);if(m.u>.6&&m.st!=='ram')hole(m.x1);}else if(m.hs>0||m.st==='groggy'||m.st==='flop'||m.st==='hit'||m.st==='eat'||m.st==='spit')hole(m.xs);
   // rubbish flying into its mouth
   for(const e of m.eat)rect(R(e.x-cx),R(e.y),e.w,e.w,e.c);
   // the worm: pinkish brown, ringed, a paler saddle band, wet sheen on top, a round mouth with a dark throat
-  const body=(m.st==='burst'||m.st==='dive'||m.hs>0||m.st==='groggy'||m.st==='flop'||m.st==='hit'||m.st==='spit'||m.st==='eat')?wgBody(m):null;
+  const body=(m.st==='burst'||m.st==='dive'||m.st==='ram'||m.hs>0||m.st==='groggy'||m.st==='flop'||m.st==='hit'||m.st==='spit'||m.st==='eat')?wgBody(m):null;
   if(body){const fl=m.hurtT>0&&Math.floor(m.hurtT*20)%2;ctx.save();ctx.beginPath();ctx.rect(-10,-10,W+20,G+1-(-10));ctx.clip();
     for(let i=body.length-1;i>=0;i--){const [x,y,r]=body[i],X=R(x-cx),Y=R(y),rr=Math.round(r);disc(X,Y,rr+1,fl?'#fff':'#2a1410');}
     for(let i=body.length-1;i>=0;i--){const [x,y,r]=body[i],X=R(x-cx),Y=R(y),rr=Math.round(r),sad=Math.abs(i/(WG_N-1)-.16)<.05;
@@ -4653,7 +4671,7 @@ function drawMB6Over(cx){const m=MB6;if(LV!==6||!m||m.st==='done'||m.st==='sleep
       rect(X-1,Y-rr+1,2,1,fl?'#fff':'#f0c0b0');if(i%2===0&&!sad)alpha(.5,()=>{const [nx,ny]=body[Math.max(0,i-1)];const a=Math.atan2(ny-y,nx-x)+Math.PI/2;for(let k=-rr+1;k<rr;k++)rect(R(X+Math.cos(a)*k),R(Y+Math.sin(a)*k),1,1,'#8a4a40');});}
     // the head: a round mouth facing where it moves, lined with tiny bristles
     {const [hx,hy,hr]=body[0],[nx,ny]=body[1],a=Math.atan2(hy-ny,hx-nx),mx=R(hx-cx+Math.cos(a)*(hr-2)),my=R(hy+Math.sin(a)*(hr-2)),
-      open=m.st==='eat'?3+Math.round(Math.abs(Math.sin(gt*9))*1.5):m.st==='spit'?3:m.st==='burst'?2:m.st==='groggy'?1:1.5;
+      open=m.st==='ram'?3:m.st==='eat'?3+Math.round(Math.abs(Math.sin(gt*9))*1.5):m.st==='spit'?3:m.st==='burst'?2:m.st==='groggy'?1:1.5;
       disc(mx,my,Math.round(open)+1,'#3a1410');disc(mx,my,Math.round(open),'#12060a');for(let k=0;k<8;k++){const b=k/8*TAU6;rect(R(mx+Math.cos(b)*(open+1.5)),R(my+Math.sin(b)*(open+1.5)),1,1,'#f0d0c0');}
       if(m.st==='groggy'){for(let i=0;i<3;i++){const b=gt*5+i*2.1;starGlint(hx-cx+Math.cos(b)*9,hy-12+Math.sin(b)*2.5,2,.9);}
         alpha(.55,()=>{for(let i=0;i<3;i++){const q=(gt*.8+i/3)%1;rect(R(hx-cx-6+i*5),R(hy-4-q*10),1,1,'#e8e0c8');}});} // stuffed: little burps of dust
@@ -4663,8 +4681,14 @@ function drawMB6Over(cx){const m=MB6;if(LV!==6||!m||m.st==='done'||m.st==='sleep
     for(const q of body){if(Math.abs(q[1]-G)<5&&Math.random()<.15)parts.push({x:q[0]+(Math.random()*2-1)*6,y:G-3,vx:(Math.random()*2-1)*30,vy:-30-Math.random()*30,life:.4,max:.4,c:'#5e4e38',g:300});}}
   // spat balls of rubbish
   for(const b of m.balls){const X=R(b.x-cx),Y=R(b.y);disc(X,Y,b.r+1,'#0c0806');disc(X,Y,b.r,'#3a3024');for(let k=0;k<5;k++){const a=b.rot+k*1.3;rect(R(X+Math.cos(a)*2.4),R(Y+Math.sin(a)*2.4),1,1,['#c8c0a8','#2e4a7a','#8a3a2a','#1e2420','#d8a83a'][k]);}}
-  if(m.on&&m.st!=='leave'){const hx=W/2;vnTextC('GIUN ĐẤT KHỔNG LỒ',hx,6,'#f4ecd8');for(let i=0;i<3;i++){const x=hx-11+i*8;rect(x,15,6,4,'#17131f');rect(x+1,16,4,2,i<m.hp?'#e89a8a':'#3a3630');}
+  if(m.on&&m.hp>0){const hx=W/2;vnTextC('GIUN ĐẤT KHỔNG LỒ',hx,6,'#f4ecd8');for(let i=0;i<3;i++){const x=hx-11+i*8;rect(x,15,6,4,'#17131f');rect(x+1,16,4,2,i<m.hp?'#e89a8a':'#3a3630');}
     if(m.title>0)alpha(Math.min(1,m.title),()=>{vnTextC('TRÁNH CHỖ RÁC RUNG',hx,24,'#e8d8b0');vnTextC('KHI NÓ ĂN NO NẰM CHOÁNG  NHẢY LÊN ĐẦU',hx,32,'#e8d8b0');});}}
+// (user) the wall bursts: the fridge, crate and drum break into pieces that fly, tumble and bounce, plus a big dust blast
+function wallBurst6(x,G){shakeT=.7;shakeA=4;SFX.stomp();tone(90,30,.9,'sawtooth',.07);tone(60,30,1.2,'square',.05,.05);hiss(1.1,.1,800);hiss(.6,.06,2600,.08);
+  const arts=[['fridge',-26],['crate',-40],['drum',-59]];for(const [k,oy] of arts){const A=slArt6(k),hw=Math.ceil(A.width/2),hh=Math.ceil(A.height/2);
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++)BURST6.push({k:'art',img:A,sx:i*hw,sy:j*hh,sw:hw,sh:hh,x:x-9+i*hw+hw/2,y:G+oy+j*hh+hh/2,vx:(Math.random()<.68?-1:1)*(50+Math.random()*150),vy:-120-Math.random()*170-(oy<-40?40:0),a:0,va:(Math.random()*2-1)*12,l:2.6,max:2.6});}
+  crashFx6(BURST6,x,G);for(let i=0;i<14;i++)puff6(BURST6,x+(Math.random()*2-1)*6,G-10-Math.random()*40,-(30+Math.random()*100),(Math.random()*2-1)*40,3+Math.random()*4,6,1.2+Math.random()*.8);
+  for(let i=0;i<30;i++)parts.push({x:x+(Math.random()*2-1)*8,y:G-Math.random()*56,vx:(Math.random()<.7?-1:1)*(20+Math.random()*180),vy:-60-Math.random()*160,life:1.1,max:1.1,c:['#d8d2bc','#8a4a26','#6a5038','#2e4a7a','#c8c8d0','#3a3a40'][i%6],g:360});}
 function mbWall6(x,y,k){x=R(x);y=R(y);
   if(k===0){for(let i=0;i<3;i++)drawTyre6(x-2+(i%2)*3,y-7-i*12,i);rect(x-9,y-46,18,10,'#2a1e14');rect(x-8,y-45,16,8,'#6a5038');rect(x-8,y-42,16,1,'#4a3424');rect(x-10,y-48,6,3,'#5a5a62');rect(x+5,y-50,3,4,'#2e4a7a');rect(x-6,y-36,3,1,'#c8c0a8');}
   else{const A=slArt6('fridge');ctx.drawImage(A,x-9,y-26);const B=slArt6('crate');ctx.drawImage(B,x-8,y-40);ctx.drawImage(slArt6('drum'),x-6,y-59);rect(x-10,y-1,20,1,'#1a140e');}}
@@ -8810,7 +8834,7 @@ function update(dt){
   else if(state==='play'){if(denFade>0)denFade-=dt;
     if(!p.ctrl&&LV===1&&bus.gone&&!boss)p.ctrl=true; // the cat waits until the bus has driven off screen
     updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updSwipe(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updSq1(dt);updFF4(dt);updEnemies(dt);updHeaps6(dt);updSL6(dt);updMB6(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
-    const mbc=mb6Cam(),target=boss?ARENA_X:mbc!==null?mbc:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss||mbc!==null?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
+    const mbc=mb6Cam(),target=boss?ARENA_X:mbc!==null?mbc:LAND6?cam:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss||mbc!==null?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
     if(bannerT>0){bannerT-=dt;if(bannerT<=0)show('banner',false);}
   }
   else if(state==='outro'){updOutro(dt);updParts(dt);if(boss)updBoss(dt);}
