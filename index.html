@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.24</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.25</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -445,6 +445,15 @@ function denArt1(){if(DEN1)return DEN1;const [c,g]=mkCanvas(W,H),rnd=mulberry(77
   for(let k=0;k<6;k++){const y0=4+k*5,pts=[];for(let x=DEN_L-20;x<=DEN_R+20;x+=24)pts.push([x,y0+Math.sin(x*.035+k*1.7)*5+(rnd()-.5)*3]);root(pts,3+rnd()*1.6,2.6,k%2,true);}
   for(const [x0,i] of [[124,0],[158,1],[192,2],[230,3]]){const pts=[];for(let y=10;y<=160;y+=16)pts.push([x0+Math.sin(y*.05+i*2)*9+(rnd()-.5)*4,y]);root(pts,4+rnd()*1.5,2.4+rnd(),0,false);
     const by=46+rnd()*60,d=i%2?-1:1,b=[[x0+Math.sin(by*.05+i*2)*9,by]];for(let k=1;k<5;k++)b.push([b[0][0]+d*k*6,by+k*8+Math.sin(k)*3]);root(b,2,1,0,false);} // a branch splitting off
+  // (user) a tangle of roots: wandering roots of all sizes crossing over and under each other, wrapping around, splitting, back to front
+  const tangle=(n,r0,r1,dark,seed)=>{for(let i=0;i<n;i++){let x=DEN_L+4+rnd()*(DEN_R-DEN_L-8),y=rnd()<.6?4+rnd()*20:30+rnd()*80,a=Math.PI/2+(rnd()-.5)*2.2;const pts=[[x,y]],L=4+Math.floor(rnd()*6);
+    for(let k=0;k<L;k++){a+=(rnd()-.5)*1.6;a=clamp(a,.15,Math.PI-.15);x+=Math.cos(a)*(10+rnd()*12);y+=Math.sin(a)*(8+rnd()*10);
+      if(x<DEN_L-2||x>DEN_R+2){a=Math.PI-a;x=clamp(x,DEN_L,DEN_R);}if(y>146||(x<DEN_EXIT+14&&y>118))break;pts.push([x,y]);}
+    if(pts.length<2)continue;root(pts,r0+rnd()*.6,r1,dark,false);
+    if(rnd()<.6&&pts.length>2){const m=pts[1+Math.floor(rnd()*(pts.length-2))],d=rnd()<.5?-1:1,b=[m];for(let k=1;k<4;k++)b.push([m[0]+d*k*(5+rnd()*3),m[1]+k*(5+rnd()*4)]);if(b[3][1]<146)root(b,Math.max(.8,r1*.8),.7,dark,false);}}};
+  tangle(14,1.6,1,2);tangle(12,2.2,1.4,1);tangle(18,1.2,.8,0);
+  // a few roots coiling around the big ones
+  for(const [x0,i] of [[124,0],[158,1],[192,2],[230,3]]){const pts=[];const y0=30+i*14;for(let y=y0;y<=y0+60;y+=3)pts.push([x0+Math.sin(y*.05+i*2)*9+Math.sin(y*.32)*6,y]);if(x0<DEN_R-4)root(pts,1.3,1,0,false);}
   // the root bed along the floor
   for(let k=0;k<3;k++){const y0=150+k*7,pts=[];for(let x=DEN_L-20;x<=DEN_R+20;x+=30)pts.push([x,y0+Math.sin(x*.05+k*2)*3]);root(pts,3-k*.5,2.5,1,true);}
   // rootlets hanging from the ceiling, some forked, with a few fibres
@@ -503,6 +512,16 @@ function denArt1(){if(DEN1)return DEN1;const [c,g]=mkCanvas(W,H),rnd=mulberry(77
   for(const side of [0,1]){const pts=[];for(let y=-4;y<=H+4;y+=12)pts.push([side?Rx(y)+1:Lx(y)-1,y]);root(pts,4,4.5,1,false);
     for(let y=8;y<H;y+=6+Math.floor(rnd()*8))if(rnd()<.6){const x=side?Rx(y)-3:Lx(y)+3;for(let k=0;k<7;k++)moss(x+(rnd()-.5)*4,y+(rnd()-.5)*5,lightAt(x,y)+.15);}}
   {const pts=[];for(let x=DEN_L-8;x<=DEN_R+8;x+=14)pts.push([x,Ty(x)-1]);root(pts,3,3,1,true);}
+  // (user) the side walls are a tangle too: roots braiding up and down along each wall, crossing over each other, and short ones
+  //  clawing out from the wall into the hollow
+  for(const side of [0,1]){const sg=side?-1:1,wx=y=>side?Rx(y):Lx(y);
+    for(let k=0;k<6;k++){const off=2+k*2.2,fq=.04+rnd()*.05,ph=rnd()*7,amp=3+rnd()*4;let seg=[];
+      const flush=()=>{if(seg.length>1)root(seg,1+rnd()*1.4,.9+rnd()*.6,k%3===0?2:k%2,false);seg=[];};
+      for(let y=Ty(wx(0))+2+rnd()*20;y<=150;y+=6){const x=wx(y)+sg*(off+Math.sin(y*fq+ph)*amp);if(!side&&y>DEN_FLOOR-28&&x>DEN_EXIT-14){flush();continue;}seg.push([x,y]);}flush();}
+    for(let i=0;i<9;i++){const y0=14+rnd()*110;if(!side&&y0>DEN_FLOOR-40)continue;const pts=[[wx(y0)+sg*2,y0]];let x=pts[0][0],y=y0,a=side?Math.PI-.5-rnd()*.8:.5+rnd()*.8;
+      for(let k=0;k<3+Math.floor(rnd()*3);k++){a+=(rnd()-.5)*.9;x+=Math.cos(a)*(6+rnd()*6);y+=Math.abs(Math.sin(a))*(5+rnd()*6);pts.push([x,y]);}root(pts,1.8+rnd(),.7,i%3===0?1:0,false);
+      if(rnd()<.5){const m=pts[1];root([m,[m[0]+sg*4,m[1]-5],[m[0]+sg*9,m[1]-7]],1,.6,0,false);}}
+    for(let y=10;y<146;y+=4+Math.floor(rnd()*6))if(rnd()<.5){const x=wx(y)+sg*(3+rnd()*10);for(let k=0;k<5;k++)moss(x+(rnd()-.5)*3,y+(rnd()-.5)*4,lightAt(x,y)+.15);}}
   for(let i=0;i<H*W;i++){const x=i%W,y=(i/W)|0;if(x<Lx(y)-6||x>Rx(y)+6||y<Ty(x)-5){D[i*4]=D[i*4+1]=D[i*4+2]=0;}} // nothing but black beyond the frame
   g.putImageData(im,0,0);
   return DEN1=c;}
