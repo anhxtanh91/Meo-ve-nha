@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.12</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.13</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6576,8 +6576,10 @@ function sp4Lantern(l,cx,ph2){const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)return
   if(l.st==='hang'){const sw=Math.round(Math.sin(gt*1.1+l.ph)*1);for(let y=0;y<Y-10;y++)rect(X+(y>Y-24?sw:0),y,1,1,'#3a3a36');}
   /* (user: the beam must come out where the lamp points) each lamp is drawn turned to its beam direction, lens at the light's source */
   const a=sp4Dir(l),[sx,sy]=sp4Src(l),on=l.fl>0,ready=ph2&&(l.st==='hang'||l.cd<=0);
-  sp4DrawLamp(l,cx,on?2:fl>.5?1:0);
+  const bk=!on&&(!ph2||ready)?sp4Blink(l):0;sp4DrawLamp(l,cx,on?2:bk?2:0);if(bk){const ln=[sx+Math.cos(a)*1-cx,sy+Math.sin(a)*1];glow(ln[0],ln[1],7,'rgb(255,236,170)',.75);}
   if(on)alpha(Math.min(1,l.fl/.6),()=>glow(sx-cx+Math.cos(a)*1,sy+Math.sin(a)*1,6,'rgb(255,250,230)',.9));}
+/* (user: an unlit lamp blinks) a flashing bulb: quick on/off flashes with a double blink, per lamp phase */
+function sp4Blink(l){const t=(gt*1.6+l.ph*.37)%1;return (t<.12||(t>.2&&t<.3))?1:0;}
 function sp4DrawLamp(l,cx,lit){const a=sp4Dir(l),[sx,sy]=sp4Src(l),im=sp4LampArt(l.k,lit);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(R(sx-cx),R(sy));ctx.rotate(a);ctx.drawImage(im,-im.width+1,-Math.floor(im.height/2));ctx.restore();}
 const SP4_LAMP={};function sp4LampArt(k,lit){const key=k+':'+lit;if(SP4_LAMP[key])return SP4_LAMP[key];
   const lens=lit===2?'#ffffff':lit===1?'#ffe8a0':'#8a8a70';let c;
@@ -6628,8 +6630,8 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
     for(let i=0;i<14;i++){const u=((gt*.18+hashD(i*7+l.k))%1),r=10+u*(Rr-20),aa=an+(hashD(i*13)*2-1)*SP4_BW*.85+Math.sin(gt+i)*.02;ctx.globalAlpha=f*.8*Math.sin(u*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(R(X+Math.cos(aa)*r),R(sy+Math.sin(aa)*r),1,1);}
     ctx.restore();alpha(f*.9,()=>{glow(X,sy,10,'rgb(255,250,230)',.8);rect(R(X)-1,R(sy)-1,3,3,'#ffffff');});}
   if(b.ph===2&&b.st!=='drag'&&b.st!=='roar'&&!['flee','out','wake2','gone'].includes(b.st))for(const l of S.lans){if(l.fl>0)continue;const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)continue; /* (user: too dark to find the lights) */
-    const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);ctx.save();ctx.globalAlpha=ready?.95:.6;sp4DrawLamp(l,cx,ready&&pu>.6?1:0);ctx.restore();
-    if(ready){const [sx,sy]=sp4Src(l),an=sp4Dir(l),LX=R(sx-cx),LY=R(sy);glow(LX,LY,14,'rgb(255,210,120)',.5*pu);{const qx=R(LX-Math.cos(an)*6),qy=R(LY-Math.sin(an)*6);alpha(.85*pu+.15,()=>{for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x0=qx+dx*10,y0=qy+dy*9;rect(dx<0?x0:x0-3,y0,4,1,'#ffd890');rect(x0,dy<0?y0:y0-3,1,4,'#ffd890');}});}
+    const ready=l.st==='hang'||l.cd<=0,pu=.55+.45*Math.sin(gt*4+l.ph);ctx.save();const bk=ready?sp4Blink(l):0;ctx.globalAlpha=ready?1:.6;sp4DrawLamp(l,cx,bk?2:0);ctx.restore();
+    if(ready){const [sx,sy]=sp4Src(l),an=sp4Dir(l),LX=R(sx-cx),LY=R(sy);glow(LX,LY,bk?16:8,'rgb(255,220,140)',bk?.8:.25);{const qx=R(LX-Math.cos(an)*6),qy=R(LY-Math.sin(an)*6);alpha(.85*pu+.15,()=>{for(const [dx,dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const x0=qx+dx*10,y0=qy+dy*9;rect(dx<0?x0:x0-3,y0,4,1,'#ffd890');rect(x0,dy<0?y0:y0-3,1,4,'#ffd890');}});}
       for(const e of [-1,0,1])for(let i=4;i<46;i+=3)alpha((e?.35:.5)*pu*(1-i/46),()=>rect(R(LX+Math.cos(an+e*SP4_BW)*i),R(LY+Math.sin(an+e*SP4_BW)*i),1,1,'#ffe8b0')); /* a dotted cone: where it will shine */
       const nr=l.st==='hang'?Math.abs(p.x-l.x)<24&&p.y>l.y0-12&&p.y<l.y0+34:Math.abs(p.x-l.x)<22&&Math.abs(p.y-l.y)<18;if(nr)keyHint(X-4,Y-20,l.st==='hang'?'CÀO':'BẬT');}
     else{const k=clamp(1-l.cd/SP4_LCD,0,1);rect(X-7,Y-14,14,3,'#17131f');rect(X-6,Y-13,R(12*k),1,'#ffb050');glow(X,Y-5,8,'rgb(255,150,80)',.2);}}
