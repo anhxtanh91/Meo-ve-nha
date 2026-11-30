@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v6.9</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.0</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1711,7 +1711,7 @@ function drawAmbient(cx){
 }
 let MOUNT_DAY=null,MOUNT_RAIN=null;
 function drawBack(cx){
-  if(LV===6){drawBack6(cx);return;}if(LV===5){drawBack5(cx);return;}if(LV===2){drawBack2(cx);return;}if(LV===3){drawBack3(cx);drawGH3Back(cx);return;}if(LV===4){drawBack4(cx);drawSP4Back(cx);return;}
+  if(LV===6){drawBack6(cx);return;}if(LV===5){drawBack5(cx);return;}if(LV===2){drawBack2(cx);return;}if(LV===3){drawBack3(cx);drawGH3Back(cx);return;}if(LV===4){drawBack4(cx);drawSP4Back(cx);drawSP4Fire(cx);return;}
   drawSkyFor(cx);
   if(!MOUNT_DAY)MOUNT_DAY=hueCv(MOUNT,'#7f9cc8',.55);
   wrapDraw(MOUNT_DAY,cx*.1,0);
@@ -5036,7 +5036,7 @@ function drawJunkRat(e,cx){if(!e.alive)return false;const x=R(e.x-cx),y=R(e.y),s
   if(st==='hide'){ // a little pile of rubbish with two eyes blinking in it
     rect(x-6,y-3,12,3,'#3a3228');rect(x-5,y-5,10,2,'#4a4034');rect(x-3,y-6,6,1,'#5a4e40');rect(x-6,y-3,3,2,'#2a5aa0');rect(x+3,y-4,3,3,'#c8c0a8');rect(x-1,y-6,2,1,'#8a2a24');
     if(Math.floor(gt*.9+e.x)%4!==0){const ox=e.dir<0?-2:1;rect(x+ox-1,y-4,1,1,'#ffd84a');rect(x+ox+1,y-4,1,1,'#ffd84a');}return true;}
-  if(e.stepV)e.stepV=e.stepV<.5?0:e.stepV*.62;const fr=st==='scurry'||st==='burst'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='pant'?RAT_IDLE[Math.floor(gt*6)%RAT_IDLE.length]:(Math.abs(e.vx||0)>1?RAT_RUN24[Math.floor(gt*10*AF/5)%AF]:RAT_RUN[0]);
+  if(e.stepV)e.stepV=e.stepV<.5?0:e.stepV*.62;const fr=st==='scurry'||st==='burst'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='pant'?RAT_IDLE[Math.floor(gt*6)%RAT_IDLE.length]:(Math.abs(e.wv!=null?e.wv:(e.vx||0))>1?RAT_RUN24[Math.floor(gt*(Math.abs(e.wv!=null?e.wv:(e.vx||0))<40?3.5:10)*AF/5)%AF]:RAT_IDLE[(((gt+(e.x||0)*.013)%1.3)>.95?2+Math.floor(gt*4)%2:Math.floor(gt*6)%2)]);
   blit(fr,e.x-cx,e.y+RAT_DY+(heapAt(Math.floor(e.x/T),Math.floor(e.y/T))?3:1)+(e.stepV||0),-e.dir); // heap tops are carved a few px below the tile top
   if(st==='burst'&&e.st_t<.5)bubble(e.x-cx,e.y-12,GLY.ex);
   if(st==='scurry'&&e.onGround&&Math.random()<.4)puff(e.x-e.dir*6,e.y,1,'#7a6a52',20,6,.25);
@@ -6127,32 +6127,32 @@ function sp4BackCv(){if(SPBK4)return SPBK4;const rnd=mulberry(5151);
     // the moon through a gap in the canopy
     const mx=246,my=20;for(let r=26;r>9;r-=2){sg.fillStyle=`rgba(160,200,235,${.035})`;sg.beginPath();sg.arc(mx,my,r,0,Math.PI*2);sg.fill();}
     gDisc3(sg,mx,my,9,'#c8dceb');gDisc3(sg,mx-1,my-1,7,'#e6f0f6');sg.fillStyle='#b4c8d8';sg.fillRect(mx+2,my+1,3,2);sg.fillRect(mx-4,my+3,2,2);}
-  const mk=(par,fn)=>{const w=Math.ceil((EXTS4+24)*T*par+W*2+40),[c,g]=mkCanvas(w,H);fn(g,w);return {c,par,w};};
+  const midT=[],mk=(par,fn)=>{const w=Math.ceil(COLS*T*par+W*2+40),[c,g]=mkCanvas(w,H);fn(g,w);return {c,par,w};};
   // far trunks in the fog: tall, straight, pale blue-grey, roots lost in mist
   const far=mk(.25,(g,w)=>{for(let x=-10;x<w;x+=18+rnd()*22){const tw=7+rnd()*8,col=rnd()<.5?'#1a2a3a':'#1e3042';g.fillStyle=col;g.fillRect(Math.round(x),0,Math.round(tw),H);g.fillStyle='#24384c';g.fillRect(Math.round(x),0,1,H);
       for(let y=0;y<H;y+=4+Math.floor(rnd()*6)){g.fillStyle='#142230';g.fillRect(Math.round(x+1+rnd()*(tw-2)),y,1,2+Math.floor(rnd()*3));}
       if(rnd()<.5){const by=20+rnd()*50,d=rnd()<.5?-1:1;for(let i=0;i<24;i++){g.fillStyle=col;g.fillRect(Math.round(x+tw/2+d*i),Math.round(by-i*.45),2,2);}}}
     const fg=g.createLinearGradient(0,70,0,H);fg.addColorStop(0,'rgba(40,62,84,0)');fg.addColorStop(.5,'rgba(52,78,104,.55)');fg.addColorStop(1,'rgba(30,46,62,.7)');g.fillStyle=fg;g.fillRect(0,70,w,H-70);});
   // mid trunks: huge mossy boles with buttress roots, beard moss, broken stubs
-  const mid=mk(.5,(g,w)=>{for(let x=10;x<w;x+=70+rnd()*70){const tw=22+rnd()*18;const X=Math.round(x);
+  const mid=mk(.5,(g,w)=>{for(let x=10;x<w;x+=70+rnd()*70){const tw=22+rnd()*18;const X=Math.round(x);midT.push({x:X,tw});
       for(let y=0;y<H;y++){const flare=y>H-50?Math.pow((y-(H-50))/50,2)*16:0,l=X-flare,r=X+tw+flare;g.fillStyle='#0c141c';g.fillRect(Math.round(l),y,Math.round(r-l),1);g.fillStyle='#16222c';g.fillRect(Math.round(l+2),y,3,1);g.fillStyle='#070c12';g.fillRect(Math.round(r-3),y,3,1);}
       for(let y=0;y<H;y+=3){if(rnd()<.6){g.fillStyle='#08100a';g.fillRect(X+4+Math.floor(rnd()*(tw-8)),y,1,3+Math.floor(rnd()*5));}}
       for(let i=0;i<14;i++){const y=rnd()*H,xx=X+rnd()*tw;g.fillStyle=rnd()<.5?'#1c3424':'#24442c';g.fillRect(Math.round(xx),Math.round(y),2+Math.floor(rnd()*4),1+Math.floor(rnd()*2));}
       for(let i=0;i<5;i++){const xx=X+3+rnd()*(tw-6),L=8+rnd()*26,y0=rnd()*60;for(let y=0;y<L;y++){g.fillStyle=y>L-3?'#2a4a34':'#1a2e22';g.fillRect(Math.round(xx+Math.sin(y*.3+i)*1),Math.round(y0+y),1,1);}}
       if(rnd()<.6){const by=30+rnd()*40,d=rnd()<.5?-1:1;for(let i=0;i<30;i++){g.fillStyle='#0c141c';g.fillRect(Math.round(X+tw/2+d*(tw/2+i)),Math.round(by-i*.35),3,3);if(i%6===0){g.fillStyle='#1c3424';g.fillRect(Math.round(X+tw/2+d*(tw/2+i)),Math.round(by-i*.35-1),3,1);}}}}
     // webs strung between the far boles, thicker toward the spider
-    const WS=sp4WebSpr();for(let x=0;x<w;x+=9){const wx=(x-W-20)/.5+spX(-24),k=sp4WebK(wx);if(rnd()>k*.9)continue;g.globalAlpha=.35+rnd()*.3;g.drawImage(WS[rnd()<.6?0:rnd()<.5?1:3],Math.round(x),Math.round(rnd()<.3?0:8+rnd()*110));g.globalAlpha=1;}});
+    const WS=sp4WebSpr();for(let x=0;x<w;x+=9){const wx=(x-W-20)/.5,k=sp4WebK(wx);if(rnd()>k*.9)continue;g.globalAlpha=.35+rnd()*.3;g.drawImage(WS[rnd()<.6?0:rnd()<.5?1:3],Math.round(x),Math.round(rnd()<.3?0:8+rnd()*110));g.globalAlpha=1;}});
   // the canopy band along the top: dark leaf mass with gaps where the moon gets through
   const can=mk(.8,(g,w)=>{for(let x=0;x<w;x+=3){const d=14+Math.sin(x*.05)*6+Math.sin(x*.013+1)*8+rnd()*4;g.fillStyle='#03060a';g.fillRect(x,0,3,Math.round(d));if(rnd()<.4){g.fillStyle='#0a1610';g.fillRect(x,Math.round(d-2),2,2);}}
     for(let i=0;i<w/6;i++){const x=rnd()*w,y=4+rnd()*20;gLeaf3(g,x,y,Math.PI/2+(rnd()-.5)*1.6,4+rnd()*6,1.5+rnd(),rnd,true);}
     for(let x=0;x<w;x+=22+rnd()*30){const L=10+rnd()*30;for(let y=0;y<L;y++){g.fillStyle='#08120c';g.fillRect(Math.round(x+Math.sin(y*.2)*1.5),y+10,1,1);}}});
   // a strip of fog that drifts
   const [fc,fg2]=mkCanvas(W*2,40);for(let i=0;i<120;i++){const x=rnd()*W*2,y=8+rnd()*24,r=6+rnd()*14;const gr=fg2.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(150,180,205,.16)');gr.addColorStop(1,'rgba(150,180,205,0)');fg2.fillStyle=gr;fg2.fillRect(x-r,y-r,r*2,r*2);}
-  return SPBK4={sky:s,far,mid,can,fog:fc};}
+  return SPBK4={sky:s,far,mid,can,fog:fc,midT};}
 
 // the web (W x G), hub at (160, 80); frame anchored left (40,52), top (160,20), right (280,52) and guyed to two roots
-const SP4_ANC=[[116,36],[204,36],[284,68],[264,100],[56,100],[36,68]]; /* (user) the six anchors are the six corners of the web */
-function sp4WebCv(){if(SPWEB4)return SPWEB4;const [c,g]=mkCanvas(W,GROUND_Y),rnd=mulberry(313),C=[160,78];
+const SP4_ANC=[[116,36],[204,36],[284,68],[270,132],[50,132],[36,68]]; /* (user) the web fills the screen; two corners are pinned on the floor */ /* (user) the six anchors are the six corners of the web */
+function sp4WebCv(){if(SPWEB4)return SPWEB4;const [c,g]=mkCanvas(W,GROUND_Y),rnd=mulberry(313),C=[160,84];
   const fr=[];for(let i=0;i<6;i++){const a=SP4_ANC[i],b=SP4_ANC[(i+1)%6];for(let k=0;k<3;k++){const t=k/3,sg=k?Math.sin(t*Math.PI)*-4:0,mx=lerp(a[0],b[0],t),my=lerp(a[1],b[1],t),dx=mx-C[0],dy=my-C[1],L=Math.hypot(dx,dy)||1;fr.push([mx+dx/L*sg,my+dy/L*sg]);}}const N=fr.length;
   const line=(x0,y0,x1,y1,col,sag=0)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const t=i/n,s=Math.sin(Math.PI*t)*sag;g.fillStyle=col;g.fillRect(Math.round(x0+(x1-x0)*t),Math.round(y0+(y1-y0)*t+s),1,1);}};
   for(let i=0;i<N;i++){const a=fr[i],b=fr[(i+1)%N];line(a[0],a[1],b[0],b[1],'rgba(170,200,230,.55)',1);}
@@ -6418,20 +6418,30 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
 }
 
 /* ---------- drawing ---------- */
-function sp4Fade(cx){const xc=cx+W/2;return clamp((xc-spX(-24))/260+.5,0,1)*clamp((spX(EXTS4)-xc)/220+.5,0,1);}
+function sp4Fade(cx){return LV===4?1:0;} /* (user) the old-forest backdrop runs from the start of the level */
+/* (user) the burning stretch uses the same old forest, set alight: an orange sky, its great trunks in flames, smoke and embers */
+function drawSP4Fire(cx){const fv=fireAt(cx+W/2);if(fv<=0)return;const B=sp4BackCv();
+  ctx.save();ctx.globalAlpha=fv;const gr=ctx.createLinearGradient(0,10,0,H);gr.addColorStop(0,'rgba(90,20,16,.35)');gr.addColorStop(.55,'rgba(190,60,26,.5)');gr.addColorStop(1,'rgba(255,130,40,.7)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.restore();
+  const ox=(0-cx)*B.mid.par-W-20;for(const t of B.midT){const sx=R(t.x+ox);if(sx<-60||sx>W+20)continue;const burn=fireAt(cx+sx+t.tw/2);if(burn<.05)continue;
+    alpha(.55*burn,()=>rect(sx,0,R(t.tw),H,'#1a0806'));alpha(.45*burn,()=>glow(sx+t.tw/2,90,t.tw*1.6,'rgb(255,110,40)',.35));
+    for(let i=0;i<7;i++){const fx=sx+3+hashD(t.x*7+i)*(t.tw-6),fy=30+hashD(t.x*3+i*11)*110;flame(fx,fy,(8+7*Math.abs(Math.sin(gt*2.1+i*1.7+t.x)))*burn,4+hashD(i+t.x)*3,i+t.x);}
+    for(let i=0;i<4;i++){const ex=sx+t.tw/2+Math.sin(gt*1.5+i*2+t.x)*8,ey=((140-((gt*40+i*37+t.x)%150))+150)%150;alpha(burn*.8,()=>rect(R(ex),R(ey),1,1,i%2?'#ffd060':'#ff7a2a'));}}
+  for(let i=0;i<12;i++){const k=((gt*.08+i/12)%1),x=((i*57-cx*.22)%(W+100)+W+100)%(W+100)-50+k*(24+windNow()*60),y=130-k*120,r=8+k*26;alpha(fv*(1-k)*.5,()=>{ctx.fillStyle=i%3?'#2a1a1c':'#3a2422';ctx.beginPath();ctx.arc(R(x),R(y),r,0,Math.PI*2);ctx.fill();});}
+  ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(0,100,0,H);g2.addColorStop(0,'rgba(255,90,30,0)');g2.addColorStop(1,`rgba(255,110,40,${.4*fv})`);ctx.fillStyle=g2;ctx.fillRect(0,100,W,H-100);ctx.restore();}
+function sp4MoonX(cx){return SP4_MX+clamp((sp4A().x0-cx)*.05,-150,60);}
 function drawSP4Back(cx){if(LV!==4||!SP4)return;const k=sp4Fade(cx);if(k<=0)return;const B=sp4BackCv(),S=SP4,dk=S.dk;
   alpha(k,()=>{ctx.drawImage(B.sky,0,0);
-    for(const L of [B.far,B.mid]){const x=R((spX(-24)-cx)*L.par-W-20);ctx.drawImage(L.c,x,0);}
+    for(const L of [B.far,B.mid]){const x=R((0-cx)*L.par-W-20);ctx.drawImage(L.c,x,0);}
     // moonlight shafts through the leaves (they go when the spider covers the moon)
-    const mo=1-dk,A4=sp4A(),mx=sp4A().x0+SP4_MX-cx,my=SP4_MY;if(mo>0){ctx.save();ctx.globalCompositeOperation='lighter';
+    const mo=1-dk,mx=sp4MoonX(cx),my=SP4_MY;if(mo>0){ctx.save();ctx.globalCompositeOperation='lighter';
       for(let i=0;i<5;i++){const tx=mx-60-i*34,w0=3+i%2*2,w1=18+i*5,fl=.75+.25*Math.sin(gt*.7+i*1.9)*Math.sin(gt*1.9+i),a=(.05+.02*(i%2))*mo*fl;ctx.globalAlpha=a;ctx.fillStyle='#a8d0f4';ctx.beginPath();ctx.moveTo(mx-w0,my);ctx.lineTo(mx+w0,my);ctx.lineTo(tx+w1,GROUND_Y);ctx.lineTo(tx-w1,GROUND_Y);ctx.closePath();ctx.fill();}
       ctx.globalAlpha=.6*mo;for(let i=0;i<26;i++){const u=((i*.137+gt*.025*(1+i%3))%1),ray=i%5,tx=mx-60-ray*34,x=lerp(mx,tx,u)+Math.sin(gt*.8+i)*5,y=lerp(my,GROUND_Y,u)+Math.cos(gt*.6+i*2)*3;ctx.fillStyle=i%3?'#cfe6ff':'#ffffff';ctx.fillRect(R(x),R(y),1,1);}
       ctx.restore();}
     // drifting fog
     for(const [y,sp,a] of [[96,.12,1],[122,.2,.8]]){const x=-(((cx*sp*1.6+gt*(6+sp*20))%(W*2))+W*2)%(W*2);alpha(k*a,()=>{ctx.drawImage(B.fog,R(x),y);ctx.drawImage(B.fog,R(x+W*2),y);});}
-    const cnx=R((spX(-24)-cx)*B.can.par-W-20);ctx.drawImage(B.can.c,cnx,0);
+    const cnx=R((0-cx)*B.can.par-W-20);ctx.drawImage(B.can.c,cnx,0);
     /* the moon in a gap over the arena (the spider covers it in phase 2) */
-    {const mx=R(sp4A().x0+SP4_MX-cx),my=SP4_MY,lit=1-dk*.7;if(mx>-40&&mx<W+40){for(let r=34;r>11;r-=2)alpha(.04*lit,()=>disc(mx,my,r,'#a0c8ec'));alpha(.25*lit,()=>{for(let a=0;a<TAU6;a+=.05)rect(R(mx+Math.cos(a)*19),R(my+Math.sin(a)*19),1,1,'#c8e0f4');});
+    {const mx=R(sp4MoonX(cx)),my=SP4_MY,lit=1-dk*.7;if(mx>-40&&mx<W+40){for(let r=34;r>11;r-=2)alpha(.04*lit,()=>disc(mx,my,r,'#a0c8ec'));alpha(.25*lit,()=>{for(let a=0;a<TAU6;a+=.05)rect(R(mx+Math.cos(a)*19),R(my+Math.sin(a)*19),1,1,'#c8e0f4');});
       disc(mx,my,11,'#9ab4c8');disc(mx,my,10,'#c8dceb');disc(mx-1,my-1,8,'#e2eef6');disc(mx-2,my-2,5,'#f2f8fc');for(const [x,y,r] of [[3,2,2],[-4,3,1],[1,-5,1],[5,-2,1],[-2,6,1]])disc(mx+x,my+y,r,'#b4c8d8');rect(mx+3,my+1,1,1,'#9ab0c2');
       const wx=((gt*4)%90)-45;alpha(.5,()=>{rect(R(mx+wx-14),my+3,28,2,'#5a7088');rect(R(mx+wx-9),my+2,16,1,'#7a90a8');});
       if(dk>.01)alpha(dk*.85,()=>disc(mx,my,12,'#06080c'));}}
@@ -6440,7 +6450,7 @@ function drawSP4Back(cx){if(LV!==4||!SP4)return;const k=sp4Fade(cx);if(k<=0)retu
   const A=sp4A();if(A.x1-cx<-60||A.x0-cx>W+60)return;const ax=A.x0-cx,Wb=sp4WebCv(),drop=S.web.drop,cuts=S.anchors.filter(a=>a.cut).length;
   if(drop<1||S.b.ph===1){const sy=lerp(1-cuts*.03,.1,ease(drop)),oy=GROUND_Y*(1-sy)+cuts*2*(1-drop);ctx.save();ctx.globalAlpha=(1-dk*.85)*(drop>.9?1-(drop-.9)*4:1)+(drop>=1?.25:0);ctx.translate(R(ax),R(oy));ctx.scale(1,sy);ctx.drawImage(Wb.c,0,0);ctx.restore();
     // glints sliding along the silk (fishing-line sheen)
-    if(drop<.5&&dk<.5)for(let i=0;i<6;i++){const f=Wb.fr[(i*5)%Wb.fr.length],u=((gt*.4+i*.17)%1),x=lerp(160,f[0],u),y=lerp(78,f[1],u);alpha(.7*(1-dk),()=>{rect(R(ax+x),R(oy+y*sy),1,1,'#f4fbff');glow(ax+x,oy+y*sy,3,'rgb(200,240,255)',.4);});}
+    if(drop<.5&&dk<.5)for(let i=0;i<6;i++){const f=Wb.fr[(i*5)%Wb.fr.length],u=((gt*.4+i*.17)%1),x=lerp(160,f[0],u),y=lerp(84,f[1],u);alpha(.7*(1-dk),()=>{rect(R(ax+x),R(oy+y*sy),1,1,'#f4fbff');glow(ax+x,oy+y*sy,3,'rgb(200,240,255)',.4);});}
     // the anchor cables
     for(const a of S.anchors){const f=Wb.near([a.x-A.x0,a.y]),fx=ax+f[0],fy=oy+f[1]*sy,X=a.x-cx;
       if(!a.cut){const n=Math.ceil(Math.hypot(X-fx,a.y-fy));for(let i=0;i<=n;i++){const t=i/n;rect(R(fx+(X-fx)*t),R(fy+(a.y-fy)*t+Math.sin(Math.PI*t)*1.5),1,1,(i+Math.floor(gt*30))%17===0?'#f4fbff':'#b8d0e4');}}
@@ -6514,7 +6524,7 @@ function drawSP4Over(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b;
   if(b.st==='ambL'){drawSpider4(b,cx,'lunge',false);}}
 // lights for the night pass (LG, 'lighter'): cold moonlight, lanterns, the flare, the last fireflies
 function sp4Lights(cx){if(LV!==4||!SP4)return;const S=SP4,k=sp4Fade(cx),dk=S.dk;
-  if(k>0){const mo=(1-dk)*k;if(mo>0){LG.fillStyle=`rgba(60,86,120,${.55*mo})`;LG.fillRect(0,0,W,H);const mx=sp4A().x0+SP4_MX-cx,my=SP4_MY;lightPool(mx,my,40,`rgba(190,220,255,${.6*mo})`);for(let i=0;i<5;i++){const tx=mx-60-i*34;for(let u=.25;u<=1;u+=.25)lightPool(lerp(mx,tx,u),lerp(my,GROUND_Y,u),18+u*26,`rgba(120,160,210,${.22*mo})`);}}}
+  if(k>0){const mo=(1-dk)*k*(1-fireAt(cx+W/2)*.85);if(mo>0){LG.fillStyle=`rgba(60,86,120,${.55*mo})`;LG.fillRect(0,0,W,H);const mx=sp4MoonX(cx),my=SP4_MY;lightPool(mx,my,40,`rgba(190,220,255,${.6*mo})`);for(let i=0;i<5;i++){const tx=mx-60-i*34;for(let u=.25;u<=1;u+=.25)lightPool(lerp(mx,tx,u),lerp(my,GROUND_Y,u),18+u*26,`rgba(120,160,210,${.22*mo})`);}}}
   for(const l of S.lans){const x=l.x-cx;if(x<-140||x>W+140)continue;const fl=.3+.3*Math.max(0,Math.sin(gt*7+l.ph));if(l.fl>0){const f=Math.min(1,l.fl/.6),[sx,sy]=sp4Src(l),a=sp4Dir(l),X=sx-cx;const gr=LG.createRadialGradient(X,sy,2,X,sy,SP4_BR);gr.addColorStop(0,`rgba(255,252,230,${f})`);gr.addColorStop(.7,`rgba(255,245,210,${f*.8})`);gr.addColorStop(1,'rgba(255,240,200,0)');LG.fillStyle=gr;LG.beginPath();LG.moveTo(X,sy);LG.arc(X,sy,SP4_BR,a-SP4_BW,a+SP4_BW);LG.closePath();LG.fill();lightPool(X,sy,26,`rgba(255,240,200,${f})`);}
     else if(SP4.b.ph===2&&l.cd<=0&&dk>.3){const [sx,sy]=sp4Src(l),a=sp4Dir(l),X=sx-cx;LG.fillStyle=`rgba(255,230,170,${.1*dk})`;LG.beginPath();LG.moveTo(X,sy);LG.arc(X,sy,SP4_BR*.75,a-SP4_BW,a+SP4_BW);LG.closePath();LG.fill();} /* a faint aim cone while it is ready */
     else lightPool(x,l.y-5,22,`rgba(255,215,150,${fl*(.5+dk*.4)})`);}
@@ -8281,7 +8291,7 @@ function winLevel(){if(!cutView)finishLevelStats();waves=[];clearK=0;sprout=null
 // ---- each regular enemy has its own way of fighting (ladybug, frog and carp keep theirs) ----
 let drops=[]; // pigeon droppings
 const edgeAhead=(e,d)=>{const ahead=Math.floor((e.x+d*(e.hw+1))/T),below=Math.floor((e.y+1)/T);const t=tileAt(ahead,below);if(LV===6&&!SOLID.has(t)&&SOLID.has(tileAt(ahead,below+1)))return false;return !SOLID.has(t)&&t!=='p';};
-function walkStep(e,v,dt){e.vy=Math.min(e.vy+G*dt,FALLMAX);moveX(e,v*dt);if(e.hitWall){e.dir*=-1;e.hit=1;}moveY(e,e.vy*dt);if(e.onGround&&edgeAhead(e,e.dir)){e.dir*=-1;e.hit=1;}}
+function walkStep(e,v,dt){e.wv=v;e.vy=Math.min(e.vy+G*dt,FALLMAX);moveX(e,v*dt);if(e.hitWall){e.dir*=-1;e.hit=1;}moveY(e,e.vy*dt);if(e.onGround&&edgeAhead(e,e.dir)){e.dir*=-1;e.hit=1;}}
 const SNAKE_SC=.5; // snakes are drawn at half size
 function updWalker(e,dt){if(LV===6){updJunkRat(e,dt);return;}e.t=(e.t||0)+dt;e.st=e.st||'idle';e.st_t=(e.st_t||0)+dt;const go=s=>{e.st=s;e.st_t=0;e.hit=0;};
   const dx=p.x-e.x,adx=Math.abs(dx),near=Math.abs(p.y-e.y)<24;
@@ -8549,7 +8559,7 @@ function drawBus(x,yb,door,moving,dist){
     const sp=[[0,-3],[3,0],[0,3],[-3,0]][rot];rect(wx+sp[0],yb-7+sp[1],1,1,'#5a5a60');}
 }
 function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RAT:LV===5?ROACH:LV===3?RAT:LV===4?SNAKE:BEETLE;if(!e.alive){if(e.dead>0){if(LV===4||LV===5){ctx.save();ctx.translate(R(e.x-cx),R(e.y));ctx.scale(.5,.5);ctx.translate(-R(e.x-cx),-R(e.y));blit(SK.flat,e.x-cx,e.y,-e.dir);ctx.restore();}else blit(SK.flat,e.x-cx,e.y,-e.dir);}return;}
-  if(LV===3){const st=e.st,fr=st==='dash'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='tense'?RAT_RUN[0]:st==='rest'?RAT_RUN[2]:(Math.abs(e.vx||0)>1?RAT_RUN24[Math.floor(gt*10*AF/5)%AF]:RAT_RUN[0]);
+  if(LV===3){const st=e.st,fr=st==='dash'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='tense'?RAT_IDLE[0]:st==='rest'?RAT_IDLE[(((gt+(e.x||0)*.013)%1.3)>.95?2+Math.floor(gt*4)%2:Math.floor(gt*6)%2)]:(Math.abs(e.wv!=null?e.wv:(e.vx||0))>1?RAT_RUN24[Math.floor(gt*(Math.abs(e.wv!=null?e.wv:(e.vx||0))<40?3.5:10)*AF/5)%AF]:RAT_IDLE[(((gt+(e.x||0)*.013)%1.3)>.95?2+Math.floor(gt*4)%2:Math.floor(gt*6)%2)]);
     const sh=st==='tense'?Math.round(Math.sin(gt*60)):0;blit(fr,e.x-cx+sh,e.y+RAT_DY,-e.dir);
     if(st==='tense')bubble(e.x-cx,e.y-12,GLY.ex);if(st==='dash'&&Math.random()<.5)puff(e.x-e.dir*6,e.y,1,'#a89878',20,6,.25);
     if(st==='rest'){const k=Math.floor(gt*6)%2;rect(e.x-cx+e.dir*8,e.y-4+k,1,1,'#ffffff');}return;}
