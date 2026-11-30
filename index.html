@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.50</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.51</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -298,7 +298,7 @@ function strSprite(rows,pal){
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
 const EXT3=40,EXT3_C=213,X3=c=>c>=EXT3_C?c+EXT3:c; // (user) the sunset fields are EXTENDED: 40 new columns after col 212 hold a giant banyan; the old map is untouched
-const BANYAN3=[[227,228,7],[230,231,5],[233,234,3],[229,231,1]]; // (user: tree twice as big) leafy sprouts up the trunk to the nest on the big limb // (user: make the climb hard) narrow tiers, two-tile gaps, a crow patrols the crown // (user: small tiers, packed close round the trunk) // its leafy tiers [c0,c1,row]: zig-zag up the left to the nest (the 4th), two more on the right
+const BANYAN3=[[225,227,6],[231,232,5],[233,234,3],[229,231,1]]; // (user: tree twice as big) leafy sprouts up the trunk to the nest on the big limb // (user: make the climb hard) narrow tiers, two-tile gaps, a crow patrols the crown // (user: small tiers, packed close round the trunk) // its leafy tiers [c0,c1,row]: zig-zag up the left to the nest (the 4th), two more on the right
 const MEM_REPEAT=true; // (user, testing) keepsakes come back on every replay; the album still keeps them. TODO when the game is finished: set false so each is found only once
 var MEMS=[
   {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:167},
@@ -453,9 +453,14 @@ const BANYAN_IMG=new Image();BANYAN_IMG.src='data:image/webp;base64,UklGRiJaAQBX
 function banyanArt3(){if(BAN3)return BAN3;const w=BAN_W,h=H,[c,g]=mkCanvas(w,h);if(!BANYAN_IMG.complete||!BANYAN_IMG.naturalWidth)return c; // not decoded yet: try again next frame
   const TX=(231.5-EXT3_C)*T;g.drawImage(BANYAN_IMG,Math.round(TX-174),GROUND_Y+2-250); // (user: enlarge WITH more pixels, not blown-up blocks) the art traced at its native 174x125 grid, scale2x-smoothed to 348x250, then 1px leaf/bark detail baked in; the crown rises past the top of the screen
   const [pc,pg]=mkCanvas(w,h),img=pg.createImageData(w,h),rnd=mulberry(3131);
-  const PAD=['#b8e060','#7ac040','#4a9a32','#2e7a2a','#1e5a24','#123a18'].map(hex);
+  const PAD=['#75c742','#5ea235','#367834','#2c622a','#164638','#052e28'].map(hex); // (user: the pads must match the crown) the tree's own leaf colours
   for(const [a,b,r] of BANYAN3){const x0=(a-EXT3_C)*T,x1=(b+1-EXT3_C)*T,cx=(x0+x1)/2,y=r*T;const k=crownClumps(cx,y+7,(x1-x0)/2,7,4,rnd,-.25);for(const q of k)if(q.y<y+4)q.y=y+4+(q.y-y-4)*.25;paintClumps(img,w,k,PAD,rnd);}
-  outlineImg(img,w,PAD[5],PAD[5]);pg.putImageData(img,0,0);g.drawImage(pc,0,0);
+  outlineImg(img,w,PAD[5],PAD[5]);
+  {const D=img.data,hs=(x,y,k)=>{let n=(x*374761393+y*668265263+k*1442695041)|0;n=Math.imul(n^n>>>13,1274126177);return ((n^n>>>16)>>>0)/4294967296;}; // the same leaf texture baked into the tree: lit leaf tips, dark gaps
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=(y*w+x)*4;if(!D[o+3])continue;const top=y===0||!D[o-w*4+3],n=hs(x,y,0),cx=(x+((y>>1)&1)*2)/3|0,hh=hs(cx,y>>1,3);let f=1;
+      if(top)f=1.2;else if(!(y&1)&&hh<.5&&(x+((y>>1)&1)*2)%3<2)f=1.12;else if((y&1)&&hh<.45)f=.86;if(n<.05)f=1.28;else if(n>.94)f=.72;
+      D[o]=Math.min(255,D[o]*f);D[o+1]=Math.min(255,D[o+1]*f);D[o+2]=Math.min(255,D[o+2]*f);}}
+  pg.putImageData(img,0,0);g.drawImage(pc,0,0);
   // the nest on the top tier: a woven bowl of twigs
   {const nx=(230-EXT3_C)*T+8,ny=BANYAN3[3][2]*T;for(let y=-5;y<=1;y++){const hw=y<-3?10:10-(y+3)*1.5;for(let x=-hw;x<=hw;x++){const tw=((x*3+y*5)&3)===0;g.fillStyle=y<-4?'#a88a58':tw?'#6a4e2a':((x+y)&1)?'#8a6a3a':'#5a4226';g.fillRect(nx+x,ny+y,1,1);}}
     g.fillStyle='#2a1e10';g.fillRect(nx-7,ny-5,15,1);for(const [x,y,c2] of [[-12,-4,'#8a6a3a'],[11,-5,'#a88a58'],[-11,-6,'#6a4e2a'],[12,-3,'#8a6a3a'],[-4,-7,'#a88a58']]){g.fillStyle=c2;g.fillRect(nx+x,ny+y,3,1);}}
