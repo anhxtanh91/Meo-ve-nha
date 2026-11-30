@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.26</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.27</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -534,7 +534,7 @@ function starGlint(x,y,s,a){if(a<=0||s<=0)return;x=R(x);y=R(y);const L=Math.max(
   rect(x,y,1,1,'#ffffff');ctx.restore();}
 function drawDen1(){const d=den1;ctx.drawImage(denArt1(),0,0);
   if(!memNow.got){const ox=DEN_OBJ,oy=DEN_FLOOR-3,pl=(Math.sin(gt*2.6)+1)/2;ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(ox,oy-4,0,ox,oy-4,26);g.addColorStop(0,`rgba(255,220,140,${.28+.18*pl})`);g.addColorStop(1,'rgba(255,220,140,0)');ctx.fillStyle=g;ctx.fillRect(ox-26,oy-30,52,52);ctx.restore();
-    blit(memSprite(memNow.m.id),ox,oy+2,1);rect(ox-9,oy+1,18,2,'#5a3a1a'); // half buried in the leaves
+    {const k=.6+.4*Math.sin(gt*3.1);starGlint(ox,oy-4,4+2*k,.75+.25*k);} // (user) no object to see, only a sparkle among the leaves
     for(let i=0;i<5;i++){const per=1.6+i*.23,q=((gt+i*.37)/per)%1,cyc=Math.floor((gt+i*.37)/per),k=Math.sin(Math.min(1,q/.55)*Math.PI);if(q>.55)continue;starGlint(ox-9+hash(i*5+cyc*3)*18,oy-16+hash(i*9+cyc*7)*14,(i===0?6:2+hash(i+cyc)*3)*k,k);}
     for(let i=0;i<6;i++){const q=((gt*.25+i/6)%1),x=ox-10+hash(i*13)*20+Math.sin(gt+i)*3,y=oy-4-q*34;starGlint(x,y,1,Math.sin(q*Math.PI)*.8);}} // star glints flashing on it, and tiny ones rising
   {const sx=DEN_R-30,sy=40+Math.sin(gt*.45)*8+8;rect(sx,26,1,R(sy)-26,'rgba(170,170,180,.35)');rect(sx-1,R(sy),3,2,'#3a2a1e');rect(sx,R(sy)+2,1,1,'#4a3626');rect(sx,R(sy),1,1,'#6a5040');for(const o of [-1,1]){rect(sx+o*2,R(sy),1,1,'#2a1e16');rect(sx+o*2,R(sy)+2,1,1,'#2a1e16');}} // a little spider bobbing on its thread
