@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.44</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.45</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -298,12 +298,12 @@ function strSprite(rows,pal){
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
 const EXT3=40,EXT3_C=213,X3=c=>c>=EXT3_C?c+EXT3:c; // (user) the sunset fields are EXTENDED: 40 new columns after col 212 hold a giant banyan; the old map is untouched
-const BANYAN3=[[227,229,7],[231,233,5],[227,229,3],[231,234,1],[236,238,6]]; // (user: small tiers, packed close round the trunk) // its leafy tiers [c0,c1,row]: zig-zag up the left to the nest (the 4th), two more on the right
+const BANYAN3=[[225,227,7],[230,231,5],[226,227,3],[230,232,1],[236,238,6]]; // (user: make the climb hard) narrow tiers, two-tile gaps, a crow patrols the crown // (user: small tiers, packed close round the trunk) // its leafy tiers [c0,c1,row]: zig-zag up the left to the nest (the 4th), two more on the right
 const MEM_REPEAT=true; // (user, testing) keepsakes come back on every replay; the album still keeps them. TODO when the game is finished: set false so each is found only once
 var MEMS=[
   {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:167},
   {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3,dig:148},
-  {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2,nest:232},
+  {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2,nest:231},
   {lv:4,id:'m4',desc:'Cuộn len đỏ với hai que đan của bà. Cả buổi chiều mèo lăn nó khắp nhà không chán.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
   {lv:2,id:'m2',desc:'Chiếc cần câu tre cũ đã gãy làm đôi. Ông vẫn dắt mèo ra hồ câu cá mỗi sáng sớm.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
   {lv:5,id:'m5',desc:'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2}];
@@ -470,19 +470,20 @@ function banyanArt3(){if(BAN3)return BAN3;const w=BAN_W,h=H,[c,g]=mkCanvas(w,h),
   for(let i=0;i<10;i++){const x=TX-30+rnd()*60,y=60+rnd()*70;put(x,y,BK[0]);put(x+1,y,BK[0]);put(x,y+1,BK[1]);} // knots and hollows
   // limbs out to each tier
   // limbs: gnarled, arching and tapering out from the trunk to hold each tier, with side twigs
-  for(const [a,b,r] of BANYAN3){const mx=((a+b+1)/2-EXT3_C)*T,y=r*T+8,sd=mx<TX?-1:1,sx=TX+sd*18,sy=y+26+(r>4?8:0),L=Math.min(46,Math.abs(mx-sx)*.4),ex=sx+(mx>sx?1:-1)*L; // (user: the limbs reached out too far) short stubs, tapering into the leaves
-    limb(sx,sy,ex,sy-10,5,1.2,4);limb(ex-sd*8,sy-6,ex+sd*4,sy-18,1.6,.6,2);}
+  // (user: a tree needs branches holding it up, growing out of the trunk) a limb from the trunk up under each tier, with a twig or two
+  for(const [a,b,r] of BANYAN3){const mx=((a+b+1)/2-EXT3_C)*T,y=r*T,sd=mx<TX-4?-1:1,sx=TX+sd*16,sy=y+30;limb(sx,sy,mx,y+7,5.5,2.4,10);
+    limb(lerp(sx,mx,.5),sy-14,lerp(sx,mx,.5)+sd*10,y+4,1.8,.8,3);limb(mx,y+8,mx-sd*12,y+5,2,1,2);}
   // the stems split at the top into big limbs that vanish into the dome
   for(const [ox,dx,dy] of [[-30,-50,-22],[-12,-30,-28],[0,-6,-30],[14,28,-28],[30,52,-22]])limb(TX+ox,40,TX+ox+dx,40+dy,6,2,10);
   {const k=crownClumps(TX,22,110,20,9,rnd,.3);paintClumps(img,w,k,DARK,rnd);} // leaves closing over the top of the trunk
   // the tiers: bright, flat-topped pads of leaves the cat stands on
-  for(const [a,b,r] of BANYAN3){const x0=(a-EXT3_C)*T,x1=(b+1-EXT3_C)*T,cx=(x0+x1)/2,ry=6,cy=r*T+ry-1;let k=crownClumps(cx,cy,(x1-x0)/2+3,ry,4,rnd,-.15);for(const q of k)if(q.y<r*T+4)q.y=r*T+4+(q.y-r*T-4)*.25;paintClumps(img,w,k,LEAF,rnd);}
+  for(const [a,b,r] of BANYAN3){const x0=(a-EXT3_C)*T,x1=(b+1-EXT3_C)*T,cx=(x0+x1)/2,ry=10,cy=r*T+ry-1;let k=crownClumps(cx,cy,(x1-x0)/2-1,ry,4,rnd,-.15); /* (user) small but thick */for(const q of k)if(q.y<r*T+4)q.y=r*T+4+(q.y-r*T-4)*.25;paintClumps(img,w,k,LEAF,rnd);}
   outlineImg(img,w,LEAF[5],BK[0]);
   g.putImageData(img,0,0);
   // glossy leaf glints and figs dotted over the tiers and the dome
   for(let i=0;i<100;i++){const x=Math.floor(TX-132+rnd()*264),y=Math.floor(rnd()*100);const a=g.getImageData(x,y,1,1).data;if(!a[3])continue;g.fillStyle=rnd()<.15?'#d84a3a':rnd()<.5?'#9ad060':'#5a9a3a';g.fillRect(x,y,rnd()<.15?2:1,1);}
   // the nest on the top tier: a woven bowl of twigs
-  {const nx=(232-EXT3_C)*T+8,ny=BANYAN3[3][2]*T;for(let y=-5;y<=1;y++){const hw=y<-3?10:10-(y+3)*1.5;for(let x=-hw;x<=hw;x++){const tw=((x*3+y*5)&3)===0;g.fillStyle=y<-4?'#a88a58':tw?'#6a4e2a':((x+y)&1)?'#8a6a3a':'#5a4226';g.fillRect(nx+x,ny+y,1,1);}}
+  {const nx=(231-EXT3_C)*T+8,ny=BANYAN3[3][2]*T;for(let y=-5;y<=1;y++){const hw=y<-3?10:10-(y+3)*1.5;for(let x=-hw;x<=hw;x++){const tw=((x*3+y*5)&3)===0;g.fillStyle=y<-4?'#a88a58':tw?'#6a4e2a':((x+y)&1)?'#8a6a3a':'#5a4226';g.fillRect(nx+x,ny+y,1,1);}}
     g.fillStyle='#2a1e10';g.fillRect(nx-7,ny-5,15,1);for(const [x,y,c2] of [[-12,-4,'#8a6a3a'],[11,-5,'#a88a58'],[-11,-6,'#6a4e2a'],[12,-3,'#8a6a3a'],[-4,-7,'#a88a58']]){g.fillStyle=c2;g.fillRect(nx+x,ny+y,3,1);}}
   return BAN3=c;}
 function drawBanyan3(cx){const X=R(BAN_X0()-cx);if(X>W+20||X+BAN_W<-20)return;ctx.drawImage(banyanArt3(),X,0);
@@ -3028,7 +3029,7 @@ function resetLevelN(){
   const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205]:LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,94,100,106,120,134,151,165,173,187,200,X3(214)]:[12,28,46,57,66,84,104,114,135,148,166,180,194,210].map(c=>LV===4?X4(c):c);
   const camp4=c=>LV===4&&c>=92&&c<=132; // (user) no small monsters at the campsite or around it
   beetles.filter(c=>!camp4(c)).forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
-  const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]].map(([c,r])=>[LV===4?X4(c):c,r]);
+  const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4],[237,2]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]].map(([c,r])=>[LV===4?X4(c):c,r]);
   fly.filter(([c])=>!camp4(c)).forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
   flags=(LV===6?[22,52,76,116,146,168,196,EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,126,167,206]:[34,70,110,150,EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
   fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map(X4).map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
