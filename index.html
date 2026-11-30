@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.32</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.33</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1174,7 +1174,7 @@ function catTailWave(rows,ph){const H=rows.length,Wd=rows[0].length,src=rows.map
   return out;}
 function drawCatAt(P,t,x,y,face){
   const eye=P.eye||'open';const look=P.hf<-.45?-1:0;let fk=catFrameKey(P,t);
-  const sw=P===p.pose&&p.swT>0?1-p.swT/SWIPE_T:P.sw;if(sw>=0&&/^(stand|walk|run|jumpup|apex|fall|sit)/.test(fk))fk=(/^sit/.test(fk)?'sit':fk.replace(/[~^].*$/,''))+'@'+Math.min(AF-1,Math.floor(sw*AF));
+  const sw=P===p.pose&&p.swT>0?1-p.swT/SWIPE_T:P.sw;if(sw>=0&&/^(stand|walk|run|jumpup|apex|fall|sit)/.test(fk))fk=(/^sit/.test(fk)?'sit^'+(Math.floor(t*34)%24):fk.replace(/[~^].*$/,''))+'@'+Math.min(AF-1,Math.floor(sw*AF));
   const wav=/^(stand|walk|run|crouch|jumpup|apex|fall|wag|play)/.test(fk),s=catSprite(fk,eye,look,undefined,wav?Math.floor(t*(P.k==='run'?27:15))%24:-1); // 24 tail phases
   // sitting frames keep the rump where the standing cat's hips were
   const dx=(fk.startsWith('sit')||fk.startsWith('groom')||fk.startsWith('yawn'))?5:0;
