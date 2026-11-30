@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.4</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.5</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1913,7 +1913,7 @@ function summonMinion(i){
   enemies.push(e);puff(e.x,e.y-8,6,'#ffe58a',40,30,.4);
 }
 function updBoss(dt){
-  if(!boss)return;if(boss.kind==='rat6'){updRatBoss(dt);return;}if(boss.kind==='stray'){updStrayBoss(dt);return;}if(boss.kind==='frog'){updFrogBoss(dt);return;}if(boss.kind==='dog'){updDogBoss(dt);return;}if(boss.kind==='crow2'){updCrowBoss(dt);return;}
+  if(!boss)return;if(ROAR&&!ROAR.sub&&state==='play'){updRoar(dt);return;}if(boss.kind==='rat6'){updRatBoss(dt);return;}if(boss.kind==='stray'){updStrayBoss(dt);return;}if(boss.kind==='frog'){updFrogBoss(dt);return;}if(boss.kind==='dog'){updDogBoss(dt);return;}if(boss.kind==='crow2'){updCrowBoss(dt);return;}
   const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);b.shake=Math.max(0,b.shake-dt);
   const L=LTREE_X+44,Rx=TREE_X-44,CX=ARENA_X+160,TOP=62,LOW=GROUND_Y-1;
   const minionsAlive=enemies.some(e=>e.type==='minion'&&e.alive);
@@ -1990,7 +1990,7 @@ function drawBoss(cx){if(!boss||boss.state==='gone'){bfx=null;return;}const b=bo
   const spd=Math.hypot(f.vx,f.vy),ax=R(b.x-cx),ay=R(b.y);
   // squash & stretch around the boss's feet
   const breathe=Math.sin(gt*2.6)*.018,st=clamp(Math.abs(f.vy)/2600,0,.1),sqk=f.sq*.16;
-  const sy=1+breathe+st-sqk,sx=1-breathe*.6-st*.6+sqk*.9;
+  let sy=1+breathe+st-sqk,sx=1-breathe*.6-st*.6+sqk*.9;const rp=roarPose();if(rp){sx*=rp.sx;sy*=rp.sy;}
   const put=(img,a,filt)=>{ctx.save();if(filt)ctx.filter=filt;ctx.globalAlpha=a;ctx.translate(ax,ay);ctx.scale(sx,sy);ctx.translate(-ax,-ay);ctx.drawImage(img,0,0);ctx.restore();};
   // afterimages
   f.trT-=1/60;if(spd>150&&!blink&&!intro){if(f.trT<=0){f.trT=.035;const [tc,tg]=BFX_TR[f.ti];tg.clearRect(0,0,W,H);tg.drawImage(BFX_CV,0,0);f.tr.unshift({c:tc,t:gt,cx});f.tr.length=Math.min(f.tr.length,4);f.ti=(f.ti+1)%4;}}
@@ -2000,7 +2000,7 @@ function drawBoss(cx){if(!boss||boss.state==='gone'){bfx=null;return;}const b=bo
   if(!dead&&!(b.state==='intro'&&b.hidden)){const hgt=clamp((GROUND_Y-b.y)/90,0,1),hw=(b.hw||16)*1.3*(1-hgt*.5);alpha(.32*(1-hgt*.7),()=>{ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(ax,GROUND_Y+1,hw,3,0,0,Math.PI*2);ctx.fill();});}
   // the boss itself with its aura
   ctx.save();if(!dead&&!(b.state==='intro'&&b.hidden)){ctx.shadowColor=`rgba(${R(170+rage*85)},${R(14-rage*10)},${R(24-rage*18)},${Math.min(1,.6+rage*.3+beat*.25).toFixed(2)})`;ctx.shadowBlur=8+rage*6+beat*4;}
-  ctx.translate(ax,ay);ctx.scale(sx,sy);ctx.translate(-ax,-ay);if(rage>.99&&!dead)ctx.translate(Math.round(Math.sin(gt*47)*.6),0);ctx.drawImage(BFX_CV,0,0);ctx.restore();
+  ctx.translate(ax,ay);if(rp){ctx.translate(rp.jx,rp.jy);ctx.rotate(rp.rot*(b.dir||1));ctx.shadowBlur+=rp.glow*10;}ctx.scale(sx,sy);ctx.translate(-ax,-ay);if(rage>.99&&!dead)ctx.translate(Math.round(Math.sin(gt*47)*.6),0);ctx.drawImage(BFX_CV,0,0);ctx.restore();
   // keep a copy of this frame for the white hit flash
   BFX_LG.clearRect(0,0,W,H);BFX_LG.drawImage(BFX_CV,0,0);f.has=true;}
 // a heartbeat vignette while a boss fight is on: the edges throb red, faster and stronger as the boss nears its end
@@ -2199,7 +2199,7 @@ function sawSound1(dt){return;if(LV!==1||state==='title'||!ac||muted)return;cons
 
 /* ================= level 2: Hồ Sen (lotus pond) ================= */
 const WATER_Y=148,PAD_W=28;
-let pads=[],waves=[],shakeT=0,shakeA=0;
+let pads=[],waves=[],shakeT=0,shakeA=0;var ROAR=null; /* boss roar, see roarStart */
 // --- sprites ---
 function padSprite(flower,v){return shapeSprite(32,16,'#173a22',m=>{
   m.cap(5,11,27,11,3.7,'#4fa03e');
@@ -2734,6 +2734,7 @@ function drawFrogHorror(b,cx){const PX=R(ARENA_X+FROG_PILE-cx),H=b.H,gy=GROUND_Y
 }
 // which frame of the frog boss to show now: every state plays its own little animation
 function fbFrame(b){const S=b.state,t=b.t,c=(k,u)=>{const A=BF[k],f=A[clamp(Math.floor(u*A.length),0,A.length-1)];f._k=k;return f;},cyc=(k,fps)=>{const A=BF[k],f=A[Math.floor(gt*fps*A.length/12)%A.length];f._k=k;return f;};
+  if(ROAR&&!ROAR.sub&&BF.open&&BF.tell){const r=ROAR.t;if(r<.45)return c('tell',r/.45);if(r<2.05)return c('open',.55+.4*Math.abs(Math.sin(gt*9)));return c('tell',1-(r-2.05)/.65);}
   const jump=(u)=>u<.2?c('launch',u/.2):c('air',(u-.2)/.8);
   if(b.lt>0)return c('land',1-b.lt/.55);
   switch(S){
@@ -2923,7 +2924,7 @@ let p,enemies,fishes,parts,flags,bus,cut,stats;
 
 function newPlayer(x,y){return {x,y,vx:0,vy:0,hw:5,h:10,face:1,onGround:true,coyote:0,inv:0,lives:3,spawnX:x,jumping:false,ph:0,blinkT:2,landT:0,ctrl:false,prevY:y,pose:poseStand(0),idleT:0};}
 function resetLevel(){den1=null;denFade=0;resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();buildSq1();BIRDS5=null;}
-function resetLevel0(){pic1(false);bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
+function resetLevel0(){pic1(false);ROAR=null;bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
   setGeom();if(LV===2){resetLevel2();return;}if(LV>2){resetLevelN();return;}
   buildMap();pads=[];waves=[];
   enemies=[];fishes=[];parts=[];
@@ -5645,7 +5646,7 @@ function drawRatBoss0(cx){const b=boss;if(b.state==='gone')return;const x=b.x-cx
   else if(S==='throw'||S==='toss')spr=fr(A.bite,12);else if(S==='wind')spr=fr(A.run,8);else if(S==='charge'||S==='e_leave')spr=fr(A.run,26);
   else if(b.state==='intro'&&b.t>5.4&&b.t<7.3)spr=fr(A.roar,14);else if(b.state==='intro')spr=fr(A.idle,9);
   else if(b.state==='dive')spr=fr(A.dig,16);
-  if(b.spr)spr=b.spr;
+  if(b.spr)spr=b.spr;if(ROAR&&!ROAR.sub&&RAT6.roar)spr=ROAR.t<.45?RAT6.idle[Math.floor(gt*9)%8]:ROAR.t<2.05?RAT6.roar[Math.floor(gt*14)%6]:RAT6.idle[Math.floor(gt*9)%8];
   else if(b.state==='run'&&Math.abs(p.x-b.x)<46&&Math.sign(p.x-b.x)===b.dir)spr=fr(A.bite,16);
   else spr=fr(A.run,b.state==='run'||b.state==='flee'?24:12);
   const face=-b.dir,left=R(x-(face>=0?spr._cx:spr.w-spr._cx)),top=R(y)-RGND+(spr._dy||0),sxp=k=>face>=0?left+R(k):left+spr.w-1-R(k);
@@ -7705,6 +7706,7 @@ function drawDogBoss(cx){const b=boss;if(b.state2==='gone')return;for(const w of
   else if(s==='daze'||s==='hurt'||s==='burnt'||s==='shake'||s==='r_fall')k='daze'+(Math.floor(gt*8)%8);else if(s==='roar')k='rear'+(Math.floor(gt*10)%8);else if(s==='growl')k='growl'+(Math.floor(gt*10)%8);else if(s==='kick')k='kick'+(Math.floor(b.t*22)%8);
   else if(s==='r_pin'||s==='r_push')k='lie'+(Math.floor(gt*3)%4);else if(s==='r_jump')k=b.landed?R12(40):air();else if(s==='r_grab'||s==='r_leave')k=R12(s==='r_leave'?40:26);
   else if(s==='r_trap'&&b.t<.9)k='daze'+(Math.floor(gt*8)%8);else if(s==='r_rest')k='sit'+(Math.floor(gt*3)%4);else k='stand'+(Math.floor(gt*5)%8);
+  if(ROAR&&!ROAR.sub){k=ROAR.t<.45?'crouch':ROAR.t<2.05?'rear'+(Math.floor(gt*12)%8):'growl'+(Math.floor(gt*10)%8);} /* (user) the roar with the name card */
   const fr=DOG[k]||DOG.stand,sc=b.sc*DSC,w=fr.w*sc,h=fr.h*sc;const sx=b.shake>0?Math.round(Math.sin(gt*80)):0;
   if(s==='intro'&&!b.jumped)return; // only the red eyes show (drawn over the dark in drawNight)
   if(sc>=.99*DSC)alpha(.25,()=>rect(b.x-cx-15,GROUND_Y-2,30,2,'#000'));
@@ -7864,7 +7866,7 @@ function drawBossWarn(){const t=bossWarn.t,ph=(t%.5)/.5,a=Math.sin(ph*Math.PI)*M
   alpha(.38*a,()=>rect(0,0,W,H,'#e01818'));
   alpha(.75*a,()=>{rect(0,0,W,4,'#ff3030');rect(0,H-4,W,4,'#ff3030');rect(0,0,4,H,'#ff3030');rect(W-4,0,4,H,'#ff3030');});
   if(Math.floor(t*4)%2===0||a>.5)alpha(Math.max(.55,a),()=>{rect(0,58,W,22,'rgba(20,0,0,.55)');rect(0,58,W,1,'#ff4040');rect(0,79,W,1,'#ff4040');ctx.save();ctx.scale(2,2);vnTextC('CẢNH BÁO',W/4,31,'#ffe0d0');ctx.restore();for(const sx of [W/2-62,W/2+50]){for(let i=0;i<9;i++)rect(sx+6-i*.6,62+i*1.6,1.2*i+1,1.6,'#ffcc30');rect(sx+5.5,65,1.4,6,'#3a0a0a');rect(sx+5.5,73,1.4,1.4,'#3a0a0a');}});}
-function updCutView(dt){if(cutView!=='boss')return;cvT+=dt;if(boss&&boss.state!=='intro'&&boss.state!=='wake'&&!boss.intro){cvEnd+=dt;if(cvEnd>.6){endCutView();return;}}if(cvT>25)endCutView();}
+function updCutView(dt){if(cutView!=='boss')return;cvT+=dt;if(boss&&boss.state!=='intro'&&boss.state!=='wake'&&!boss.intro&&!ROAR){cvEnd+=dt;if(cvEnd>.6){endCutView();return;}}if(cvT>25)endCutView();}
 // thumbnail cards: scenes the player has already reached are in colour, the rest grey (cheat still lets them play)
 function thumbCard(a,ok,img,title,note){const can=ok||cheat;return `<${can?'button type="button"':'div'} class="mi tc${ok?'':' gray'}${can?'':' locked'}" data-a="${can?a:'none'}"><img alt="" src="${img||''}"><span class="cap"><b>${ok?'':'🔒 '}${title}</b>${note}</span></${can?'button':'div'}>`;}
 function buildCuts(){const d=completedLevels();let h='';
@@ -9980,7 +9982,7 @@ function update(dt){
   else if(state==='play'&&SL6&&SL6.ph!=='crack'){updSlide6(dt);updParts(dt);}
   else if(state==='play'){if(denFade>0)denFade-=dt;
     if(!p.ctrl&&LV===1&&bus.gone&&!boss)p.ctrl=true; // the cat waits until the bus has driven off screen
-    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);updSwipe(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updSq1(dt);updFF4(dt);updEnemies(dt);updHeaps6(dt);updSL6(dt);updMB6(dt);updGH3(dt);updSP4(dt);updSP4Decor(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
+    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);if(ROAR&&(ROAR.sub||!boss))updRoar(dt);updSwipe(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updSq1(dt);updFF4(dt);updEnemies(dt);updHeaps6(dt);updSL6(dt);updMB6(dt);updGH3(dt);updSP4(dt);updSP4Decor(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);}}updBus(dt);updParts(dt);
     const mbc=LV===3?gh3Cam():LV===4?sp4Cam():mb6Cam(),target=boss?ARENA_X:mbc!==null?mbc:LAND6?cam:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss||mbc!==null?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
     if(bannerT>0){bannerT-=dt;if(bannerT<=0)show('banner',false);}
   }
@@ -10000,15 +10002,61 @@ const POST={1:{bl:0,top:'rgba(255,230,150,.24)',bot:'rgba(30,90,30,.24)',mote:'#
   2:{bl:0,top:'rgba(170,230,230,.21)',bot:'rgba(10,70,70,.24)',mote:'#d8fff0',mn:10},
   5:{bl:.5,top:'rgba(40,30,110,.28)',bot:'rgba(130,40,120,.21)',mote:null,mn:0}};
 const [BLC,BLX]=mkCanvas(80,44);const POSTG={};
+/* (user) when the name card shows, the boss lets out a big roar and the screen shakes:
+   wind-up (crouch, breath drawn in, dust sucked toward it) → roar (rears up and trembles, shock rings and spit burst from the mouth,
+   a red flash, dust blasts off the ground, leaves and grit rain from above, the camera quakes) → settles. Main bosses freeze for it. */
+const ROAR_D=2.7;
+function roarMouth(){const R2=ROAR;if(!R2)return null;
+  if(!R2.sub&&boss){const b=boss,h=b.h||30,hw=b.hw||16;return [b.x+(b.dir||1)*hw*.55,b.y-h*.72];}
+  if(LV===4&&SP4)return [SP4.b.x,SP4.b.y];
+  if(LV===6&&MB6)return [MB6.mound,GROUND_Y-16];
+  if(LV===3&&GH3){const A=ghArena();return [A.x0+160,72];}
+  return [cam+W/2,70];}
+function roarStart(sub,col){ROAR={t:0,sub,col,rings:[],spit:[],dust:[],deb:[],fl:0,hit:0};SFX.growl&&SFX.growl();hiss(.5,.03,900);tone(70,110,.45,'sawtooth',.035);}
+function updRoar(dt){const r=ROAR;if(!r)return;r.t+=dt;const t=r.t,m=roarMouth();
+  if(!r.sub){p.ctrl=false;keys.L=keys.R=false;if(p.onGround)p.vx*=Math.pow(.02,dt);p.safe=Math.max(p.safe||0,.3);}
+  if(t>.45&&!r.hit){r.hit=1;r.fl=1;SFX.roar();tone(110,38,1.6,'sawtooth',.07);tone(55,30,1.9,'square',.05,.05);hiss(1.4,.07,2600);hiss(1.1,.05,500);
+    if(m)for(let i=0;i<26;i++){const a=(hashD(i*7+3)-.5)*1.6+(boss&&!r.sub&&(boss.dir||1)<0?Math.PI:0),v=60+hashD(i*11)*120;r.spit.push({x:m[0],y:m[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:.5+hashD(i)*.5});}
+    for(let i=0;i<22;i++){const sd=i%2?1:-1,x0=(m?m[0]:cam+W/2)+sd*(6+hashD(i*5)*30);r.dust.push({x:x0,y:GROUND_Y-1,vx:sd*(50+hashD(i*3)*140),vy:-20-hashD(i*9)*50,r:1+hashD(i*13)*2,l:.8+hashD(i)*.6,m:.8+hashD(i)*.6});}}
+  if(t<.45&&m&&Math.random()<dt*30){const a=Math.random()*Math.PI*2,d=40+Math.random()*30;r.dust.push({x:m[0]+Math.cos(a)*d,y:m[1]+Math.sin(a)*d*.6,vx:-Math.cos(a)*d*2.2,vy:-Math.sin(a)*d*1.3,r:1,l:.45,m:.45,in:1});}
+  if(t>.45&&t<2.05){r.ringT=(r.ringT||0)-dt;if(r.ringT<=0&&m){r.ringT=.13;r.rings.push({x:m[0],y:m[1],t:0});}
+    if(Math.random()<dt*26)r.deb.push({x:cam+Math.random()*W,y:-4,vx:(Math.random()-.5)*20,vy:20+Math.random()*40,rot:Math.random()*6,k:Math.random()<.6?0:1,l:2});
+    shakeT=Math.max(shakeT,.08);shakeA=Math.max(shakeA,(t<.9?4.2:4.2*Math.max(.25,1-(t-.9)/1.2)));}
+  else if(t>=2.05&&t<2.4){shakeT=Math.max(shakeT,.05);shakeA=Math.max(shakeA,1);}
+  r.fl=Math.max(0,r.fl-dt*2.4);
+  for(const q of r.rings)q.t+=dt;r.rings=r.rings.filter(q=>q.t<.7);
+  for(const q of r.spit){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.l-=dt;}r.spit=r.spit.filter(q=>q.l>0&&q.y<GROUND_Y+2);
+  for(const q of r.dust){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.pow(.15,dt);q.vy*=Math.pow(.3,dt);if(!q.in)q.r+=dt*3.5;q.l-=dt;}r.dust=r.dust.filter(q=>q.l>0);
+  for(const q of r.deb){q.x+=(q.vx+Math.sin(gt*3+q.rot)*14)*dt;q.y+=q.vy*dt;q.rot+=dt*4;q.l-=dt;}r.deb=r.deb.filter(q=>q.l>0&&q.y<GROUND_Y);
+  if(t>ROAR_D){ROAR=null;if(!r.sub&&state==='play')p.ctrl=true;}}
+function roarPose(){const r=ROAR;if(!r||r.sub)return null;const t=r.t;
+  if(t<.45){const k=ease(t/.45);return {sx:1+.07*k,sy:1-.1*k,rot:.05*k,jx:0,jy:0,glow:0};}
+  if(t<2.05){const k=Math.min(1,(t-.45)/.12),e=1-Math.max(0,(t-1.7)/.35);return {sx:lerp(1.07,.95,k),sy:lerp(.9,1.11,k)+Math.sin(gt*30)*.012,rot:lerp(.05,-.09,k)*e,jx:Math.round(Math.sin(gt*61)*1.2),jy:Math.round(Math.cos(gt*53)*.8),glow:1};}
+  const k=ease(clamp((t-2.05)/.5,0,1));return {sx:lerp(.95,1,k),sy:lerp(1.11,1,k),rot:0,jx:0,jy:0,glow:1-k};}
+function drawRoarFX(){const r=ROAR;if(!r)return;const m=roarMouth(),cx=cam,t=r.t;
+  /* the screen darkens with the breath in, then a red flash on the roar */
+  if(t<.45)alpha(.25*ease(t/.45),()=>rect(0,0,W,H,'#05030a'));
+  else if(t<2.4)alpha(.25*Math.max(0,1-(t-.45)/1.95),()=>rect(0,0,W,H,'#05030a'));
+  if(r.fl>0)alpha(r.fl*.35,()=>rect(0,0,W,H,r.col||'#ff4030'));
+  if(m){const mx=m[0]-cx,my=m[1];
+    /* shock rings: wobbly dotted ellipses that thin as they grow */
+    for(const q of r.rings){const k=q.t/.7,rad=16+k*120,a=(1-k)*.7*Math.min(1,k*6);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;ctx.fillStyle=k<.3?'#ffffff':(r.col||'#ffc0a0');
+      const n=Math.round(30+rad*.9);for(let i=0;i<n;i++){if((i+Math.floor(q.t*40))%3===0&&k>.4)continue;const an=i/n*Math.PI*2,w=1+Math.sin(an*5+q.t*20)*.05;ctx.fillRect(R(mx+Math.cos(an)*rad*w),R(my+Math.sin(an)*rad*.62*w),1,1);}ctx.restore();}
+    /* speed lines bursting out of the mouth */
+    if(t>.45&&t<1.9){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const an=i/16*Math.PI*2+hashD(i+Math.floor(gt*14)*16)*.3,r0=22+hashD(i*3+Math.floor(gt*14))*16,r1=r0+18+hashD(i*5)*30;ctx.globalAlpha=.35*(1-Math.max(0,(t-1.5)/.4));ctx.strokeStyle='#fff4e0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(R(mx+Math.cos(an)*r0),R(my+Math.sin(an)*r0*.7));ctx.lineTo(R(mx+Math.cos(an)*r1),R(my+Math.sin(an)*r1*.7));ctx.stroke();}ctx.restore();}
+    /* hot breath glow at the mouth */
+    if(t>.45&&t<2.05)glow(mx,my,18+Math.sin(gt*40)*3,'rgb(255,200,170)',.16);}
+  for(const q of r.spit)alpha(Math.min(1,q.l*2),()=>{rect(R(q.x-cx),R(q.y),1,1,'#e8f0e0');if(q.l>.4)rect(R(q.x-cx-q.vx*.01),R(q.y-q.vy*.01),1,1,'#b8c8b8');});
+  for(const q of r.dust)alpha(Math.min(.4,q.l/q.m*.45),()=>{if(q.in)rect(R(q.x-cx),R(q.y),1,1,'#d8d0c0');else{disc(q.x-cx,q.y,R(q.r),'#6a5a4c');disc(q.x-cx-1,q.y-1,Math.max(1,R(q.r*.6)),'#8a7a68');}});
+  for(const q of r.deb){const X=R(q.x-cx),Y=R(q.y);if(q.k===0){const c=Math.cos(q.rot);rect(X,Y,Math.abs(c)>.5?3:1,Math.abs(c)>.5?1:2,LV===4?'#3a5a2a':LV===3?'#c89a40':LV===6?'#6a6a6a':LV===5?'#5a5a64':'#5a8a30');}else rect(X,Y,1,1,'#8a7a6a');}}
 /* (user) every boss and mini-boss gets the same name card when its health bar first shows */
 const BT_MAIN={1:['ONG CHÚA','#ffd040'],6:['CHUỘT CHÚA','#e0a878'],3:['QUẠ ĐẦU ĐÀN','#ff5a48'],4:['CHÓ HOANG','#ff8a3a'],2:['ẾCH CHÚA','#9ae060'],5:['MÈO HOANG','#c8a8ff']};
 const BT_SUB={6:['GIUN ĐẤT KHỔNG LỒ','#f0a090'],3:['HOA ĂN THỊT ĐỘT BIẾN','#f0a0c0'],4:['NHỆN RỪNG KHỔNG LỒ','#ff8a6a']};
 let BTc=null,btWas=false,btSeen={},btLV=0;
 function drawBossTitle(){if(btLV!==LV||state==='title'){btLV=LV;btSeen={};BTc=null;}
-  const el=$('bossBar'),vis=!el.hidden&&(state==='play'||state==='boss'||!!boss);
-  if(vis&&!btWas){const key=subBarOn?'s':'m',d=(subBarOn?BT_SUB:BT_MAIN)[LV];if(d&&!btSeen[key]){btSeen[key]=1;BTc={n:d[0],c:d[1],t0:gt};}}
-  btWas=vis;if(!BTc)return;const t=gt-BTc.t0;if(t<0||t>3.4){BTc=null;return;}
-  const inK=ease(clamp(t/.45,0,1)),out=clamp((3.4-t)/.5,0,1),a=Math.min(1,t/.25)*out,cy=50,w=vnText(BTc.n,0,0,'#fff',false)*2,hw=R((w/2+22)*inK);
+  const el=$('bossBar'),on=!el.hidden&&state==='play',visS=on&&subBarOn,visM=on&&!subBarOn&&boss&&boss.state!=='intro'&&!boss.intro&&boss.state!=='gone'; /* main bosses: once the intro is over and the fight begins */
+  for(const [key,v] of [['s',visS],['m',visM]]){const d=(key==='s'?BT_SUB:BT_MAIN)[LV];if(v&&d&&!btSeen[key]){btSeen[key]=1;BTc={n:d[0],c:d[1],t0:gt};roarStart(key==='s',d[1]);}}if(!BTc)return;const t=gt-BTc.t0;if(t<0||t>3.4){BTc=null;return;}
+  if(BTc.cy==null){const m=roarMouth();BTc.cy=m&&m[1]<96?110:50;}const inK=ease(clamp(t/.45,0,1)),out=clamp((3.4-t)/.5,0,1),a=Math.min(1,t/.25)*out,cy=BTc.cy,w=vnText(BTc.n,0,0,'#fff',false)*2,hw=R((w/2+22)*inK);
   alpha(a*.82,()=>{for(let i=0;i<24;i++){const f=1-Math.abs(i-11.5)/12;alpha(.35+.65*f,()=>rect(W/2-hw-10,cy-13+i,hw*2+20,1,'#0c0910'));}});
   alpha(a,()=>{rect(W/2-hw,cy-12,hw*2,1,BTc.c);rect(W/2-hw,cy+9,hw*2,1,BTc.c);
     for(const s of [-1,1]){const x=W/2+s*hw;rect(x-(s<0?0:1),cy-14,1,4,BTc.c);rect(x-(s<0?0:1),cy+7,1,4,BTc.c);rect(R(x+s*3)-1,cy-1,2,2,BTc.c);}
@@ -10057,7 +10105,7 @@ function render(){
   drawWorld();
   drawPost();drawSlideFade6();
   if(den1)alpha(clamp(den1.t/.4,0,1),()=>rect(0,0,W,H,'#000'));if(denFade>0)alpha(denFade/.45,()=>rect(0,0,W,H,'#000'));
-  if(bossWarn)drawBossWarn();drawBossTitle();
+  if(bossWarn)drawBossWarn();drawRoarFX();drawBossTitle();
   if(state==='outro'||(state==='arrive'&&wakeS))drawDream();
   if(state==='arrive'&&!wakeS){rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');if(st<.7&&LV!==1)alpha(1-st/.7,()=>rect(0,0,W,H,'#000'));if(LV===5&&arr5&&arr5.fade>0)alpha(arr5.fade,()=>rect(0,0,W,H,'#000'));}
   if(LV===5&&fadeIn5>0&&state==='play')alpha(clamp(fadeIn5,0,1),()=>rect(0,0,W,H,'#000'));
