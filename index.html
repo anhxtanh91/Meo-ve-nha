@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v4.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v4.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4337,11 +4337,11 @@ const SL6_TRIG=()=>(SL6_C+5)*T+4,SL6_PILE=()=>(SL6_C+12)*T+8,MB6_X0=()=>(SL6_C+2
 const SL6_OBS=[[560,'bags'],[1160,'tv'],[1730,'chair'],[2000,'fridge'],[2560,'crate'],[3080,'drum']];
 // things rolling down from behind: [scroll distance when it starts rolling, kind]
 const SL6_ROLL=[[312,'barrel'],[884,'tyre'],[1651,'barrel'],[2255,'tyre'],[2681,'barrel']]; // timed to reach the cat between the junk on the slope, never right as it lands
-function sl6Reset(pit){SL6=null;LAND6=null;SLFADE6=0;SLD6=lastCheck>=(SL6_C+14)*T;if(SLD6)pit(SL6_HOLE[0],SL6_HOLE[1]);MBD6=lastCheck>=MB6_X1();MB6=MBD6?null:newMB6();}
+function sl6Reset(pit){SL6=null;BURST6=[];LAND6=null;SLFADE6=0;SLD6=lastCheck>=(SL6_C+14)*T;if(SLD6)pit(SL6_HOLE[0],SL6_HOLE[1]);MBD6=lastCheck>=MB6_X1();MB6=MBD6?null:newMB6();}
 function sl6Y(S,x){return S.Y0+(x-SL6_CX)*S.K;}
 function updSL6(dt){if(LV!==6)return;
   if(!SL6&&!SLD6&&!cutView&&!boss&&state==='play'&&p.x>SL6_TRIG()&&p.x<(SL6_HOLE[1]+1)*T){
-    SL6={ph:'crack',t:0,d:0,v:0,K:0,Y0:GROUND_Y,cx:SL6_CX,h:0,vh:0,jumping:false,obs:SL6_OBS.map(([u,k])=>({u,k,gone:false})),rolls:[],ri:0,parts:[],rum:0,air:null,bt:0};
+    SL6={ph:'crack',t:0,d:0,v:0,K:0,Y0:GROUND_Y,cx:SL6_CX,h:0,vh:0,jumping:false,obs:SL6_OBS.map(([u,k])=>({u,k,gone:false})),rolls:[],ri:0,parts:[],rum:0,air:null,bt:0,fx:[]};
     p.ctrl=false;keys.L=keys.R=false;shakeT=.9;shakeA=2.2;SFX.crackle();tone(90,50,.8,'sawtooth',.05);hiss(.8,.05,500);}
   if(SL6&&SL6.ph==='crack'){const S=SL6;S.t+=dt;p.vx*=Math.exp(-dt*6);
     if(Math.random()<dt*40){const c=SL6_HOLE[0]+Math.random()*(SL6_HOLE[1]-SL6_HOLE[0]+1);parts.push({x:c*T,y:GROUND_Y-1,vx:(Math.random()*2-1)*30,vy:-30-Math.random()*60,life:.7,max:.7,c:['#3a2e22','#5e4e38','#8a7a5a','#2a2018'][Math.floor(Math.random()*4)],g:300});}
@@ -4349,12 +4349,13 @@ function updSL6(dt){if(LV!==6)return;
       const hx0=SL6_HOLE[0]*T,hx1=(SL6_HOLE[1]+1)*T,out=a=>a.filter(q=>!(q.x>hx0-4&&q.x<hx1+4));tufts=out(tufts);birds=out(birds);props=out(props);
       S.ph='tilt';S.t=0;S.cx0=clamp(p.x-cam,40,260);S.cx=S.cx0;S.Y00=p.y;S.Y0=p.y;p.vx=0;tone(70,40,1.2,'sawtooth',.05);hiss(1.2,.06,700);}}
   if(LAND6){const L=LAND6;L.t+=dt;
-    if(!L.pop&&L.t>.5){L.pop=true;p.fadeA=undefined;p.vy=-330;p.vx=100;p.face=1;p.onGround=false;SFX.jump();
+    if(!L.pop&&L.t>.5){L.pop=true;for(let i=0;i<10;i++){const a=Math.PI*(1+Math.random());puff6(BURST6,SL6_PILE()+Math.cos(a)*6,GROUND_Y-8,Math.cos(a)*50,Math.sin(a)*40,2.5+Math.random()*2.5,6,.9+Math.random()*.5);}hiss(.4,.05,1500);p.fadeA=undefined;p.vy=-330;p.vx=100;p.face=1;p.onGround=false;SFX.jump();
       for(let i=0;i<18;i++)parts.push({x:SL6_PILE()+(Math.random()*2-1)*12,y:GROUND_Y-12,vx:(Math.random()*2-1)*70,vy:-60-Math.random()*90,life:.9,max:.9,c:['#1e2420','#2e3a30','#3a4a5a','#c8c0a8','#8a3a2a'][Math.floor(Math.random()*5)],g:320});}
     if(L.t>1.15){p.ctrl=true;LAND6=null;}}
   if(SLFADE6>0)SLFADE6-=dt;
+  if(BURST6.length)updBurst6(BURST6,dt,GROUND_Y);
 }
-function updSlide6(dt){const S=SL6;S.t+=dt;if(lvS&&!cutView)lvS.t+=dt;p.inv=Math.max(0,p.inv-dt);jumpPressed-=dt;
+function updSlide6(dt){const S=SL6;S.t+=dt;updBurst6(S.fx,dt,GROUND_Y);if(lvS&&!cutView)lvS.t+=dt;p.inv=Math.max(0,p.inv-dt);jumpPressed-=dt;
   if(S.ph==='tilt'){const k=Math.min(1,S.t/.9),e=ease(k);S.K=SL6_K*e;S.Y0=lerp(S.Y00,SL6_Y,e);S.cx=lerp(S.cx0,SL6_CX,e);S.v=lerp(20,SL6_V0,k);if(k>=1){S.ph='slide';S.t=0;}}
   else if(S.ph==='slide'){S.v=Math.min(SL6_VMAX,S.v+dt*9);const dir=(keys.R?1:0)-(keys.L?1:0);S.cx=clamp(S.cx+dir*60*dt,70,190);if(S.d>=SL6_LIP-200&&S.h<=0){S.ph='flat';S.t=0;S.K0=S.K;S.Y00=S.Y0;S.pu=S.d+S.cx+330;}} // (user) no cliff: the slope eases out onto flat ground
   else if(S.ph==='lip'){S.Y0=lerp(S.Y0,54,1-Math.exp(-dt*3));}
@@ -4370,13 +4371,17 @@ function updSlide6(dt){const S=SL6;S.t+=dt;if(lvS&&!cutView)lvS.t+=dt;p.inv=Math
       for(let i=0;i<22;i++)S.parts.push({u:S.d+A.x+(Math.random()*2-1)*14,y:A.y-sl6Y(S,A.x)-4,vx:(Math.random()*2-1)*80,vy:-60-Math.random()*90,l:.8,c:['#1e2420','#2e3a30','#3a4a5a','#c8c0a8','#8a3a2a','#e8e0c8'][Math.floor(Math.random()*6)]});}}
   else if(S.ph==='flat'){const k=Math.min(1,S.t/1.1),e=ease(k);S.K=S.K0*(1-e);S.Y0=lerp(S.Y00,GROUND_Y,e);S.v=Math.max(150,S.v-dt*20);S.st=(S.st||0)+dt;
     if(Math.random()<dt*30)S.parts.push({u:S.d+S.cx-6,y:-1,vx:-30-Math.random()*50,vy:-20-Math.random()*50,l:.5,c:'#8a7a5a'});
-    if(k>=1){S.ph='roll';S.t=0;S.rx=S.cx;S.rv=S.v;S.rot=0;tone(220,110,.15,'triangle',.05);for(let i=0;i<8;i++)S.parts.push({u:S.d+S.cx,y:-1,vx:(Math.random()*2-1)*50,vy:-40-Math.random()*40,l:.5,c:'#8a7a5a'});}}
+    if(k>=1){S.ph='roll';S.t=0;S.rx=S.cx;S.rv=S.v;S.rot=0;S.dist=0;S.lastPh=0;S.sq=.12;for(const d of [-1,1])for(let i=0;i<3;i++)puff6(S.fx,S.cx+d*5,GROUND_Y-2,d*(30+Math.random()*40),-8-Math.random()*10,2.5+Math.random()*2,5,.9+Math.random()*.4);S.fx.push({k:'ring',x:S.cx,y:GROUND_Y,l:.35,max:.35});tone(220,110,.15,'triangle',.05);for(let i=0;i<8;i++)S.parts.push({u:S.d+S.cx,y:-1,vx:(Math.random()*2-1)*50,vy:-40-Math.random()*40,l:.5,c:'#8a7a5a'});}}
   else if(S.ph==='roll'){ // (user) touching the flat ground the cat tumbles head over heels and rolls into the rubbish heap
-    S.rv=Math.max(110,S.rv-dt*40);S.rx+=S.rv*dt;S.rot+=S.rv*dt/6;if(Math.random()<dt*40)S.parts.push({u:S.d+S.rx-5,y:-1,vx:-20-Math.random()*40,vy:-20-Math.random()*50,l:.5,c:['#8a7a5a','#b8a888'][Math.floor(Math.random()*2)]});
-    const px=S.pu-S.d;if(S.rx>=px-16){S.ph='bury';S.t=0;shakeT=.5;shakeA=3;tone(140,50,.5,'sawtooth',.06);hiss(.8,.08,700);S.dust=[];
-      for(let i=0;i<46;i++)S.parts.push({u:S.pu+(Math.random()*2-1)*16,y:-6-Math.random()*12,vx:(Math.random()*2-1)*140,vy:-80-Math.random()*150,l:.7+Math.random()*.6,c:['#1e2420','#2e3a30','#3a4a5a','#c8c0a8','#8a3a2a','#e8e0c8','#d8a83a','#8a7a5a','#b8a888'][Math.floor(Math.random()*9)]});
-      for(let i=0;i<16;i++)S.dust.push({x:px+(Math.random()*2-1)*12,y:sl6Y(S,px)-8-Math.random()*10,vx:(Math.random()*2-1)*60,vy:-10-Math.random()*30,r:4+Math.random()*5,l:1.2+Math.random()*.6});}}
-  else if(S.ph==='bury'){for(const q of S.dust||[]){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.exp(-dt*2);q.r+=dt*7;q.l-=dt;}if(S.t>1){finishSlide6();return;}}
+    S.rv=Math.max(110,S.rv-dt*40);const dd=S.rv*dt;S.rx+=dd;S.dist=(S.dist||0)+dd;S.rot+=dd/7;S.sq=Math.max(0,(S.sq||0)-dt);
+    const ph=S.dist/(7*Math.PI),amp=Math.max(.8,7*Math.exp(-S.t*1.6));S.hop=amp*Math.abs(Math.sin(ph*Math.PI));
+    if(Math.floor(ph)!==S.lastPh){S.lastPh=Math.floor(ph);S.sq=.1;const gx=S.rx,gy=GROUND_Y;tone(260-S.lastPh*20,120,.06,'triangle',.03);
+      for(const d of [-1,1])puff6(S.fx,gx+d*4,gy-2,d*(20+Math.random()*30)-S.rv*.2,-6-Math.random()*8,2+Math.random()*1.5,4,.7+Math.random()*.4);
+      for(let i=0;i<5;i++)S.fx.push({k:'paper',x:gx,y:gy-3,vx:-40-Math.random()*60,vy:-60-Math.random()*60,c:['#c8c0a8','#8a7a5a','#e8e4d8'][i%3],l:1,max:1,s:Math.random()*9});}
+    if(Math.random()<dt*25)puff6(S.fx,S.rx-6,GROUND_Y-2,-20-Math.random()*20,-4,1.5+Math.random(),3,.5);
+    const px=S.pu-S.d;if(S.rx>=px-14){S.ph='bury';S.t=0;shakeT=.55;shakeA=3;tone(140,50,.5,'sawtooth',.06);tone(90,40,.7,'square',.04,.05);hiss(1,.09,700);hiss(.6,.05,2200,.1);crashFx6(S.fx,px,GROUND_Y);}}
+  else if(S.ph==='bury'){const px=S.pu-S.d;if(S.t>.14&&S.t<.5&&Math.random()<dt*30)puff6(S.fx,px+(Math.random()*2-1)*12,GROUND_Y-6-Math.random()*8,(Math.random()*2-1)*40,-20-Math.random()*20,3+Math.random()*3,6,1.2);
+    if(S.t>1.05){finishSlide6();return;}}
   // junk lying on the slope
   const top=S.h,catOn=S.ph==='slide'||S.ph==='lip';
   for(const o of S.obs){if(o.gone)continue;const sx=o.u-S.d,A=slArt6(o.k);if(sx<-60)continue;
@@ -4391,7 +4396,7 @@ function updSlide6(dt){const S=SL6;S.t+=dt;if(lvS&&!cutView)lvS.t+=dt;p.inv=Math
   for(const q of S.parts){q.u+=q.vx*dt;q.y+=q.vy*dt;q.vy+=300*dt;q.l-=dt;}S.parts=S.parts.filter(q=>q.l>0);
 }
 function slHurt6(S){hurt(p.x+20,false);S.vh=170;S.h=Math.max(S.h,1);shakeT=.3;shakeA=2;}
-function finishSlide6(){SL6=null;SLD6=true;p.x=SL6_PILE();p.y=GROUND_Y;p.vx=0;p.vy=0;p.onGround=true;p.ctrl=false;p.fadeA=0;p.face=1;LAND6={t:0,pop:false};SLFADE6=.3;cam=clamp(p.x-W*.42,0,LW-W);
+function finishSlide6(){const S0=SL6,spx=S0&&S0.pu?S0.pu-S0.d:W*.42,off=SL6_PILE()-spx;BURST6=S0?S0.fx.map(q=>Object.assign(q,{x:q.x+off})):[];SL6=null;SLD6=true;p.x=SL6_PILE();p.y=GROUND_Y;p.vx=0;p.vy=0;p.onGround=true;p.ctrl=false;p.fadeA=0;p.face=1;LAND6={t:0,pop:false};SLFADE6=0;cam=clamp(SL6_PILE()-spx,0,LW-W);
   for(let i=0;i<30;i++)parts.push({x:p.x+(Math.random()*2-1)*20,y:GROUND_Y-8-Math.random()*16,vx:(Math.random()*2-1)*60,vy:-20-Math.random()*60,life:.9,max:.9,c:['#b8a888','#8a7a5a','#c8c0a8','#2e3a30'][Math.floor(Math.random()*4)],g:120});}
 function pile6Top(S){const lx=SL6_LIP-S.d;return Math.min(H-26,sl6Y(S,lx)+56);}
 /* ---- art: the junk on the slope (flat front views, sheared onto the slope when drawn) ---- */
@@ -4483,7 +4488,7 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   for(const q of S.parts){const x=q.u-S.d;alpha(Math.min(1,q.l*2),()=>rect(R(x),R(sl6Y(S,x)+q.y),1,1,q.c));}
   // (user: like the city's cable) the cat surfs down in the cable-slide pose, tilted with the slope; a hop springs up, rolls once and opens out
   if(S.ph!=='bury'&&!(p.inv>0&&Math.floor(p.inv*14)%2)){
-    if(S.ph==='roll'){const sp=HOP12f(Math.round(5*(AF-1)/11)),y=sl6Y(S,S.rx);ctx.save();ctx.translate(R(S.rx),R(y-7));ctx.rotate(S.rot);ctx.drawImage(sp.r,-15,-13);ctx.restore();}
+    if(S.ph==='roll')drawTumble6(S);
     else if(S.ph==='fly'){const A=S.air,f=Math.min(AF-1,Math.floor(Math.min(.999,S.t/.45)*AF)),sp=HOP12f(f),f11=f*11/(AF-1),rot=f11<3||f11>8?0:(f11-2)/7*TAU6;ctx.save();ctx.translate(R(A.x),R(A.y-11));ctx.rotate(rot);ctx.drawImage(sp.r,-15,-15);ctx.restore();}
     else if(S.h>0){const x=S.cx,y=sl6Y(S,x)-S.h;alpha(.35,()=>{for(let i=-5;i<=5;i++)rect(R(x+i),R(sl6Y(S,x+i))-1,1,2,'#000');});
       if(S.jt<.5){const f=Math.min(AF-1,Math.floor(S.jt/.5*AF)),sp=HOP12f(f),f11=f*11/(AF-1),rot=f11<3||f11>8?0:(f11-2)/7*TAU6;ctx.save();ctx.translate(R(x),R(y-11));ctx.rotate(rot);ctx.drawImage(sp.r,-15,-15);ctx.restore();
@@ -4498,7 +4503,7 @@ function drawSlide6(){const S=SL6,tx=slTex6();initBack6();
   // near rubbish in front, flying past faster (low so the slope stays readable)
   for(let i=0;i<5;i++){const per=W+120,x=((i*97-S.d*1.4)%per+per)%per-60,y=H-6+((i*5)%7);const k=i%3;
     if(k===0){rect(R(x),y-4,9,6,'#0c0e0c');rect(R(x)+1,y-5,6,1,'#1a1e1a');rect(R(x)+2,y-4,2,1,'#2e3a30');}else if(k===1){rect(R(x),y-2,6,4,'#16120c');rect(R(x),y-2,6,1,'#2a2016');}else{rect(R(x),y-3,3,5,'#0e1a24');rect(R(x),y-3,1,5,'#1e3448');}}
-  for(const q of S.dust||[])if(q.l>0)alpha(Math.min(.75,q.l*.6),()=>disc(R(q.x),R(q.y),R(q.r),'#b8a888'));
+  drawBurst6(S.fx,0);
   if(S.ph==='tilt')alpha(1-Math.min(1,S.t/.25),()=>rect(0,0,W,H,'#3a2e22'));
 }
 // the soft heap of rubbish bags the cat drops into (same art in the slide and in the world)
@@ -4507,6 +4512,44 @@ function drawPile6(X,Y,bury){X=R(X);Y=R(Y);
   const sq=bury>=0?Math.max(0,1-bury*3)*2:0;
   bag(-16,-3,9,5,'#0a0c0a','#1e2420','#2e3a30');bag(15,-3,9,5,'#0a0c12','#1e2a3a','#33475e');bag(-4,-2+sq,10,6,'#0a0c0a','#262c26','#3e4a40');bag(7,-8+sq,8,5,'#0a0c0a','#1e2420','#34403a');bag(-10,-9+sq,7,4,'#0e0a08','#3a2a1c','#5a4230');
   rect(X+5,Y-14+sq,2,2,'#0a0c0a');rect(X+5,Y-14+sq,1,1,'#4a564c');rect(X-9,Y-14+sq,2,1,'#0e0a08');rect(X-2,Y-6,4,1,'#c8c0a8');rect(X+18,Y-6,3,1,'#8a3a2a');rect(X-20,Y-4,2,2,'#a83a2a');rect(X+11,Y-2,2,1,'#e8e0c8');}
+/* ---- (user) the tumble into the heap and the dust: billowing shaded dust clouds, rubbish thrown up (bags fluttering, paper flipping,
+   cans bouncing), a ground shock ring and drifting motes. Used in the slide scene (screen x) and carried over into the world after it ---- */
+var BURST6=[];
+function puff6(L,x,y,vx,vy,r,gr,life){L.push({k:'puff',x,y,vx,vy,r,gr,l:life,max:life,s:Math.random()*99});}
+function crashFx6(L,x,y){
+  for(let i=0;i<24;i++){const a=Math.PI*(1+Math.random()),sp=30+Math.random()*90;puff6(L,x+Math.cos(a)*6,y-4+Math.sin(a)*4,Math.cos(a)*sp,Math.sin(a)*sp*.6-10,3+Math.random()*4,5+Math.random()*7,1.3+Math.random()*1);}
+  for(let i=0;i<10;i++){const d=Math.random()<.5?-1:1;puff6(L,x+d*(6+Math.random()*8),y-2,d*(70+Math.random()*80),-4-Math.random()*8,2.5+Math.random()*2,4+Math.random()*3,1+Math.random()*.7);} // dust rolling out along the ground
+  L.push({k:'ring',x,y,l:.55,max:.55});
+  for(let i=0;i<9;i++)L.push({k:'bag',x:x+(Math.random()*2-1)*10,y:y-8-Math.random()*8,vx:(Math.random()*2-1)*90,vy:-120-Math.random()*90,a:Math.random()*6,va:(Math.random()*2-1)*9,c:['#1e2420','#1e2a3a','#2e3a30','#3a2a1c'][i%4],l:2.2,max:2.2,s:Math.random()*9});
+  for(let i=0;i<12;i++)L.push({k:'paper',x:x+(Math.random()*2-1)*12,y:y-10-Math.random()*10,vx:(Math.random()*2-1)*70,vy:-110-Math.random()*110,c:['#e8e4d8','#c8c0a8','#d8a83a','#f4ecd8'][i%4],l:2.6,max:2.6,s:Math.random()*9});
+  for(let i=0;i<5;i++)L.push({k:'can',x:x+(Math.random()*2-1)*8,y:y-8,vx:(Math.random()*2-1)*110,vy:-140-Math.random()*80,a:0,c:['#a83a2a','#9a9aa4','#5a8a5a','#2e4a7a','#d8a83a'][i],l:2.2,max:2.2});
+  for(let i=0;i<26;i++)L.push({k:'mote',x:x+(Math.random()*2-1)*26,y:y-4-Math.random()*26,vx:(Math.random()*2-1)*20,vy:-6-Math.random()*14,l:1.4+Math.random()*1.6,max:3,s:Math.random()*9});}
+function updBurst6(L,dt,G){for(const q of L){q.l-=dt;
+  if(q.k==='puff'){q.x+=q.vx*dt;q.y+=q.vy*dt;const dr=Math.exp(-dt*2.6);q.vx*=dr;q.vy=q.vy*dr-7*dt;q.r+=q.gr*dt;q.gr*=Math.exp(-dt*1.3);if(q.y>G-q.r*.4)q.y=G-q.r*.4;}
+  else if(q.k==='bag'||q.k==='paper'){q.vy+=(q.k==='bag'?260:150)*dt;const dr=Math.exp(-dt*(q.k==='bag'?1.6:3.2));q.vx*=dr;if(q.vy>0)q.vy*=Math.exp(-dt*(q.k==='bag'?2:5));q.x+=(q.vx+Math.sin(q.l*7+q.s)*(q.vy>0?22:0))*dt;q.y+=q.vy*dt;q.a=(q.a||0)+(q.va||8)*dt;
+    if(q.y>G-1){q.y=G-1;q.vy=0;q.vx*=.6;}}
+  else if(q.k==='can'){q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.vx*dt/2;if(q.y>G-2){q.y=G-2;if(q.vy>60){q.vy*=-.42;q.vx*=.7;tone(1400+Math.random()*600,900,.04,'square',.015);}else{q.vy=0;q.vx*=Math.exp(-dt*3);}}}
+  else if(q.k==='mote'){q.x+=(q.vx+Math.sin(q.l*3+q.s)*6)*dt;q.y+=q.vy*dt;q.vy*=Math.exp(-dt*.8);}}
+  for(let i=L.length-1;i>=0;i--)if(L[i].l<=0)L.splice(i,1);}
+function drawBurst6(L,ox){
+  for(const q of L)if(q.k==='ring'){const k=1-q.l/q.max,r=8+k*44;alpha((1-k)*.5,()=>{for(let a=0;a<48;a++){const t=a/48*TAU6;rect(R(q.x-ox+Math.cos(t)*r),R(q.y+Math.sin(t)*r*.16),1,1,'#d6cbb0');}});}
+  // the clouds: a shadowed underside, the puff, a lit top, grain inside, fading out as they spread
+  const P=L.filter(q=>q.k==='puff');
+  for(const q of P){const a=Math.min(1,q.l/q.max*1.7)*.8;alpha(a*.8,()=>disc(R(q.x-ox+1),R(q.y+q.r*.3),R(q.r),'#74684e'));}
+  for(const q of P){const a=Math.min(1,q.l/q.max*1.7)*.8;alpha(a,()=>disc(R(q.x-ox),R(q.y),R(q.r),'#b2a382'));}
+  for(const q of P){const a=Math.min(1,q.l/q.max*1.7)*.8,X=q.x-ox;alpha(a,()=>{disc(R(X-q.r*.28),R(q.y-q.r*.32),Math.max(1,R(q.r*.55)),'#d4c8aa');if(q.r>4)disc(R(X-q.r*.4),R(q.y-q.r*.45),Math.max(1,R(q.r*.22)),'#e8dfc8');
+      for(let k=0;k<4;k++){const b=q.s+k*1.9;rect(R(X+Math.cos(b)*q.r*.6),R(q.y+Math.sin(b)*q.r*.5),1,1,k%2?'#8a7a5a':'#9a8c6a');}});}
+  for(const q of L){const X=R(q.x-ox),Y=R(q.y),fa=Math.min(1,q.l*2);
+    if(q.k==='bag')alpha(fa,()=>{const w=Math.abs(Math.cos(q.a))>.5;rect(X-1,Y-1,w?4:2,w?2:3,q.c);rect(X,Y-1,1,1,'#4a564c');});
+    else if(q.k==='paper')alpha(fa,()=>{const f=Math.sin(q.a);rect(X,Y,Math.abs(f)>.4?3:1,Math.abs(f)>.4?1:2,q.c);});
+    else if(q.k==='can')alpha(fa,()=>{const v=Math.abs(Math.cos(q.a))>.5;rect(X-1,Y-1,v?2:3,v?3:2,q.c);rect(X-1,Y-1,1,1,'#e8e8f0');});
+    else if(q.k==='mote'){const tw=(Math.sin(q.l*9+q.s)+1)/2;if(tw>.3)alpha(Math.min(1,q.l)*(.4+.5*tw),()=>rect(X,Y,1,1,'#efe6cc'));}}}
+// the tumbling cat: the tucked ball turned in 24 steps a turn, bouncing in shrinking hops, squashed for an instant at each contact, with speed arcs
+function drawTumble6(S){const y0=sl6Y(S,S.rx),sp=HOP12f(Math.round(5*(AF-1)/11)),turn=Math.floor(S.rot/TAU6*AF)/AF*TAU6,hb=S.hop||0,sq=S.sq>0?S.sq/.1:0;
+  const X=R(S.rx),Y=R(y0-7-hb);
+  alpha(.35,()=>{const w=Math.max(4,7-hb*.4);for(let i=-w;i<=w;i++)rect(X+i,R(y0)-1,1,1,'#000');});
+  alpha(.32,()=>{for(let j=0;j<3;j++){const r=9+j*2,a0=turn+Math.PI*.55+j*.35;for(let k=0;k<7;k++){const a=a0+k*.13;rect(R(X-4-j*3+Math.cos(a)*r*.6),R(Y+Math.sin(a)*r*.6),1,1,'#e8dcc0');}}});
+  ctx.save();ctx.translate(X,Y+R(sq*2));ctx.scale(1+sq*.22,1-sq*.22);ctx.rotate(turn);ctx.drawImage(sp.r,-15,-13);ctx.restore();}
 function drawSL6World(cx){if(LV!==6)return;
   if(SL6&&SL6.ph==='crack'){const k=Math.min(1,SL6.t/.6);for(let c=SL6_HOLE[0];c<=SL6_HOLE[1];c++){const x=c*T-cx;if(x<-20||x>W+20)continue;
       for(let i=0;i<3;i++){const x0=x+hash(c*9+i)*14,len=Math.round((4+hash(c*5+i)*10)*k);for(let j=0;j<len;j++)rect(R(x0+Math.sin(j*1.7+i)*2),GROUND_Y+j,1,1,'#120e0a');}}}
@@ -7971,6 +8014,7 @@ function drawWorld(){
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
   if(LV===2){drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
+  if(LV===6&&BURST6.length)drawBurst6(BURST6,cx);
   drawParts(cx);
   drawFore(cx);if(LV===4)drawLake4(cx); // the lake sits in front of the foreground band so the water reads clearly
   if(LV===6)drawMB6Over(cx);
