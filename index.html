@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v6.6</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v6.7</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6074,7 +6074,7 @@ function sp4Reset(){if(LV!==4)return;subBar(false);const A=sp4A();
   SPD4=lastCheck>=spX(33);if(lastCheck<spX(10))SPI4=false;
   SP4={t:0,swp:p.swT||0,dk:0,stuck:null,threads:[],cocoons:[],babies:[],shreds:[],cover:0,fin:SPD4?1:0,
     web:{drop:SPD4?1:0},
-    anchors:[{x:A.x0+40,y:68},{x:A.x0+160,y:36},{x:A.x0+280,y:68}].map(a=>({...a,hp:2,cut:SPD4,snap:0,sw:0})),
+    anchors:[[36,68],[76,100],[160,36],[196,36],[244,100],[284,68]].map(([x,y])=>({x:A.x0+x,y})) /* (user) six anchors to claw before the web falls */.map(a=>({...a,hp:2,cut:SPD4,snap:0,sw:0})),
     lans:[{x:A.x0+116,y0:68,k:0},{x:A.x0+136,y0:36,k:1},{x:A.x0+204,y0:68,k:0}].map((l,i)=>({...l,y:l.y0,st:'hang',vy:0,cd:0,fl:0,used:0,ph:i*2.3,sw:0})),
     b:{st:SPD4?'gone':'idle',t:0,ph:1,hits:0,stomp:0,x:A.cx,y:-70,sc:.8,ang:Math.PI,z:1,cool:2.2,atk:0,gait:0,step:0,tx:A.cx,ty:80,al:1,eye:0,flash:0,title:0,
       ly:0,dir:1,hx:0,hy:0,lan:0,walls:0,pose:'hang',drops:0,vy:0,sx:0,cyc:0}};}
@@ -6089,36 +6089,37 @@ function spiderIcon(){return SPIDER_ICON||(SPIDER_ICON=bigUrl(shapeSprite(13,13,
 /* ---------- art ---------- */
 function sp4Ell(g,cx,cy,rx,ry,col){g.fillStyle=col;for(let y=-ry;y<=ry;y++){const w=Math.floor(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry+.5))));g.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1);}}
 // the body seen from above, head up; the cephalothorax centre sits at (22,16)
-function sp4BodyCv(){if(SPB4)return SPB4;const [c,g]=mkCanvas(44,66),O=22,rnd=mulberry(919);const P=(x,y,col,w=1,h=1)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h);};
-  // abdomen: a lumpy bag pinched by the line (not round), mottled, a pale chevron down the back
-  const bul=[[0,42,14,15],[-7,34,7,7],[7,35,7,7],[-9,46,6,8],[9,48,6,7],[0,55,8,6],[-3,51,7,6],[4,40,7,7]];
-  for(const [x,y,rx,ry] of bul)sp4Ell(g,O+x,y,rx+1,ry+1,'#120c08');
-  for(const [x,y,rx,ry] of bul)sp4Ell(g,O+x,y,rx,ry,'#3a2c22');
-  for(const [x,y,rx,ry] of bul)sp4Ell(g,O+x-rx*.25,y-ry*.3,Math.max(1,rx*.55),Math.max(1,ry*.45),'#4e3c2c');
-  const img=g.getImageData(0,0,44,66).data,inA=(x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=26&&x<44&&y<66&&img[(y*44+x)*4+3]>0&&!(img[(y*44+x)*4]===0x12&&img[(y*44+x)*4+1]===0x0c);};
-  for(let i=0;i<70;i++){const x=O+(rnd()*2-1)*13,y=28+rnd()*32;if(inA(x,y))P(x,y,rnd()<.5?'#2a1e16':'#6a5640');}
-  for(let k=0;k<5;k++){const y=31+k*5.2,w=6.5-k*.7;for(let t=-w;t<=w;t+=.5){const yy=y+(w-Math.abs(t))*.5;if(inA(O+t,yy)){P(O+t,yy,'#1a120c');if(Math.abs(t)>w-1)P(O+t,yy-1,'#9a8a6a');}}}
-  // fishing line wound tight round it: thin bright lines with a pinch shadow under each
-  for(let j=0;j<7;j++){const y0=30+j*4.4,sl=(j%2?1:-1)*(.35+rnd()*.3),wv=rnd()*6;
-    for(let x=O-16;x<=O+16;x+=.5){const y=y0+(x-O)*sl+Math.sin((x-O)*.35+wv)*.8;if(!inA(x,y))continue;P(x,y,(Math.round(x*2)+j)%9===0?'#f4fbff':'#a8bccc');if(inA(x,y+1))P(x,y+1,'#0e0a08');}}
-  // neon plastic strapping, 3 px wide, crossing the bag, with a frayed end hanging off the side
-  for(const [y0,sl] of [[36,.55],[48,-.42]]){for(let x=O-16;x<=O+16;x+=.5){const y=y0+(x-O)*sl;for(let w=-1;w<=1;w++){if(!inA(x,y+w))continue;P(x,y+w,w===0?(Math.round(x)%5===0?'#c8ffe4':'#2aff8a'):'#0a9a4a');}}}
-  for(let i=0;i<10;i++){const x=O+14+Math.sin(i*.7)*1.5,y=45+i;P(x,y,i%3===0?'#c8ffe4':'#2aff8a');P(x+1,y,'#0a9a4a');}
-  P(O+15,55,'#2aff8a');P(O+13,56,'#2aff8a');
-  // spinnerets
-  P(O-2,60,'#4a3a2a',2,2);P(O+1,60,'#4a3a2a',2,2);P(O-1,62,'#6a5a44',3,1);
-  // waist
-  P(O-2,22,'#1a120c',5,5);P(O-1,23,'#3a2c22',3,2);
-  // cephalothorax: dark carapace, a lit shoulder, the groove and faint radiating lines, bristles on the rim
-  sp4Ell(g,O,16,9,8,'#120c08');sp4Ell(g,O,16,8,7,'#2e231a');sp4Ell(g,O-2,13,4,3,'#4a3a2a');P(O-3,11,'#6a5640',2,1);
-  for(let y=12;y<20;y++)P(O,y,'#1a120c');for(const [dx,dy] of [[-4,3],[4,3],[-5,-1],[5,-1]])for(let t=1;t<5;t++)P(O+dx*t/5,16+dy*t/5,'#241a12');
-  for(let i=0;i<22;i++){const a=rnd()*Math.PI*2;P(O+Math.cos(a)*9,16+Math.sin(a)*8,'#5a4a3a');}
-  // eye sockets (the eyes themselves glow on top, drawn live); the 2 blind ones: milky, with a yellow chemical stain round them
-  for(let i=0;i<8;i++){const [x,y]=SP4_EYE[i];if(SP4_BLIND.includes(i)){P(O+x-1,16+y-1,'#8a8040',3,3);}P(O+x,16+y,'#0a0606',2,2);if(SP4_BLIND.includes(i)){P(O+x,16+y,'#c8d4cc',2,2);P(O+x+1,16+y,'#e8f0ea');}}
-  // fangs: thick dark chelicerae with sharp pale tips; palps beside them
-  for(const s of [-1,1]){for(let y=0;y<7;y++){const x=O+s*(2.5+Math.sin(y*.5)*1.2);P(x-1,9-y,'#140e0a',3,1);P(x,9-y,y<5?'#3a2c22':'#6a5040');}P(O+s*2,1,'#e8dcc0');P(O+s*1.5,2,'#c8b8a0');P(O+s*1,0,'#f4ecd8');
-    for(let t=0;t<6;t++)P(O+s*(6+t*.4),8-t,'#2a2018',2,1);P(O+s*8.6,2,'#5a4a3a');}
-  return SPB4={body:c,dark:hueCv(c,'#0a1420',.5)};}
+/* (user, v6.7: 'sinh động, chi tiết, chân thực') a wolf-spider-like body: smooth lit shading with checker dither, a scalloped dark
+   folium down a hairy abdomen with paired pale spots, a grooved carapace with a pale median band, a dark eye field, bulbous chelicerae
+   with curved fangs. Abdomen and carapace are separate layers so the abdomen can breathe */
+function sp4ShadeEll(g,cx,cy,rx,ry,pal){const L=[-.45,-.6,.66];for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){
+    const nx=(x+.5-cx)/rx,ny=(y+.5-cy)/ry,d=nx*nx+ny*ny;if(d>1)continue;const nz=Math.sqrt(1-d),v=clamp((nx*L[0]+ny*L[1]+nz*L[2])*.62+.32,0,1);
+    let f=v*(pal.length-1),i=Math.floor(f);if(f-i>(((x+y)&1)?.66:.33))i++;if(d>.86)i=0;g.fillStyle=pal[clamp(i,0,pal.length-1)];g.fillRect(x,y,1,1);}}
+function sp4BodyCv(){if(SPB4)return SPB4;const O=22,rnd=mulberry(919),PAL=['#0c0806','#22170f','#3a2a1c','#56402c','#7a5e42'];
+  const [ac,a]=mkCanvas(44,66),[cc,c]=mkCanvas(44,66);const P=(g,x,y,col,w=1,h=1)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  // abdomen
+  sp4ShadeEll(a,O,42,13,17,PAL);const inA=(x,y)=>((x+.5-O)/13)**2+((y+.5-42)/17)**2<.84;
+  for(let y=27;y<59;y++){const w=4.6*Math.sin(Math.PI*(y-26)/32)+1.3*Math.sin(y*1.15);if(w<.8)continue;for(let x=Math.round(O-w);x<=Math.round(O+w);x++)if(inA(x,y))P(a,x,y,(y%5===1&&Math.abs(x-O)<w-1)?'#4a3524':'#170f09');
+    if(inA(O-w-1,y))P(a,O-w-1,y,'#a08664');if(inA(O+w+1,y))P(a,O+w+1,y,'#a08664');}
+  for(let y=29;y<33;y++)P(a,O-1,y,'#8a7052',2,1); /* the pale heart mark */
+  for(const [dx,y] of [[7,33],[8,39],[7.5,45],[6,51],[4,56]])for(const sd of [-1,1]){P(a,O+sd*dx,y,'#9a805c');P(a,O+sd*dx,y+1,'#6a5440');}
+  for(let t=0;t<TAU6;t+=.13){const ex=O+Math.cos(t)*13,ey=42+Math.sin(t)*17,ox=Math.cos(t),oy=Math.sin(t)*.8,L2=1+((t*37|0)%3===0?1:0);for(let k=1;k<=L2+1;k++)P(a,ex+ox*k,ey+oy*k,k>L2?'#6a5440':'#2a1d13');}
+  for(let i=0;i<40;i++){const x=O+(rnd()*2-1)*11,y=28+rnd()*28;if(inA(x,y)&&rnd()<.6)P(a,x,y,'#6a5440');}
+  P(a,O-2,58,'#2a1d13',2,3);P(a,O+1,58,'#2a1d13',2,3);P(a,O-1,60,'#56402c',3,1); /* spinnerets */
+  P(a,O-2,22,'#170f09',5,5);P(a,O-1,23,'#3a2a1c',3,2); /* the waist */
+  // carapace
+  sp4ShadeEll(c,O,15,9,8,['#0a0705','#1e140d','#33251a','#4c3828','#6a5238']);
+  for(let i=0;i<8;i++){const an=i/8*TAU6+.2;for(let t=2;t<7;t++)P(c,O+Math.cos(an)*t*1.2,17+Math.sin(an)*t*1.05,'#170f09');}
+  for(let y=10;y<22;y++)P(c,O,y,y>15&&y<19?'#0e0906':'#8a7052');P(c,O-1,17,'#0e0906',3,1);
+  for(const sd of [-1,1])for(let y=11;y<21;y++)P(c,O+sd*(5.5+Math.sin((y-10)*.3)*1.5),y,'#6a5238');
+  for(let t=0;t<TAU6;t+=.2){const ex=O+Math.cos(t)*9,ey=15+Math.sin(t)*8;if(Math.sin(t)>.2)continue;P(c,ex+Math.cos(t),ey+Math.sin(t),'#3a2a1c');}
+  for(let y=-3;y<=3;y++){const w=Math.round(6*Math.sqrt(1-(y/3.4)**2));P(c,O-w,12+y,'#0a0605',w*2+1,1);}
+  for(let i=0;i<8;i++){const [x,y]=SP4_EYE[i],bl=SP4_BLIND.includes(i),big=i===1||i===2||i===6||i===7;if(bl)P(c,O+x-1,16+y-1,'#8a8040',3,3);P(c,O+x,16+y,'#040202',big?2:1,big?2:1);
+    if(bl){P(c,O+x,16+y,'#c8d4cc',2,2);P(c,O+x+1,16+y,'#e8f0ea');}else P(c,O+x,16+y,'#5a5a6a');}
+  for(const sd of [-1,1]){sp4ShadeEll(c,O+sd*2.6,5.5,2.6,4.2,['#0a0705','#22170f','#3a2a1c','#56402c']);P(c,O+sd*3,3,'#6a5440');P(c,O+sd*2,6,'#6a5440');
+    P(c,O+sd*2.5,1,'#c8b8a0');P(c,O+sd*1.8,0,'#e8dcc0');P(c,O+sd*1,0,'#f4ecd8');}
+  const [bc,b]=mkCanvas(44,66);b.drawImage(ac,0,0);b.drawImage(cc,0,0);
+  return SPB4={body:bc,dark:hueCv(bc,'#0a1420',.5),abd:ac,abdD:hueCv(ac,'#0a1420',.5),ceph:cc,cephD:hueCv(cc,'#0a1420',.5)};}
 
 // back layers of the old forest
 function sp4BackCv(){if(SPBK4)return SPBK4;const rnd=mulberry(5151);
@@ -6217,17 +6218,25 @@ function drawSpider4(b,cx,pose,dark){const sc=b.sc,ang=sp4Q(b.ang),ca=Math.cos(a
   const tw=(lx,ly)=>[bx+sc*(lx*ca-ly*sa),by+sc*(lx*sa+ly*ca)];
   const col=dark?['#05080c','#161c22','#2a3036','#6a7480']:['#0a0806','#2a2018','#5a4838','#a89878'],fl=b.flash>0&&Math.floor(gt*30)%2;
   const al=ctx.globalAlpha;ctx.globalAlpha=al*b.al;
+  const hair=dark?'#05080c':'#0a0705',band=dark?'#3a4450':'#8a7458';
   for(const L of sp4Feet(b,pose,gt)){const [rx,ry]=L.root,[fx,fy]=L.foot,dx=fx-rx,dy=fy-ry,d=Math.min(Math.hypot(dx,dy),SP4_L1+SP4_L2-.5),a0=Math.atan2(dy,dx),c0=clamp((SP4_L1*SP4_L1+d*d-SP4_L2*SP4_L2)/(2*SP4_L1*d),-1,1),q=Math.acos(c0);
     let k1=[rx+Math.cos(a0+q)*SP4_L1,ry+Math.sin(a0+q)*SP4_L1],k2=[rx+Math.cos(a0-q)*SP4_L1,ry+Math.sin(a0-q)*SP4_L1];const kn=Math.abs(k1[0])>Math.abs(k2[0])?k1:k2;
-    const ft=[rx+Math.cos(a0)*d,ry+Math.sin(a0)*d];
-    const R0=tw(rx,ry),K=tw(kn[0],kn[1]),F=tw(ft[0],ft[1]);
-    sp4Seg(R0[0],R0[1],K[0],K[1],3*sc,col[0]);sp4Seg(K[0],K[1],F[0],F[1],2.2*sc,col[0]);
-    sp4Seg(R0[0],R0[1],K[0],K[1],1.8*sc,fl?'#f0f0e8':col[1]);sp4Seg(K[0],K[1],F[0],F[1],1.1*sc,fl?'#f0f0e8':col[1]);
-    // banded joints and a lit ridge
-    for(const u of [.35,.7]){const x=lerp(R0[0],K[0],u),y=lerp(R0[1],K[1],u);ctx.fillStyle=col[2];ctx.fillRect(Math.round(x),Math.round(y),1,1);}
-    for(const u of [.3,.6]){const x=lerp(K[0],F[0],u),y=lerp(K[1],F[1],u);ctx.fillStyle=col[2];ctx.fillRect(Math.round(x),Math.round(y),1,1);}
-    ctx.fillStyle=col[2];ctx.fillRect(Math.round(K[0])-1,Math.round(K[1])-1,2,2);ctx.fillStyle=col[3];ctx.fillRect(Math.round(F[0]),Math.round(F[1]),1,1);}
-  ctx.save();ctx.translate(Math.round(bx),Math.round(by));ctx.rotate(ang);ctx.scale(sc,sc);ctx.drawImage(dark?B.dark:B.body,-22,-16);
+    const ft=[rx+Math.cos(a0)*d,ry+Math.sin(a0)*d],mt=[lerp(kn[0],ft[0],.58)+L.s*1.4,lerp(kn[1],ft[1],.58)-1.2];
+    const R0=tw(rx,ry),K=tw(kn[0],kn[1]),M=tw(mt[0],mt[1]),F=tw(ft[0],ft[1]);
+    /* femur, tibia, metatarsus: dark rim, body, a lit ridge; pale rings at the joints; bristles all along */
+    const segs=[[R0,K,3.4],[K,M,2.6],[M,F,1.6]];
+    for(const [A0,A1,w] of segs)sp4Seg(A0[0],A0[1],A1[0],A1[1],(w+1.3)*sc,col[0]);
+    for(const [A0,A1,w] of segs){sp4Seg(A0[0],A0[1],A1[0],A1[1],w*sc,fl?'#f0f0e8':col[1]);if(w*sc>=1.8)sp4Seg(A0[0]-.6*sc,A0[1]-.6*sc,A1[0]-.6*sc,A1[1]-.6*sc,Math.max(1,w*.35*sc),fl?'#ffffff':col[2]);
+      const ln=Math.hypot(A1[0]-A0[0],A1[1]-A0[1])||1,nx=-(A1[1]-A0[1])/ln,ny=(A1[0]-A0[0])/ln;ctx.fillStyle=hair;
+      for(let u=2;u<ln-1;u+=2.6){const x=A0[0]+(A1[0]-A0[0])*u/ln,y=A0[1]+(A1[1]-A0[1])*u/ln,sd=(Math.round(u)%2)?1:-1,o=(w*.5+.8)*sc*sd;ctx.fillRect(Math.round(x+nx*o),Math.round(y+ny*o),1,1);if(sc>.7)ctx.fillRect(Math.round(x+nx*(o+sd)),Math.round(y+ny*(o+sd)+1),1,1);}}
+    for(const J of [K,M]){ctx.fillStyle=band;ctx.fillRect(Math.round(J[0])-1,Math.round(J[1])-1,sc>.7?3:2,sc>.7?2:1);}
+    ctx.fillStyle=col[3];ctx.fillRect(Math.round(F[0]),Math.round(F[1]),1,1);ctx.fillStyle=col[1];ctx.fillRect(Math.round(R0[0])-1,Math.round(R0[1])-1,3,3);}
+  ctx.save();ctx.translate(Math.round(bx),Math.round(by));ctx.rotate(ang);ctx.scale(sc,sc);
+  {const br=Math.sin(gt*(pose==='flail'||pose==='down'?9:2.4)),sx=1+.025*br,sy=1+.04*br;ctx.save();ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8);ctx.drawImage(dark?B.abdD:B.abd,-22,-16);ctx.restore();}
+  /* pedipalps feel about in front of the fangs */
+  for(const sd of [-1,1]){const w1=Math.sin(gt*3.1+sd)*1.2,w2=Math.sin(gt*4.3+sd*2)*1.4,p0=[sd*4,-9],p1=[sd*(7+w1),-14],p2=[sd*(6+w2),-19+w1*.5];
+    sp4Seg(p0[0],p0[1],p1[0],p1[1],2.4,col[0]);sp4Seg(p1[0],p1[1],p2[0],p2[1],2.2,col[0]);sp4Seg(p0[0],p0[1],p1[0],p1[1],1.3,col[1]);sp4Seg(p1[0],p1[1],p2[0],p2[1],1.4,col[2]);ctx.fillStyle=band;ctx.fillRect(Math.round(p1[0]),Math.round(p1[1]),1,1);}
+  ctx.drawImage(dark?B.cephD:B.ceph,-22,-16);
   if(fl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*b.al*al;ctx.drawImage(B.body,-22,-16);}ctx.restore();
   ctx.globalAlpha=al;}
 // the six eyes glow above the dark
@@ -6284,12 +6293,14 @@ function sp4To(b,x,y,v,dt){const dx=x-b.x,dy=y-b.y,d=Math.hypot(dx,dy);if(d<.5)r
 function sp4Hurt(x){if(p.inv<=0&&!cheat){if(SP4.stuck)SP4.stuck=null;hurt(x,false);}}
 function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=sp4A(),G=GROUND_Y;S.t+=dt;b.t+=dt;
   const newSw=sp4NewSwipe();S.swp=p.swT||0;const fight=sp4Fight();
-  subBar(fight&&(b.st!=='intro'||b.title>0)&&b.st!=='flee',spiderIcon(),1-(b.stomp+b.hits)/4);
+  subBar(fight&&(b.st!=='intro'||b.title>0)&&!['flee','out','wake2','drag'].includes(b.st),spiderIcon(),1-(b.stomp+b.hits)/4);
   b.flash=Math.max(0,b.flash-dt);b.title=Math.max(0,b.title-dt*.4);
   b.walls=clamp(b.walls+(fight&&b.st!=='flee'?dt:-dt)*1.5,0,1);
   if(fight&&b.walls>.3){if(p.x<A.x0+8){p.x=A.x0+8;p.vx=Math.max(0,p.vx);}if(p.x>A.x1-8){p.x=A.x1-8;p.vx=Math.min(0,p.vx);}}
   // darkness: phase 2 swallows the moon; it lifts once the spider has fled
-  const dkT=b.ph===2&&b.st!=='gone'&&!(b.st==='roar'&&b.t<.8)?1:0;S.dk=clamp(S.dk+(dkT>S.dk?dt/1.8:-dt/2.4),0,1);S.cover=S.dk;
+  const beat=['fallOff','out','wake2','flee','gone'].includes(b.st),dkT=b.ph===2&&!beat&&b.st!=='roar'?1:0;S.dk=clamp(S.dk+(dkT>S.dk?dt/1.8:-dt/(beat?.35:2.4)),0,1); /* (user) beaten: the fireflies come straight back */S.cover=S.dk;
+  if(b.st==='drag'&&S.cov)S.dk=S.cover=clamp(.22*S.cov.leaf.k+.3*S.cov.bag.k+(b.t>10.6?(b.t-10.6)*.3:0),0,1);
+  if(S.cov&&beat)for(const q of [S.cov.leaf,S.cov.bag]){q.vy=(q.vy||0)+(q===S.cov.bag?60:240)*dt;q.y+=q.vy*dt;q.x+=(q===S.cov.bag?Math.sin(gt*2)*14:-8)*dt;} /* beaten: the leaves and the bag fall off the moon */
   if(b.st==='idle'){b.x=A.cx;b.y=-70;if(p.x>A.x0+70&&p.x<A.x1-20&&p.onGround&&!cutView){b.st='intro';b.t=SPI4?1.2:0;tone(80,60,.8,'sawtooth',.04);}return;}
   if(b.st==='gone')return;
   // ---- the anchors: claw the silk knots (2 swipes each)
@@ -6314,7 +6325,7 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
   for(const q of S.shreds){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=120*dt;q.vx*=Math.exp(-dt*2);q.l-=dt;}S.shreds=S.shreds.filter(q=>q.l>0);
   // ---- lanterns: phase 2 only; claw one down (or flick a fallen one's switch) next to the spider
   for(const l of S.lans){l.cd-=dt;l.fl=Math.max(0,l.fl-dt);l.sw=Math.max(0,l.sw-dt*3);
-    const can=b.ph===2&&b.st!=='roar';
+    const can=b.ph===2&&b.st!=='roar'&&b.st!=='drag';
     if(can&&l.st==='hang'&&newSw&&Math.abs(p.x-l.x)<18&&p.y>l.y0-2&&p.y<l.y0+20){l.st='fall';l.vy=0;l.fl=1.5;l.hit=0;l.sw=1;tone(1200,1200,.04,'square',.04);tone(200,120,.2,'triangle',.04,.05);}
     else if(can&&l.st==='down'&&newSw&&l.cd<=0&&Math.abs(p.x-l.x)<16&&Math.abs(p.y-l.y)<14){l.fl=1.5;l.cd=2.2;l.hit=0;tone(1500,1500,.04,'square',.04);}
     if(l.st==='fall'){l.vy+=700*dt;l.y+=l.vy*dt;const f=sp4Floor(l.x,l.y0+4);if(l.y>=f){l.y=f;l.st='down';l.cd=.6;tone(400,200,.08,'square',.05);tone(1800,900,.05,'square',.03,.05);for(let i=0;i<6;i++)parts.push({x:l.x,y:f-2,vx:(Math.random()*2-1)*50,vy:-30-Math.random()*40,life:.4,max:.4,c:'#c8d0d8',g:300});}}
@@ -6328,8 +6339,9 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
   S.cocoons=S.cocoons.filter(q=>!(q.st==='open'&&q.t>2.5));
   for(const k of S.babies){k.t+=dt;if(k.st==='dead'){continue;}
     if(k.air){k.vy+=700*dt;k.x+=k.vx*dt;k.y+=k.vy*dt;const f=sp4Floor(k.x,k.y-k.vy*dt-1);if(k.vy>0&&k.y>=f){k.y=f;k.air=false;}}
-    else{const flee=b.st==='flee'||!fight||k.t>16,dir=flee?(k.x<A.cx?-1:1):Math.sign(p.x-k.x)||1,nx=k.x+dir*(flee?70:44)*dt,f=sp4Floor(nx,k.y-17);
-      if(f<k.y-1)k.y=Math.max(f,k.y-70*dt);else if(f>k.y+1){k.air=true;k.vy=0;k.vx=dir*20;}k.x=nx;if(flee&&(k.x<A.x0-30||k.x>A.x1+30))k.st='gone';}
+    else{const flee=['flee','out','wake2'].includes(b.st)||!fight||k.t>16,dir=flee?(k.x<A.cx?-1:1):Math.sign(p.x-k.x)||1,nx=k.x+dir*(flee?70:44)*dt,f=sp4Floor(nx,k.y-17);
+      if(f<k.y-1)k.y=Math.max(f,k.y-70*dt);else if(f>k.y+1){k.air=true;k.vy=0;k.vx=dir*20;}k.x=nx;if(flee&&(k.x<A.x0-30||k.x>A.x1+30))k.st='gone';
+      k.pc=(k.pc==null?.8+Math.random():k.pc)-dt;if(!flee&&k.st==='walk'&&k.pc<=0&&Math.abs(p.x-k.x)<60&&Math.abs(p.x-k.x)>8&&Math.abs(p.y-k.y)<40){k.pc=1.5+Math.random()*1.2;k.air=true;k.vy=-175;k.vx=Math.sign(p.x-k.x)*115;tone(2600,3600,.05,'square',.02);}} /* (user) they leap at the cat */
     if(k.st==='walk'&&Math.abs(p.x-k.x)<8&&Math.abs(p.y-k.y)<9){if(p.vy>0&&p.prevY<=k.y-3){k.st='dead';k.t=0;p.vy=-230;SFX.stomp();}else sp4Hurt(k.x);}}
   S.babies=S.babies.filter(k=>k.st!=='gone'&&!(k.st==='dead'&&k.t>.8));
   // ---- the spider
@@ -6369,7 +6381,19 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     if(S.web.drop<=0&&b.y<=82){for(const a of S.anchors){a.cut=false;a.hp=2;}b.st='web';b.t=0;b.z=1;b.cool=2;}else if(t>.5)b.z=1;}
   else if(st==='roar'){b.pose='flail';if(t<.8){b.y-=dt*60;}else{b.y-=dt*260;}b.ang=lerp(b.ang,Math.PI,dt*4);
     if(t>.25&&!b.screech){b.screech=1;SFX.roar();hiss(1.4,.08,4200);tone(3400,2200,1.2,'sawtooth',.04);shakeT=1;shakeA=2;}
-    if(t>2.8){b.st='deep';b.t=0;b.z=1;b.sc=.3;b.y=64;S.threads=[];}}
+    if(t>2.8){b.st='drag';b.t=0;b.z=1;b.sc=.4;b.x=A.x0+300;b.y=-30;b.ang=Math.PI;S.threads=[];S.cov=null;p.ctrl=false;keys.L=keys.R=false;}}
+  else if(st==='drag'){ /* (user) slow and readable: it climbs up to the moon and reels in a leafy branch, then a torn plastic bag, until the moon is covered */
+    p.ctrl=false;keys.L=keys.R=false;b.z=0;b.al=1;b.sc=lerp(b.sc,.62,dt*1.5);const mx=A.x0+SP4_MX,my=SP4_MY;
+    if(!S.cov)S.cov={leaf:{x:A.x0+380,y:96,k:0,x0:A.x0+380,y0:96},bag:{x:A.x0-40,y:70,k:0,x0:A.x0-40,y0:70}};const C=S.cov;
+    const reel=(q,k,ex,ey)=>{q.k=k;q.x=lerp(q.x0,ex,k);q.y=lerp(q.y0,ey,k)-Math.sin(k*Math.PI)*14;};
+    if(t<2){b.pose='walk';const m=sp4To(b,mx+26,my-10,70,dt);b.gait+=m*.3;sp4Click(b,dt,m,.02);}
+    else if(t<6){b.pose='walk';const k=ease(clamp((t-2.3)/3.4,0,1));reel(C.leaf,k,mx+5,my);b.gait+=dt*(k<1?7:0);b.x=mx+26+Math.sin(t*7)*1.2;
+      if(Math.floor(t*3)!==Math.floor((t-dt)*3)&&k<1){hiss(.25,.03,1800);tone(1300,900,.05,'square',.015);}}
+    else if(t<6.8){b.pose='walk';const m=sp4To(b,mx-26,my-10,80,dt);b.gait+=m*.3;}
+    else if(t<10.6){b.pose='walk';const k=ease(clamp((t-7)/3.4,0,1));reel(C.bag,k,mx-4,my+2);b.gait+=dt*(k<1?7:0);b.x=mx-26+Math.sin(t*7)*1.2;
+      if(Math.floor(t*3)!==Math.floor((t-dt)*3)&&k<1){hiss(.3,.035,1200);tone(700,500,.05,'triangle',.015);}}
+    else if(t<12){b.pose='flail';b.x=mx+Math.sin(t*5)*14;b.y=my-12;if(Math.floor(t*6)!==Math.floor((t-dt)*6))tone(2400,1800,.03,'square',.015);} /* binds them in place with silk */
+    else{b.st='deep';b.t=0;b.sc=.3;b.y=64;p.ctrl=true;}}
   else if(st==='deep'){b.z=1;b.sc=.3;b.al=1;b.x=A.cx+Math.sin(S.t*.45)*110;b.y=62+Math.sin(S.t*.8)*10;b.ang=Math.PI;
     if(t>2.2){b.cyc++;if(b.cyc%2){b.st='cocA';b.t=0;let i=Math.floor(Math.random()*3);if(i===b.lan&&b.cyc>1)i=(i+1)%3;b.lan=i;const l=S.lans[i],ly=l.st==='hang'?sp4Floor(l.x,l.y0+4):l.y;
         b.hx=clamp(l.x+(l.x<A.cx-30?34:l.x>A.cx+30?-34:40),A.x0+30,A.x1-30);b.hy=Math.max(48,ly-42);b.x=b.hx;b.y=-50;b.z=0;b.sc=.9;b.drops=0;}
@@ -6386,8 +6410,10 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     if(t>3.6){b.st='cocR';b.t=0;}}
   else if(st==='blind'){b.pose='flail';b.ang=Math.PI+Math.sin(t*18)*.3;b.x=b.hx+Math.sin(t*25)*4;
     if(t>1.8){if(b.hits>=3){b.st='fallOff';b.t=0;b.vy=-80;hiss(.5,.06,1800);}else{b.st='cocR';b.t=0;}}}
-  else if(st==='fallOff'){b.pose='flail';b.vy+=800*dt;b.y+=b.vy*dt;b.ang+=dt*7;if(b.y>=G-12){b.y=G-12;b.st='flee';b.t=0;shakeT=.4;shakeA=3;SFX.stomp();puff(b.x,G-2,12,'#3a4a44',60,30,.5);}}
-  else if(st==='flee'){if(t<.6){b.pose='down';b.ang=0;}else{b.pose='walk';b.ang=-Math.PI/2;b.sc=lerp(b.sc,1,dt*3);moved=150*dt;b.x+=moved;b.gait+=moved*.3;sp4Click(b,dt,moved,.03);}
+  else if(st==='fallOff'){b.pose='flail';b.vy+=800*dt;b.y+=b.vy*dt;b.ang+=dt*7;if(b.y>=G-12){b.y=G-12;b.st='out';b.t=0;b.ang=0;shakeT=.4;shakeA=3;SFX.stomp();puff(b.x,G-2,12,'#3a4a44',60,30,.5);}}
+  else if(st==='out'){b.pose='down';b.ang=0;if(t>1.4&&S.dk<.05){b.st='wake2';b.t=0;hiss(.4,.05,2400);tone(300,700,.25,'sawtooth',.03);}} /* knocked out on its back until the light is back */
+  else if(st==='wake2'){if(t<.45){b.pose='flail';b.ang=Math.sin(t*30)*.2;}else{b.pose='walk';b.ang=lerp(b.ang,-Math.PI/2,dt*10);b.gait+=dt*20;}if(t>1){b.st='flee';b.t=0;SFX.growl&&SFX.growl();}}
+  else if(st==='flee'){{b.pose='walk';b.ang=-Math.PI/2;b.sc=lerp(b.sc,1,dt*3);moved=150*dt;b.x+=moved;b.gait+=moved*.3;sp4Click(b,dt,moved,.03);}
     if(b.x>A.x1+120){b.st='gone';b.t=0;SPD4=true;subBar(false);SFX.win();}}
 }
 
@@ -6397,10 +6423,19 @@ function drawSP4Back(cx){if(LV!==4||!SP4)return;const k=sp4Fade(cx);if(k<=0)retu
   alpha(k,()=>{ctx.drawImage(B.sky,0,0);
     for(const L of [B.far,B.mid]){const x=R((spX(-24)-cx)*L.par-W-20);ctx.drawImage(L.c,x,0);}
     // moonlight shafts through the leaves (they go when the spider covers the moon)
-    const mo=1-dk;if(mo>0){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const x0=((i*83+40-cx*.5)%(W+160)+W+160)%(W+160)-80,a=(.05+.03*Math.sin(gt*.35+i*1.7))*mo;ctx.globalAlpha=a;ctx.fillStyle='#9ac4ee';ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+10+i%2*6,0);ctx.lineTo(x0+60+i%3*10,H);ctx.lineTo(x0+34,H);ctx.closePath();ctx.fill();}ctx.restore();}
+    const mo=1-dk,A4=sp4A(),mx=sp4A().x0+SP4_MX-cx,my=SP4_MY;if(mo>0){ctx.save();ctx.globalCompositeOperation='lighter';
+      for(let i=0;i<5;i++){const tx=mx-60-i*34,w0=3+i%2*2,w1=18+i*5,fl=.75+.25*Math.sin(gt*.7+i*1.9)*Math.sin(gt*1.9+i),a=(.05+.02*(i%2))*mo*fl;ctx.globalAlpha=a;ctx.fillStyle='#a8d0f4';ctx.beginPath();ctx.moveTo(mx-w0,my);ctx.lineTo(mx+w0,my);ctx.lineTo(tx+w1,GROUND_Y);ctx.lineTo(tx-w1,GROUND_Y);ctx.closePath();ctx.fill();}
+      ctx.globalAlpha=.6*mo;for(let i=0;i<26;i++){const u=((i*.137+gt*.025*(1+i%3))%1),ray=i%5,tx=mx-60-ray*34,x=lerp(mx,tx,u)+Math.sin(gt*.8+i)*5,y=lerp(my,GROUND_Y,u)+Math.cos(gt*.6+i*2)*3;ctx.fillStyle=i%3?'#cfe6ff':'#ffffff';ctx.fillRect(R(x),R(y),1,1);}
+      ctx.restore();}
     // drifting fog
     for(const [y,sp,a] of [[96,.12,1],[122,.2,.8]]){const x=-(((cx*sp*1.6+gt*(6+sp*20))%(W*2))+W*2)%(W*2);alpha(k*a,()=>{ctx.drawImage(B.fog,R(x),y);ctx.drawImage(B.fog,R(x+W*2),y);});}
-    const cnx=R((spX(-24)-cx)*B.can.par-W-20);ctx.drawImage(B.can.c,cnx,0);});
+    const cnx=R((spX(-24)-cx)*B.can.par-W-20);ctx.drawImage(B.can.c,cnx,0);
+    /* the moon in a gap over the arena (the spider covers it in phase 2) */
+    {const mx=R(sp4A().x0+SP4_MX-cx),my=SP4_MY,lit=1-dk*.7;if(mx>-40&&mx<W+40){for(let r=34;r>11;r-=2)alpha(.04*lit,()=>disc(mx,my,r,'#a0c8ec'));alpha(.25*lit,()=>{for(let a=0;a<TAU6;a+=.05)rect(R(mx+Math.cos(a)*19),R(my+Math.sin(a)*19),1,1,'#c8e0f4');});
+      disc(mx,my,11,'#9ab4c8');disc(mx,my,10,'#c8dceb');disc(mx-1,my-1,8,'#e2eef6');disc(mx-2,my-2,5,'#f2f8fc');for(const [x,y,r] of [[3,2,2],[-4,3,1],[1,-5,1],[5,-2,1],[-2,6,1]])disc(mx+x,my+y,r,'#b4c8d8');rect(mx+3,my+1,1,1,'#9ab0c2');
+      const wx=((gt*4)%90)-45;alpha(.5,()=>{rect(R(mx+wx-14),my+3,28,2,'#5a7088');rect(R(mx+wx-9),my+2,16,1,'#7a90a8');});
+      if(dk>.01)alpha(dk*.85,()=>disc(mx,my,12,'#06080c'));}}
+    if(S.cov)sp4CovDraw(S,cx);});
   // the web and the spider on it (in the arena)
   const A=sp4A();if(A.x1-cx<-60||A.x0-cx>W+60)return;const ax=A.x0-cx,Wb=sp4WebCv(),drop=S.web.drop,cuts=S.anchors.filter(a=>a.cut).length;
   if(drop<1||S.b.ph===1){const sy=lerp(1-cuts*.03,.1,ease(drop)),oy=GROUND_Y*(1-sy)+cuts*2*(1-drop);ctx.save();ctx.globalAlpha=(1-dk*.85)*(drop>.9?1-(drop-.9)*4:1)+(drop>=1?.25:0);ctx.translate(R(ax),R(oy));ctx.scale(1,sy);ctx.drawImage(Wb.c,0,0);ctx.restore();
@@ -6410,7 +6445,7 @@ function drawSP4Back(cx){if(LV!==4||!SP4)return;const k=sp4Fade(cx);if(k<=0)retu
     for(const a of S.anchors){const f=Wb.near([a.x-A.x0,a.y]),fx=ax+f[0],fy=oy+f[1]*sy,X=a.x-cx;
       if(!a.cut){const n=Math.ceil(Math.hypot(X-fx,a.y-fy));for(let i=0;i<=n;i++){const t=i/n;rect(R(fx+(X-fx)*t),R(fy+(a.y-fy)*t+Math.sin(Math.PI*t)*1.5),1,1,(i+Math.floor(gt*30))%17===0?'#f4fbff':'#b8d0e4');}}
       else if(a.snap>0){const k2=a.snap/.6;for(const [x0,y0,x1,y1] of [[X,a.y,lerp(X,fx,.3*k2),lerp(a.y,fy,.3*k2)+6*(1-k2)],[fx,fy,lerp(fx,X,.3*k2),lerp(fy,a.y,.3*k2)+8*(1-k2)]]){const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++)rect(R(lerp(x0,x1,i/n)),R(lerp(y0,y1,i/n)+Math.sin(i*.8+gt*30)*k2),1,1,'#e8f4ff');}}}}
-  if(S.b.z>.5&&S.b.st!=='deep'&&S.b.st!=='ambA'&&S.b.st!=='idle'&&S.b.st!=='gone'){if(S.b.y>-60){sp4Thread(S.b,cx,true);drawSpider4(S.b,cx,S.b.pose,true);}}}
+  if(S.b.z>.5&&S.b.st!=='deep'&&S.b.st!=='ambA'&&S.b.st!=='idle'&&S.b.st!=='gone'){if(S.b.y>-60){if(S.b.st!=='drag')sp4Thread(S.b,cx,true);else sp4ReelSilk(S,cx);drawSpider4(S.b,cx,S.b.pose,true);}}}
 function sp4Thread(b,cx,dark){if(!['dUp','dAim','dFall','dStuck','dRet','dBack','intro','cocA','hang','blind','cocR','roar','bite'].includes(b.st))return;if(b.st==='intro'&&b.t>1.6)return;
   const X=R(b.x-cx),top=b.y-(b.st==='roar'?0:6*b.sc);for(let y=0;y<top;y++)rect(X,y,1,1,(y+Math.floor(gt*40))%19===0?'#f4fbff':dark?'#5a7088':'#a8c0d4');}
 // the arena trees, branches, anchor knots, lanterns, cocoons, spiderlings, the spider in front; behind the cat
@@ -6435,9 +6470,22 @@ function drawSP4(cx){if(LV!==4||!SP4)return;drawSP4Decor(cx);const S=SP4,b=S.b,A
   for(const k of S.babies){const X=R(k.x-cx),Y=R(k.y);if(k.st==='dead'){alpha(1-k.t/.8,()=>{rect(X-2,Y-3,4,3,'#2a2018');for(let i=0;i<4;i++)rect(X-3+i*2,Y-5+Math.round(Math.sin(gt*30+i)),1,2,'#2a2018');});continue;}
     sp4Kid(X,Y,k.ph,k.x<p.x?1:-1,!k.air);}
   // the spider when it is down here with the cat
-  if(b.z<=.5&&b.st!=='ambL'){sp4Thread(b,cx,false);drawSpider4(b,cx,b.pose,false);}
+  if(b.z<=.5&&b.st!=='ambL'){sp4Thread(b,cx,false);if(b.st==='drag')sp4ReelSilk(S,cx);drawSpider4(b,cx,b.pose,false);}
   // silk shreds
   for(const q of S.shreds)alpha(Math.min(1,q.l*2),()=>rect(R(q.x-cx),R(q.y),2,1,'#e8f0f6'));}
+var SPLF4=null;
+function sp4LeafCv(){if(SPLF4)return SPLF4;const [c,g]=mkCanvas(72,44),rnd=mulberry(4711);g.fillStyle='#0c1408';for(let x=4;x<66;x++)g.fillRect(x,Math.round(22+Math.sin(x*.08)*3),2,2);
+  for(let i=0;i<5;i++){const x=12+i*12;for(let k=0;k<8;k++)g.fillRect(Math.round(x+k*.6),Math.round(22-k*(i%2?1:-1)),1,1);}
+  for(let i=0;i<22;i++)gLeaf3(g,6+rnd()*60,8+rnd()*28,rnd()*TAU6,9+rnd()*8,3.5+rnd()*2.5,rnd,true);return SPLF4=c;}
+function sp4CovDraw(S,cx){const C=S.cov,L=C.leaf,B=C.bag;
+  if(L.y<H+40){const X=R(L.x-cx),Y=R(L.y),w=Math.sin(gt*1.3)*.06;ctx.save();ctx.translate(X,Y);ctx.rotate(w-.15*(1-L.k));ctx.drawImage(sp4LeafCv(),-36,-22);ctx.restore();}
+  if(B.y<H+40){const X=B.x-cx,Y=B.y,fl=B.k<1?1.8:.7;for(let i=0;i<34;i++){const e=Math.sqrt(Math.max(0,1-((i-17)/17)**2)),wv=Math.sin(gt*3.2+i*.3)*fl,top=Y-10*e-1+wv,bot=Y+11*e-(i%6===2?3:i%7===4?2:0)+wv*.6,x=R(X-17+i);if(bot-top<1)continue;
+      alpha(.78,()=>rect(x,R(top),1,R(bot-top),'#a8b0b6'));if(i%5===1)alpha(.55,()=>rect(x,R(top)+2,1,Math.max(1,R(bot-top)-4),'#7a8288'));if(i%7===3)alpha(.7,()=>rect(x,R(top)+1,1,Math.max(1,R((bot-top)*.45)),'#e2e8ec'));}
+    for(const hx of [-10,6])for(let a=0;a<10;a++)alpha(.8,()=>rect(R(X+hx+4-Math.cos(a/9*Math.PI)*4),R(Y-10-Math.sin(a/9*Math.PI)*5+Math.sin(gt*3)*1),1,1,'#a8b0b6'));
+    alpha(.8,()=>{rect(R(X-3),R(Y-2),6,1,'#c83a2a');rect(R(X-2),R(Y-1),4,1,'#e85a4a');});}}
+function sp4ReelSilk(S,cx){const b=S.b,C=S.cov;if(!C)return;for(const q of [C.leaf,C.bag]){if(q.k<=0||q.k>=1&&b.t>10.6)continue;if(q===C.bag&&b.t<6.8)continue;if(q===C.leaf&&b.t>6.8&&b.t<10.6)continue;
+    const x0=b.x-cx,y0=b.y+4,x1=q.x-cx,y1=q.y,n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i+=1){const u=i/n;alpha(.7,()=>rect(R(lerp(x0,x1,u)),R(lerp(y0,y1,u)+Math.sin(u*Math.PI)*3),1,1,(i+Math.floor(gt*20))%7===0?'#f4fbff':'#a8bccc'));}}}
+const SP4_MX=232,SP4_MY=64;
 function sp4Lantern(l,cx,ph2){const X=R(l.x-cx),Y=R(l.y);if(X<-20||X>W+20)return;const fl=.35+.35*Math.max(0,Math.sin(gt*7+l.ph))*(Math.sin(gt*23+l.ph*3)>.2?1:.2);
   if(l.st==='hang'){const sw=Math.round(Math.sin(gt*1.1+l.ph)*1);for(let y=0;y<Y-10;y++)rect(X+(y>Y-24?sw:0),y,1,1,'#3a3a36');}
   const tilt=l.st==='down'?1:0;
@@ -6459,7 +6507,7 @@ function drawSP4Over(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b;
   if(b.st==='ambL'){drawSpider4(b,cx,'lunge',false);}}
 // lights for the night pass (LG, 'lighter'): cold moonlight, lanterns, the flare, the last fireflies
 function sp4Lights(cx){if(LV!==4||!SP4)return;const S=SP4,k=sp4Fade(cx),dk=S.dk;
-  if(k>0){const mo=(1-dk)*k;if(mo>0){LG.fillStyle=`rgba(60,86,120,${.55*mo})`;LG.fillRect(0,0,W,H);for(let i=0;i<5;i++){const x0=((i*83+40-cx*.5)%(W+160)+W+160)%(W+160)-80;lightPool(x0+40,110,50,`rgba(120,160,210,${.35*mo})`);}}}
+  if(k>0){const mo=(1-dk)*k;if(mo>0){LG.fillStyle=`rgba(60,86,120,${.55*mo})`;LG.fillRect(0,0,W,H);const mx=sp4A().x0+SP4_MX-cx,my=SP4_MY;lightPool(mx,my,40,`rgba(190,220,255,${.6*mo})`);for(let i=0;i<5;i++){const tx=mx-60-i*34;for(let u=.25;u<=1;u+=.25)lightPool(lerp(mx,tx,u),lerp(my,GROUND_Y,u),18+u*26,`rgba(120,160,210,${.22*mo})`);}}}
   for(const l of S.lans){const x=l.x-cx;if(x<-140||x>W+140)continue;const fl=.3+.3*Math.max(0,Math.sin(gt*7+l.ph));if(l.fl>0){const f=Math.min(1,l.fl/.6);lightPool(x,l.y-6,40+110*f,`rgba(255,250,225,${f})`);lightPool(x,l.y-6,60,`rgba(255,240,200,${f})`);}
     else lightPool(x,l.y-5,22,`rgba(255,215,150,${fl*(.5+dk*.4)})`);}
   if(dk>0){for(let i=0;i<2;i++){const a=gt*1.3+i*Math.PI,x=p.x-cx+Math.cos(a)*16,y=p.y-18+Math.sin(a*1.4)*8;lightPool(x,y,24,`rgba(190,230,145,${.75*dk})`);}
