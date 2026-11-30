@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6420,17 +6420,49 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
 /* ---------- drawing ---------- */
 function sp4Fade(cx){return LV===4?1:0;} /* (user) the old-forest backdrop runs from the start of the level */
 /* (user) the burning stretch uses the same old forest, set alight: an orange sky, its great trunks in flames, smoke and embers */
-function drawSP4Fire(cx){const fv=fireAt(cx+W/2);if(fv<=0)return;const B=sp4BackCv();
-  ctx.save();ctx.globalAlpha=fv;const gr=ctx.createLinearGradient(0,10,0,H);gr.addColorStop(0,'rgba(90,20,16,.35)');gr.addColorStop(.55,'rgba(190,60,26,.5)');gr.addColorStop(1,'rgba(255,130,40,.7)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.restore();
-  const ox=(0-cx)*B.mid.par-W-20;for(const t of B.midT){const sx=R(t.x+ox);if(sx<-60||sx>W+20)continue;const burn=fireAt(cx+sx+t.tw/2);if(burn<.05)continue;
-    alpha(.55*burn,()=>rect(sx,0,R(t.tw),H,'#1a0806'));alpha(.45*burn,()=>glow(sx+t.tw/2,90,t.tw*1.6,'rgb(255,110,40)',.35));
-    for(let i=0;i<7;i++){const fx=sx+3+hashD(t.x*7+i)*(t.tw-6),fy=30+hashD(t.x*3+i*11)*110;flame(fx,fy,(8+7*Math.abs(Math.sin(gt*2.1+i*1.7+t.x)))*burn,4+hashD(i+t.x)*3,i+t.x);}
-    for(let i=0;i<4;i++){const ex=sx+t.tw/2+Math.sin(gt*1.5+i*2+t.x)*8,ey=((140-((gt*40+i*37+t.x)%150))+150)%150;alpha(burn*.8,()=>rect(R(ex),R(ey),1,1,i%2?'#ffd060':'#ff7a2a'));}}
-  for(let i=0;i<12;i++){const k=((gt*.08+i/12)%1),x=((i*57-cx*.22)%(W+100)+W+100)%(W+100)-50+k*(24+windNow()*60),y=130-k*120,r=8+k*26;alpha(fv*(1-k)*.5,()=>{ctx.fillStyle=i%3?'#2a1a1c':'#3a2422';ctx.beginPath();ctx.arc(R(x),R(y),r,0,Math.PI*2);ctx.fill();});}
-  ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(0,100,0,H);g2.addColorStop(0,'rgba(255,90,30,0)');g2.addColorStop(1,`rgba(255,110,40,${.4*fv})`);ctx.fillStyle=g2;ctx.fillRect(0,100,W,H-100);ctx.restore();}
+/* (user) lively, detailed fire and smoke on the burning old forest */
+const SP4F_PAL=['#5a0e0a','#8e1c0c','#c8360e','#ee6014','#ff8e22','#ffbe3c','#ffe27a','#fff6d0'];
+function sp4Tongue(x,yb,h,w,seed,lean,a){if(h<3)return;const t=gt*7+seed*5.3;ctx.globalAlpha=a;
+  for(let c=0;c<w;c++){const u=(c+.5)/w,pr=Math.pow(Math.sin(Math.PI*u),.8),n=.72+.28*Math.sin(t+c*1.7+seed)*Math.sin(t*.63+c*.9),hc=h*pr*n;
+    for(let y=0;y<hc;y++){const f=y/hc,cen=1-Math.abs(u-.5)*2,lv=Math.max(0,Math.min(7,Math.round((1-f)*5.4+cen*2.4-1.6+((x+c+y)&1)*.4))),
+      ox=lean*f*f*h*.35+Math.sin(t*1.3+y*.28+seed)*f*2.2;ctx.fillStyle=SP4F_PAL[lv];ctx.fillRect(R(x+c+ox),R(yb-y),1,1);}}
+  /* loose licks that break off the tips */
+  for(let i=0;i<2;i++){const k=((gt*1.6+seed*.37+i*.5)%1),lx=x+w*(.3+.4*hashD(seed*13+i))+lean*h*.35+Math.sin(gt*5+i)*2,ly=yb-h*(.9+k*.7);ctx.globalAlpha=a*(1-k);ctx.fillStyle=SP4F_PAL[k<.4?5:k<.7?4:2];ctx.fillRect(R(lx),R(ly),1,2-(k>.5));}
+  ctx.globalAlpha=1;}
+function drawSP4Fire(cx){const fv=fireAt(cx+W/2);if(fv<=0)return;const B=sp4BackCv(),wd=windNow();
+  /* sky tint: dark smoke-red on top, hot orange low */
+  ctx.save();ctx.globalAlpha=fv;const gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(40,10,12,.55)');gr.addColorStop(.35,'rgba(120,30,18,.42)');gr.addColorStop(.75,'rgba(210,70,24,.45)');gr.addColorStop(1,'rgba(255,140,50,.6)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);ctx.restore();
+  /* far smoke haze rolling slowly over the top */
+  for(let i=0;i<9;i++){const x=((i*61-cx*.08-gt*(5+wd*10))%(W+120)+W+120)%(W+120)-60,y=8+(i%3)*9+Math.sin(gt*.3+i)*3,r=22+(i*7)%14;alpha(fv*.32,()=>{disc(x,y,r,'#241416');disc(x-3,y+4,r-5,'#341c1a');});}
+  const ox=(0-cx)*B.mid.par-W-20,plumes=[];
+  for(const t of B.midT){const sx=R(t.x+ox),tw=R(t.tw);if(sx<-60||sx>W+30)continue;const burn=fireAt(cx+sx+tw/2);if(burn<.05)continue;const sd=t.x|0;
+    /* charred bark with glowing cracks */
+    alpha(.6*burn,()=>rect(sx,0,tw,H,'#160604'));
+    for(let i=0;i<3;i++){const cx0=sx+2+hashD(sd+i*7)*(tw-4),y0=40+hashD(sd*3+i)*70,ln=10+hashD(sd+i*5)*22,pu=.5+.5*Math.sin(gt*2.3+i*2+sd);ctx.globalAlpha=burn*(.45+.5*pu);
+      for(let y=0;y<ln;y++){const xx=cx0+Math.round(Math.sin((y+sd)*.7)*1.2);ctx.fillStyle=y%5===0?'#ffd060':(y%2?'#ff6a1e':'#c8300c');ctx.fillRect(R(xx),R(y0+y),1,1);}}
+    ctx.globalAlpha=1;glow(sx+tw/2,GROUND_Y-30,tw*1.8,'rgb(255,100,30)',.32*burn);
+    /* tongues climbing the trunk: big base fire, licks along both edges */
+    const lean=.4+wd*.9;
+    for(let i=0;i<3;i++){const fw=Math.max(5,R(tw*.45)),fx=sx+(i===0?0:i===1?tw-fw:R((tw-fw)/2));sp4Tongue(fx,GROUND_Y-2,(26+10*Math.sin(gt*1.7+i*2+sd))*burn,fw,sd+i,lean,burn);}
+    for(let i=0;i<4;i++){const side=i%2,fy=GROUND_Y-40-i*22-hashD(sd+i)*10,fw=5+R(hashD(sd*5+i)*3);sp4Tongue(side?sx+tw-fw+1:sx-1,fy,(15+7*Math.abs(Math.sin(gt*2.4+i*1.9+sd)))*burn,fw,sd*3+i,lean*.35,burn*.95);}
+    plumes.push([sx+tw/2,GROUND_Y-110,burn,sd]);
+    /* embers spiralling up */
+    for(let i=0;i<10;i++){const k=((gt*.35+hashD(sd+i*17))%1),ex=sx+tw*hashD(sd*7+i)+Math.sin(gt*2+i*1.3)*(4+k*10)+k*wd*60,ey=GROUND_Y-10-k*150,tw2=(Math.sin(gt*14+i*3)>0);ctx.globalAlpha=burn*(1-k)*(tw2?1:.5);ctx.fillStyle=k<.3?'#fff0a0':k<.6?'#ffb040':'#ff5a1a';ctx.fillRect(R(ex),R(ey),1,1);if(k<.25&&i%3===0)ctx.fillRect(R(ex),R(ey)+1,1,1);}
+    ctx.globalAlpha=1;}
+  /* smoke plumes: billowing puffs, underlit orange near the fire, grey-brown higher up */
+  for(const [px,py,burn,sd] of plumes)for(let i=0;i<13;i++){const k=((gt*.07+hashD(sd+i*29)+i/13)%1),r=R(6+k*28),x=px+Math.sin(gt*.6+i*1.7)*(3+k*8)+k*(20+wd*90),y=py-k*100+4,a=burn*fv*Math.min(1,k*6)*(1-k)*1.1;if(a<.02)continue;
+    alpha(a,()=>{disc(x,y,r,k<.3?'#4a2a22':'#2c2024');disc(x-R(r*.25),y-R(r*.25),R(r*.7),k<.3?'#5e3626':'#3a2c2e');});
+    if(k<.35)alpha(a*.7,()=>{ctx.fillStyle='#c8541c';for(let c=-r+2;c<r-1;c++)if((c+i)%2===0)ctx.fillRect(R(x+c),R(y+r*.6+Math.sin(c*.5)),1,1);});}
+  /* heat glow on the ground */
+  ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(0,96,0,H);g2.addColorStop(0,'rgba(255,90,30,0)');g2.addColorStop(1,`rgba(255,120,40,${(.34+.06*Math.sin(gt*3))*fv})`);ctx.fillStyle=g2;ctx.fillRect(0,96,W,H-96);ctx.restore();}
 function sp4MoonX(cx){return SP4_MX+clamp((sp4A().x0-cx)*.05,-150,60);}
 function drawSP4Back(cx){if(LV!==4||!SP4)return;const k=sp4Fade(cx);if(k<=0)return;const B=sp4BackCv(),S=SP4,dk=S.dk;
   alpha(k,()=>{ctx.drawImage(B.sky,0,0);
+    /* (user) the moon peeks out from behind the trunks; in a gap over the arena (the spider covers it in phase 2) */
+    {const mx=R(sp4MoonX(cx)),my=SP4_MY,lit=1-dk*.7;if(mx>-40&&mx<W+40){for(let r=34;r>11;r-=2)alpha(.04*lit,()=>disc(mx,my,r,'#a0c8ec'));alpha(.25*lit,()=>{for(let a=0;a<TAU6;a+=.05)rect(R(mx+Math.cos(a)*19),R(my+Math.sin(a)*19),1,1,'#c8e0f4');});
+      disc(mx,my,11,'#9ab4c8');disc(mx,my,10,'#c8dceb');disc(mx-1,my-1,8,'#e2eef6');disc(mx-2,my-2,5,'#f2f8fc');for(const [x,y,r] of [[3,2,2],[-4,3,1],[1,-5,1],[5,-2,1],[-2,6,1]])disc(mx+x,my+y,r,'#b4c8d8');rect(mx+3,my+1,1,1,'#9ab0c2');
+      const wx=((gt*4)%90)-45;alpha(.5,()=>{rect(R(mx+wx-14),my+3,28,2,'#5a7088');rect(R(mx+wx-9),my+2,16,1,'#7a90a8');});
+      if(dk>.01)alpha(dk*.85,()=>disc(mx,my,12,'#06080c'));}}
     for(const L of [B.far,B.mid]){const x=R((0-cx)*L.par-W-20);ctx.drawImage(L.c,x,0);}
     // moonlight shafts through the leaves (they go when the spider covers the moon)
     const mo=1-dk,mx=sp4MoonX(cx),my=SP4_MY;if(mo>0){ctx.save();ctx.globalCompositeOperation='lighter';
@@ -6440,11 +6472,6 @@ function drawSP4Back(cx){if(LV!==4||!SP4)return;const k=sp4Fade(cx);if(k<=0)retu
     // drifting fog
     for(const [y,sp,a] of [[96,.12,1],[122,.2,.8]]){const x=-(((cx*sp*1.6+gt*(6+sp*20))%(W*2))+W*2)%(W*2);alpha(k*a,()=>{ctx.drawImage(B.fog,R(x),y);ctx.drawImage(B.fog,R(x+W*2),y);});}
     const cnx=R((0-cx)*B.can.par-W-20);ctx.drawImage(B.can.c,cnx,0);
-    /* the moon in a gap over the arena (the spider covers it in phase 2) */
-    {const mx=R(sp4MoonX(cx)),my=SP4_MY,lit=1-dk*.7;if(mx>-40&&mx<W+40){for(let r=34;r>11;r-=2)alpha(.04*lit,()=>disc(mx,my,r,'#a0c8ec'));alpha(.25*lit,()=>{for(let a=0;a<TAU6;a+=.05)rect(R(mx+Math.cos(a)*19),R(my+Math.sin(a)*19),1,1,'#c8e0f4');});
-      disc(mx,my,11,'#9ab4c8');disc(mx,my,10,'#c8dceb');disc(mx-1,my-1,8,'#e2eef6');disc(mx-2,my-2,5,'#f2f8fc');for(const [x,y,r] of [[3,2,2],[-4,3,1],[1,-5,1],[5,-2,1],[-2,6,1]])disc(mx+x,my+y,r,'#b4c8d8');rect(mx+3,my+1,1,1,'#9ab0c2');
-      const wx=((gt*4)%90)-45;alpha(.5,()=>{rect(R(mx+wx-14),my+3,28,2,'#5a7088');rect(R(mx+wx-9),my+2,16,1,'#7a90a8');});
-      if(dk>.01)alpha(dk*.85,()=>disc(mx,my,12,'#06080c'));}}
     if(S.cov)sp4CovDraw(S,cx);});
   // the web and the spider on it (in the arena)
   const A=sp4A();if(A.x1-cx<-60||A.x0-cx>W+60)return;const ax=A.x0-cx,Wb=sp4WebCv(),drop=S.web.drop,cuts=S.anchors.filter(a=>a.cut).length;
