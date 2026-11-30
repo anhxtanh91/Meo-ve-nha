@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.41</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.42</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -441,7 +441,7 @@ function updDig6(dt){const M=memNow;ePressed-=dt;if(M.pk>0)M.pk+=dt;
 function drawDig6(cx){const X=R(digX6()-cx),Y=digY6();if(X<-40||X>W+40)return;const [a0,a1]=digArt6(),M=memNow;
   const dug=M.got||M.dgT<0,k=dug?1:M.dgT>0?clamp(M.dgT/2.2,0,1):0;
   if(k<1)alpha(1-k,()=>ctx.drawImage(a0,X-20,Y+2-a0.height));if(k>0)alpha(k,()=>ctx.drawImage(a1,X-20,Y+2-a1.height));
-  if(!M.got&&M.dgT<0){const g=(gt*.7)%2.4;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X+1,Y-3,q*3,q);}} // dug out: the keepsake glints in the hole
+  if(!M.got&&M.dgT<0){glow(X+1,Y-3,10,'rgb(255,236,170)',.35+Math.sin(gt*2.4)*.12);for(let i=0;i<3;i++){const g=(gt*.9+i*.37)%1.1;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X-4+i*5,Y-3-(i%2)*3,q*(i===1?3.5:2.5),q);}}} // (user: it must shine) dug out: a warm glow and twinkling glints in the hole
   if(M.pk>0&&M.pk<2.4){const u=M.pk;for(let i=0;i<5;i++){const q=(u*1.2+i/5)%1;starGlint(X-6+i*3+Math.sin(i*2+u*4)*3,Y-4-q*18-u*6,(1-q)*2.5,(1-q)*clamp(1.2-u/1.2,0,1));}} // taken: it rises as a cloud of glints
   if(nearDig6())keyHint(X-10,Y-30,M.dgT<0?'NHẶT':'ĐÀO');}
 /* ===== LV3 giant banyan (user): a new stretch of the fields holds an ancient banyan. The cat climbs it by jumping from one leafy tier
@@ -470,8 +470,8 @@ function banyanArt3(){if(BAN3)return BAN3;const w=BAN_W,h=H,[c,g]=mkCanvas(w,h),
   for(let i=0;i<10;i++){const x=TX-30+rnd()*60,y=60+rnd()*70;put(x,y,BK[0]);put(x+1,y,BK[0]);put(x,y+1,BK[1]);} // knots and hollows
   // limbs out to each tier
   // limbs: gnarled, arching and tapering out from the trunk to hold each tier, with side twigs
-  for(const [a,b,r] of BANYAN3){const mx=((a+b+1)/2-EXT3_C)*T,y=r*T+8,sd=mx<TX?-1:1,sx=TX+sd*18,sy=y+26+(r>4?8:0);limb(sx,sy,mx+sd*6,y+2,6,1.5,14);
-    for(let k=0;k<3;k++){const t=.35+k*.2,bx=lerp(sx,mx,t),by=lerp(sy,y,t)-6;limb(bx,by,bx+sd*(8+rnd()*10),by-10-rnd()*10,1.6,.6,3);}}
+  for(const [a,b,r] of BANYAN3){const mx=((a+b+1)/2-EXT3_C)*T,y=r*T+8,sd=mx<TX?-1:1,sx=TX+sd*18,sy=y+26+(r>4?8:0),L=Math.min(46,Math.abs(mx-sx)*.4),ex=sx+(mx>sx?1:-1)*L; // (user: the limbs reached out too far) short stubs, tapering into the leaves
+    limb(sx,sy,ex,sy-10,5,1.2,4);limb(ex-sd*8,sy-6,ex+sd*4,sy-18,1.6,.6,2);}
   // the stems split at the top into big limbs that vanish into the dome
   for(const [ox,dx,dy] of [[-30,-50,-22],[-12,-30,-28],[0,-6,-30],[14,28,-28],[30,52,-22]])limb(TX+ox,40,TX+ox+dx,40+dy,6,2,10);
   {const k=crownClumps(TX,22,110,20,9,rnd,.3);paintClumps(img,w,k,DARK,rnd);} // leaves closing over the top of the trunk
@@ -487,7 +487,7 @@ function banyanArt3(){if(BAN3)return BAN3;const w=BAN_W,h=H,[c,g]=mkCanvas(w,h),
   return BAN3=c;}
 function drawBanyan3(cx){const X=R(BAN_X0()-cx);if(X>W+20||X+BAN_W<-20)return;ctx.drawImage(banyanArt3(),X,0);
   const M=memNow,nx=nestX3()-cx,ny=nestY3();
-  if(!M.got){const g=(gt*.7)%2.4;if(g<.5){const k=Math.sin(g/.5*Math.PI);starGlint(nx+2,ny-6,k*3,k);}} // only a glint inside the nest
+  if(!M.got){glow(nx+1,ny-5,10,'rgb(255,236,170)',.35+Math.sin(gt*2.4)*.12);for(let i=0;i<3;i++){const g=(gt*.9+i*.37)%1.1;if(g<.5){const k=Math.sin(g/.5*Math.PI);starGlint(nx-4+i*5,ny-5-(i%2)*3,k*(i===1?3.5:2.5),k);}}} // (user: it should shine) a warm glow and twinkling glints in the nest
   if(M.nt>0){const u=M.nt;for(let i=0;i<6;i++){const q=(u*1.2+i/6)%1;starGlint(nx-8+i*3+Math.sin(i*2+u*4)*3,ny-6-q*16-u*4,(1-q)*2.5,(1-q)*clamp(1.4-u/1.2,0,1));}}
   if(nearNest3())keyHint(nx-10,ny-26,'NHẶT');
   // leaves drift down from the canopy now and then
