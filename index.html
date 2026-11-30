@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.36</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.37</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2292,23 +2292,39 @@ function drawJumpers(cx){for(const j of jumpers){if(j.st!=='air'||j.y>WATER_Y+2)
   ctx.save();ctx.translate(R(j.x-cx),R(j.y));ctx.rotate(a);ctx.drawImage(j.vx<0?CARP.r:CARP.l,-9,-5);ctx.restore();
   if(Math.random()<.3)parts.push({x:j.x,y:j.y,vx:0,vy:0,life:.25,max:.25,c:'#cfeef7',g:200});}}
 function padTop(d){return d.top0+d.dip;}
-// later in the pond the lily pads give way to rafts of floating plastic rubbish (same sink timing as the pads)
-const RAFTS=[0,1,2].map(v=>{const [c,g]=mkCanvas(32,16),rnd=mulberry(v*71+5);const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
-  const BOT=[['#1a4a78','#3a82c0','#9ad4f4'],['#1e6a36','#3a9a52','#9ae0a8'],['#6a7a82','#b8c8d0','#f0f8fc'],['#8a1e1a','#d03a2a','#ff8a6a'],['#8a6a10','#e0b020','#fff080']];
-  // grey polystyrene slab
-  F(1,9,30,3,'#d8d4c8');F(1,9,30,1,'#f4f0e6');F(1,11,30,1,'#a8a498');for(let i=0;i<8;i++)F(2+Math.floor(rnd()*27),10,1,1,'#bcb8ac');
-  const bottle=(x,y,l)=>{const b=BOT[Math.floor(rnd()*BOT.length)];F(x,y,l,3,b[1]);F(x,y,l,1,b[2]);F(x,y+2,l,1,b[0]);F(x+1,y+1,2,1,b[2]);F(x+l,y+1,1,1,b[0]);F(x+l+1,y,1,3,['#f2f0e6','#e04a3a','#3a7ad0'][Math.floor(rnd()*3)]);};
-  let x=1;while(x<25){const l=6+Math.floor(rnd()*3);bottle(x,6,l);x+=l+2;}
-  x=4+Math.floor(rnd()*3);while(x<22){const l=5+Math.floor(rnd()*3);bottle(x,3,l);x+=l+3+Math.floor(rnd()*3);}
-  // a jerrycan or a carrier bag on top
-  if(v===1){F(22,2,7,6,'#e0b020');F(22,2,7,1,'#fff080');F(28,2,1,6,'#8a6a10');F(23,1,2,1,'#2a2a30');}
-  else{const bx=v?20:23;F(bx,3,6,4,'#f4f4ee');F(bx+1,2,1,1,'#f4f4ee');F(bx+4,2,1,1,'#d8d8d0');F(bx,6,6,1,'#c0c0b8');F(bx+2,4,2,1,'#3a7ad0');}
-  // outline + a wet shadow line at the waterline
+// (user) later in the pond the lily pads give way to rusty chemical drums floating on their sides (same sink timing as the pads), five kinds
+const RAFTS=[0,1,2,3,4].map(v=>{const [c,g]=mkCanvas(32,16),rnd=mulberry(v*71+5);const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  // paint: [dark, mid, light, highlight]
+  const PAINT=[['#14304e','#1e4a78','#2e6aa4','#6aa0d0'],['#5a4608','#9a7a10','#d0a820','#f0d870'],['#4a1210','#7a1e18','#a8302a','#d8685a'],['#16341a','#245a2a','#3a8040','#7ab878'],['#2a2e32','#4a5056','#6e767e','#a8b0b8']][v];
+  const RUST=['#3a1a0a','#6a2e10','#94461a','#b8642a','#d08a4a'];
+  // two drums lying on their sides end to end, half sunk: a cylinder (lit along the top), two rolling hoops, the lid's rim at the outer end
+  const drum=(x0,L,P,cap,mark)=>{const y0=7,y1=16,cy=11.5,ry=4.5;
+    for(let y=y0;y<=y1;y++){const n=(y+.5-cy)/ry,k=n<-.7?3:n<-.2?2:n<.5?1:0;for(let x=x0;x<x0+L;x++)F(x,y,1,1,P[k]);}
+    for(const hx of [x0+Math.round(L*.3),x0+Math.round(L*.7)])for(let y=y0;y<=y1;y++){F(hx,y,1,1,P[0]);if(y<cy)F(hx+1,y,1,1,P[3]);} // the hoops
+    const ex=cap<0?x0:x0+L-1;for(let y=y0+1;y<y1;y++){const n=Math.abs((y+.5-cy)/ry),w=Math.max(1,Math.round((1-n*n)*2.4));for(let k=0;k<w;k++)F(ex-cap*k,y,1,1,k===w-1?P[0]:k===0?P[2]:P[1]);} // lid (an ellipse seen edge-on)
+    F(ex-cap,Math.round(cy-2),1,2,'#2a2a2e');
+    for(let i=0;i<L*4;i++){let x=x0+Math.floor(rnd()*L),y=y0+Math.floor(Math.pow(rnd(),.7)*(y1-y0+1));if(rnd()<.35)x=x0+Math.round(L*(rnd()<.5?.3:.7))+(rnd()<.5?0:1); // rust
+      const r=rnd()<.2?2:1;for(let yy=0;yy<r;yy++)for(let xx=0;xx<r;xx++)if(x+xx<x0+L&&y+yy<=y1)F(x+xx,y+yy,1,1,RUST[Math.min(4,Math.floor(rnd()*3)+(y<cy-1?2:0))]);}
+    for(let i=0;i<2;i++){const x=x0+2+Math.floor(rnd()*(L-4));for(let k=0;k<3;k++)F(x,y0+1+k,1,1,RUST[k<2?2:1]);} // streaks
+    const mx=x0+Math.round(L/2);
+    if(mark==='haz'){F(mx-1,y0+1,3,1,'#e88a1a');F(mx-2,y0+2,5,1,'#e88a1a');F(mx-1,y0+3,3,1,'#e88a1a');F(mx,y0+2,1,1,'#141414');}
+    if(mark==='band'){for(let x=x0+1;x<x0+L-1;x++){F(x,y0+2,1,1,'#141414');}F(mx-1,y0+3,3,2,'#e8e8e0');F(mx-1,y0+3,1,1,'#141414');F(mx+1,y0+3,1,1,'#141414');}
+    if(mark==='tox'){F(mx-2,y0+1,5,4,'#e8e070');F(mx-1,y0+2,3,2,'#141414');F(mx,y0+2,1,1,'#e8e070');}
+    if(mark==='ooze'){F(mx+2,y0+2,1,3,'#7af04a');F(mx+3,y0+4,2,1,'#5ac83a');F(mx+1,y0+5,3,1,'#9aff6a');}
+    if(mark==='dent'){F(mx-3,y0,3,1,'rgba(0,0,0,0)');F(mx-3,y0+1,3,1,P[0]);F(mx-2,y0+2,1,1,RUST[0]);}
+    if(mark==='label'){F(mx-3,y0+2,6,3,'#d8d8d0');F(mx-2,y0+3,4,1,'#7a7a80');}};
+  const GREY=['#2a2e32','#4a5056','#6e767e','#a8b0b8'],RED=['#4a1210','#7a1e18','#a8302a','#d8685a'];
+  if(v===0){drum(1,15,PAINT,-1,'haz');drum(16,15,GREY,1,'dent');}
+  else if(v===1){drum(1,15,PAINT,-1,'band');drum(16,15,PAINT,1,'');}
+  else if(v===2){drum(1,15,PAINT,-1,'dent');drum(16,15,PAINT,1,'label');}
+  else if(v===3){drum(1,15,PAINT,-1,'tox');drum(16,15,GREY,1,'ooze');}
+  else{drum(1,15,PAINT,-1,'label');drum(16,15,RED,1,'');}
+  // outline + the waterline: the lower part sits in the water, darker and tinted
   const d=g.getImageData(0,0,32,16).data,A=(i,j)=>i>=0&&j>=0&&i<32&&j<16&&d[(j*32+i)*4+3]>0;
-  for(let j=0;j<16;j++)for(let i=0;i<32;i++)if(!A(i,j)&&(A(i-1,j)||A(i+1,j)||A(i,j-1)||A(i,j+1)))F(i,j,1,1,'#1e2228');
-  F(1,12,30,1,'#3a5a5a');
+  for(let j=0;j<16;j++)for(let i=0;i<32;i++)if(!A(i,j)&&(A(i-1,j)||A(i+1,j)||A(i,j-1)||A(i,j+1)))F(i,j,1,1,'#1a1410');
+  g.globalCompositeOperation='source-atop';g.globalAlpha=.5;F(0,13,32,3,'#1e3a3e');g.globalAlpha=1;F(0,12,32,1,'#6a9a96');g.globalCompositeOperation='source-over';
   return {r:c,l:flipOf(c),w:32,h:16};});
-function drawPad(d,cx){const s=d.raft?RAFTS[d.v%3]:PADS[d.v];const x=R(d.x-cx-16+(d.st==='wobble'?Math.round(Math.sin(d.t*40)):0)),y=R(padTop(d)-8);
+function drawPad(d,cx){if(d.raft&&d.dv==null)d.dv=Math.floor(Math.random()*RAFTS.length);const s=d.raft?RAFTS[d.dv]:PADS[d.v];const x=R(d.x-cx-16+(d.st==='wobble'?Math.round(Math.sin(d.t*40)):0)),y=R(padTop(d)-8);
   if(d.st==='float'||d.st==='wobble'){ctx.drawImage(s.r,x,y);if(d.on2>0)rect(x+4,y+15,24,1,'#a8dcea');}
   else alpha(d.st==='under'?.45:clamp(1-d.dip/26,.45,1),()=>ctx.drawImage(s.r,x,y));}
 const padSolid=d=>d.st==='float'||d.st==='wobble'||(d.st==='sink'&&d.t<.2);
@@ -2632,7 +2648,7 @@ function drawFrogFront(cx){const b=boss;if(LV!==2||!b||b.kind!=='frog')return;co
   const plats=fbPlats();
   for(const q of plats){const x=R(q.c-cx),dp=q.sk&&q.sk.dip>.8;if(dp){ctx.save();ctx.beginPath();ctx.rect(0,0,W,WATER_Y+1);ctx.clip();}
     if(dp&&q.sk.st!=='wobble')rect(x-14,WATER_Y,28,1,'#e6f6fa'); // a ring of foam where it went down
-    if(q.raft){const s=RAFTS[q.c%3];ctx.drawImage(s.r,x-16,R(q.top-8));if(dp)ctx.restore();continue;}
+    if(q.raft){const s=RAFTS[Math.round(q.c)%RAFTS.length];ctx.drawImage(s.r,x-16,R(q.top-8));if(dp)ctx.restore();continue;}
     if(q.leaf){const y=LEAF_TOP;ctx.fillStyle='#2f7a2c';ctx.beginPath();ctx.ellipse(x,y+3,LEAF_HW,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4fa03e';ctx.beginPath();ctx.ellipse(x,y+2,LEAF_HW-1,4,0,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#86cc5c';ctx.beginPath();ctx.ellipse(x-4,y+1,LEAF_HW-8,2,0,0,Math.PI*2);ctx.fill();for(let a=0;a<12;a++){const t=a/12*Math.PI*2;for(let r=3;r<LEAF_HW-3;r+=2)rect(R(x+Math.cos(t)*r),R(y+2+Math.sin(t)*r*.14),1,1,'#68b34a');}
       rect(x+LEAF_HW-6,y+1,6,3,'#2f7a2c');rect(x+LEAF_HW-10,y-5,3,5,'#f6c2d6');rect(x+LEAF_HW-12,y-3,2,3,'#ee8fb2');rect(x+LEAF_HW-7,y-3,2,3,'#ee8fb2');rect(x+LEAF_HW-9,y-3,1,1,'#ffe066');
