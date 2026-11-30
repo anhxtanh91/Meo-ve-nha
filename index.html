@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v6.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v6.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6536,12 +6536,12 @@ function ghIntro3(dt,b,A){const G=GROUND_Y,c=b.cs,tb=GH_TB3[0],L=A.x0+tb[0],Rr=A
     if(tip&&Math.random()<dt*26)parts.push({x:A.x0+tip[0],y:tip[1],vx:(Math.random()*2-1)*30,vy:-20-Math.random()*30,life:.5,max:.5,c:['#3a7a2a','#6aa83a','#8a8a8a','#5a4a3a'][Math.floor(Math.random()*4)],g:160});
     if(Math.floor(c.t*5)!==Math.floor((c.t-dt)*5))tone(60+Math.random()*40,40,.2,'sawtooth',.03);
     if(c.t>2.5)ph('grow');}
-  else if(c.ph==='grow'){const k=Math.min(1,c.t/2.4);b.k=ease(k);shakeT=Math.max(shakeT,.05);shakeA=1+2*k;if(Math.random()<dt*10)tone(60+Math.random()*40,40,.2,'sawtooth',.03);
-    const C=ghCracks3(),rr=Math.pow(b.k,1.4)*380;let nb=0;while(nb<C.length&&rr>=C[nb].d+8)nb++;
+  else if(c.ph==='grow'){const k=Math.min(1,c.t/5);b.k=k<.5?k*1.2:lerp(.6,1,ease((k-.5)/.5));shakeT=Math.max(shakeT,.05);shakeA=1+2*k;if(Math.random()<dt*10)tone(60+Math.random()*40,40,.2,'sawtooth',.03);
+    const C=ghCracks3();let nb=0;while(nb<C.length&&b.k>=.12+.8*C[nb].d/180)nb++;
     for(let i=c.nb||0;i<nb;i++){const q=C[i];tone(2600+Math.random()*900,1500,.07,'square',.03);hiss(.3,.06,4200);for(let j=0;j<7;j++)b.fall.push({x:A.x0+q.x+(Math.random()*2-1)*5,y:q.y+(Math.random()*2-1)*4,vx:(Math.random()*2-1)*40,vy:-10+Math.random()*30,a:Math.random()*6,va:(Math.random()*2-1)*12,l:2.4});}
     c.nb=nb;b.gl=nb/C.length;
     if(Math.random()<dt*30)parts.push({x:A.cx+(Math.random()*2-1)*30*k,y:G-Math.random()*90*k,vx:(Math.random()*2-1)*40,vy:-20-Math.random()*40,life:.6,max:.6,c:['#3a7a2a','#6aa83a','#c8ff70'][Math.floor(Math.random()*3)],g:100});
-    if(c.t>2.8){ph('roar');b.gl=1;}}
+    if(c.t>5.4){ph('roar');b.gl=1;}}
   else if(c.ph==='roar'){if(!c.r){c.r=1;b.title=3;SFX.roar&&SFX.roar();tone(140,60,.9,'sawtooth',.06);tone(70,36,1.3,'sawtooth',.05,.12);shakeT=1.2;shakeA=3.5;b.flash=.4;}
     if(c.t>.35&&c.t-dt<=.35)hiss(2.2,.09,700);
     if(c.t>.35&&c.t<2){const F=ghFlowers3(b,A);for(let n=0;n<Math.ceil(dt*34);n++){const q=F[Math.floor(Math.random()*F.length)];b.gasB.push(ghGp3(q[0]+(Math.random()*2-1)*6,q[1],(q[0]-A.cx)*.9+(Math.random()*2-1)*40,-30-Math.random()*50,4+Math.random()*4,10,2.6+Math.random()*1.4));}}
@@ -6751,10 +6751,26 @@ function ghTop3(b){return lerp(GROUND_Y-14,34,b.k*(1-b.w*.95));}
 // the flowers: 0 left, 1 right, 2 top (they attack), 3 and 4 just bloom
 function ghFlowers3(b,A){const G=GROUND_Y,k=b.k*(1-b.w*.9),dr=b.w*10,sw=t=>Math.sin(gt*1.3+t)*2*(1-b.w);
   return [[A.cx-lerp(4,58,k)+sw(0),G-lerp(8,66,k)+dr],[A.cx+lerp(4,62,k)+sw(1),G-lerp(10,98,k)+dr],[A.cx+sw(2),G-lerp(12,118,k)+dr],[A.cx+lerp(3,36,k)+sw(3),G-lerp(6,40,k)+dr],[A.cx-lerp(3,40,k)+sw(4),G-lerp(9,106,k)+dr]];}
+/* (user) during the intro the plant does not pop out in a circle: tendrils creep out from the column, braid together and spread until they cover the walls */
+var GHTD3=null;
+function ghTendrils3(){if(GHTD3)return GHTD3;const rnd=mulberry(919),L=[],G=GROUND_Y;
+  for(let i=0;i<32;i++){const side=i%2?1:-1,P=[];let x=160+side*3,y=G-10-rnd()*(G-24),a=(side>0?0:Math.PI)+(rnd()-.5)*1.1;const len=70+rnd()*50;
+    for(let st=0;st<len;st++){a+=(rnd()-.5)*.3+Math.sin(st*.13+i)*.05;x+=Math.cos(a)*3;y+=Math.sin(a)*3;if(y<6)a=Math.abs(a)*.5+.2;if(y>G-8)a=-Math.abs(a)*.5-.2;if(x<-4||x>324)break;P.push([x,y]);}
+    L.push({P,d:rnd()*.3+(i<6?0:.1)});}
+  return GHTD3=L;}
+function ghTipN3(t,k){return Math.floor(clamp((k-t.d)/(.85-t.d*.5),0,1)*t.P.length);}
+function ghClip3(b,A,cx,rr){const bx=A.cx-cx;ctx.beginPath();
+  if(b.k>=1||b.w>0){ctx.arc(bx,GROUND_Y,Math.max(1,rr),0,TAU6);return;}
+  const k=b.k,X=A.x0-cx,late=Math.pow(clamp((k-.82)/.18,0,1),1.2)*380;ctx.arc(bx,GROUND_Y,Math.max(1,late),0,TAU6);ctx.moveTo(bx+14,GROUND_Y*.5);ctx.arc(bx,GROUND_Y*.5,Math.max(1,R(20*Math.min(1,k*4))),0,TAU6);
+  for(const t of ghTendrils3()){const n=ghTipN3(t,k);for(let i=0;i<n;i+=2){const r=Math.min(22,3+(n-i)*.5),q=t.P[i];ctx.moveTo(X+q[0]+r,q[1]);ctx.arc(X+q[0],q[1],r,0,TAU6);}}}
+function ghTendrilsDraw3(b,A,cx){const k=b.k;if(k<=0||k>=1||b.w>0)return;const X=A.x0-cx,fa=k>.85?(1-k)/.15:1;
+  alpha(fa,()=>{for(const [ti,t] of ghTendrils3().entries()){const n=ghTipN3(t,k);for(let s2=0;s2<2;s2++)for(let i=0;i<n;i++){const q=t.P[i],nx=t.P[Math.min(t.P.length-1,i+1)],dx=nx[0]-q[0],dy=nx[1]-q[1],L=Math.hypot(dx,dy)||1,o=Math.sin(i*.55+ti+s2*Math.PI)*2.4,x=R(X+q[0]-dy/L*o),y=R(q[1]+dx/L*o);
+        rect(x,y,2,2,s2?'#14280e':'#1e3a14');rect(x,y,1,1,s2?'#4a8a2a':'#6ab03a');if(i%9===4&&s2)rect(x+1,y-2,2,1,'#5aa83a');}
+      if(n>0&&n<t.P.length){const q=t.P[n-1];rect(R(X+q[0])-1,R(q[1])-1,3,3,'#2e6a22');rect(R(X+q[0]),R(q[1])-1,1,1,'#c8ff70');}}});}
 function ghPlantBack3(b,A,cx){const k=b.k,w=b.w;if(k<.05)return;const P=ghPlantCv3(),X=A.x0-cx,rr=Math.pow(k,1.4)*380*(1-w),bx=A.cx-cx;
-  ctx.save();ctx.beginPath();ctx.arc(bx,GROUND_Y,Math.max(1,rr),0,TAU6);ctx.clip();ctx.drawImage(P.bg,R(X),0);if(w>0)alpha(Math.min(1,w*1.6),()=>ctx.drawImage(P.bgW,R(X),0));ctx.restore();}
+  ctx.save();ghClip3(b,A,cx,rr);ctx.clip();ctx.drawImage(P.bg,R(X),0);if(w>0)alpha(Math.min(1,w*1.6),()=>ctx.drawImage(P.bgW,R(X),0));ctx.restore();}
 function ghPlantFront3(b,A,cx){const k=b.k,w=b.w;if(k<.05)return;const P=ghPlantCv3(),X=A.x0-cx,rr=Math.pow(k,1.4)*380*(1-w*.92),bx=A.cx-cx;
-  ctx.save();ctx.beginPath();ctx.arc(bx,GROUND_Y,Math.max(1,rr),0,TAU6);ctx.clip();ctx.drawImage(P.fr,R(X),0);if(w>0)alpha(Math.min(1,w*1.6),()=>ctx.drawImage(P.frW,R(X),0));ctx.restore();}
+  ctx.save();ghClip3(b,A,cx,rr);ctx.clip();ctx.drawImage(P.fr,R(X),0);if(w>0)alpha(Math.min(1,w*1.6),()=>ctx.drawImage(P.frW,R(X),0));ctx.restore();}
 function ghPlant3(b,A,cx){const G=GROUND_Y,X=A.cx-cx,k=b.k,w=b.w,ke=k*(1-w*.97);
   if(ke<.06){rect(X-9,G-11,18,11,'#9a4a24');rect(X-10,G-13,20,3,'#b8683a');rect(X-10,G-13,20,1,'#d8885a');rect(X-7,G-10,2,8,'#b8683a');rect(X-9,G-2,18,2,'#7a3a1a');
     for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.38,sw=Math.sin(gt*1.3+i)*.6,L=7+(i%3)*2;for(let j=0;j<L;j++)rect(R(X+Math.cos(a)*j+sw*j/L),R(G-13+Math.sin(a)*j),j>3?2:1,1,j>L-3?'#9ad85a':j>3?'#7cc048':'#4f9a3f');}
@@ -6929,7 +6945,7 @@ function drawGH3(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-cx<-
   // the arena: scaffold, partitions, the plant, the jar stand
   if(A.x1-cx>-20&&A.x0-cx<W+20){const ax=A.x0-cx;
     rect(R(A.cx-cx)-3,0,6,G-12,'#6a7278');rect(R(A.cx-cx)-3,0,1,G-12,'#a8b0b4');rect(R(A.cx-cx)+2,0,1,G-12,'#3a4246'); // the central column
-    ghPlantBack3(b,A,cx);
+    ghPlantBack3(b,A,cx);ghTendrilsDraw3(b,A,cx);
     if(b.gl>0){const C=ghCracks3(),nb=Math.floor(b.gl*C.length+1e-4);for(let i=0;i<nb;i++){const q=C[i],hx=R(ax+q.x),path=()=>{ctx.beginPath();q.hole.forEach((h,j)=>j?ctx.lineTo(R(ax+h[0]),R(h[1])):ctx.moveTo(R(ax+h[0]),R(h[1])));ctx.closePath();};
         alpha(.4,()=>{for(const h of q.px)rect(R(ax+h[0])+1,h[1]+1,1,1,'#1e2a2e');});alpha(.75,()=>{for(const h of q.px)rect(R(ax+h[0]),h[1],1,1,'#cfeef4');});
         ctx.fillStyle='#1a2420';ctx.save();ctx.translate(1,1);path();ctx.fill();ctx.restore();ctx.fillStyle='#e8946a';path();ctx.fill();alpha(.7,()=>disc(hx-1,q.y-1,2,'#f8c890'));
