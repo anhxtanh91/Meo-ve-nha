@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.28</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.29</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1081,16 +1081,20 @@ function catSprite(k,eye,look,pal,wph=-1){
   const hb=CAT_HEADBOX[k];if(look<0&&hb){for(let y=0;y<=hb[2];y++){const seg=rows[y].slice(hb[0],hb[1]+1).reverse();for(let i=0;i<seg.length;i++)rows[y][hb[0]+i]=seg[i];}}
   if(wph>=0)rows=catTailWave(rows,wph/24*Math.PI*2);
   const mk=flip=>{const [c,cx]=mkCanvas(Wd,H0);for(let y=0;y<H0;y++)for(let x=0;x<Wd;x++){const ch=rows[y][x];if(ch==='.')continue;const PL=pal||CAT_PAL;cx.fillStyle=PL[ch]||PL.y;cx.fillRect(flip?Wd-1-x:x,y,1,1);}return c;};
-  return catCache[key]={l:mk(false),r:mk(true),h:H0,w:Wd};
+  return catCache[key]={l:mk(false),r:mk(true),h:H0,w:Wd,pad:rows.pad||0};
 }
 // (user) paw swipe, 24 frames: the front paw lifts forward, swats down and scoops low ahead, then comes back to the ground.
 //  Standing, the near front leg IS the swiping paw (the far one stays planted); on the move the paw is drawn over the stride.
 const SWIPE_KEY=[[0,90,4],[.3,196,5.5],[.42,165,6.5],[.56,140,6.5],[.75,115,5.5],[1,90,4]];
-function swipeRows(rows,f,mode){const H=rows.length,Wd=rows[0].length,o=rows.map(r=>r.slice()),moving=mode==='move',sit=mode==='sit';
-  let ey=-1;for(let y=0;y<H&&ey<0;y++)if(rows[y].includes('E'))ey=y;if(ey<0)return rows;const sy=ey+(sit?7:5),sx=sit?4:7;
-  let i=0;while(i<SWIPE_KEY.length-2&&f>SWIPE_KEY[i+1][0])i++;const A=SWIPE_KEY[i],B=SWIPE_KEY[i+1],u=clamp((f-A[0])/(B[0]-A[0]),0,1),e=u*u*(3-2*u);
+// (user: redo the sitting one) sitting, the cat bats like at a toy: the paw comes up past the chest, reaches out ahead at chin height,
+//  pats down in front, and settles back between the feet. The canvas is widened ahead of the cat so the reach is never cut off.
+const SWIPE_KEY_SIT=[[0,92,3.6],[.22,150,5],[.36,198,6.5],[.48,170,8],[.6,145,8],[.8,112,5.5],[1,92,3.6]],SWIPE_PAD=7;
+function swipeRows(rows,f,mode){const moving=mode==='move',sit=mode==='sit';if(sit)rows=rows.map(r=>[...Array(SWIPE_PAD).fill('.'),...r]);
+  const H=rows.length,Wd=rows[0].length,o=rows.map(r=>r.slice());if(sit)o.pad=SWIPE_PAD;
+  let ey=-1;for(let y=0;y<H&&ey<0;y++)if(rows[y].includes('E'))ey=y;if(ey<0)return rows;const sy=ey+(sit?6:5),sx=sit?SWIPE_PAD+5:7,KEY=sit?SWIPE_KEY_SIT:SWIPE_KEY;
+  let i=0;while(i<KEY.length-2&&f>KEY[i+1][0])i++;const A=KEY[i],B=KEY[i+1],u=clamp((f-A[0])/(B[0]-A[0]),0,1),e=u*u*(3-2*u);
   const ang=(A[1]+(B[1]-A[1])*e)*Math.PI/180,L=A[2]+(B[2]-A[2])*e,px=sx+.5+Math.cos(ang)*L,py=sy+.5+Math.sin(ang)*L;
-  if(sit){for(let y=sy+1;y<H-1;y++){for(let x=1;x<=5;x++)o[y][x]='.';o[y][6]='o';}} // (user) sitting too: the near front leg lifts, the far one stays down
+  if(sit){const X=SWIPE_PAD;for(let y=12;y<H-1;y++){for(let x=X+1;x<=X+5;x++)o[y][x]='.';o[y][X+6]=o[y][X+6]==='.'?'o':o[y][X+6];o[y][X+5]='o';}o[H-1][X+2]='.';o[H-1][X+3]='.';o[H-1][X+4]='.';} // (user) sitting too: the near front leg lifts, the far one stays down
   else if(!moving){for(let y=sy+1;y<H;y++)for(let x=3;x<=10;x++)o[y][x]='.';
     for(let y=sy+1;y<H-1;y++){o[y][8]='c';o[y][9]='o';o[y][7]=o[y][7]==='.'?'o':o[y][7];}o[H-1][7]='o';o[H-1][8]='o';o[H-1][9]='o';o[H-2][8]='y';} // the far front leg stays planted
   const fill=new Set(),dseg=(x,y)=>{const ax=sx+.5,ay=sy+.5,dx=px-ax,dy=py-ay,t=clamp(((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy),0,1);return Math.hypot(x-ax-dx*t,y-ay-dy*t);};
@@ -1165,7 +1169,7 @@ function drawCatAt(P,t,x,y,face){
   // sitting frames keep the rump where the standing cat's hips were
   const dx=(fk.startsWith('sit')||fk.startsWith('groom')||fk.startsWith('yawn'))?5:0;
   x=R(x);y=R(y);
-  ctx.drawImage(face>=0?s.r:s.l,x-12+(face>=0?-dx:dx),y-s.h);
+  ctx.drawImage(face>=0?s.r:s.l,x-12+(face>=0?-dx:dx-(s.pad||0)),y-s.h);
 }
 function catShadow(x,y,w=9){alpha(.22,()=>{rect(x-w,y-1,w*2,2,'#000');rect(x-w+2,y-2,w*2-4,1,'#000');});}
 
