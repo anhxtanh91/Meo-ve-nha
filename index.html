@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v3.40</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v3.41</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -297,10 +297,13 @@ function strSprite(rows,pal){
 /* ===== secret paths and mementos (user: each level hides a secret path to a keepsake that unlocks in the Album) =====
    a ledge high above the route, reached from the highest platform nearby; it is almost invisible until the cat comes close,
    while the keepsake up there glints now and then so a curious player looks up */
+const EXT3=40,EXT3_C=213,X3=c=>c>=EXT3_C?c+EXT3:c; // (user) the sunset fields are EXTENDED: 40 new columns after col 212 hold a giant banyan; the old map is untouched
+const BANYAN3=[[215,219,7],[221,225,5],[215,219,3],[221,227,1],[241,246,7],[236,240,5]]; // its leafy tiers [c0,c1,row]: zig-zag up the left to the nest (the 4th), two more on the right
+const MEM_REPEAT=true; // (user, testing) keepsakes come back on every replay; the album still keeps them. TODO when the game is finished: set false so each is found only once
 var MEMS=[
   {lv:1,id:'m1',desc:'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.',name:'Tấm ảnh cũ',note:'Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen',c0:106,c1:108,r:2,stump:167},
   {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3,dig:148},
-  {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2},
+  {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2,nest:224},
   {lv:4,id:'m4',desc:'Cuộn len đỏ với hai que đan của bà. Cả buổi chiều mèo lăn nó khắp nhà không chán.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3},
   {lv:2,id:'m2',desc:'Chiếc cần câu tre cũ đã gãy làm đôi. Ông vẫn dắt mèo ra hồ câu cá mỗi sáng sớm.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
   {lv:5,id:'m5',desc:'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2}];
@@ -324,15 +327,15 @@ const memSpr={};function memSprite(id){return memSpr[id]||(memSpr[id]=strSprite(
 function memThumb(id,ok){const [c,g]=mkCanvas(160,88);const gr=g.createLinearGradient(0,0,0,88);gr.addColorStop(0,ok?'#f6e2c0':'#4a4450');gr.addColorStop(1,ok?'#e8b890':'#2e2a34');g.fillStyle=gr;g.fillRect(0,0,160,88);
   const s=memSprite(id),k=5;g.globalAlpha=ok?1:.35;g.drawImage(s.r,80-s.w*k/2,46-s.h*k/2,s.w*k,s.h*k);return c.toDataURL();}
 let memNow=null; // this level's keepsake {m,x,y,got,t}
-function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump&&!m.dig)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
-  memNow={m,x:(m.c0+m.c1+1)*T/2,y:m.r*T-2,got:memGot().includes(m.id),t:0,seen:0};}
-function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(M&&M.m.dig){updDig6(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
+function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump&&!m.dig&&!m.nest)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
+  memNow={m,x:(m.c0+m.c1+1)*T/2,y:m.r*T-2,got:!MEM_REPEAT&&memGot().includes(m.id),t:0,seen:0};}
+function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(M&&M.m.dig){updDig6(dt);return;}if(M&&M.m.nest){updNest3(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
   if(Math.abs(p.x-M.x)<p.hw+6&&p.y>M.y-16&&p.y-p.h<M.y+2){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
     for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:M.x,y:M.y-6,vx:Math.cos(a)*50,vy:Math.sin(a)*50-20,life:.8,max:.8,c:i%2?'#fff3a0':'#ffffff',g:30});}
     memToast(M.m);}}
 function memToast(m){const el=$('memToast');if(!el)return;el.innerHTML=`<b>Kỷ vật bí mật</b>${m.name}<i>đã thêm vào Album</i>`;el.classList.add('on');clearTimeout(memToast.t);memToast.t=setTimeout(()=>el.classList.remove('on'),3400);}
 // the ledge: themed per level, faint until the cat is near
-function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;}if(m.dig)return; // drawn later, in front of the heaps (drawDig6) // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
+function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;}if(m.nest){drawBanyan3(cx);return;}if(m.dig)return; // drawn later, in front of the heaps (drawDig6) // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
   if(x0>W+20||x0+w<-20)return;
   const d=Math.abs(p.x-(M.x));ctx.save();ctx.globalAlpha=clamp(1.15-(d-30)/110,.14,1);
   if(LV===1){ctx.restore();const gy=Math.min(H+2,groundY(Math.floor((m.c0+m.c1+1)/2))),img=makePlatTree(w,gy-y+3,m.c0*7+m.r);ctx.drawImage(img,R(x0+w/2-img.width/2),y-1);ctx.save();} // (user) the photo rests in the crown of a tall tree
@@ -398,7 +401,7 @@ function drawStump1(cx){const a=stumpArt1(),X=R(stumpX1()-cx-a.width/2);if(X>W+1
    the cat paws at it, dirt and scraps fly out behind, and the keepsake (the broken plate) comes up in a burst of glints ===== */
 let DIG6=null;
 const digX6=()=>memNow.m.dig*T+16,digY6=()=>groundY(memNow.m.dig);
-function digArt6(){if(DIG6)return DIG6;const out=[];for(const dug of [0,1]){const w=40,h=14,[c,g]=mkCanvas(w,h),rnd=mulberry(66+dug*7);
+function digArt6(){if(DIG6)return DIG6;const out=[];for(const dug of [0,1]){const w=40,h=18,[c,g]=mkCanvas(w,h),rnd=mulberry(66+dug*7);
   const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
   const SOIL=['#24180e','#3e2a1a','#5a4028','#76583a','#94744e','#b4946a']; // fresh-turned earth, paler than the rubbish around it
   if(!dug){ // a low mound of loose dark earth, lit from the upper left, with clods, paw scratches and scraps poking out
@@ -409,6 +412,11 @@ function digArt6(){if(DIG6)return DIG6;const out=[];for(const dug of [0,1]){cons
     for(const sx of [15,18,21])for(let k=0;k<3;k++)P(sx+k,h-9+k,SOIL[0]); // old claw marks
     P(26,h-8,'#f4f2ea');P(27,h-8,'#3a5ac8');P(27,h-9,'#f4f2ea');P(28,h-9,'#8aa0e0'); // a sliver of blue-rimmed china
     P(9,h-4,'#9a9aa4');P(10,h-4,'#c8c8d0');P(31,h-4,'#a84a2a');P(32,h-5,'#c8642e'); // a ring-pull, a rusty cap
+    // (user: it must look different from the rubbish around it) green sprouts and two little flowers growing on the fresh earth,
+    // a ring of pale pebbles round its foot
+    for(const [x,hh] of [[12,3],[14,4],[17,2],[24,3],[29,4],[31,2]]){const top=h-3-Math.round(Math.max(0,1-((x-20)/16)**2)*7);for(let k=1;k<=hh;k++)P(x,top-k,k===hh?'#9ad860':'#4e9a34');P(x-1,top-hh+1,'#6ab844');P(x+1,top-hh,'#6ab844');}
+    {const fl=(x,y,pc)=>{P(x,y+1,'#4e9a34');P(x,y+2,'#4e9a34');P(x-1,y,pc);P(x+1,y,pc);P(x,y-1,pc);P(x,y+1,pc);P(x,y,'#f0d040');};fl(19,h-14,'#ffffff');fl(26,h-12,'#e87a9a');}
+    for(let x=1;x<40;x+=3){const y=h-2-(x%2);P(x,y,'#c8c0b0');P(x+1,y,'#a8a090');}
   }else{ // dug out: a dark hole with the spoil thrown up behind it
     for(let x=10;x<30;x++){const u=(x-20)/10,d=Math.round(Math.max(0,1-u*u)*4);for(let y=h-3;y<h-2+d;y++)P(x,y,y>h-2?SOIL[0]:'#0e0906');P(x,h-4,SOIL[2]);}
     for(let x=10;x<30;x++)P(x,h-3,x<20?SOIL[3]:SOIL[1]);
@@ -416,23 +424,80 @@ function digArt6(){if(DIG6)return DIG6;const out=[];for(const dug of [0,1]){cons
     for(let i=0;i<6;i++){const x=3+Math.floor(rnd()*34);if(x>10&&x<30)continue;P(x,h-4-Math.floor(rnd()*2),SOIL[5]);}}
   const d=g.getImageData(0,0,w,h).data,A=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!A(i,j)&&(A(i-1,j)||A(i+1,j)||A(i,j+1)))P(i,j,'#140c06'); // outline
   out.push(c);}return DIG6=out;}
-function nearDig6(){return state==='play'&&!boss&&!memNow.got&&!memNow.dgT&&p.onGround&&Math.abs(p.x-digX6())<16&&Math.abs(p.y-digY6())<3;}
-function updDig6(dt){const M=memNow;ePressed-=dt;
+function nearDig6(){return state==='play'&&!boss&&!memNow.got&&!(memNow.dgT>0)&&p.onGround&&Math.abs(p.x-digX6())<16&&Math.abs(p.y-digY6())<3;}
+// (user) first E digs; once dug the keepsake glints in the hole like the stump's; a second E picks it up
+function updDig6(dt){const M=memNow;ePressed-=dt;if(M.pk>0)M.pk+=dt;
   if(!M.dgT){if(ePressed>0&&nearDig6()&&!cutView){ePressed=0;M.dgT=.001;p.face=digX6()>=p.x?1:-1;M.px=digX6()-p.face*13;p.ctrl=false;p.vx=0;keys.L=keys.R=false;}return;}
-  if(M.dgT<0)return;M.dgT+=dt;const t=M.dgT,f=p.face;p.vx=0;p.x+=(M.px-p.x)*Math.min(1,dt*10);
+  if(M.dgT<0){ // dug: waiting to be picked up
+    if(ePressed>0&&nearDig6()&&!cutView){ePressed=0;M.got=true;M.pk=.001;memSave(M.m.id);p.face=digX6()>=p.x?1:-1;p.swT=SWIPE_T;SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
+      for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:digX6(),y:digY6()-6,vx:Math.cos(a)*48,vy:Math.sin(a)*40-30,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}
+      memToast(M.m);}
+    return;}
+  M.dgT+=dt;const t=M.dgT,f=p.face;p.vx=0;p.x+=(M.px-p.x)*Math.min(1,dt*10);
   if(t<2.2){if(p.swT<=0)p.swT=SWIPE_T*.8; // paw after paw at the earth
     if(Math.random()<dt*26){const x=digX6()-f*3,y=digY6()-2;parts.push({x,y,vx:-f*(30+Math.random()*70),vy:-(50+Math.random()*80),life:.7,max:.7,c:['#3a281a','#4c3624','#5e4630','#2a1c12','#9a9aa4'][Math.floor(Math.random()*5)],g:320});}
     if(Math.random()<dt*3)hiss(.05,.02,900+Math.random()*600);}
-  else if(!M.got){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);p.swT=0;
-    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:digX6(),y:digY6()-6,vx:Math.cos(a)*48,vy:Math.sin(a)*40-30,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}
-    memToast(M.m);}
-  if(t>3.4){p.ctrl=true;M.dgT=-1;}}
+  else{p.swT=0;p.ctrl=true;M.dgT=-1;tone(1318,1760,.1,'triangle',.03,0);}}
 function drawDig6(cx){const X=R(digX6()-cx),Y=digY6();if(X<-40||X>W+40)return;const [a0,a1]=digArt6(),M=memNow;
-  const k=M.got?1:M.dgT>0?clamp(M.dgT/2.2,0,1):0;
+  const dug=M.got||M.dgT<0,k=dug?1:M.dgT>0?clamp(M.dgT/2.2,0,1):0;
   if(k<1)alpha(1-k,()=>ctx.drawImage(a0,X-20,Y+2-a0.height));if(k>0)alpha(k,()=>ctx.drawImage(a1,X-20,Y+2-a1.height));
-  if(!M.got&&!(M.dgT>0)){const g=(gt*.7)%2.4;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X+6,Y-5,q*3,q);}} // a glint from under the earth
-  if(M.got&&M.dgT>2.2){const u=M.dgT-2.2;for(let i=0;i<5;i++){const q=(u*1.2+i/5)%1;starGlint(X-6+i*3+Math.sin(i*2+u*4)*3,Y-4-q*18-u*6,(1-q)*2.5,(1-q)*clamp(1.2-u/1.2,0,1));}} // the keepsake rises as a cloud of glints
-  if(nearDig6())keyHint(X-10,Y-30,'ĐÀO');}
+  if(!M.got&&M.dgT<0){const g=(gt*.7)%2.4;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X+1,Y-3,q*3,q);}} // dug out: the keepsake glints in the hole
+  if(M.pk>0&&M.pk<2.4){const u=M.pk;for(let i=0;i<5;i++){const q=(u*1.2+i/5)%1;starGlint(X-6+i*3+Math.sin(i*2+u*4)*3,Y-4-q*18-u*6,(1-q)*2.5,(1-q)*clamp(1.2-u/1.2,0,1));}} // taken: it rises as a cloud of glints
+  if(nearDig6())keyHint(X-10,Y-30,M.dgT<0?'NHẶT':'ĐÀO');}
+/* ===== LV3 giant banyan (user): a new stretch of the fields holds an ancient banyan. The cat climbs it by jumping from one leafy tier
+   to the next; a bird's nest on the top tier hides the keepsake (the crow feather). On the nest's tier press E to take it ===== */
+let BAN3=null;
+const BAN_X0=()=>EXT3_C*T,BAN_W=EXT3*T,nestX3=()=>memNow.m.nest*T+8,nestY3=()=>BANYAN3[3][2]*T;
+function banyanArt3(){if(BAN3)return BAN3;const w=BAN_W,h=H,[c,g]=mkCanvas(w,h),img=g.createImageData(w,h),d=img.data,rnd=mulberry(3131),GY=GROUND_Y;
+  const put=(x,y,col)=>{x|=0;y|=0;if(x<0||y<0||x>=w||y>=h)return;const o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255;};
+  const BK=['#2a2420','#3e342c','#56483c','#706050','#8c7c68','#a89880'].map(hex); // pale grey-brown banyan bark
+  const TX=(232-EXT3_C)*T+8; // trunk centre
+  const limb=(ax,ay,bx,by,r0,r1,arc=0)=>{const n=Math.ceil(Math.hypot(bx-ax,by-ay)*1.5),mx=(ax+bx)/2,my=(ay+by)/2-arc;for(let i=0;i<=n;i++){const t=i/n,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx+Math.sin(t*9+ax)*1.2,y=u*u*ay+2*u*t*my+t*t*by+Math.sin(t*13+ay)*.8,rr=lerp(r0,r1,Math.sqrt(t))*(1+Math.sin(t*20+ax)*.08);
+      for(let yy=-Math.ceil(rr);yy<=Math.ceil(rr);yy++)for(let xx=-Math.ceil(rr);xx<=Math.ceil(rr);xx++){if(xx*xx+yy*yy>rr*rr)continue;const u=yy/rr;put(x+xx,y+yy,BK[u<-.5?4:u<0?3:u<.5?2:1]);}}};
+  // the far canopy: a dark, wide dome of leaves behind everything
+  const DARK=['#3d6a2e','#2e5a28','#22482a','#1a3a24','#132c1c','#0c1e12'].map(hex);
+  let cl=crownClumps(TX,30,TX-10,34,9,rnd,.25);cl=cl.concat(crownClumps(TX-150,52,120,22,8,rnd,.35),crownClumps(TX+150,58,120,22,8,rnd,.35));paintClumps(img,w,cl,DARK,rnd);
+  // aerial roots hanging from the canopy: thin strands, a few thick ones that reached the ground and became pillars
+  for(let i=0;i<90;i++){const x=10+rnd()*(w-20),y0=40+rnd()*40,y1=rnd()<.25?GY+1:y0+20+rnd()*60,sw=rnd()*6;for(let y=y0;y<y1;y++){const xx=x+Math.sin(y*.05+i)*sw*.3;put(xx,y,BK[rnd()<.2?4:2]);if(rnd()<.03)put(xx+1,y,BK[3]);}
+    if(y1<GY)for(let k=0;k<3;k++)put(x+(rnd()-.5)*3,y1+k,BK[3]);}
+  for(const px of [TX-210,TX-120,TX+130,TX+215]){const top=58+rnd()*14;for(let y=top;y<=GY+1;y++){const hw=1.6+(y-top)/(GY-top)*1.8+(y>GY-6?(y-GY+6)*.5:0);for(let x=-Math.ceil(hw);x<=Math.ceil(hw);x++){const u=x/hw;put(px+x+Math.sin(y*.07)*1.2,y,BK[u<-.5?4:u<.3?3:u<.7?2:1]);}}}
+  // the great trunk: many stems fused together, flaring into buttress roots
+  const stems=[[-26,7],[-14,9],[-2,10],[11,9],[23,7],[33,5],[-35,5]];
+  for(const [ox,sw] of stems)for(let y=34;y<=GY+1;y++){const t=(y-34)/(GY-34),fl=t>.75?((t-.75)/.25)**2*(sw*1.6):0,x0=TX+ox+Math.sin(y*.06+ox)*2.2-(ox<0?fl:0),x1=TX+ox+sw+Math.sin(y*.06+ox)*2.2+(ox>0?fl:0)+(ox===-2?fl*.5:0);
+    for(let x=Math.floor(x0);x<=Math.ceil(x1);x++){const u=(x-x0)/Math.max(1,x1-x0);let k=u<.18?4:u<.45?3:u<.8?2:1;const gr=Math.sin(y*.5+x*1.3+ox);if(gr>.85)k=Math.max(0,k-2);if(((y+ox*3)%11)===0&&rnd()<.5)k=Math.min(5,k+1);put(x,y,BK[k]);}
+    for(let x=Math.floor(x0);x<=Math.ceil(x0)+1;x++)put(x,y,BK[0]);}
+  for(const [ax,dx] of [[-34,-1],[-20,-1],[30,1],[40,1]])limb(TX+ax,GY-6,TX+ax+dx*26,GY+1,4,1.5); // buttress roots
+  for(let i=0;i<10;i++){const x=TX-30+rnd()*60,y=60+rnd()*70;put(x,y,BK[0]);put(x+1,y,BK[0]);put(x,y+1,BK[1]);} // knots and hollows
+  // limbs out to each tier
+  // limbs: gnarled, arching and tapering out from the trunk to hold each tier, with side twigs
+  for(const [a,b,r] of BANYAN3){const mx=((a+b+1)/2-EXT3_C)*T,y=r*T+8,sd=mx<TX?-1:1,sx=TX+sd*18,sy=y+26+(r>4?8:0);limb(sx,sy,mx+sd*6,y+2,6,1.5,14);
+    for(let k=0;k<3;k++){const t=.35+k*.2,bx=lerp(sx,mx,t),by=lerp(sy,y,t)-6;limb(bx,by,bx+sd*(8+rnd()*10),by-10-rnd()*10,1.6,.6,3);}}
+  // the stems split at the top into big limbs that vanish into the dome
+  for(const [ox,dx,dy] of [[-30,-50,-22],[-12,-30,-28],[0,-6,-30],[14,28,-28],[30,52,-22]])limb(TX+ox,40,TX+ox+dx,40+dy,6,2,10);
+  {const k=crownClumps(TX,22,110,20,9,rnd,.3);paintClumps(img,w,k,DARK,rnd);} // leaves closing over the top of the trunk
+  // the tiers: bright, flat-topped pads of leaves the cat stands on
+  for(const [a,b,r] of BANYAN3){const x0=(a-EXT3_C)*T,x1=(b+1-EXT3_C)*T,cx=(x0+x1)/2,ry=8,cy=r*T+ry-1;let k=crownClumps(cx,cy,(x1-x0)/2+6,ry,5,rnd,-.15);for(const q of k)if(q.y<r*T+4)q.y=r*T+4+(q.y-r*T-4)*.25;paintClumps(img,w,k,LEAF,rnd);}
+  outlineImg(img,w,LEAF[5],BK[0]);
+  g.putImageData(img,0,0);
+  // glossy leaf glints and figs dotted over the tiers and the dome
+  for(let i=0;i<160;i++){const x=Math.floor(rnd()*w),y=Math.floor(rnd()*100);const a=g.getImageData(x,y,1,1).data;if(!a[3])continue;g.fillStyle=rnd()<.15?'#d84a3a':rnd()<.5?'#9ad060':'#5a9a3a';g.fillRect(x,y,rnd()<.15?2:1,1);}
+  // the nest on the top tier: a woven bowl of twigs
+  {const nx=(224-EXT3_C)*T+8,ny=BANYAN3[3][2]*T;for(let y=-5;y<=1;y++){const hw=y<-3?10:10-(y+3)*1.5;for(let x=-hw;x<=hw;x++){const tw=((x*3+y*5)&3)===0;g.fillStyle=y<-4?'#a88a58':tw?'#6a4e2a':((x+y)&1)?'#8a6a3a':'#5a4226';g.fillRect(nx+x,ny+y,1,1);}}
+    g.fillStyle='#2a1e10';g.fillRect(nx-7,ny-5,15,1);for(const [x,y,c2] of [[-12,-4,'#8a6a3a'],[11,-5,'#a88a58'],[-11,-6,'#6a4e2a'],[12,-3,'#8a6a3a'],[-4,-7,'#a88a58']]){g.fillStyle=c2;g.fillRect(nx+x,ny+y,3,1);}}
+  return BAN3=c;}
+function drawBanyan3(cx){const X=R(BAN_X0()-cx);if(X>W+20||X+BAN_W<-20)return;ctx.drawImage(banyanArt3(),X,0);
+  const M=memNow,nx=nestX3()-cx,ny=nestY3();
+  if(!M.got){const g=(gt*.7)%2.4;if(g<.5){const k=Math.sin(g/.5*Math.PI);starGlint(nx+2,ny-6,k*3,k);}} // only a glint inside the nest
+  if(M.nt>0){const u=M.nt;for(let i=0;i<6;i++){const q=(u*1.2+i/6)%1;starGlint(nx-8+i*3+Math.sin(i*2+u*4)*3,ny-6-q*16-u*4,(1-q)*2.5,(1-q)*clamp(1.4-u/1.2,0,1));}}
+  if(nearNest3())keyHint(nx-10,ny-26,'NHẶT');
+  // leaves drift down from the canopy now and then
+  for(let i=0;i<5;i++){const q=(gt*.07+i*.21)%1,x=X+60+i*120+Math.sin(gt*.9+i*2)*14,y=40+q*104;alpha(Math.min(1,(1-q)*3)*.85,()=>rect(R(x),R(y),2,1,i%2?'#6aa844':'#d8b040'));}}
+function nearNest3(){return state==='play'&&!memNow.got&&p.onGround&&Math.abs(p.x-nestX3())<22&&Math.abs(p.y-nestY3())<2;}
+function updNest3(dt){const M=memNow;ePressed-=dt;if(M.nt>0){M.nt+=dt;if(M.nt>2.4)M.nt=0;}
+  if(ePressed>0&&nearNest3()&&!cutView){ePressed=0;M.got=true;M.nt=.001;memSave(M.m.id);p.face=nestX3()>=p.x?1:-1;p.swT=SWIPE_T;
+    SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:nestX3(),y:nestY3()-6,vx:Math.cos(a)*48,vy:Math.sin(a)*40-30,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}
+    memToast(M.m);}}
 function nearStump1(){return state==='play'&&!boss&&Math.abs(p.x-stumpX1())<12&&Math.abs(p.y-GROUND_Y)<2;}
 function updStump1(dt){ePressed-=dt;if(den1||cutView)return;if(ePressed>0&&nearStump1()){ePressed=0;den1={ph:'in',t:0,x:DEN_EXIT+8,face:1,wp:0,mv:0,sp:[]};p.ctrl=false;p.vx=0;keys.L=keys.R=false;SFX.jump&&SFX.jump();}}
 function updDen1(dt){const d=den1;d.t+=dt;ePressed-=dt;
@@ -1762,7 +1827,7 @@ function groundY(c){for(let r=0;r<ROWS;r++){if(SOLID.has(map[r][c]))return r*T;}
 
 /* ================= boss: Ong Chúa (queen bee) ================= */
 let ARENA_X=LW-W,TREE_X=ARENA_X+292,LTREE_X=ARENA_X+28;const GROUND_Y=144;
-function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV===5?250+EXT5:LV===4?250+EXT4:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV===5?222+EXT5:LV===4?222+EXT4:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
+function setGeom(){COLS=LV===2?262+EXT2:LV===6?250+EXT6:LV===5?250+EXT5:LV===4?250+EXT4:LV===3?250+EXT3:LV>2?250:265;LW=COLS*T;GOAL_X=(LV===2?236+EXT2:LV===6?222+EXT6:LV===5?222+EXT5:LV===4?222+EXT4:LV===3?222+EXT3:LV>2?222:240)*T+8;ARENA_X=LW-W;TREE_X=ARENA_X+(LV===2?306:292);LTREE_X=ARENA_X+(LV===2?14:28);}const QK=.5;
 function queenFrame(up,stun,ph=0,kind=''){const wu=up===true?1:up===false?0:up,T=Math.PI*2,q=ph*T,dv=kind==='dive',lim=stun; // ph: slow body cycle (breathing abdomen, swinging legs, twitching antennae)
   const pump=dv?0:Math.sin(q)*2.2,lg=i=>dv?0:Math.sin(q+i*1.3)*(lim?1:2.4),an=i=>Math.sin(q*2+i*2)*1.6;return shapeSprite(28,23,'#1a1420',m0=>{
   const K=QK,S=v=>v*K;const m={cap:(a,b,c,d,r,col)=>m0.cap(S(a),S(b),S(c),S(d),Math.max(.6,r*K),col),disc:(x,y,r,col)=>m0.disc(S(x),S(y),Math.max(.6,r*K),col),
@@ -2937,6 +3002,7 @@ function buildMapN(){
     ground(117,140);plat(121,125,6);plat(128,132,4);plat(135,138,6);           // barn loft: stacked boards
     ground(144,179);plat(148,152,6);ditch(155,160);plat(164,168,6);ditch(171,175);
     ground(183,COLS-1);plat(193,196,6);ditch(198,202);
+    for(const [a,b,r] of BANYAN3)for(let c=a;c<=b;c++)map[r][c]='s'; // (user) the banyan's tiers: one-way leafy ledges, drawn by drawBanyan3
     for(const [a,b] of [[20,24],[38,42],[68,71],[98,101],[124,127],[146,149],[186,190],[208,212]])ground(a,b,8); // low field dikes: gentle bumps
   }else{ // Màn 3: steep night forest — root slopes, ravines, climbing branches, a canopy route over the fire
     ground(0,16);
@@ -2959,7 +3025,7 @@ function buildMapN(){
 let fires4=[];
 function resetLevelN(){
   buildMapN();hoppers=[];pads=[];waves=[];enemies=[];drops=[];fishes=[];parts=[];fireK=LV===4&&!ign4Done?0:1;rainK=0;chase4=null;anim4=[];ign4=null;ffGone4=ign4Done?-99:null;
-  const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205]:LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,94,100,106,120,134,151,165,173,187,200,214]:[12,28,46,57,66,84,104,114,135,148,166,180,194,210].map(c=>LV===4?X4(c):c);
+  const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205]:LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,94,100,106,120,134,151,165,173,187,200,X3(214)]:[12,28,46,57,66,84,104,114,135,148,166,180,194,210].map(c=>LV===4?X4(c):c);
   const camp4=c=>LV===4&&c>=92&&c<=132; // (user) no small monsters at the campsite or around it
   beetles.filter(c=>!camp4(c)).forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
   const fly=LV===6?[[30,3],[58,2],[150,3],[175,2],[200,3],[216,2]]:LV===5?[[34,2],[58,1],[94,2],[132,3],[150,1],[182,2],[212,3]]:LV===3?[[50,5],[84,3],[105,5],[130,2],[152,4],[200,5],[212,4]]:[[42,4],[62,4],[96,3],[118,5],[146,2],[171,4],[207,3],[216,4]].map(([c,r])=>[LV===4?X4(c):c,r]);
@@ -7151,6 +7217,7 @@ function decor2(c,r,X,Y){
 }
 // how ruined the land is at world x: 0 far from the boss, 1 in the boss arena
 function decayAt(x){if(LV>3)return 0;if(LV===2){const L0=262*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXTB_C+EXTB)*T)x-=EXT2*T;else if(x>=EXTB_C*T)x=187*T;else if(x>=(EXTA_C+EXTA)*T)x-=EXTA*T;else if(x>=EXTA_C*T)x=EXTA_C*T;return clamp((x-s0)/(e0-s0),0,1);} // the pond's old stretch keeps its old look
+  if(LV===3){const L0=250*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXT3_C+EXT3)*T)x-=EXT3*T;else if(x>=EXT3_C*T)x=EXT3_C*T;return clamp((x-s0)/(e0-s0),0,1);} // the old fields keep their old look
   const s0=LW*.38,e0=ARENA_X-40;return clamp((x-s0)/(e0-s0),0,1);}
 function witherAt(c){if(LV>3)return LV===4&&(c>FIRE_C+2||(fireK>.3&&c>FIRE_C-14))?4:0; // the camp's grass scorches as soon as the fire breaks out
 if(c*T>=ARENA_X-24)return 3;return clamp(Math.floor(decayAt(c*T)*4+(hashD(c*5+11)-.5)*1.3),0,3);}
