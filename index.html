@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.26</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.27</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -5588,6 +5588,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
   for(const m of b.babies){if(m.st!=='e')continue;m.ph+=dt*14;if(m.vy!=null){m.vy+=G*dt;m.y+=m.vy*dt;if(m.y>=G0){m.y=G0;m.vy=null;}}
     const tx=b.state==='e_leave'?b.x+20+m.i*10:b.x+30+(m.i||0)*12;if(m.i==null)m.i=b.babies.indexOf(m);m.dir=Math.sign(tx-m.x)||-1;if(Math.abs(tx-m.x)>2)m.x+=m.dir*Math.min(Math.abs(tx-m.x),70*dt);}}
 function drawArena6(cx){const b=boss&&boss.kind==='rat6'?boss:null,X=ARENA_X-cx,G0=GROUND_Y;
+  if(!b&&state!=='outro'){const H6=RAT_HEAP(),hx=RAT6_HX()-cx;if(hx>-60&&hx<W+60)ctx.drawImage(H6,R(hx-H6.width/2),G0+2-H6.height);} /* (user, v7.27) the rat's heap stands there from the start, before the fight */
   // trash walls at both edges of the clearing (the rat slams into them)
   for(const s of [0,1]){const sh=b&&b.wallSh[s]>0?Math.round(Math.sin(gt*60)*2*b.wallSh[s]):0,x0=R(X+(s?WALL6R:0))+sh,w=WALL6L;
     if(s===1){const C=wallArt6();if(b&&b.slab!=null){ctx.save();ctx.translate(x0,G0+1);ctx.rotate(-b.slab);ctx.drawImage(C,0,-C.height);ctx.restore();} // leaning, then toppling over
