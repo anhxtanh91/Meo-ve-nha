@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.25</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.26</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4758,14 +4758,14 @@ function updTurtle6(dt){const t=turtle6;if(!t||t.st==='gone')return;t.t+=dt;t.bl
   t.onT=onNow?t.onT+dt:0;t.pad+=dt*((t.st==='go'||t.st==='leave')?6:1.2);let vx=0;
   if(t.st==='wait'){if(t.onT>.5&&state==='play'){t.st='go';t.t=0;tone(150,110,.35,'sine',.05);puff(t.x+30,WATER6_Y,5,'#9aa88a',30,20,.4);}}
   else if(t.st==='go'){vx=TURT_V;const end=(LAKE6[1]+1)*T-24;if(t.x>=end){t.x=end;vx=0;t.st='arrive';t.t=0;}
-    t.cd-=dt;if(t.cd<=0&&t.onT>0&&state==='play'){t.cd=1.7+Math.random()*.7;const s=divers6.length%2?1:-1;divers6.push({x:cam+(s>0?W+16:-16),y:18+Math.random()*20,s,st:'in',t:0,vx:0,vy:0,dead:0});SFX.caw();}}
+    t.cd-=dt;if(t.cd<=0&&t.onT>0&&state==='play'){t.cd=1.7+Math.random()*.7;const s=Math.random()<.5?1:-1,fr=Math.random(); /* (user, v7.26) the gulls come from a random side, height and angle */divers6.push({x:fr<.25?p.x+(Math.random()*2-1)*120:cam+(s>0?W+16:-16),y:fr<.25?-16:8+Math.random()*40,s,off:18+Math.random()*80,h:48+Math.random()*34,st:'in',t:0,vx:0,vy:0,dead:0});SFX.caw();}}
   else if(t.st==='arrive'){if(!onNow&&p.x>(LAKE6[1]+1)*T-2&&p.onGround){t.offT+=dt;if(t.offT>.7){t.st='leave';t.t=0;t.dir=-1;tone(130,90,.4,'sine',.04);}}else t.offT=0;}
   else if(t.st==='leave'){vx=-24;t.sink=Math.min(28,t.t>1.6?(t.t-1.6)*8:0);if(t.sink>=28){t.st='gone';for(let i=0;i<6;i++)parts.push({x:t.x+(Math.random()*2-1)*14,y:WATER6_Y,vx:0,vy:-12-Math.random()*14,life:.8,max:.8,c:'#b8c8a8',g:-10});}}
   t.vx=vx;t.x+=vx*dt;if(onNow&&vx)p.x+=vx*dt;
   if(vx&&Math.random()<dt*8)parts.push({x:t.x-t.dir*28,y:WATER6_Y-1,vx:-t.dir*14,vy:-8,life:.45,max:.45,c:'#a8b494',g:30});
   for(const d of divers6){d.t+=dt;if(d.dead){d.vy+=520*dt;d.y+=d.vy*dt;d.x+=d.vx*dt;d.rot=(d.rot||0)+dt*8;if(d.y>H+20)d.gone=1;continue;}
-    if(d.st==='in'){const tx=p.x+d.s*64,ty=p.y-64;const k=Math.min(1,dt*2.6);d.x+=(tx-d.x)*k;d.y+=(ty-d.y)*k;if(d.t>1.15){d.st='aim';d.t=0;}}
-    else if(d.st==='aim'){d.x+=(p.x+d.s*64-d.x)*Math.min(1,dt*3);if(d.t>.45){const dx=p.x-d.x,dy=(p.y-7)-d.y,l=Math.hypot(dx,dy)||1;d.vx=dx/l*220;d.vy=dy/l*220;d.st='dive';d.t=0;tone(1500,600,.22,'sawtooth',.035);}}
+    if(d.st==='in'){const tx=p.x+d.s*(d.off??64),ty=p.y-(d.h??64);const k=Math.min(1,dt*2.6);d.x+=(tx-d.x)*k;d.y+=(ty-d.y)*k;if(d.t>1.15){d.st='aim';d.t=0;}}
+    else if(d.st==='aim'){d.x+=(p.x+d.s*(d.off??64)-d.x)*Math.min(1,dt*3);if(d.t>.45){const dx=p.x-d.x,dy=(p.y-7)-d.y,l=Math.hypot(dx,dy)||1;d.vx=dx/l*220;d.vy=dy/l*220;d.st='dive';d.t=0;tone(1500,600,.22,'sawtooth',.035);}}
     else if(d.st==='dive'){d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.t>.62||d.y>WATER6_Y-10){d.st='out';d.t=0;}}
     else{d.vy=Math.max(-190,d.vy-520*dt);d.x+=d.vx*dt;d.y+=d.vy*dt;if(d.y<-24)d.gone=1;}
     if(state==='play'&&(d.st==='dive'||d.st==='out')&&!d.hitDone){const hx=Math.abs(p.x-d.x),hy=d.y-(p.y-7);
