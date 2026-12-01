@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.30</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.31</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2449,9 +2449,43 @@ function drawWaterFront(cx){
     if(!isGap(c-1))rect(X,WATER_Y,2,2,'#e6f6fa');if(!isGap(c+1))rect(X+14,WATER_Y,2,2,'#e6f6fa');}
 }
 let jumpers=[];
-const CARP=shapeSprite(18,10,'#3a1410',m=>{m.cap(4,5,11,5,3.2,'#f07a3a');for(let y=1;y<9;y++)for(let x=13;x<18;x++)if(Math.abs(y-5)<=(x-12)*.9)m.px(x,y,'#e05a2a');
-  m.recolor((x,y,c)=>c==='#f07a3a'&&y>=6,'#ffd8a8');m.recolor((x,y,c)=>c==='#f07a3a'&&y<=2,'#ff9a5a');m.px(9,1,'#d8402a');m.px(10,1,'#d8402a');m.px(8,2,'#d8402a');
-  m.px(3,4,'#ffffff');m.px(3,5,'#14111b');m.px(1,6,'#3a1410');m.px(7,4,'#ffb070');m.px(11,4,'#ffb070');});
+/* (user, v7.31) the pond carp, redrawn: a gold-orange carp with a scaled, shaded body, gill and eye, barbels,
+   dorsal / pectoral / pelvic / anal fins and a forked tail. 24 frames of tail beat (AF), times 5 body curls
+   (curled up as it leaps out, straight at the top, curled the other way as it drops back). Head faces right. */
+const CARP_W=40,CARP_H=24,CARPF={};
+function carpFrame(f,cb){const key=f+':'+cb;if(CARPF[key])return CARPF[key];const [c,g]=mkCanvas(CARP_W,CARP_H);
+  const P=(x,y,col,a)=>{if(a!=null)g.globalAlpha=a;g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1);g.globalAlpha=1;};
+  const ph=f/AF*Math.PI*2,X0=11,B=25,CY=12,curl=cb*.85;
+  const yc=u=>CY+Math.sin(ph-u*3)*2.2*Math.pow(1-u,2)+curl*7*Math.pow(u-.52,2)-curl*.9; // tail beat + a C-shaped curl
+  const hh=u=>u>.985?1.3:(u<.14?1.4+u*7:4.3*Math.pow(Math.sin(Math.PI*(u*.8+.16)),.85));
+  const inPoly=(x,y,q)=>{let ins=false;for(let a=0,b=q.length-1;a<q.length;b=a++){const [xa,ya]=q[a],[xb,yb]=q[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)ins=!ins;}return ins;};
+  const fillPoly=(q,colF)=>{const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.ceil(Math.max(...ys));y++)for(let x=Math.floor(Math.min(...xs));x<=Math.ceil(Math.max(...xs));x++)if(inPoly(x+.5,y+.5,q))colF(x,y);};
+  // forked tail: two filled lobes with rays, beating
+  {const ty=yc(0),ta=Math.sin(ph+.7)*.42+(yc(0)-yc(.1))*.12,rx=X0+1,L=11;const dir=(an,r)=>[rx-Math.cos(an)*r,ty+Math.sin(an)*r];
+    const top=dir(ta-.62,L),bot=dir(ta+.58,L*.95),notch=dir(ta,L*.42),q=[[rx,ty-1.6],top,[top[0]+.8,top[1]+1.2],notch,[bot[0]+.8,bot[1]-1.2],bot,[rx,ty+1.6]];
+    fillPoly(q,(x,y)=>{const d=Math.hypot(x-rx,y-ty),ray=Math.round(Math.atan2(y-ty,rx-x)*9)%2===0;P(x,y,d>L-2?'#a8301a':ray?'#e05a26':'#f47e34',d>L-2?.85:.95);});}
+  // fins under and on the back (drawn first, the body covers their roots)
+  const fin=(u0,u1,hgt,top,col,flap,sweep)=>{const n=Math.round((u1-u0)*B);for(let x=0;x<=n;x++){const u=u0+x/B,X=X0+u*B,base=top?yc(u)-hh(u)*.9:yc(u)+hh(u)*.85,prof=top?Math.pow(Math.sin(Math.PI*Math.min(1,x/n*.85+.1)),.7)*(1-x/n*.35):Math.sin(Math.PI*x/n),hk=hgt*prof*(1+flap);
+      for(let k=1;k<=hk+.3;k++)P(X-k*sweep,base+(top?-k:k),(x%2===0&&k<hk)?'#a83018':col,k>hk-.7?.75:.92);}};
+  fin(.34,.68,4.6,true,'#d4481c',Math.sin(ph)*.1,.55);fin(.16,.3,2.6,false,'#ec6a2c',Math.sin(ph+1)*.2,.6);fin(.4,.5,2.6,false,'#ec6a2c',Math.sin(ph+2)*.25,.5);
+  // body: shaded, staggered scale rows, lateral line, dark back outline
+  for(let x=0;x<B;x++){const u=(x+.5)/B,X=X0+x,y0=yc(u),h=hh(u),top=Math.round(y0-h*.95),bot=Math.round(y0+h);
+    for(let y=top;y<=bot;y++){const t=(y-top)/Math.max(1,bot-top);let col=t<.2?'#7e2412':t<.42?'#cc4a1c':t<.64?'#ee7c32':t<.8?'#f8aa5c':'#ffe2ac';
+      const row=y-top,sc=((x+(row>>1)*2)%4);
+      if(u>.14&&u<.76&&t>.12&&t<.76&&row%2===0&&sc===0)col=t<.42?'#94300f':'#cf5822'; // scale rims, offset row to row
+      else if(u>.14&&u<.76&&t>.12&&t<.7&&row%2===1&&sc===1)col=t<.42?'#e2702c':'#ffbc78'; // sheen on each scale
+      if(Math.abs(t-.52)<.07&&x%2===0&&u>.12&&u<.76)col='#ffd896'; // lateral line
+      if(y===top)col='#4a1408';else if(y===bot)col='#d08a4a';P(X,y,col);}}
+  // head: gill cover, eye, mouth and barbels
+  {const ug=.775;for(let d=-3;d<=3;d++){const u=ug+Math.abs(d)*.014,X=X0+u*B,y=yc(u)+d;P(X,y,'#a8361a');if(Math.abs(d)<3)P(X+1,y,'#ff9c56',.75);}
+    const ue=.9,ex=X0+ue*B-.5,ey=yc(ue)-1.8;P(ex,ey,'#fff4dc');P(ex+1,ey,'#ffffff');P(ex,ey+1,'#1a0c08');P(ex+1,ey+1,'#2a120a');P(ex-1,ey+1,'#e8d8c0',.8);
+    const nx=X0+B,ny=yc(1)+.9,open=(f%12)<5;P(nx,ny,'#5a1a0c');P(nx-1,ny-1,'#ff9a5a');if(open){P(nx,ny+1,'#3a0c08');P(nx-1,ny+1,'#ff8080');}
+    for(let k=1;k<=3;k++)P(nx-k*.7,ny+1+k*.9,'#c86a3a',.9-k*.15);}
+  // pectoral fin: beats fastest, half see-through over the belly
+  {const u=.7,X=X0+u*B,y=yc(u)+hh(u)*.4,fa=.45+Math.sin(ph*2)*.5;for(let r=1;r<=5;r+=.5)for(let w=-1;w<=1;w++){const an=fa+w*.22*(r/5);P(X-r*Math.cos(an),y+r*Math.sin(an),r>4?'#c84a1e':w===0?'#ffa45a':'#f8884a',.78);}}
+  // wet glints running along the back
+  for(let x=5;x<B-6;x++)if((x+f)%6<2){const u=x/B;P(X0+x,Math.round(yc(u)-hh(u)*.95)+1,'#ffd8a0',.6);}
+  return CARPF[key]=c;}
 function updJumpers(dt){for(const j of jumpers){j.t-=dt;
   if(j.st==='wait'){if(j.t<=0){const vis=j.x1>cam-20&&j.x0<cam+W+20;if(!vis){j.t=.3;continue;}j.x=j.x0+Math.random()*(j.x1-j.x0);j.st='warn';j.t=.45;}}
   else if(j.st==='warn'){if(Math.random()<.4)puff(j.x+(Math.random()*6-3),WATER_Y+1,1,'#e6f6fa',6,14,.4,20);if(j.t<=0){j.st='air';j.y=WATER_Y+4;j.vy=-300-Math.random()*70;j.vx=(Math.random()<.5?-1:1)*(20+Math.random()*25);SFX.bloop();puff(j.x,WATER_Y,8,'#cfeef7',40,60,.45,300);}}
@@ -2459,7 +2493,8 @@ function updJumpers(dt){for(const j of jumpers){j.t-=dt;
     if(j.vy>0&&j.y>WATER_Y+4){j.st='wait';j.t=.5+Math.random()*1.1;SFX.splash();puff(j.x,WATER_Y,8,'#cfeef7',40,50,.45,300);}
     if(state==='play'&&Math.abs(p.x-j.x)<p.hw+6&&p.y>j.y-4&&p.y-p.h<j.y+4&&p.inv<=0&&!(p.safe>0))hurt(j.x,false);}}}
 function drawJumpers(cx){for(const j of jumpers){if(j.st!=='air'||j.y>WATER_Y+2)continue;const a=Math.atan2(j.vy,Math.abs(j.vx)*3)*(j.vx<0?-1:1);
-  ctx.save();ctx.translate(R(j.x-cx),R(j.y));ctx.rotate(a);ctx.drawImage(j.vx<0?CARP.r:CARP.l,-9,-5);ctx.restore();
+  j.ph=(j.ph||0)+.55;const f=Math.floor(j.ph)%AF,cb=Math.round(clamp(-j.vy/120,-2,2)); /* thrashes in the air: curled leaping out, straight at the top, curled back on the way down */
+  ctx.save();ctx.translate(R(j.x-cx),R(j.y));ctx.rotate(a);if(j.vx<0)ctx.scale(-1,1);ctx.drawImage(carpFrame(f,cb),-CARP_W/2,-CARP_H/2);ctx.restore();
   if(Math.random()<.3)parts.push({x:j.x,y:j.y,vx:0,vy:0,life:.25,max:.25,c:'#cfeef7',g:200});}}
 function padTop(d){return d.top0+d.dip;}
 // (user) later in the pond the lily pads give way to rusty chemical drums floating on their sides (same sink timing as the pads), five kinds
