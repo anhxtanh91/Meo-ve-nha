@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.17</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.18</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6260,14 +6260,39 @@ function sp4Feet(b,pose,t){const out=[];
   return out;}
 function sp4Seg(x0,y0,x1,y1,w,col){const n=Math.max(1,Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))));ctx.fillStyle=col;for(let i=0;i<=n;i++){const t=i/n;ctx.fillRect(Math.round(x0+(x1-x0)*t-w/2),Math.round(y0+(y1-y0)*t-w/2),Math.max(1,Math.round(w)),Math.max(1,Math.round(w)));}}
 function sp4Q(a){const s=TAU6/AF;return Math.round(a/s)*s;}
+/* (user, v7.18: turn smoothly, the legs must walk the body round, not a rotated picture)
+   the drawn heading b.da eases toward b.ang at a limited turn rate; on the web and on the ground (web/walk poses) each foot stays
+   planted in the world and steps, in two alternating groups of four, to where it belongs under the turned or moved body */
+const SP4_STEP=.15;
+function sp4Wrap(a){return Math.atan2(Math.sin(a),Math.cos(a));}
+function sp4Turn(b,pose,dt){if(b.da==null)b.da=b.ang;const d=sp4Wrap(b.ang-b.da),pl=pose==='web'||pose==='walk';
+  if(Math.abs(d)>2.9&&!pl&&pose!=='down'&&pose!=='flail')b.da=b.ang; /* a jump cut (new attack) */
+  const rate=pl?1.1+Math.abs(d)*1.1:7+Math.abs(d)*8;b.da+=Math.sign(d)*Math.min(Math.abs(d),rate*dt);return b.da;}
+function sp4Rest(b,s,i){const root=[s*[5,6.5,6.5,5][i],[-3,-1,1.5,4][i]],ang=[-1.15,-.45,.35,1.05][i],a=s>0?ang:Math.PI-ang;return [root,[root[0]+Math.cos(a)*44,root[1]+Math.sin(a)*44]];}
+function sp4Plant(b,pose,ang,dt){const ca=Math.cos(ang),sa=Math.sin(ang),sc=b.sc,W2=(lx,ly)=>[b.x+sc*(lx*ca-ly*sa),b.y+sc*(lx*sa+ly*ca)];
+  const fresh=!b.legs||b.legP!==pose||Math.abs(b.sc-(b.legS||b.sc))>.05;b.legP=pose;b.legS=b.sc;
+  if(fresh)b.legs=[];const out=[];let k=0;const busy=[0,0];if(!fresh)for(const L of b.legs)if(L.st)busy[L.g]++;
+  for(const s of [-1,1])for(let i=0;i<4;i++,k++){const [root,rl]=sp4Rest(b,s,i),g=(i+(s>0?0:1))%2,T=W2(rl[0],rl[1]);
+    let L=b.legs[k];if(!L)L=b.legs[k]={x:T[0],y:T[1],st:0,t:0,g,sx:0,sy:0};
+    const far=Math.hypot(L.x-T[0],L.y-T[1]);
+    if(far>60*sc){L.x=T[0];L.y=T[1];L.st=0;}
+    else if(!L.st&&far>6.5*sc&&busy[1-g]===0){L.st=1;L.t=0;L.sx=L.x;L.sy=L.y;busy[g]++;}
+    let lift=0;if(L.st){L.t+=dt/SP4_STEP;const u=Math.min(1,L.t),e=u*u*(3-2*u);L.x=lerp(L.sx,T[0],e);L.y=lerp(L.sy,T[1],e);lift=Math.sin(Math.PI*u);
+      if(u>=1){L.st=0;L.x=T[0];L.y=T[1];if(b.st&&sc>.5)tone(2600+Math.random()*600,1900,.012,'square',.006*sc);}}
+    /* back into the body frame for the IK; a lifted foot draws in toward the body and up */
+    const dx=(L.x-b.x)/sc,dy=(L.y-b.y)/sc;let fx=dx*ca+dy*sa,fy=-dx*sa+dy*ca;
+    fx=lerp(fx,root[0],.22*lift);fy=lerp(fy,root[1],.22*lift)-3*lift;out.push({root,foot:[fx,fy],s,i,lift});}
+  for(const g of [0,1])if(!busy[g])for(const L of b.legs)if(L.g===g&&L.st)busy[g]++;
+  return out;}
 // draws the spider; dark: on the web in the background (tinted into the fog)
-function drawSpider4(b,cx,pose,dark){const sc=b.sc,ang=sp4Q(b.ang),ca=Math.cos(ang),sa=Math.sin(ang),bx=b.x-cx,by=b.y;
+function drawSpider4(b,cx,pose,dark){const dt=clamp(gt-(b.lgT??gt),0,.05);b.lgT=gt;const sc=b.sc,ang=sp4Turn(b,pose,dt),ca=Math.cos(ang),sa=Math.sin(ang),bx=b.x-cx,by=b.y;const PL=pose==='web'||pose==='walk';
   if(bx<-120*sc||bx>W+120*sc)return;const B=sp4BodyCv();
   const tw=(lx,ly)=>[bx+sc*(lx*ca-ly*sa),by+sc*(lx*sa+ly*ca)];
   const col=dark?['#05080c','#161c22','#2a3036','#6a7480']:['#0a0806','#2a2018','#5a4838','#a89878'],fl=b.flash>0&&Math.floor(gt*30)%2;
   const al=ctx.globalAlpha;ctx.globalAlpha=al*b.al;
   const hair=dark?'#05080c':'#0a0705',band=dark?'#3a4450':'#8a7458';
-  for(const L of sp4Feet(b,pose,gt)){const [rx,ry]=L.root,[fx,fy]=L.foot,dx=fx-rx,dy=fy-ry,d=Math.min(Math.hypot(dx,dy),SP4_L1+SP4_L2-.5),a0=Math.atan2(dy,dx),c0=clamp((SP4_L1*SP4_L1+d*d-SP4_L2*SP4_L2)/(2*SP4_L1*d),-1,1),q=Math.acos(c0);
+  if(!PL)b.legs=null;
+  for(const L of PL?sp4Plant(b,pose,ang,dt):sp4Feet(b,pose,gt)){const [rx,ry]=L.root,[fx,fy]=L.foot,dx=fx-rx,dy=fy-ry,d=Math.min(Math.hypot(dx,dy),SP4_L1+SP4_L2-.5),a0=Math.atan2(dy,dx),c0=clamp((SP4_L1*SP4_L1+d*d-SP4_L2*SP4_L2)/(2*SP4_L1*d),-1,1),q=Math.acos(c0);
     let k1=[rx+Math.cos(a0+q)*SP4_L1,ry+Math.sin(a0+q)*SP4_L1],k2=[rx+Math.cos(a0-q)*SP4_L1,ry+Math.sin(a0-q)*SP4_L1];const kn=Math.abs(k1[0])>Math.abs(k2[0])?k1:k2;
     const ft=[rx+Math.cos(a0)*d,ry+Math.sin(a0)*d],mt=[lerp(kn[0],ft[0],.58)+L.s*1.4,lerp(kn[1],ft[1],.58)-1.2];
     const R0=tw(rx,ry),K=tw(kn[0],kn[1]),M=tw(mt[0],mt[1]),F=tw(ft[0],ft[1]);
@@ -6288,7 +6313,7 @@ function drawSpider4(b,cx,pose,dark){const sc=b.sc,ang=sp4Q(b.ang),ca=Math.cos(a
   if(fl){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.5*b.al*al;ctx.drawImage(B.body,-22,-16);}ctx.restore();
   ctx.globalAlpha=al;}
 // the six eyes glow above the dark
-function sp4EyesAt(b,cx,k,red){if(k<=0)return;const sc=b.sc,ang=sp4Q(b.ang),ca=Math.cos(ang),sa=Math.sin(ang);
+function sp4EyesAt(b,cx,k,red){if(k<=0)return;const sc=b.sc,ang=b.da??b.ang,ca=Math.cos(ang),sa=Math.sin(ang);
   for(let i=0;i<8;i++){if(SP4_BLIND.includes(i))continue;const [lx,ly]=SP4_EYE[i],x=b.x-cx+sc*((lx+.5)*ca-(ly+.5)*sa),y=b.y+sc*((lx+.5)*sa+(ly+.5)*ca),fl=.75+.25*Math.sin(gt*3+i*1.3);
     alpha(k*fl*b.al,()=>{rect(R(x),R(y),sc>.7?2:1,sc>.7?2:1,b.flash>0?'#ffffff':red?'#ff5a40':'#ff8a5a');glow(x,y,4+sc*3,b.flash>0?'rgb(255,255,240)':'rgb(255,60,40)',.5);});}}
 
