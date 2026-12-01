@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.31</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.32</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2452,22 +2452,22 @@ let jumpers=[];
 /* (user, v7.31) the pond carp, redrawn: a gold-orange carp with a scaled, shaded body, gill and eye, barbels,
    dorsal / pectoral / pelvic / anal fins and a forked tail. 24 frames of tail beat (AF), times 5 body curls
    (curled up as it leaps out, straight at the top, curled the other way as it drops back). Head faces right. */
-const CARP_W=40,CARP_H=24,CARPF={};
+const CARP_W=30,CARP_H=18,CARPF={};
 function carpFrame(f,cb){const key=f+':'+cb;if(CARPF[key])return CARPF[key];const [c,g]=mkCanvas(CARP_W,CARP_H);
   const P=(x,y,col,a)=>{if(a!=null)g.globalAlpha=a;g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1);g.globalAlpha=1;};
-  const ph=f/AF*Math.PI*2,X0=11,B=25,CY=12,curl=cb*.85;
-  const yc=u=>CY+Math.sin(ph-u*3)*2.2*Math.pow(1-u,2)+curl*7*Math.pow(u-.52,2)-curl*.9; // tail beat + a C-shaped curl
-  const hh=u=>u>.985?1.3:(u<.14?1.4+u*7:4.3*Math.pow(Math.sin(Math.PI*(u*.8+.16)),.85));
+  const ph=f/AF*Math.PI*2,X0=8,B=18,CY=9,curl=cb*.65; /* (user, v7.32) smaller */
+  const yc=u=>CY+Math.sin(ph-u*3)*1.6*Math.pow(1-u,2)+curl*5.5*Math.pow(u-.52,2)-curl*.9; // tail beat + a C-shaped curl
+  const hh=u=>u>.98?1:(u<.14?1.1+u*5:3.1*Math.pow(Math.sin(Math.PI*(u*.8+.16)),.85));
   const inPoly=(x,y,q)=>{let ins=false;for(let a=0,b=q.length-1;a<q.length;b=a++){const [xa,ya]=q[a],[xb,yb]=q[b];if((ya>y)!==(yb>y)&&x<(xb-xa)*(y-ya)/(yb-ya)+xa)ins=!ins;}return ins;};
   const fillPoly=(q,colF)=>{const xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);for(let y=Math.floor(Math.min(...ys));y<=Math.ceil(Math.max(...ys));y++)for(let x=Math.floor(Math.min(...xs));x<=Math.ceil(Math.max(...xs));x++)if(inPoly(x+.5,y+.5,q))colF(x,y);};
   // forked tail: two filled lobes with rays, beating
-  {const ty=yc(0),ta=Math.sin(ph+.7)*.42+(yc(0)-yc(.1))*.12,rx=X0+1,L=11;const dir=(an,r)=>[rx-Math.cos(an)*r,ty+Math.sin(an)*r];
-    const top=dir(ta-.62,L),bot=dir(ta+.58,L*.95),notch=dir(ta,L*.42),q=[[rx,ty-1.6],top,[top[0]+.8,top[1]+1.2],notch,[bot[0]+.8,bot[1]-1.2],bot,[rx,ty+1.6]];
-    fillPoly(q,(x,y)=>{const d=Math.hypot(x-rx,y-ty),ray=Math.round(Math.atan2(y-ty,rx-x)*9)%2===0;P(x,y,d>L-2?'#a8301a':ray?'#e05a26':'#f47e34',d>L-2?.85:.95);});}
+  {const ty=yc(0),ta=Math.sin(ph+.7)*.42+(yc(0)-yc(.1))*.12,rx=X0+1,L=8;const dir=(an,r)=>[rx-Math.cos(an)*r,ty+Math.sin(an)*r];
+    const top=dir(ta-.62,L),bot=dir(ta+.58,L*.95),notch=dir(ta,L*.42),q=[[rx,ty-1.2],top,[top[0]+.6,top[1]+.9],notch,[bot[0]+.6,bot[1]-.9],bot,[rx,ty+1.2]];
+    fillPoly(q,(x,y)=>{const d=Math.hypot(x-rx,y-ty),ray=Math.round(Math.atan2(y-ty,rx-x)*9)%2===0;P(x,y,d>L-1.5?'#a8301a':ray?'#e05a26':'#f47e34',d>L-2?.85:.95);});}
   // fins under and on the back (drawn first, the body covers their roots)
   const fin=(u0,u1,hgt,top,col,flap,sweep)=>{const n=Math.round((u1-u0)*B);for(let x=0;x<=n;x++){const u=u0+x/B,X=X0+u*B,base=top?yc(u)-hh(u)*.9:yc(u)+hh(u)*.85,prof=top?Math.pow(Math.sin(Math.PI*Math.min(1,x/n*.85+.1)),.7)*(1-x/n*.35):Math.sin(Math.PI*x/n),hk=hgt*prof*(1+flap);
       for(let k=1;k<=hk+.3;k++)P(X-k*sweep,base+(top?-k:k),(x%2===0&&k<hk)?'#a83018':col,k>hk-.7?.75:.92);}};
-  fin(.34,.68,4.6,true,'#d4481c',Math.sin(ph)*.1,.55);fin(.16,.3,2.6,false,'#ec6a2c',Math.sin(ph+1)*.2,.6);fin(.4,.5,2.6,false,'#ec6a2c',Math.sin(ph+2)*.25,.5);
+  fin(.34,.68,3.3,true,'#d4481c',Math.sin(ph)*.1,.55);fin(.16,.3,1.9,false,'#ec6a2c',Math.sin(ph+1)*.2,.6);fin(.4,.52,1.9,false,'#ec6a2c',Math.sin(ph+2)*.25,.5);
   // body: shaded, staggered scale rows, lateral line, dark back outline
   for(let x=0;x<B;x++){const u=(x+.5)/B,X=X0+x,y0=yc(u),h=hh(u),top=Math.round(y0-h*.95),bot=Math.round(y0+h);
     for(let y=top;y<=bot;y++){const t=(y-top)/Math.max(1,bot-top);let col=t<.2?'#7e2412':t<.42?'#cc4a1c':t<.64?'#ee7c32':t<.8?'#f8aa5c':'#ffe2ac';
@@ -2477,14 +2477,14 @@ function carpFrame(f,cb){const key=f+':'+cb;if(CARPF[key])return CARPF[key];cons
       if(Math.abs(t-.52)<.07&&x%2===0&&u>.12&&u<.76)col='#ffd896'; // lateral line
       if(y===top)col='#4a1408';else if(y===bot)col='#d08a4a';P(X,y,col);}}
   // head: gill cover, eye, mouth and barbels
-  {const ug=.775;for(let d=-3;d<=3;d++){const u=ug+Math.abs(d)*.014,X=X0+u*B,y=yc(u)+d;P(X,y,'#a8361a');if(Math.abs(d)<3)P(X+1,y,'#ff9c56',.75);}
-    const ue=.9,ex=X0+ue*B-.5,ey=yc(ue)-1.8;P(ex,ey,'#fff4dc');P(ex+1,ey,'#ffffff');P(ex,ey+1,'#1a0c08');P(ex+1,ey+1,'#2a120a');P(ex-1,ey+1,'#e8d8c0',.8);
+  {const ug=.775;for(let d=-2;d<=2;d++){const u=ug+Math.abs(d)*.016,X=X0+u*B,y=yc(u)+d;P(X,y,'#a8361a');if(Math.abs(d)<2)P(X+1,y,'#ff9c56',.75);}
+    const ue=.9,ex=X0+ue*B-.5,ey=yc(ue)-1.4;P(ex,ey,'#fff4dc');P(ex+1,ey,'#ffffff');P(ex,ey+1,'#1a0c08');P(ex+1,ey+1,'#2a120a');P(ex-1,ey+1,'#e8d8c0',.8);
     const nx=X0+B,ny=yc(1)+.9,open=(f%12)<5;P(nx,ny,'#5a1a0c');P(nx-1,ny-1,'#ff9a5a');if(open){P(nx,ny+1,'#3a0c08');P(nx-1,ny+1,'#ff8080');}
-    for(let k=1;k<=3;k++)P(nx-k*.7,ny+1+k*.9,'#c86a3a',.9-k*.15);}
+    for(let k=1;k<=2;k++)P(nx-k*.7,ny+1+k*.9,'#c86a3a',.9-k*.2);}
   // pectoral fin: beats fastest, half see-through over the belly
-  {const u=.7,X=X0+u*B,y=yc(u)+hh(u)*.4,fa=.45+Math.sin(ph*2)*.5;for(let r=1;r<=5;r+=.5)for(let w=-1;w<=1;w++){const an=fa+w*.22*(r/5);P(X-r*Math.cos(an),y+r*Math.sin(an),r>4?'#c84a1e':w===0?'#ffa45a':'#f8884a',.78);}}
+  {const u=.7,X=X0+u*B,y=yc(u)+hh(u)*.4,fa=.45+Math.sin(ph*2)*.5;for(let r=1;r<=3.6;r+=.5)for(let w=-1;w<=1;w++){const an=fa+w*.22*(r/3.6);P(X-r*Math.cos(an),y+r*Math.sin(an),r>3?'#c84a1e':w===0?'#ffa45a':'#f8884a',.78);}}
   // wet glints running along the back
-  for(let x=5;x<B-6;x++)if((x+f)%6<2){const u=x/B;P(X0+x,Math.round(yc(u)-hh(u)*.95)+1,'#ffd8a0',.6);}
+  for(let x=4;x<B-5;x++)if((x+f)%6<2){const u=x/B;P(X0+x,Math.round(yc(u)-hh(u)*.95)+1,'#ffd8a0',.6);}
   return CARPF[key]=c;}
 function updJumpers(dt){for(const j of jumpers){j.t-=dt;
   if(j.st==='wait'){if(j.t<=0){const vis=j.x1>cam-20&&j.x0<cam+W+20;if(!vis){j.t=.3;continue;}j.x=j.x0+Math.random()*(j.x1-j.x0);j.st='warn';j.t=.45;}}
