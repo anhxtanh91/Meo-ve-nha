@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.22</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.23</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6126,7 +6126,8 @@ function sp4Reset(){if(LV!==4)return;subBar(false);const A=sp4A();
     lans:[{x:A.x0+86,y0:68,k:0,dh:-.35,dd:-1.05},{x:A.x0+136,y0:36,k:1,dh:.32,dd:-.75},{x:A.x0+234,y0:68,k:0,dh:Math.PI+.35,dd:-2.1},{x:A.x0+20,y0:144,k:0,dd:-1.25,down:1},{x:A.x0+300,y0:144,k:0,dd:-1.9,down:1},{x:A.x0+184,y0:36,k:1,dh:Math.PI-.5,dd:Math.PI+.25},{x:A.x0+56,y0:100,k:1,dh:-Math.PI/2,dd:-.4}] /* (user, v7.15: more lamps, each aimed a different way, so every hang spot can be lit) two camp lamps stand on the floor in the corners, one more torch on the top branch, one over the low left branch */ /* (user: a lamp was out of reach) the side lamps hang over the tips of the shortened middle branches, aimed in at the spider */.map((l,i)=>({...l,y:l.y0,st:l.down?'down':'hang',vy:0,cd:0,fl:0,used:0,ph:i*2.3,sw:0})),
     b:{st:SPD4?'gone':'idle',t:0,ph:1,hits:0,stomp:0,x:A.cx,y:-70,sc:.8,ang:Math.PI,z:1,cool:2.2,atk:0,gait:0,step:0,tx:A.cx,ty:80,al:1,eye:0,flash:0,title:0,
       ly:0,dir:1,hx:0,hy:0,lan:0,walls:0,pose:'hang',drops:0,vy:0,sx:0,cyc:0}};}
-function sp4Cam(){const b=SP4&&SP4.b;return LV===4&&b&&b.st!=='idle'&&b.st!=='gone'?sp4A().x0:null;}
+const SP4_BEAT=['fallOff','out','wake2','flee']; /* (user, v7.23: once it is beaten the cat must be free to walk on) */
+function sp4Cam(){const b=SP4&&SP4.b;return LV===4&&b&&b.st!=='idle'&&b.st!=='gone'&&!SP4_BEAT.includes(b.st)?sp4A().x0:null;}
 function sp4Dark(){return LV===4&&SP4?SP4.dk:0;}
 function sp4Fight(){const b=SP4&&SP4.b;return !!b&&b.st!=='idle'&&b.st!=='gone';}
 function sp4Floor(x,y){const c=Math.floor(x/T);for(let r=Math.max(0,Math.ceil((y-1)/T));r<ROWS;r++){const t=tileAt(c,r);if(SOLID.has(t)||t==='s'||t==='p')return r*T;}return GROUND_Y;}
@@ -6373,8 +6374,8 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
   const newSw=sp4NewSwipe();S.swp=p.swT||0;const fight=sp4Fight();
   subBar(fight&&(b.st!=='intro'||b.title>0)&&!['flee','out','wake2','drag'].includes(b.st),spiderIcon(),1-(b.stomp+b.hits)/4);
   b.flash=Math.max(0,b.flash-dt);b.title=Math.max(0,b.title-dt*.4);
-  b.walls=clamp(b.walls+(fight&&b.st!=='flee'?dt:-dt)*1.5,0,1);
-  if(fight&&b.walls>.3){if(p.x<A.x0+8){p.x=A.x0+8;p.vx=Math.max(0,p.vx);}if(p.x>A.x1-8){p.x=A.x1-8;p.vx=Math.min(0,p.vx);}}
+  const beat4=SP4_BEAT.includes(b.st);b.walls=clamp(b.walls+(fight&&!beat4?dt:-dt*2)*1.5,0,1);
+  if(fight&&!beat4&&b.walls>.3){if(p.x<A.x0+8){p.x=A.x0+8;p.vx=Math.max(0,p.vx);}if(p.x>A.x1-8){p.x=A.x1-8;p.vx=Math.min(0,p.vx);}}
   // darkness: phase 2 swallows the moon; it lifts once the spider has fled
   const beat=['fallOff','out','wake2','flee','gone'].includes(b.st),dkT=b.ph===2&&!beat&&b.st!=='roar'?1:0;S.dk=clamp(S.dk+(dkT>S.dk?dt/1.8:-dt/(beat?.35:2.4)),0,1); /* (user) beaten: the fireflies come straight back */S.cover=S.dk;
   if(b.st==='drag'&&S.cov)S.dk=S.cover=clamp(.22*S.cov.leaf.k+.3*S.cov.bag.k+(b.t>10.6?(b.t-10.6)*.3:0),0,1);
