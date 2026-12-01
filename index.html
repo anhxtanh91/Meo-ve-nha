@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.38</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.39</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -9464,10 +9464,10 @@ function drawWorld(){
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
-  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);drawSprout(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
+  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
   if(LV===6&&BURST6.length)drawBurst6(BURST6,cx);
   drawParts(cx);
-  drawFore(cx);if(LV===4)drawLake4(cx); // the lake sits in front of the foreground band so the water reads clearly
+  drawFore(cx);if(LV===4)drawLake4(cx);if(LV===2&&sprout){const sx=R(sprout.x-cx);ctx.save();ctx.translate(sx,GROUND_Y);ctx.scale(2,2);ctx.translate(-sx,-GROUND_Y);drawSprout(cx);ctx.restore();} /* v7.39 (user): the frog-ending sprout sits in front of the foreground, drawn 2x so it reads */ // the lake sits in front of the foreground band so the water reads clearly
   if(LV===6)drawMB6Over(cx);
   if(LV===3)drawGH3Over(cx);
   if(LV===4)drawSP4Over(cx);
