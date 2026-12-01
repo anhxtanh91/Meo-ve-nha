@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.24</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.25</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -4655,7 +4655,7 @@ function updMB6(dt){const m=MB6;if(LV!==6||!m||state!=='play')return;subBar(m.on
   const X0=MB6_X0(),X1=MB6_X1(),wL=X0+20,wR=X1-20,G=GROUND_Y,spd=1+(3-m.hp)*.18;
   if(m.on&&m.wl<1)m.wl=Math.min(1,m.wl+dt*2.4);
   if(m.brk){m.brk.t+=dt;m.wr=0;}
-  if(m.on&&m.st!=='done'&&m.st!=='leave'){if(p.x<wL+6){p.x=wL+6;p.vx=Math.max(0,p.vx);}if(m.wr>.5&&p.x>wR-6){p.x=wR-6;p.vx=Math.min(0,p.vx);}}
+  if(m.on&&m.st!=='done'&&m.st!=='leave'){if(p.x<wL+6){p.x=wL+6;p.vx=Math.max(0,p.vx);}if((m.wr>.5||m.brk)&&p.x>wR-6){p.x=wR-6; /* (user, v7.25) every boss holds the cat until it is gone */p.vx=Math.min(0,p.vx);}}
   const go=s=>{m.st=s;m.t=0;};
   if(m.st==='sleep'){if(p.x>X0+64&&p.x<wR-8&&!cutView){m.on=true;m.title=3;shakeT=.5;shakeA=2;tone(80,40,.8,'sawtooth',.06);m.n=0;
       for(let i=0;i<14;i++)parts.push({x:wL,y:G-40+Math.random()*40,vx:(Math.random()*2-1)*50,vy:-20-Math.random()*40,life:.7,max:.7,c:'#8a7a5a',g:200});wgPick(m);}return;}
