@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.0</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.1</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2572,7 +2572,7 @@ function cpToss2(S){if(S.toss)return;const b=S.b;if(!(S.onB>0||(Math.abs(p.x-b.x
   for(const d of pads)if(d.cp&&(d.st==='float'||d.st==='wobble')&&Math.abs(d.x-b.x)>40){const k=Math.abs(d.x-p.x);if(k<bd){bd=k;best=d;}}
   if(!best){for(const d of pads)if(d.cp){const k=Math.abs(d.x-b.x);if(!best||k>bd){bd=k;best=d;}}}const tx=best.x,ty=WATER_Y-2;if(best){best.st='float';best.t=0;}S.toss={x0:p.x,y0:p.y,x1:tx,y1:ty,t:0,pad:best};}
 function cpHit2(x,y,rx,ry){if(state!=='play'||p.inv>0||p.safe>0)return;if(Math.abs(p.x-x)<rx+p.hw&&Math.abs(p.y-6-y)<ry+6)hurt(x,false);}
-function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b,A0=cpA0(),A1=cpA1(),VX=cpVX(),G=WATER_Y,go=s=>{S.st=s;S.t=0;};S.t+=dt;b.ph+=dt*(S.st==='st'?10:18);S.onB=Math.max(0,(S.onB||0)-dt);
+function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b,A0=cpA0(),A1=cpA1(),VX=cpVX(),G=WATER_Y,go=s=>{S.st=s;S.t=0;};S.t+=dt;b.ph+=dt*(S.st==='st'?10:18);if(/^fr/.test(S.st))for(const d of pads)if(d.cp){if(d.st==='wobble'||d.st==='sink'){d.st='float';d.t=0;}else if(d.st==='under'){d.st='rise';d.t=0;}} /* v8.1 (user): the pads hold while the freed carp says thank you */S.onB=Math.max(0,(S.onB||0)-dt);
   const newSw=(p.swT||0)>(S.swp||0)+.01;S.swp=p.swT||0;
   subBar(cp2Live()&&(S.st!=='intro'||S.t>4.6)&&!/^fr/.test(S.st),carpIcon(),(3-S.cuts)/3);
   if(cp2Live()){if(p.x<A0+8){p.x=A0+8;p.vx=Math.max(0,p.vx);}if(p.x>A1-8){p.x=A1-8;p.vx=Math.min(0,p.vx);}}
@@ -2685,7 +2685,7 @@ const padSolid=d=>d.st==='float'||d.st==='wobble'||(d.st==='sink'&&d.t<.2);
 function padCollide(){if(LV!==2||p.vy<0)return;for(const d of pads){if(!padSolid(d))continue;const top=padTop(d);
   if(Math.abs(p.x-d.x)<PAD_W/2+p.hw-1&&p.prevY<=top+1.5&&p.y>=top-2.5){p.y=top;p.vy=0;p.onGround=true;d.on=true;return;}}}
 function updPads(dt){for(const d of pads){d.t+=dt;d.on2=Math.max(0,(d.on2||0)-dt);
-  if(d.st==='float'){d.dip=Math.sin(gt*2+d.x*.1)*(d.raft?1.2:.5);if(d.wh){if(d.on){d.dip+=1;d.on2=.15;}}else if(d.on){d.st='wobble';d.t=0;d.on2=.3;SFX.squish();if(d.raft)hiss(.14,.035,3800);puff(d.x,WATER_Y,3,'#cfeef7',20,10,.3);}}
+  if(d.st==='float'){d.dip=Math.sin(gt*2+d.x*.1)*(d.raft?1.2:.5);if(d.wh){if(d.on){d.dip+=1;d.on2=.15;}}else if(d.on&&!(d.cp&&CP2&&/^fr/.test(CP2.st))){d.st='wobble';d.t=0;d.on2=.3;SFX.squish();if(d.raft)hiss(.14,.035,3800);puff(d.x,WATER_Y,3,'#cfeef7',20,10,.3);}}
   else if(d.st==='wobble'){d.dip=1+Math.abs(Math.sin(d.t*14))*1.2;if(d.t>(d.big?2.6:.6)){d.st='sink';d.t=0;SFX.sink();}}
   else if(d.st==='sink'){d.dip=2+d.t*34;if(d.t>(d.whirl?WH_SUCK:.55)){d.st='under';d.t=0;}}
   else if(d.st==='under'){d.dip=20;if(d.t>(d.big?1.1:3.3)&&!d.wh&&!d.hold){d.st='rise';d.t=0;}}
