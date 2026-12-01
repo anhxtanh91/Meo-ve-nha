@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.11</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.12</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2268,7 +2268,7 @@ function bigFrogP(o){const bel=o.bel??0,sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.a
   const drop=(L,dx,dy)=>{for(const [x,y,c] of L)put(x+dx+OX,y+dy+OY,c);};
   const smear=(L,dx,dy)=>{const n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=0;i<=n;i++)drop(L,Math.round(dx*i/(n||1)),Math.round(dy*i/(n||1)));};
   // hind leg folded against the flank: kicked back and stretched out (lg>0), or tucked under (lg<0)
-  if(lg>.12){take((x,y)=>x<=17&&y>=25&&!(x>=12&&y<29),(x,y)=>{const ex=(x-13)/8.5,ey=(y-32)/9;if(y>41||ex*ex+ey*ey>1)return -1;return ((x*7+y*13)%19===0&&y<37)?10:y>37||ex<-.55?1:2;}); /* v8.11 (user: gap at the hip) the flank behind the leg stays filled */ // v8.10 (user: redo the jump): the folded leg unfolds into a real long kicking leg
+  if(lg>.12){take((x,y)=>x<=17&&y>=25&&!(x>=12&&y<29),(x,y)=>{const ex=(x-13)/8.5,ey=(y-32)/9;if(y>41||(ex*ex+ey*ey>1&&!(y<=28&&x>=3)))return -1;const ax=Math.min(59,Math.max(0,x+6)),ay=y-11,r=FRA[ay]||'',ch=r[ax];const v=ch&&ch!=='.'?parseInt(ch,16):2;return y>38?1:(v===0||v>=7&&v<=9)?2:v;}); /* v8.12 (user: the back still looked wrong) the flank borrows the warty back skin just above it */ /* v8.11 (user: gap at the hip) the flank behind the leg stays filled */ // v8.10 (user: redo the jump): the folded leg unfolds into a real long kicking leg
     const L2=(a,b,t)=>a+(b-a)*t,P=(A,B,t)=>[L2(A[0],B[0],t),L2(A[1],B[1],t)],e=Math.min(1,lg);
     const hip=[10,32],kn=P([4,33],[-1,36],e),an=P([9,40],[-8,41],e),ft=P([17,41],[-14,42.5],e);
     const seg=(a,b,r,c)=>{const x0=Math.floor(Math.min(a[0],b[0])-r-1),x1=Math.ceil(Math.max(a[0],b[0])+r+1),y0=Math.floor(Math.min(a[1],b[1])-r-1),y1=Math.ceil(Math.max(a[1],b[1])+r+1),dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1;
