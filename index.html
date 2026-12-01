@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.19</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.20</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6685,7 +6685,8 @@ var GH3=null,GHD3=false,GHI3=false,GHBK3=null;
 var GH_MIST3=[6,115],GH_COV3=[{k:'pot',g0:12,g1:14},{k:'pipe',g0:22,g1:25},{k:'pot',g0:33,g1:35},{k:'pipe',g0:42,g1:45},{k:'pot',g0:112,g1:114}]; // (user) the sprayers run over the UV-switch racks too: hide under the shelves
 var GH_TOW3=[[[7,50,52],[5,52,54],[3,50,53]],[[7,62,64],[5,64,66],[3,62,65]],
   [[7,76,78],[5,79,80],[3,77,78]],[[7,92,93],[5,94,95],[3,96,97]],[[3,100,102],[5,103,104],[7,101,102]]]; // (user) the later UV climbs get longer and harder: narrow shelves, the switch far from its gate, a jump between two racks
-var GH_UV3=7.5; // seconds a UV lamp stays on (.5 s warm-up, 1.6 s for the vines to shrivel, then ~5 s to get through)
+var GH_GW3=2.4; /* (user, v7.20: give a clear sign before the gas) the glands swell, glow and leak for 2.4 s before the plant vents */
+var GH_UV3=12; /* (user, v7.20: no time to switch it on and get down past the sprayers) longer, and the sprayers stop while a UV lamp burns */ // seconds a UV lamp stays on (.5 s warm-up, 1.6 s for the vines to shrivel, then ~5 s to get through)
 var GH_GATE3=[{g0:57,g1:59,sw:51.5},{g0:70,g1:72,sw:63.5},{g0:86,g1:88,sw:77.5},{g0:108,g1:110,sw:101.5}];
 var GH_A3=118,GH_SCAF3=[[7,1,3],[5,3,5],[3,1,6],[7,16,18],[5,14,16],[3,13,18],[3,8,11]];
 function ghg(n){return (GH3_C+n)*T;}
@@ -6771,8 +6772,9 @@ function ghReset3(){if(LV!==3)return;subBar(false);
 function gh3Cam(){const b=GH3&&GH3.b;return LV===3&&b&&b.st!=='idle'&&b.st!=='done'?ghArena().x0:null;}
 function ghShelfY3(x,y){const c=Math.floor(x/T);let r0=-1;for(let r=0;r<ROWS;r++)if(map[r][c]==='s'&&r*T<y-10)r0=r;return r0<0?null:r0*T;} // the lowest shelf over a point
 function ghCovered3(){const G=GROUND_Y;if(ghShelfY3(p.x-4,p.y)!==null&&ghShelfY3(p.x+4,p.y)!==null)return true;if(p.y<G-1)return false;for(const c of GH_COV3){const a=ghg(c.g0)-1,b=ghg(c.g1+1)+1;if(p.x>a&&p.x<b)return true;}return false;}
-function ghSpray3(){const ph=GH3.mt%7;return ph>=3;}
-function ghWarn3(){const ph=GH3.mt%7;return ph>=2.2&&ph<3;}
+function ghUVOn3(){return GH3.gates.some(g=>g.on&&!g.perm);}
+function ghSpray3(){const ph=GH3.mt%7;return ph>=3&&!ghUVOn3();}
+function ghWarn3(){const ph=GH3.mt%7;return ph>=1.6&&ph<3&&!ghUVOn3();}
 function ghNewSwipe3(){const n=(p.swT||0)>(GH3.swp||0)+.01;return n;}
 
 function updGH3(dt){if(LV!==3||!GH3||state!=='play')return;const S=GH3,G=GROUND_Y,b=S.b,A=ghArena();subBar(b.st==='fight'||b.st==='wake'||b.st==='collapse'||b.st==='wither'||(b.st==='intro'&&b.title>0),flowerIcon(),(3-b.cuts)/3);S.mt+=dt;const newSw=ghNewSwipe3();S.swp=p.swT||0;
@@ -6805,9 +6807,10 @@ function updGH3(dt){if(LV!==3||!GH3||state!=='play')return;const S=GH3,G=GROUND_
   // ---- the vine gates and their UV switches
   for(const g of S.gates){const gx0=ghg(g.g0),gx1=ghg(g.g1+1);
     if(!g.on&&newSw&&Math.abs(p.x-ghg(g.sw))<16&&Math.abs(p.y-3*T)<3){g.on=true;g.t=0;tone(600,900,.08,'square',.04);tone(120,120,.5,'sawtooth',.02,.1);for(let i=0;i<10;i++)parts.push({x:ghg(g.sw),y:3*T-12,vx:(Math.random()*2-1)*60,vy:-30-Math.random()*50,life:.4,max:.4,c:['#fff8a0','#c8a0ff'][i%2],g:200});}
-    if(g.on&&!g.perm){g.t+=dt;if(g.t>GH_UV3){g.on=false;tone(500,200,.12,'square',.04);hiss(1,.04,700);}} // (user) the UV lamp only stays on a while; then the vines grow back
+    if(g.on&&!g.perm&&p.x>gx1+10){g.perm=true;if(!ghUVOn3())S.mt=Math.floor(S.mt/7)*7+1.4;} /* through the gate: it stays open */
+    if(g.on&&!g.perm){g.t+=dt;if(g.t>GH_UV3){g.on=false;tone(500,200,.12,'square',.04);hiss(1,.04,700);S.mt=Math.floor(S.mt/7)*7+1.4;}} /* (user) the UV lamp only stays on a while; then the vines grow back and the sprayers start again after a warning */ // (user) the UV lamp only stays on a while; then the vines grow back
     if(!g.on&&g.k>0){const k0=g.k;g.k=Math.max(0,g.k-dt/1.1);if(Math.random()<dt*14)parts.push({x:gx0+Math.random()*(gx1-gx0),y:G-Math.random()*G*(1-g.k),vx:(Math.random()*2-1)*20,vy:-10-Math.random()*20,life:.5,max:.5,c:['#3a6a2a','#5a9a3a','#7a3a4a'][Math.floor(Math.random()*3)],g:-20});}
-    if(g.on&&g.k<1){if(g.t>.5){const k0=g.k;g.k=Math.min(1,g.k+dt/1.6);if(k0<.05&&g.k>=.05)hiss(1.4,.05,900);if(Math.random()<dt*20)parts.push({x:gx0+Math.random()*(gx1-gx0),y:G*(1-g.k)*Math.random(),vx:(Math.random()*2-1)*20,vy:20+Math.random()*30,life:.6,max:.6,c:['#5a3a4a','#3a2a30','#8a6a7a'][Math.floor(Math.random()*3)],g:120});}}
+    if(g.on&&g.k<1){if(g.t>.3){const k0=g.k;g.k=Math.min(1,g.k+dt/.9); /* (user v7.20) the vines shrivel faster, so a cat that drops straight down can walk through */if(k0<.05&&g.k>=.05)hiss(1.4,.05,900);if(Math.random()<dt*20)parts.push({x:gx0+Math.random()*(gx1-gx0),y:G*(1-g.k)*Math.random(),vx:(Math.random()*2-1)*20,vy:20+Math.random()*30,life:.6,max:.6,c:['#5a3a4a','#3a2a30','#8a6a7a'][Math.floor(Math.random()*3)],g:120});}}
     if(g.k<.6){if(p.x>gx0-7&&p.x<gx1+7){const L=p.x<(gx0+gx1)/2;p.x=L?gx0-7:gx1+7;p.vx=0;if(p.inv<=0)hurt(L?gx0+10:gx1-10,false);}}}
   // ---- the carnivorous flower
   updGHBoss3(dt,S,b,A,newSw);
@@ -6843,14 +6846,14 @@ function updGHBoss3(dt,S,b,A,newSw){const G=GROUND_Y;b.t+=dt;b.flash=Math.max(0,
       else if(a.k==='p'){const fi=a.f,F=ghFlowers3(b,A)[fi];b.fl[fi]=Math.min(1,a.t*3);if(a.n<3&&a.t>.35+a.n*.3){b.spores.push({x:F[0],y:F[1],vx:Math.sign(p.x-F[0])*30+(Math.random()*2-1)*10,vy:-10,t:0});a.n++;hiss(.25,.04,700);}
         if(a.t>1.4){b.atk=null;b.fl[fi]=0;}}
       else if(a.k==='g'){ /* (user) poison gas: the glands swell and leak, then the plant vents a cloud that fills the whole room; only under a workbench is safe */
-        for(let i=0;i<3;i++)b.fl[i]=Math.min(1,a.t*2);const F=ghFlowers3(b,A);
-        if(a.t<1.6){if(Math.random()<dt*(5+a.t*12)){const q=F[Math.floor(Math.random()*F.length)];b.gasF.push(ghGp3(q[0],q[1],(Math.random()*2-1)*15,-12,2,5,1.2));}
+        const W0=GH_GW3;for(let i=0;i<3;i++)b.fl[i]=Math.min(1,a.t*2);const F=ghFlowers3(b,A);
+        if(a.t<W0){if(Math.random()<dt*(5+a.t*12)){const q=F[Math.floor(Math.random()*F.length)];b.gasF.push(ghGp3(q[0],q[1],(Math.random()*2-1)*15,-12,2,5,1.2));}
           if(Math.floor(a.t*(4+a.t*4))!==Math.floor((a.t-dt)*(4+a.t*4)))tone(180+a.t*260,140+a.t*260,.1,'sawtooth',.03);}
         else{if(!a.snd){a.snd=1;hiss(2.6,.1,800);tone(130,50,1.1,'sawtooth',.05);shakeT=.5;shakeA=2;b.flash=.3;}
-          if(a.t<2.7)for(let n=0;n<Math.ceil(dt*50);n++){const q=F[Math.floor(Math.random()*F.length)],sd=Math.random()<.5?-1:1;b.gasF.push(ghGp3(q[0],q[1],sd*(60+Math.random()*140),-40+Math.random()*110,5+Math.random()*5,9,2.6+Math.random()*1.4));}}
-        a.d=a.t<1.6?0:a.t<2.5?(a.t-1.6)/.9:a.t<4.4?1:Math.max(0,1-(a.t-4.4));
-        if(a.d>.75&&a.t<4.6&&!a.hit&&p.inv<=0&&!ghUnderTb3()){a.hit=1;hurt(A.cx,false);}
-        if(a.t>5.4){b.atk=null;b.fl=[0,0,0];}}}
+          if(a.t<W0+1.1)for(let n=0;n<Math.ceil(dt*50);n++){const q=F[Math.floor(Math.random()*F.length)],sd=Math.random()<.5?-1:1;b.gasF.push(ghGp3(q[0],q[1],sd*(60+Math.random()*140),-40+Math.random()*110,5+Math.random()*5,9,2.6+Math.random()*1.4));}}
+        a.d=a.t<W0?0:a.t<W0+.9?(a.t-W0)/.9:a.t<W0+2.8?1:Math.max(0,1-(a.t-W0-2.8));
+        if(a.d>.75&&a.t<W0+3&&!a.hit&&p.inv<=0&&!ghUnderTb3()){a.hit=1;hurt(A.cx,false);}
+        if(a.t>W0+3.8){b.atk=null;b.fl=[0,0,0];}}}
     else if(b.stun<=0){b.cool-=dt;if(b.cool<=0){const hi=p.y<6*T,r=Math.random(),side=p.x<A.cx?-1:1,rw=ghRw3(b);
       let k=hi?(r<.45?'v':r<.75?'p':'s'):(r<.4?'h':r<.65?'s':r<.85?'v':'p');b.gasN++;if(b.gasN>=4){k='g';b.gasN=0;}
       if(k==='h')b.atk={k,t:0,side,bx:A.cx+side*rw*.5,wall:side<0?A.x0+12:A.x1-12,y:clamp(p.y-7,40,G-6),len:0};
@@ -7132,7 +7135,8 @@ function drawGH3(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-cx<-
     for(let x=Math.floor((cx+a)/96)*96;x<cx+z;x+=96){const sx=R(x-cx+40);if(hashD(x)<.45)alpha(.2+.1*Math.sin(gt*1.5+x),()=>rect(sx+3,G+5,4,1,'#f0fff0'));}}}
   // the ceiling spray main over the mist zone, with nozzles and a warning lamp
   {const a=ghg(GH_MIST3[0])-cx,z=ghg(GH_MIST3[1])-cx;if(z>-10&&a<W+10){rect(R(a),12,R(z-a),3,'#8a949a');rect(R(a),12,R(z-a),1,'#c8d0d4');const sp=ghSpray3(),wn=ghWarn3();
-      for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){if(GH_GATE3.some(q=>Math.abs(g-q.g0-1)<2))continue;const x=R(ghg(g)+8-cx);if(x<-6||x>W+6)continue;rect(x-1,15,3,3,'#5a646a');rect(x,18,1,1,sp?'#c8ff70':'#3a4448');if(wn&&Math.floor(gt*10)%2)rect(x,19,1,2,'#c8e890');}
+      for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){if(GH_GATE3.some(q=>Math.abs(g-q.g0-1)<2))continue;const x=R(ghg(g)+8-cx);if(x<-6||x>W+6)continue;const jg=wn?(Math.floor(gt*30+g)%2):0;rect(x-1,15+jg,3,3,'#5a646a');rect(x,18+jg,1,1,sp?'#c8ff70':'#3a4448'); /* (user, v7.20: a clear sign before it sprays) the nozzles shudder, a red light blinks and they start to drip */
+        if(wn){const ph=GH3.mt%7,k=clamp((ph-1.6)/1.4,0,1),bl=Math.floor(gt*(6+k*10))%2;glow(x,19,6+k*6,'rgb(200,255,110)',.25+.35*k);if(bl){rect(x-2,11,5,4,'#2a1010');rect(x-1,12,3,2,'#ff3a2a');rect(x-1,12,1,1,'#ffb0a0');glow(x,13,9,'rgb(255,60,40)',.75);}for(let d=0;d<4;d++){const u=((gt*1.4+d*.25+g*.17)%1);if(u<.3+k*.7){rect(x,R(20+u*60),1,3,'#d8f890');rect(x,R(20+u*60)+3,1,1,'#88b850');}}}}
       for(let g=GH_MIST3[0];g<GH_MIST3[1];g+=10){const x=R(ghg(g)-cx);rect(x,9,4,3,'#2a2a30');rect(x+1,10,2,2,sp?'#ff3a2a':wn&&Math.floor(gt*8)%2?'#ffa02a':'#5a2a2a');}}}
   // covers (behind the cat): benches with huge pots; the back half of the pipes
   for(const c of GH_COV3){const x=ghg(c.g0)-cx;if(x<-60||x>W+20)continue;if(c.k==='pot')ghBench3(R(x),G,c.g0*7);else ghPipeBack3(R(x),R(ghg(c.g1+1)-cx),G);}
@@ -7187,7 +7191,12 @@ function drawGH3(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-cx<-
         rect(bx-11,y-11,4,11,'#d8d0f0');rect(bx-11,y-7,4,6,'#c878ff');rect(bx-10,y-13,2,2,'#2a2a30');
         rect(bx-6,y-7,5,7,'#e8e0c8');rect(bx-5,y-4,3,3,'#ffb040');rect(bx-5,y-9,3,2,'#e8e0c8');rect(bx-5,y-10,3,1,'#3a8a2a');rect(bx-6,y-6,5,1,'#e8c040');}});
     for(const q of b.bot){ctx.save();ctx.translate(R(q.x-cx),R(q.y));ctx.rotate(Math.round(q.a/(TAU6/AF))*(TAU6/AF));const lc=['#7af04a','#c878ff','#ffb040'][q.c];rect(-2,-8,5,8,'#d8e8e0');rect(-1,-5,3,4,lc);rect(-1,-10,3,2,'#c83a2a');ctx.restore();}
-    ghFlowersDraw3(b,A,cx);for(const q of b.gasB)ghPuff3(q,cx,1);
+    ghFlowersDraw3(b,A,cx);
+    if(b.atk&&b.atk.k==='g'&&b.atk.t<GH_GW3+.2){const k=clamp(b.atk.t/GH_GW3,0,1),pu=.5+.5*Math.sin(gt*(6+k*14)); /* (user, v7.20) the warning before the gas: the glands swell and glow sick green, bubbles and drips leak out */
+      for(const [fx,fy] of ghFlowers3(b,A)){const X=fx-cx;glow(X,fy,10+k*12+pu*4,'rgb(170,255,60)',.25+.45*k*pu);
+        for(let j=0;j<5;j++){const a=j*1.26+gt*.8,rr=7+k*4;const bx=R(X+Math.cos(a)*rr),by=R(fy+Math.sin(a)*rr*.8);const sz=Math.max(1,R(1+k*2*(.6+.4*Math.sin(gt*5+j))));disc(bx,by,sz,'#5a8a1a');disc(bx,by-1,Math.max(1,sz-1),'#c8f060');}
+        for(let d=0;d<3;d++){const u=((gt*.9+d*.33+fx*.01)%1);alpha(k*(1-u),()=>rect(R(X-3+d*3),R(fy+8+u*18),1,2,'#b8e850'));}}}
+    for(const q of b.gasB)ghPuff3(q,cx,1);
     // the partition behind the cat and the exit door
     {const x=R(ax),dn=R(lerp(-G,0,ease(b.wl)));rect(x,0,6,8,'#3a4448');if(b.wl>0){rect(x,dn,6,G,'#56645c');alpha(.4,()=>rect(x+1,dn,4,G,'#c8dcc0'));rect(x,dn+G-2,6,2,'#3a4448');}}}
   // the end walls (glass with steel frames); the exit door slides up when the plant is beaten
