@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.18</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.19</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6269,15 +6269,18 @@ function sp4Turn(b,pose,dt){if(b.da==null)b.da=b.ang;const d=sp4Wrap(b.ang-b.da)
   if(Math.abs(d)>2.9&&!pl&&pose!=='down'&&pose!=='flail')b.da=b.ang; /* a jump cut (new attack) */
   const rate=pl?1.1+Math.abs(d)*1.1:7+Math.abs(d)*8;b.da+=Math.sign(d)*Math.min(Math.abs(d),rate*dt);return b.da;}
 function sp4Rest(b,s,i){const root=[s*[5,6.5,6.5,5][i],[-3,-1,1.5,4][i]],ang=[-1.15,-.45,.35,1.05][i],a=s>0?ang:Math.PI-ang;return [root,[root[0]+Math.cos(a)*44,root[1]+Math.sin(a)*44]];}
-function sp4Plant(b,pose,ang,dt){const ca=Math.cos(ang),sa=Math.sin(ang),sc=b.sc,W2=(lx,ly)=>[b.x+sc*(lx*ca-ly*sa),b.y+sc*(lx*sa+ly*ca)];
+function sp4Plant(b,pose,ang,dt){const turning=Math.abs(sp4Wrap(b.ang-b.da))>.04,thr=6.5*b.sc,dur=turning?.19:SP4_STEP; /* (user: turn with ALL the legs) while turning every foot keeps stepping round, group after group */
+  const ca=Math.cos(ang),sa=Math.sin(ang),sc=b.sc,W2=(lx,ly)=>[b.x+sc*(lx*ca-ly*sa),b.y+sc*(lx*sa+ly*ca)];
   const fresh=!b.legs||b.legP!==pose||Math.abs(b.sc-(b.legS||b.sc))>.05;b.legP=pose;b.legS=b.sc;
   if(fresh)b.legs=[];const out=[];let k=0;const busy=[0,0];if(!fresh)for(const L of b.legs)if(L.st)busy[L.g]++;
+  /* turning: the two groups of four take turns, every leg in the group lifts together, so all eight legs walk the body round */
+  let go=-1;if(turning&&!fresh&&busy[0]===0&&busy[1]===0){go=b.nextG||0;b.nextG=1-go;}
   for(const s of [-1,1])for(let i=0;i<4;i++,k++){const [root,rl]=sp4Rest(b,s,i),g=(i+(s>0?0:1))%2,T=W2(rl[0],rl[1]);
     let L=b.legs[k];if(!L)L=b.legs[k]={x:T[0],y:T[1],st:0,t:0,g,sx:0,sy:0};
     const far=Math.hypot(L.x-T[0],L.y-T[1]);
     if(far>60*sc){L.x=T[0];L.y=T[1];L.st=0;}
-    else if(!L.st&&far>6.5*sc&&busy[1-g]===0){L.st=1;L.t=0;L.sx=L.x;L.sy=L.y;busy[g]++;}
-    let lift=0;if(L.st){L.t+=dt/SP4_STEP;const u=Math.min(1,L.t),e=u*u*(3-2*u);L.x=lerp(L.sx,T[0],e);L.y=lerp(L.sy,T[1],e);lift=Math.sin(Math.PI*u);
+    else if(!L.st&&(go===g||(!turning&&far>thr&&busy[1-g]===0))){L.st=1;L.t=0;L.sx=L.x;L.sy=L.y;busy[g]++;}
+    let lift=0;if(L.st){L.t+=dt/dur;const u=Math.min(1,L.t),e=u*u*(3-2*u);L.x=lerp(L.sx,T[0],e);L.y=lerp(L.sy,T[1],e);lift=Math.sin(Math.PI*u);
       if(u>=1){L.st=0;L.x=T[0];L.y=T[1];if(b.st&&sc>.5)tone(2600+Math.random()*600,1900,.012,'square',.006*sc);}}
     /* back into the body frame for the IK; a lifted foot draws in toward the body and up */
     const dx=(L.x-b.x)/sc,dy=(L.y-b.y)/sc;let fx=dx*ca+dy*sa,fy=-dx*sa+dy*ca;
