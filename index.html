@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.28</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.29</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -10050,6 +10050,22 @@ function drawEnding(){const e=endS;if(!e)return;const T0=e.t;if(!ROOM_CV)ROOM_CV
   const hz=ctx.createLinearGradient(0,110,0,H);hz.addColorStop(0,'rgba(255,200,150,0)');hz.addColorStop(1,'rgba(255,190,140,.08)');ctx.fillStyle=hz;ctx.fillRect(0,110,W,H-110);
   const vg=ctx.createRadialGradient(190,95,70,190,95,260);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(14,6,4,.65)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
 }
+
+/* ================= gamepad (user, v7.29) =================
+   any standard pad (Xbox / PlayStation / USB / Bluetooth) is turned into the same key presses as the keyboard:
+   stick or d-pad = arrows, A (cross) = jump / confirm, X Y (square triangle) = claw / pick up, B (circle) = claw / back, Start = menu, Select = Enter */
+const GP={on:{},code:{},rt:{}};
+function gpSend(code,down){try{dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,bubbles:true,cancelable:true}));}catch(e){}}
+function gpPoll(){requestAnimationFrame(gpPoll);let pad=null;try{const ps=navigator.getGamepads?navigator.getGamepads():[];for(const q of ps)if(q&&q.connected){pad=q;break;}}catch(e){}
+  const b=i=>!!(pad&&pad.buttons[i]&&pad.buttons[i].pressed),ax=pad?pad.axes[0]||0:0,ay=pad?pad.axes[1]||0:0;
+  const ui=paused||!['play','cut','arrive'].includes(state)||!$('ovBye').hidden,t=performance.now();
+  const L={l:[b(14)||ax<-.45,'ArrowLeft'],r:[b(15)||ax>.45,'ArrowRight'],u:[b(12)||ay<-.6,'ArrowUp'],d:[b(13)||ay>.6,'ArrowDown'],
+    a:[b(0),ui?'Enter':'Space'],bb:[b(1),ui?'Escape':'KeyE'],x:[b(2)||b(3),'KeyE'],st:[b(9),'Escape'],se:[b(8),'Enter']};
+  for(const k in L){const [on,code]=L[k];
+    if(on&&!GP.on[k]){GP.on[k]=true;GP.code[k]=code;GP.rt[k]=t+380;gpSend(code,true);}
+    else if(!on&&GP.on[k]){GP.on[k]=false;gpSend(GP.code[k],false);}
+    else if(on&&ui&&'lrud'.includes(k)&&t>GP.rt[k]){GP.rt[k]=t+120;gpSend(GP.code[k],true);}}} /* menus: holding a direction repeats */
+addEventListener('gamepadconnected',()=>{});requestAnimationFrame(gpPoll);
 
 /* ================= main loop ================= */
 let last=performance.now();
