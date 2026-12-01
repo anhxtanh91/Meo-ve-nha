@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.4</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.5</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2255,74 +2255,53 @@ FROG.sit12=[...Array(AF)].map((_,i)=>frogF('sit',i/AF));FROG.tell12=[...Array(AF
 // Drawn into a 56x46 canvas (art coords shifted +4,+7), faces right; the feet sit on the bottom.
 // (user, v8.3) the frog king redrawn from scratch as a real bullfrog seen side-on: a flat wide head, a bulging gold eye with a
 // horizontal pupil, the big round eardrum, a skin ridge down the back, mottled olive skin with toxic pustules, banded hind legs
+// (user ref image, v8.4) the frog king traced from the user's picture: a fat toad sitting up, dark teal back with orange warts, a huge pale belly, red-ringed eye
+// art: 60x43, chars index FRP; it is cut into layers (hind leg, front hand, jaw, head) that the pose moves, then outlined and squashed
+const FRA=['..................................0000...000................','................................00555400022500..............','...............................053DC003501225C0.............','.............................0012DC0..0523512C0.............','...........................002122CC0.0C22C555210............','.........................002A2122DC00CD25A5565550...........','........................0A2222222DACCCD2555552550...........','.......................0A122225522DAAD255555555560..........','.....................00122221255525555255556642220..........','...................002122521A266352225556610BBB00...........','.................002221222121560255555630000BBEEB0..........','...............0012222225225556770221000666677BEEE0.........','..............01222AAA2222255557776667777833338BEE0.........','............002AAA22AB22222255577777788777777788EE0.........','...........0ABBAAA222222222225587777777777777778800.........','...........0B22BA22522222222225887777777777777780...........','..........01211222222222222222288877777777777770............','..........02112212222255562222128887777777777770............','.........01222215522255B6662A222188877777777780.............','.........01122212221256665622228811888887777820.............','........011AB25122112CB666552288888818811111110.............','........0111222122102AB5555518877811188888887710............','........0CA12222A2223155554118777777777777777770............','.......01A212222221225525651187777777777777777710...........','....0001112222A22212A5256650187777777777111177880...........','..00B66652112222210255256651188777777111877771110...........','..0CB6C565531222211255256651118888111877777777780...........','.0BB665555551111111A555555212111113877777666667780..........','.0665555555553111132555111112222888777777777777770..........','0A5552552355530111A22555620122288877777777777777770.........','012555552123533111B225566651222888877777777777777780........','.01222255513333111122155BC62222888877777777777777780........','.0222222555133331113B155ACC52288888877777777777777820.......','..0A2222AA5213311111A25556665398888887777777777778820.......','..022222BA5511111111122C56665598888888877777777788820.......','...02B22222511111111122B556665998888888888888811888220......','....03222222101111111122255555199888888888888888889220......','.....0122B11111111111012225521199988888888888888889120......','......0111111101111111012222155519998888888888888901220.....','......01112111111111111011255555519999988888888990122240....','...00002232122101111111101255255225099999999999900122404000.','000144221472221100000000002151255532559999999990012211114310','0000000000000000..........0000000000000000000000000000000000'];
+const FRP=['#0c0815','#1c4241','#2e6b52','#265a4b','#499345','#64b238','#c1cf38','#b9cd6c','#8aa059','#626e45','#f16820','#8c421f','#fdca0f','#e0281c','#f08a80','#ffffff','#3a0e18','#d86a80','#ffa8bc','#e8ecb0','#fff2a0','#f2c43a','#c89a2a','#e5484d','#ffe58a','#7a1020','#d8ecc0'];
 function bigFrogP(o){const sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.arm??0,gp=o.mouth??0,sac=o.sac??0,hd=o.head??0,cr=o.crown??0,ey=o.eye||'n',lean=o.lean??0,pu=o.pupil??1;
- let meta;const sp=shapeSprite(56,46,'#121c0e',m0=>{
-  const ox=26,oy=44,X=x=>ox+(x-ox)*sx,Y=y=>oy+(y-oy)*sy,s=(sx+sy)/2;
-  const HX=x=>x+lean,HY=y=>y+hd;
-  const m={cap:(a,b,c,d,r,col)=>m0.cap(X(a),Y(b),X(c),Y(d),r*s,col),disc:(x,y,r,col)=>m0.disc(X(x),Y(y),r*s,col),px:(x,y,col)=>m0.px(Math.round(X(x)),Math.round(Y(y)),col)};
-  const h={cap:(a,b,c,d,r,col)=>m.cap(HX(a),HY(b),HX(c),HY(d),r,col),disc:(x,y,r,col)=>m.disc(HX(x),HY(y),r,col),px:(x,y,col)=>m.px(HX(x),HY(y),col)};
-  const gg=(x,y)=>m0.get(Math.round(X(x)),Math.round(Y(y)));
-  // olive skin with dark blotches, a pale cream belly and a lemon throat
-  const G='#5e8c3a',GL='#7aa64a',GH='#9cc460',D='#3e6a2a',DD='#2a4a1e',BL='#234018',B='#e4daa0',BB='#c8bc80',TH='#e0d66a',LG='#4e7a30',LB='#2e4e20';
-  const L=(a,b,t)=>a+(b-a)*t,P=(A,B2,t)=>[L(A[0],B2[0],t),L(A[1],B2[1],t)];
-  // far hind leg peeks out behind (darker)
-  m.cap(10,31,4,36,2.4,LB);m.cap(4,36,14,40,1.8,LB);
-  // body: low and broad, the back sloping up to the hips
-  m.disc(13,23.5,8.6,G);m.cap(13,25,28,29,8.4,G);m.disc(30,30,6,G);
-  // head: flat and wide, snout rounding off at the front
-  h.cap(27,21,39,23,6.2,G);h.cap(37,23,45,26,3.4,G);h.disc(33,18.5,4.8,G);
-  // belly and throat
-  m0.recolor((x,y,c)=>c===G&&y>=Y(31)&&x>=X(17),B);m0.recolor((x,y,c)=>c===B&&y>=Y(35.5),BB);
-  m0.recolor((x,y,c)=>c===G&&y>=Y(HY(27.5))&&x>=X(HX(29))&&x<X(HX(46)),TH);
-  // shading: darker flank low on the back, a lit top edge
-  m0.recolor((x,y,c)=>c===G&&y>=Y(30)&&x<X(16),D);m0.recolor((x,y,c)=>c===G&&m0.get(x,y-1)===null,GH);m0.recolor((x,y,c)=>c===G&&m0.get(x,y-2)===null&&x<X(30),GL);
-  // hind leg: big thigh folded against the flank (0) -> kicked straight back (1); tucked under the belly (-1)
-  const fold={k:[21,36],a:[8,41.5],t:[23,43]},ext={k:[1,33],a:[-7,37],t:[-15,39]},tuck={k:[22,33],a:[12,38.5],t:[26,39]};
-  const Q=lg>=0?{k:P(fold.k,ext.k,lg),a:P(fold.a,ext.a,lg),t:P(fold.t,ext.t,lg)}:{k:P(fold.k,tuck.k,-lg),a:P(fold.a,tuck.a,-lg),t:P(fold.t,tuck.t,-lg)};
-  m.cap(11,28,Q.k[0],Q.k[1],4.4,LG);m.disc(12,29,5.4,LG);m.cap(Q.k[0],Q.k[1],Q.a[0],Q.a[1],2.2,LG);m.cap(Q.a[0],Q.a[1],Q.t[0],Q.t[1],1.4,LG);
-  m0.recolor((x,y,c)=>c===LG&&(m0.get(x-1,y)===G||m0.get(x+1,y)===G||m0.get(x,y-1)===G||m0.get(x,y+1)===G||m0.get(x,y-1)===B||m0.get(x+1,y)===B),DD); // a dark crease where the thigh folds against the body
-  m0.recolor((x,y,c)=>c===LG&&m0.get(x,y-1)===null,GL);
-  // long webbed toes fanning out
-  const tdx=Q.t[0]-Q.a[0],tdy=Q.t[1]-Q.a[1],tl=Math.hypot(tdx,tdy)||1;for(const d of [-2.4,-.8,.8,2.4]){const ex=Q.t[0]+tdx/tl*3.5-tdy/tl*d,ey2=Q.t[1]+tdy/tl*3.5+tdx/tl*d;m.cap(Q.t[0],Q.t[1],ex,ey2,.7,LB);m.px(ex,ey2,'#b8c890');}
-  // dark blotches with paler halos (a bullfrog's mottling), stripes across the thigh
-  for(const [x,y,r] of [[9,22,2.1],[15,19,1.8],[20,22,1.6],[7,28,1.7],[13,27,1.3],[24,19,1.2],[18,28,1.1],[4,25,1.1]]){m.disc(x,y,r+.7,GL);m.disc(x,y,r,DD);}
-  for(let i=0;i<2;i++){const u=.35+i*.3,p0=P([11,28],Q.k,u);m.cap(p0[0]-1,p0[1]-2.6,p0[0]+1,p0[1]+2.6,.5,LB);}
-  {const u=.5,p0=P(Q.k,Q.a,u);m.cap(p0[0]-.6,p0[1]-1.4,p0[0]+.6,p0[1]+1.4,.45,LB);}
-  // the dorsolateral ridge from behind the eye down the back
-  for(let x=7;x<=29;x+=.5){const yy=HY(18)+(29-x)*.1;if(gg(x,yy)===G||gg(x,yy)===GL){m.px(x,yy,GL);if(gg(x,yy+1)===G)m.px(x,yy+1,D);}}
-  // granular skin: warts with a lit top, tiny pits; toxic pustules glowing lime on the back
-  for(let i=0;i<7;i++){const x=5+hash(i*17+3)*24,y=17+hash(i*29+7)*12,c0=gg(x,y);if(c0===G||c0===GL||c0===D){m.px(x,y,i%2?DD:LG);m.px(x,y-1,GH);}}
-  for(const [x,y] of [[10,19],[19,22]]){m.disc(x,y,1,'#7ad83a');m.px(x-.4,y-.5,'#d8ffa0');}
-  // eardrum: a big round disc behind the eye with a pale centre
-  h.disc(26.5,22.5,3.4,'#4a3a1e');h.disc(26.5,22.5,2.6,'#7a6a3a');h.disc(26,22,1.4,'#a8986a');h.px(25.5,21.3,'#d0c49a');
-  // far eye just showing over the head
-  h.disc(29,15.5,2.2,G);h.disc(29,15.2,1.4,'#8a6a1a');
-  // near eye: bulging on top of the head, gold iris speckled dark, a horizontal pupil, a lid ridge over it
-  const ex=34,ey0=16;h.disc(ex,ey0,4.4,G);h.cap(ex-4,ey0-3,ex+3.5,ey0-3.6,1.1,GL);
-  if(ey==='daze'){const f=o.ph||0;h.disc(ex,ey0,3.2,'#f4e8b0');const r4=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<3;i++){const [dx,dy]=r4[(i+f)%4];h.px(ex+dx*1.5,ey0+dy*1.2,'#14111b');}h.px(ex,ey0,'#14111b');}
-  else if(ey==='shut'||ey==='squeeze'){h.disc(ex,ey0,3.4,D);h.cap(ex-3,ey0+(ey==='squeeze'?-.3:.5),ex+3,ey0+(ey==='squeeze'?.3:.5),.6,'#14111b');if(ey==='squeeze')h.cap(ex-3,ey0-1.4,ex+2.5,ey0-.2,.5,'#14111b');}
-  else{h.disc(ex,ey0,3.5,'#6a4a10');h.disc(ex,ey0,3,'#d8a830');h.disc(ex-.4,ey0-.6,1.8,'#f0c850');for(const [dx,dy] of [[-2,1],[2,-1],[1,2],[-1,-2],[2.2,1]])h.px(ex+dx,ey0+dy,'#8a5a18');
-    const pw=pu>1.3?3.6:pu<.7?1.6:2.8;h.cap(ex-pw/2,ey0+.2,ex+pw/2,ey0+.2,pu>1.3?.9:.55,'#0c0a10');h.px(ex-1.2,ey0-1.6,'#ffffff');h.px(ex-.4,ey0-1.8,'#ffffff');}
-  // nostril and the long jaw line curving round the snout
-  h.px(44,24,'#1a2a12');
-  const lipY=x=>26.5-(x-29)*.06-Math.max(0,x-41)*.35;
-  if(gp>.05){const jaw=gp*8,front=45+gp*1.5;
-    for(let x=29;x<=front;x+=.5){const t=(x-29)/(front-29),top=lipY(Math.min(x,45)),bot=top+jaw*(.25+.75*t);h.cap(x,top,x,bot,.6,'#3a0e18');if(bot-top>2)h.cap(x,bot-1.2,x,bot-.6,.6,'#d86a80');if(bot-top>3.5)h.px(x,top+.8,'#5a1424');}
-    h.cap(29,lipY(29),45,lipY(45),.6,'#1a2a12');h.cap(30,lipY(30)+jaw*.3+1,front-1,lipY(44)+jaw+.6,.6,TH);if(gp>.5)h.disc(37+gp*3,lipY(40)+jaw*.7,1.4+gp*.6,'#ee7898');}
-  else if(ey==='daze'){h.cap(29,lipY(29),45,lipY(45),.6,'#1a2a12');h.cap(40,27,41,31,1.2,'#e86a8a');h.px(40.5,30,'#ffa8bc');}
-  else{h.cap(29,lipY(29),45,lipY(45),.6,'#1a2a12');h.px(30,lipY(30)+1,'#c8bc60');}
-  // vocal sac under the chin, swelling pale and veined
-  if(sac>.12){const r=6*sac,cy=29+sac;h.disc(36,cy,r+.6,BB);h.disc(36,cy,r,'#f2ecbc');h.disc(35-r*.3,cy-r*.35,Math.max(.6,r*.28),'#ffffff');if(sac>.6)for(let a=0;a<3;a++)h.cap(36-r*.5+a*r*.4,cy-r*.3,36-r*.4+a*r*.4,cy+r*.5,.35,'#d8cc90');}
-  // front arm: planted (0), reaching forward (1), pulled back (-1); four splayed fingers
-  const sh=[31,31],pl={e:[33,37],h:[34,43]},rc={e:[38,35],h:[44,39]},bk={e:[29,36],h:[31,42]};
-  const A=ar>=0?{e:P(pl.e,rc.e,ar),h:P(pl.h,rc.h,ar)}:{e:P(pl.e,bk.e,-ar),h:P(pl.h,bk.h,-ar)};
-  m.cap(sh[0],sh[1],A.e[0],A.e[1],2,G);m.cap(A.e[0],A.e[1],A.h[0],A.h[1],1.3,LG);for(const d of [-2.2,-.8,.6,2])m.cap(A.h[0],A.h[1],A.h[0]+d,A.h[1]+1.2,.55,LB);
-  // wet shine
-  for(const [x,y] of [[30,14.5],[31,14.5],[14,17],[15,17],[22,19.5],[40,21.5],[8,20]])if(gg(x,y))m.px(x,y,'#eaffd0');
-  // crown (lags a beat behind the head)
-  const kx=22,ky=11+cr;for(const [x,y,c] of [[0,2,'#f2c43a'],[1,2,'#f2c43a'],[2,2,'#f2c43a'],[3,2,'#f2c43a'],[4,2,'#f2c43a'],[5,2,'#f2c43a'],[0,3,'#c89a2a'],[1,3,'#f2c43a'],[2,3,'#e5484d'],[3,3,'#f2c43a'],[4,3,'#f2c43a'],[5,3,'#c89a2a'],[0,1,'#f2c43a'],[2.5,0,'#f2c43a'],[2.5,1,'#ffe58a'],[5,1,'#f2c43a'],[1,4,'#c89a2a'],[4,4,'#c89a2a']])h.px(kx+x,ky+y,c);
-  meta={eyes:[[X(HX(ex+.5)),Y(HY(ey0+.5)),3.4]],mouth:[X(HX(45)),Y(HY(lipY(45)+gp*3))]};
- });return Object.assign(sp,meta);}
+  const CW=76,CH=50,OX=8,OY=5,N=CW*CH;let G=new Int8Array(N).fill(-1);
+  const at=(x,y)=>(x>=0&&y>=0&&x<CW&&y<CH)?G[y*CW+x]:-1,put=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<CW&&y<CH)G[y*CW+x]=c;};
+  for(let y=0;y<FRA.length;y++){const r=FRA[y];for(let x=0;x<r.length;x++){const c=r[x];if(c!=='.')G[(y+OY)*CW+x+OX]=parseInt(c,16);}}
+  // lift a layer out (mask in art coords), optionally leaving fill behind; return its pixels
+  const take=(mask,fill)=>{const L=[];for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const ax=x-OX,ay=y-OY,c=G[y*CW+x];if(c>=0&&mask(ax,ay)){L.push([ax,ay,c]);G[y*CW+x]=fill(ax,ay,c);}}return L;};
+  const drop=(L,dx,dy)=>{for(const [x,y,c] of L)put(x+dx+OX,y+dy+OY,c);};
+  const smear=(L,dx,dy)=>{const n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=0;i<=n;i++)drop(L,Math.round(dx*i/(n||1)),Math.round(dy*i/(n||1)));};
+  // hind leg folded against the flank: kicked back and stretched out (lg>0), or tucked under (lg<0)
+  if(Math.abs(lg)>.04){const L=take((x,y)=>x<=17&&y>=25&&!(x>=12&&y<29),(x,y)=>x>=9&&y<38?1:-1);
+    if(lg>0)smear(L,-Math.round(lg*9),-Math.round(lg*3));else drop(L,Math.round(-lg*4),0);}
+  // the front hand: reaching forward (ar>0) or drawn back
+  if(Math.abs(ar)>.04){const L=take((x,y)=>x>=18&&x<=34&&y>=35&&!(x>=29&&y<39),(x,y)=>y<40&&x<29?1:-1);
+    if(ar>0)smear(L,Math.round(ar*5),-Math.round(ar*3));else drop(L,Math.round(ar*3),0);}
+  // head and jaw (everything right of the neck above the lip, and the throat just under it)
+  const Ly=x=>x<32?10:x<40?11:x<43?10:9;
+  const jawM=(x,y)=>x>=30&&x<=51&&y>Ly(x)&&y<=Ly(x)+7,headM=(x,y)=>x>=29&&y<=Ly(Math.min(51,x))&&y<14;
+  let J=null;const ds=v=>Math.round(v);
+  if(gp>.04){J=take(jawM,(x,y,c)=>y>Ly(x)+4?c:-1);J=J.filter(([x,y,c])=>c!==14);}
+  const H=take(headM,(x,y,c)=>c).filter(([x,y,c])=>!(gp>.04&&c===14));
+  const hx=ds(lean),hy=ds(hd);
+  // the open mouth: dark inside, the pink tongue lying on the jaw, the jaw hinged at the corner
+  if(J){const jaw=gp*7;for(let x=30;x<=50;x++){const d=Math.round(jaw*(x-30)/20);if(d<1)continue;for(let k=1;k<=d;k++)put(x+hx+OX,Ly(x)+k+hy+OY,k>d-2&&x>33?17:k===1?25:16);}
+    for(const [x,y,c] of J){const d=Math.round(jaw*(x-30)/20);put(x+hx+OX,y+d+hy+OY,c);}
+    if(gp>.5)for(let x=36;x<=44;x++){const d=Math.round(jaw*(x-30)/20);put(x+hx+OX,Ly(x)+d+hy+OY-1,x===40?18:17);}}
+  drop(H,hx,hy);if(!J)for(let x=31;x<=48;x++)put(x+hx+OX,Ly(x)+hy+OY,0); // a clean lip line
+  // the vocal sac swelling under the chin
+  if(sac>.5){const r=5.5*(sac-.2)/1.05+2,cx=41+hx,cy=13.5+sac*1.5+hy+(J?gp*4:0);for(let y=-r-1;y<=r+1;y++)for(let x=-r-1;x<=r+1;x++){const d=Math.hypot(x,y);if(d<=r+.9)put(cx+x+OX,cy+y+OY,d>r?0:(x<-r*.2&&y<-r*.2&&d<r*.6)?15:d>r-1?8:19);}}
+  // the eye: red ring, gold iris, a black slit pupil
+  {const ex=36+hx,ey0=5+hy,D=(r,c)=>{for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++)if((x)*(x)+(y)*(y)<=r*r)put(ex+x-.5+OX,ey0+y-.5+OY,c);};
+   D(3.9,0);if(ey==='shut'||ey==='squeeze'){D(3.1,5);put(ex-2+OX,ey0-2+OY,6);put(ex-1+OX,ey0-2+OY,6);for(let x=-3;x<=2;x++)put(ex+x+OX,ey0+(ey==='squeeze'?(x===-3||x===2?1:0):0)+OY,0);}
+   else if(ey==='daze'){D(3.1,13);D(2.2,19);const f=o.ph||0,r4=[[-1,-1],[0,-1],[0,0],[-1,0]];const [a,b]=r4[f%4];put(ex+a+OX,ey0+b+OY,0);put(ex+a+OX+(f%2?1:0),ey0+b+OY+(f%2?0:1),0);}
+   else{D(3.1,13);D(2.3,12);put(ex-2+OX,ey0-2+OY,20);put(ex-1+OX,ey0-2+OY,20);const pw=pu>1.3?2:1,ph=pu<.7?2:pu>1.3?4:3;for(let y=0;y<ph;y++)for(let x=0;x<pw;x++)put(ex-(pw>1?1:0)+x+OX,ey0-Math.floor(ph/2)+y+OY,0);put(ex-2+OX,ey0-1+OY,15);}}
+  // the little gold crown on top of the head (lags a beat behind)
+  {const kx=42+hx+OX,ky=-2+hy+OY+Math.round(cr);for(const [x,y,c] of [[0,0,21],[2,-1,24],[2,0,21],[4,0,21],[0,1,21],[1,1,21],[2,1,23],[3,1,21],[4,1,21],[0,2,22],[1,2,21],[2,2,21],[3,2,21],[4,2,22]])put(kx+x,ky+y,c);}
+  // outline every open edge
+  {const E=G.slice();for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const c=E[y*CW+x];if(c<=0)continue;const n=(xx,yy)=>xx<0||yy<0||xx>=CW||yy>=CH||E[yy*CW+xx]<0;if(n(x-1,y)||n(x+1,y)||n(x,y-1)||n(x,y+1))if(!(c>=21&&c<=24))G[y*CW+x]=0;}}
+  // squash and stretch about the feet
+  const PX=38,PY=48;if(Math.abs(sx-1)>.004||Math.abs(sy-1)>.004){const S=new Int8Array(N).fill(-1);for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const ux=Math.floor(PX+(x+.5-PX)/sx),uy=Math.floor(PY+(y+.5-PY)/sy);if(ux>=0&&uy>=0&&ux<CW&&uy<CH)S[y*CW+x]=G[uy*CW+ux];}G=S;}
+  const [c,g]=mkCanvas(CW,CH),id=g.createImageData(CW,CH),RGB=FRP.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+  for(let i=0;i<N;i++){const v=G[i];if(v<0)continue;const [r,gg,b]=RGB[v];id.data[i*4]=r;id.data[i*4+1]=gg;id.data[i*4+2]=b;id.data[i*4+3]=255;}g.putImageData(id,0,0);
+  const SX=x=>PX+(x-PX)*sx,SY=y=>PY+(y-PY)*sy;
+  return {r:c,l:flipOf(c),w:CW,h:CH,eyes:[[SX(36+OX+lean),SY(5+OY+hd),3.4]],mouth:[SX(48+OX+lean),SY(10+OY+hd+gp*4)]};}
 // every pose the frog boss goes through, as frame strips
 const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c0,f)=>{const c=c0*AF/12;F[k]=[];for(let i=0;i<c;i++){const u=c>1?i/(c-1):0;F[k].push(bigFrogP(f(u,i*c0/c)));}}; // (user) 24 frames: twice the poses, sampled between the old ones
   n('idle',12,(u,i)=>{const a=S(i/12*PI*2);return {sy:1+.025*a,sx:1-.015*a,sac:.3+.18*a,head:-a*.6,crown:a>0?0:-.6};});
@@ -2341,53 +2320,44 @@ const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c0,f)=>{const c=c0*AF/12;F[
   n('swim',12,(u,i)=>{const a=S(i/12*PI*2);return {head:a*.7,lean:a*.4,arm:a*.9,leg:a>0?a:a*.8,sy:1+.02*a,crown:-a*.6};});
   function L2(a,b,t){return a+(b-a)*t;}
   return F;})();
-// (user, v8.2) the frog swollen with toxic gas: a round balloon body, stretched pale belly with glowing veins, little legs paddling under it
-function frogBalloonP(o){const r=o.r??1,kick=o.kick??0,kick2=o.kick2??kick,arm=o.arm??0,gp=o.mouth??0,sac=o.sac??0,wr=o.wr??0,sag=o.sag??0,ey=o.eye||'n',cr=o.crown??0,lean=o.lean??0;
- let meta;const sp=shapeSprite(76,76,'#0f2a16',m=>{
-  const G='#5e8c3a',D='#3e6a2a',DD='#2a4a1e',B='#ece4a8',BB='#cfc488',HI='#9cc460',SH='#4a7430',VN='#b0f060'; // v8.3: same olive bullfrog skin as the new rig
-  const R=13+7*r,Ry=R*(1-sag*.16),ex=sag*6,cx=36,cy=64-Ry,hx=cx+R*.55+lean,hy=cy-Ry*.55+sag*3;
-  // far legs and arm first (darker), then the body over them
-  const leg=(hx0,k,col)=>{const hipx=hx0,hipy=cy+Ry*.72,kn=[hipx-5+k*4,hipy+7-Math.abs(k)*1.5],ft=[kn[0]+4+k*3,kn[1]+5+(k<0?1:0)];m.cap(hipx,hipy,kn[0],kn[1],2.6,col);m.cap(kn[0],kn[1],ft[0],ft[1],1.7,col);
-    for(const d of [-1.6,0,1.6])m.cap(ft[0],ft[1],ft[0]+3.2,ft[1]+d*.6+.6,.75,col===D?DD:'#1d4a22');};
-  leg(cx-R*.25,kick2,SH);m.cap(cx+R*.55,cy+Ry*.5,cx+R*.55+7+arm*2,cy+Ry*.5+5-arm*4,1.6,SH);
-  m.cap(cx-ex,cy,cx+ex,cy,Ry,G);for(let a=-.6;a<=.6;a+=.3)m.disc(cx-R*.2+Math.cos(a)*R*.3,cy+Math.sin(a)*Ry*.3,Ry*.75,G); // body
-  m.disc(hx,hy,9,G);m.disc(hx-3,hy-6,4.2,G);m.disc(hx+6,hy-5,3.6,G); // head and the eye bumps
-  // pale stretched belly, shadow along the underside, shine on top
-  m.recolor((x,y,c)=>c===G&&y>cy-Ry*.05-(x-cx)*.25&&Math.hypot((x-cx)/(R+ex),(y-cy)/Ry)<1.02,B);
-  m.recolor((x,y,c)=>c===B&&Math.hypot((x-cx)/(R+ex),(y-cy)/Ry)>.86&&y>cy+Ry*.4,BB);
-  m.recolor((x,y,c)=>c===G&&Math.hypot((x-cx)/(R+ex),(y-cy)/Ry)>.84&&x<cx-R*.2,SH);
-  m.recolor((x,y,c)=>c===G&&m.get(x,y-1)===null,HI);
-  for(let a=3.55;a<4.35;a+=.04){const x=cx+Math.cos(a)*(R+ex)*.72,y=cy+Math.sin(a)*Ry*.72;if(m.get(x,y))m.px(x,y,a>3.8&&a<4.1?'#f4ffe0':'#c8f0a0');}
-  m.px(cx-R*.42,cy-Ry*.42,'#ffffff');m.px(cx-R*.42+1,cy-Ry*.42,'#ffffff');
-  // warts and dark blotches stretched over the back
-  for(const [u,v,s2] of [[-.55,-.35,2.4],[-.2,-.62,1.8],[-.7,.1,1.7],[.1,-.45,1.4],[-.35,-.1,1.2],[.25,-.7,1.1]]){const x=cx+u*(R+ex),y=cy+v*Ry;if(m.get(x,y)!==B)m.disc(x,y,s2*(.8+r*.3),DD);}
-  for(const [u,v] of [[-.45,-.55],[-.1,-.3],[-.65,-.2],[.05,-.6],[-.3,-.75],[-.8,-.05],[.3,-.5]]){const x=cx+u*(R+ex),y=cy+v*Ry;if(m.get(x,y)&&m.get(x,y)!==B){m.px(x,y,DD);m.px(x+1,y,DD);m.px(x,y-1,HI);}}
-  // gas veins glowing through the stretched belly
-  for(const [a0,a1,rr] of [[.3,1.2,.55],[.9,2,.62],[1.5,2.6,.5],[.6,1.6,.35]])for(let a=a0;a<a1;a+=.05){const x=cx+Math.cos(a)*(R+ex)*rr+Math.sin(a*7)*.8,y=cy+Math.sin(a)*Ry*rr;if(m.get(x,y)===B||m.get(x,y)===BB)m.px(x,y,VN);}
-  // wrinkles when it sags or the air rushes out
-  if(wr>.1)for(let i=0;i<4;i++){const a=2.4+i*.42,L=2+wr*4;for(let j=0;j<L;j++){const x=cx+Math.cos(a)*(R+ex)*(.55+j*.06),y=cy+Math.sin(a)*Ry*(.55+j*.06)+Math.sin(j*1.7)*.6;if(m.get(x,y))m.px(x,y,m.get(x,y)===B?BB:DD);}}
-  // near legs and arm
-  leg(cx-R*.55,kick,D);
-  const sh=[cx+R*.62,cy+Ry*.4],hd=[sh[0]+7+arm*2.5,sh[1]+6-arm*5];m.cap(sh[0],sh[1],hd[0],hd[1],1.9,G);for(const d of [-1.2,0,1.2])m.cap(hd[0],hd[1],hd[0]+2.5,hd[1]+d,.6,D);
-  // throat / cheeks puffed before a spit
-  if(sac>.1){const rr=3+sac*4;m.disc(hx+5,hy+5,rr+.6,BB);m.disc(hx+5,hy+5,rr,'#f4eebc');m.px(hx+4-rr*.3,hy+4-rr*.35,'#ffffff');}
-  // eyes
-  m.disc(hx-6,hy+1,3,'#4a3a1e');m.disc(hx-6,hy+1,2.2,'#7a6a3a');m.px(hx-6.5,hy+.4,'#a8986a'); // eardrum
-  const E=[[hx-3,hy-6,3.6],[hx+6,hy-5,3]];
-  if(ey==='daze'){const f=o.ph||0;for(const [x,y] of E){m.disc(x,y,3,'#fff3c4');const q=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<3;i++){const [dx,dy]=q[(i+f)%4];m.px(x+dx,y+dy,'#14111b');}m.px(x,y,'#14111b');}}
-  else if(ey==='squeeze'){for(const [x,y,rr] of E){m.disc(x,y,rr*.9,G);m.cap(x-rr+.5,y-.3,x+rr-.5,y+.5,.6,'#14111b');m.cap(x-rr+.5,y-1.6,x+rr-1,y,.5,'#14111b');}}
-  else{for(const [x,y,rr] of E){m.disc(x,y,rr,'#6a4a10');m.disc(x,y,rr-.5,'#d8a830');m.disc(x-.4,y-.6,rr*.5,'#f0c850');m.cap(x-rr*.6,y+.2,x+rr*.6,y+.2,o.pupil<.7?.4:.6,'#0c0a10');}m.px(hx-4,hy-8,'#ffffff');m.px(hx+5,hy-7,'#ffffff');
-    if(ey==='half')for(const [x,y,rr] of E)m.cap(x-rr,y-rr*.5,x+rr,y-rr*.5,rr*.55,G);
-    m.cap(hx-7,hy-10,hx,hy-8.5,.8,'#14111b');m.cap(hx+3,hy-8.5,hx+9,hy-8,.8,'#14111b');}
-  // mouth
-  const mx0=hx-1,my0=hy+2;if(gp>.05){const jaw=gp*6;for(let x=mx0;x<=hx+10;x+=.5){const t=(x-mx0)/11,top=my0-t*1.2;m.cap(x,top,x,top+jaw*(.3+.7*t),.6,'#4a1020');}
-      m.cap(mx0,my0,hx+10,my0-1.2,.6,'#1d4a22');m.cap(mx0+1,my0+jaw*.5,hx+9,my0+jaw-1,.5,B);if(gp>.5)m.disc(hx+6,my0+jaw*.6,1.4,'#ee7898');}
-  else m.cap(mx0,my0,hx+10,my0-1.4,.6,'#1d4a22');
-  m.disc(hx+1,hy-1,1.3,'#e98aa6');
-  // crown, slipping and bobbing
-  const kx=hx-1,ky=hy-15+cr;m.rect(kx,ky+2,6,3,'#f2c43a');m.px(kx,ky+1,'#f2c43a');m.px(kx+3,ky,'#f2c43a');m.px(kx+3,ky+1,'#f2c43a');m.px(kx+5,ky+1,'#f2c43a');m.rect(kx,ky+2,6,1,'#ffe58a');m.px(kx+3,ky+3,'#e5484d');
-  meta={eyes:E.map(([x,y,rr])=>[x+.5,y+.5,rr]),mouth:[hx+10,my0+gp*3]};
- });return Object.assign(sp,meta);}
+// (user ref image, v8.4) the toad blown up with gas, traced from the user's picture: a round glossy balloon body, little legs dangling, the same red eye
+const FRB=['..................................00000.....000................','.................................0365550..0025500..............','.....................000000000000455555500022245D0.............','.................000022222222223550DDDD3400122250D0............','...............0022222222222220530DDDDDD250002255DC0...........','.............0022222QQQ8222221023DDDDCCDD52555622000...........','............00222QQ22QQ2222221020DD00CCDD55555566310...........','..........00222QQQQ2222222A221020DD00CCDD55AA55555550..........','.........02223QQQQ22222222A222120DD00CDDD5555555165560.........','........00225QQQQ2222AA2222222223DDDDDDD055555555155540........','.......02224QQQ222222AA22522255252DDDDD0555555555555550........','......00222QQ822255222222222555555500005555555566666660........','......0222QQQ2222522222222A5555555555555555556600000000........','.....02222QQ222222222252225556605555555556610000BBB0BB0........','....0222222222222222225222555600555555566100000BBBAABEE0.......','....0222QQ2225522222552225555070002221000000666640BAABA0.......','...02222Q222222222225522255556774000000007667777444BAAAA0......','...02220Q222222AA22222222255577776666667778887777780AAAA0......','..01220.0222222AA22222222255557777777788887777777788BAAA0......','..022AA02AAA22222222222222555577777777777777777777788BBB0......','.0122A222AAA22522222222222225588777777777777777777788000.......','.01122222222255222222222222255887777777777777777777780.........','.0112252222222222222222222222288887777777777777777770..........','.0112252222222222222222222222278887777777777777777770..........','0111222222252222CC222222222222778888777777777777777000.........','0111122222252222CCC2222222222277788888777777777778311000.......','01A1122222222222CC2222222222277777888888887777788311101100.....','011AA225522222222222222555227777777783888888888188821035C0.....','011AA2252222222222221225555507777777788811111188888820325400...','011112222222222222223225566650777777777788888877778821122550...','0111122222222222222212255566550777777777777777777778210122250..','011111222222222C6222112555566517777777777777777777782101255400.','01AA112222AA222222221012555565207777777777777777777721010552550','01AAA1222AAA222222221012255556555507777777777777700721010000330','.01A111222AA2222222211002255555555607777777777770..021001110330','.011111122222222222221100122555503307777777777770..0210.013000.','.011111112222222222222111002531520077777777777770.08210..010...','.0111111122222222222221111025005607777777777777770Q8220..000...','.001100111222222222222212112503020777777777777770Q7820.........','..010222221122222AA22223881220888777777777777770.07830.........','..002555552112222AA22228888008887777777777777770.0820..........','..022A55552211222222222888888777777777777777777707810..........','..02AA55555211112222222588877777777777777777777778830..........','..025555A552211111112255888777777777777777777QQ77810...........','..025555A5522111111111888888777777777777777777778810...........','..0255555552211111111188888877777777777777777788830............','..022C555522211111111188888888777777777777777888110............','..012222552221011111111888888888777777777778888110.............','...0112222221111111111188888888888877777888888110..............','...011122221111111111111888888888888888888888110...............','....00111111111111111111888888888888888888881100...............','.....00111111101111111111888888888888888881100100..............','......00011111001111111111888888888888881110112200.............','.......01111110011111111111118888888881110011222250............','......012111210000111111111111111111110000112250220............','....00211221210...00001111111111111000...0145055100............','....05210220210.......00000000000000......0150220..............','....00002200210...........................0110000..............','.....0004200210............................000.................','.......01100000................................................','........00..00.................................................'];
+function frogBalloonP(o){const r=o.r??1,kick=o.kick??0,kick2=o.kick2??kick,arm=o.arm??0,gp=o.mouth??0,sac=o.sac??0,wr=o.wr??0,sag=o.sag??0,ey=o.eye||'n',cr=o.crown??0,lean=o.lean??0,pu=o.pupil??1;
+  const CW=76,CH=76,OX=9,OY=6,N=CW*CH;let G=new Int8Array(N).fill(-1);
+  const put=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<CW&&y<CH)G[y*CW+x]=c;};
+  for(let y=0;y<FRB.length;y++){const s=FRB[y];for(let x=0;x<s.length;x++){const c=s[x];if(c!=='.')G[(y+OY)*CW+x+OX]=c==='Q'?26:parseInt(c,16);}}
+  const take=(mask,fill)=>{const L=[];for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const ax=x-OX,ay=y-OY,c=G[y*CW+x];if(c>=0&&mask(ax,ay)){L.push([ax,ay,c]);G[y*CW+x]=fill(ax,ay,c);}}return L;};
+  const drop=(L,dx,dy)=>{for(const [x,y,c] of L)put(x+dx+OX,y+dy+OY,c);};
+  // dangling feet paddle; the little arms flap
+  {const L=take((x,y)=>x<=17&&y>=51,()=>-1);drop(L,Math.round(kick*2),Math.round(Math.abs(kick)*-1.6+(kick<0?1:0)));}
+  {const L=take((x,y)=>x>=39&&x<=53&&y>=51,()=>-1);drop(L,Math.round(kick2*2),Math.round(Math.abs(kick2)*-1.6+(kick2<0?1:0)));}
+  {const L=take((x,y)=>x>=54&&y>=24&&y<=39,(x,y,c)=>x<56?c:-1);drop(L,Math.round(arm*1),-Math.round(arm*3));}
+  {const L=take((x,y)=>x>=21&&x<=35&&y>=27&&y<=40,(x,y,c)=>x<30?2:8);drop(L,Math.round(arm*.8),-Math.round(arm*2));}
+  // head (eyes, crown, snout) and jaw
+  const Ly=x=>x<38?16:x<44?15:13,jawM=(x,y)=>x>=30&&x<=58&&y>Ly(x)&&y<=Ly(x)+8,headM=(x,y)=>x>=29&&y<=Ly(Math.min(58,x))&&y<17;
+  let J=null;if(gp>.04){J=take(jawM,(x,y,c)=>y>Ly(x)+3?c:-1).filter(([x,y,c])=>c!==10&&c!==11);}
+  const H=take(headM,(x,y,c)=>c).filter(([x,y,c])=>!(gp>.04&&(c===10||c===11)&&x>=46));const hx=Math.round(lean),hy=0;
+  if(J){const jaw=gp*8;for(let x=30;x<=57;x++){const d=Math.round(jaw*(x-30)/27);for(let k=1;k<=d;k++)put(x+hx+OX,Ly(x)+k+OY,k>d-2&&x>35?17:k===1?25:16);}
+    for(const [x,y,c] of J){const d=Math.round(jaw*(x-30)/27);put(x+hx+OX,y+d+OY,c);}}
+  drop(H,hx,hy);
+  if(sac>.15){const rr=3+sac*5,cx=48+hx,cy=19+sac*2;for(let y=-rr-1;y<=rr+1;y++)for(let x=-rr-1;x<=rr+1;x++){const d=Math.hypot(x,y);if(d<=rr+.9)put(cx+x+OX,cy+y+OY,d>rr?0:(x<-rr*.2&&y<-rr*.2&&d<rr*.6)?15:d>rr-1?8:19);}}
+  if(wr>.1)for(let i=0;i<4;i++){const y0=35+i*4,L=Math.round(3+wr*5);for(let j=0;j<L;j++)put(OX+29+i*3+j,OY+y0+((j+i)%2),9);}
+  // the near eye (red ring, gold iris, slit pupil) and the far one peeking over the head
+  {const ex=37.5+hx,ey0=6.5,D=(r,c)=>{for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++)if(x*x+y*y<=r*r)put(ex+x+OX,ey0+y+OY,c);};
+   const lid=(fx,fy,w)=>{for(let x=-w;x<=w;x++)put(fx+x+OX,fy+OY,0);};
+   D(4.6,0);if(ey==='squeeze'||ey==='shut'){D(3.8,5);lid(ex,ey0,3);put(ex-4+OX,ey0+1+OY,0);put(ex+4+OX,ey0+1+OY,0);for(let x=46;x<=50;x++)put(x+hx+OX,4+OY,0);}
+   else if(ey==='daze'){D(3.8,15);const f=o.ph||0,q=[[-1,-1],[1,-1],[1,1],[-1,1]];const [a,b]=q[f%4];put(ex+a+OX,ey0+b+OY,0);put(ex+OX,ey0+OY,0);put(49+hx+OX,4+OY,15);put(49+hx+OX+(f%2),4+OY,0);}
+   else{D(3.8,13);D(2.8,12);put(ex-2+OX,ey0-2+OY,20);put(ex-1+OX,ey0-3+OY,20);const ph=pu<.7?3:pu>1.3?5:4,pw=pu>1.3?2:1;for(let y=0;y<ph;y++)for(let x=0;x<pw;x++)put(ex+x-(pw>1?1:0)+OX,ey0-Math.floor(ph/2)+y+OY+.5,0);put(ex-2+OX,ey0-1+OY,15);
+     if(ey==='half'){for(let y=-4;y<=-1;y++)for(let x=-4;x<=4;x++)if(x*x+y*y<=16)put(ex+x+OX,ey0+y+OY,5);lid(ex,ey0,4);for(let x=46;x<=50;x++)put(x+hx+OX,4+OY,0);}}}
+  {const kx=41+hx+OX,ky=-3+OY+Math.round(cr);for(const [x,y,c] of [[0,0,21],[2,-1,24],[2,0,21],[4,0,21],[0,1,21],[1,1,21],[2,1,23],[3,1,21],[4,1,21],[0,2,22],[1,2,21],[2,2,21],[3,2,21],[4,2,22]])put(kx+x,ky+y,c);}
+  {const E=G.slice();for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const c=E[y*CW+x];if(c<=0)continue;const n=(xx,yy)=>xx<0||yy<0||xx>=CW||yy>=CH||E[yy*CW+xx]<0;if(n(x-1,y)||n(x+1,y)||n(x,y-1)||n(x,y+1))if(!(c>=21&&c<=24))G[y*CW+x]=0;}}
+  // inflation (gulp/zip) and the sag, about the feet
+  const s=.76+.24*r,sx=s*(1+.07*sag),sy=s*(1-.14*sag),PX=36,PY=66;
+  if(Math.abs(sx-1)>.004||Math.abs(sy-1)>.004){const S=new Int8Array(N).fill(-1);for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const ux=Math.floor(PX+(x+.5-PX)/sx),uy=Math.floor(PY+(y+.5-PY)/sy);if(ux>=0&&uy>=0&&ux<CW&&uy<CH)S[y*CW+x]=G[uy*CW+ux];}G=S;}
+  const [c,g]=mkCanvas(CW,CH),id=g.createImageData(CW,CH),RGB=FRP.map(h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]);
+  for(let i=0;i<N;i++){const v=G[i];if(v<0)continue;const [rr,gg,b]=RGB[v];id.data[i*4]=rr;id.data[i*4+1]=gg;id.data[i*4+2]=b;id.data[i*4+3]=255;}g.putImageData(id,0,0);
+  const SX=x=>PX+(x-PX)*sx,SY=y=>PY+(y-PY)*sy;
+  return {r:c,l:flipOf(c),w:CW,h:CH,eyes:[[SX(37.5+OX+lean),SY(6.5+OY),4],[SX(48+OX+lean),SY(4+OY),2.2]],mouth:[SX(56+OX+lean),SY(15+OY+gp*4)]};}
 const BALF={};function balFrames(k){const F=[];for(let i=0;i<AF;i++)F.push(balF(k,i));return F;}
 function balF(k,i){const key=k+i;if(BALF[key])return BALF[key];const S=Math.sin,PI=Math.PI;{const a=S(i/AF*PI*2),b2=S(i/AF*PI*2+PI*.6),u=i/(AF-1);let o;
     if(k==='fly')o={kick:a,kick2:-a*.8,arm:b2,crown:a>0?0:-.7,lean:a*.3,pupil:1};
@@ -2859,7 +2829,7 @@ function drawFrogE(e,cx){
 //   apart, the eggs hatch, the Frog King looks, understands, and swims away with its tadpoles.
 const FB_LB=64,FB_RB=256,LEAF_C=160,LEAF_HW=32,LEAF_TOP=WATER_Y-5,RAFT_C=[104,222],HALF_C=[140,180],EGG_X=76,FB_ITEMS=[120,160,247];
 const BIGFROG_H=37,FB_FLY=94,FB_SAG=122; // phase 2: floating height (feet) and how low it sags
-function newFrogBoss(){return {kind:'frog',x:ARENA_X+W+60,y:GROUND_Y,state:'intro',t:0,dir:-1,hits:0,flash:0,hw:14,h:28,spd:1,phase:1,tears:0,
+function newFrogBoss(){return {kind:'frog',x:ARENA_X+W+60,y:GROUND_Y,state:'intro',t:0,dir:-1,hits:0,flash:0,hw:16,h:38,spd:1,phase:1,tears:0,
   sx:0,sy:0,tx:0,jh:0,jd:1,tg:0,ldir:-1,shake:0,intro:true,vx:0,vy:0,seq:0,ww:[],slime:[],items:[],leafK:0,oil:0,sink:0,lx:0,
   frags:[],junk:[],dust:[],net:1,eggs:0,tads:[],cat:null};}
 function frogJump(tx,hh,dur,ty){const b=boss;fbSet('jump');b.sx=b.x;b.sy=b.y;b.tx=tx;b.ty=ty;b.jh=hh;b.jd=dur;b.dir=tx<b.x?-1:1;SFX.leap();}
@@ -2892,7 +2862,7 @@ function updFbSink(dt){const b=boss;if(!b||!b.sk)return;const calm=/^e_|intro|go
 function fbSurf(x){if(x<ARENA_X+FB_LB||x>ARENA_X+FB_RB)return GROUND_Y;for(const q of fbPlats())if(!q.gone&&x>=q.x0&&x<=q.x1)return q.top;return null;}
 // the stuck tongue is a ramp from the raft up to the frog's mouth
 function fbTongueY(x){const b=boss;if(!b||b.kind!=='frog'||b.state!=='stuck')return null;const [mx,my]=fbMouth(),tx=b.tipX,ty=b.tipY;const lo=Math.min(mx,tx),hi=Math.max(mx,tx);if(x<lo||x>hi)return null;return lerp(ty,my,(x-tx)/(mx-tx));}
-function fbMouth(){const b=boss;if(b.phase===2&&/^g_/.test(b.state)&&b.state!=='g_up')return [b.x+b.dir*21,b.y-29];return [b.x+b.dir*19,b.y-15];}
+function fbMouth(){const b=boss;if(b.phase===2&&/^g_/.test(b.state)&&b.state!=='g_up')return [b.x+b.dir*27,b.y-43];return [b.x+b.dir*18,b.y-33];}
 function frogPlatCollide(){p.onTongue=0;if(LV!==2||!boss||boss.kind!=='frog'||p.vy<0)return;
   for(const q of fbPlats()){if(q.gone||p.x<q.x0-p.hw+2||p.x>q.x1+p.hw-2)continue;if(p.prevY<=q.top+2&&p.y>=q.top-3){p.y=q.top;p.vy=0;p.onGround=true;p.onPlat=q;if(q.sk)q.sk.on=1;return;}}
   const ty=fbTongueY(p.x);if(ty!==null&&p.prevY<=ty+4&&p.y>=ty-3){p.y=ty;p.vy=0;p.onGround=true;p.onTongue=1;return;}
@@ -3038,7 +3008,7 @@ function updFrogBoss(dt){updFbSink(dt);
   for(const t of b.tads){t.ph+=dt*5;if(b.state==='e_leave'||b.state==='gone'){const tx=b.x-16-t.i*8,ty=WATER_Y-1+Math.sin(t.ph)*.8;t.dir=1;t.x+=(tx-t.x)*Math.min(1,dt*2.2);t.y+=(ty-t.y)*Math.min(1,dt*3);}
     else{const tx=AX+EGG_X+Math.cos(t.ph*.4+t.i)*10,ty=WATER_Y-1+Math.sin(t.ph*.7+t.i)*.8;t.dir=Math.sign(tx-t.x)||1;t.x+=(tx-t.x)*Math.min(1,dt*2);t.y+=(ty-t.y)*Math.min(1,dt*2);}}
   if(state!=='play'||b.state==='intro'||/^e_|gone/.test(b.state))return;
-  if(b.phase===2){const s=1+.35*(b.inf||0),top=b.y-b.h*s,hw=b.hw*(1+.45*(b.inf||0));
+  if(b.phase===2){const s=1+.35*(b.inf||0),top=b.y-38*s,hw=b.hw*(1+.45*(b.inf||0));
     if(b.state==='g_sag'&&b.flash<=0&&p.vy>0&&p.y>=top-4&&p.y<=top+14&&Math.abs(p.x-b.x)<hw+p.hw){b.flash=.6;b.hits++;p.safe=1;SFX.stomp();SFX.bossHit();p.vy=-300;p.y=top-.1;puff(b.x,top,12,'#fff3a0',70,60,.5);bossBar();
       hiss(1.6,.08,2400);tone(700,120,1.6,'sawtooth',.05);b.hx=b.x;b.hy=b.y;go('g_hit');return;}
     if(/^g_(fly|tell|rise)$/.test(b.state)&&Math.abs(p.x-b.x)<hw+p.hw-4&&p.y>top+6&&p.y-p.h<b.y)fbHurt(b.x);
@@ -3071,7 +3041,7 @@ function drawFrogHorror(b,cx){const PX=R(ARENA_X+FROG_PILE-cx),H=b.H,gy=GROUND_Y
   // glowing slit eyes open in the sludge
   if(b.eyes>0){const op=b.eyes,ey=gy-5;const bl=Math.sin(gt*2.3)>.94;for(const ex of [PX-10,PX+5]){glow(ex+3,ey,16,'rgb(220,255,80)',.6*op);const h=bl?1:Math.max(1,Math.round(4*op));rect(ex-1,ey-h+2,9,h*2-2,'#1a2a08');rect(ex,ey-h+2,7,h*2-2,'#e8ff5a');rect(ex+1,ey-h+2,5,1,'#fff9c8');rect(ex+3,ey-h+2,1,h*2-2,'#120a04');}}
   // the body rising, twisting row by row
-  if(b.grow>0){const g=b.grow,fr=g>.96&&b.ring>=0?BIGFROG.open:g>.9?BIGFROG.puff:BIGFROG.sit,im=fr.l,w=im.width,h=im.height,rise=Math.round((1-ease(g))*(h+4)),dx=PX-28,dy=gy-44+rise,cut=gy-1;
+  if(b.grow>0){const g=b.grow,fr=g>.96&&b.ring>=0?BIGFROG.open:g>.9?BIGFROG.puff:BIGFROG.sit,im=fr.l,w=im.width,h=im.height,rise=Math.round((1-ease(g))*(h+4)),dx=PX-38,dy=gy-48+rise,cut=gy-1;
     const tw=b.ring>=0?Math.max(0,1-b.ring*2):1,amp=(2+4*Math.sin(g*Math.PI))*tw;
     for(let j=0;j<h;j+=2){const y=dy+j;if(y>=cut)break;const o=Math.round(Math.sin(gt*17+j*.55)*amp*(.4+.6*Math.sin(j*.3+gt*3)**2)),bul=1+.18*tw*Math.max(0,Math.sin(gt*9-j*.25))*Math.sin(g*Math.PI),ww=w*bul;
       ctx.drawImage(im,0,j,w,2,R(dx+o-(ww-w)/2),y,R(ww),2);}
@@ -3123,13 +3093,13 @@ function drawFrogBoss(cx){
   const S=b.state,fr=fbFrame(b),sh=Math.round(b.shake||0),k=fr._k;
   if(b.y<LEAF_TOP-2&&b.phase===1){const s=clamp(1-(LEAF_TOP-b.y)/140,.35,1);alpha(.25,()=>rect(b.x-cx-16*s,LEAF_TOP-1,32*s,2,'#000'));}
   const wet=b.phase===2||/^e_/.test(S);if(wet){ctx.save();ctx.beginPath();ctx.rect(0,0,W,WATER_Y+1);ctx.clip();}
-  const X0=R(b.x-cx-28)+sh,Y0=R(b.y-44),inf=b.phase===2?(b.inf||0):0,s1=1+.45*inf,s2=1+.35*inf,BX=R(b.x-cx),BY=R(b.y);
+  const X0=R(b.x-cx-38)+sh,Y0=R(b.y-48),inf=b.phase===2?(b.inf||0):0,s1=1+.45*inf,s2=1+.35*inf,BX=R(b.x-cx),BY=R(b.y);
   const bal=b.phase===2&&/^g_/.test(S)&&S!=='g_up';let BF2=null;
   if(bal){const fi=v=>clamp(Math.floor(v*(AF-1)+.5),0,AF-1),cyc=sp=>Math.floor(gt*AF*sp)%AF;
     BF2=S==='g_gulp'?balF('gulp',fi(b.inf||0)):S==='g_tell'?balF('tell',fi(b.t/.75)):b.spT>0?balF('spit',fi(1-b.spT/.35)):S==='g_sagT'?balF('fly',cyc(3)):S==='g_sag'?balF('sag',cyc(.6)):
       S==='g_hit'?balF('zip',fi(clamp((1-(b.inf||1))/.55,0,1))):S==='g_drop'?balF('zip',AF-1):balF('fly',cyc(1.1));
     ctx.save();ctx.translate(BX+sh,BY-30);ctx.rotate(b.ang||0);ctx.drawImage(b.dir>0?BF2.r:BF2.l,b.dir>0?-36:-40,-34);ctx.restore();}
-  else if(inf>0||b.ang){ctx.save();ctx.translate(BX+sh,BY);ctx.rotate(b.ang||0);ctx.scale(s1,s2);ctx.drawImage(b.dir>0?fr.r:fr.l,-28,-44);
+  else if(inf>0||b.ang){ctx.save();ctx.translate(BX+sh,BY);ctx.rotate(b.ang||0);ctx.scale(s1,s2);ctx.drawImage(b.dir>0?fr.r:fr.l,-38,-48);
     if(inf>.05){ // the swollen belly: stretched pale skin, green veins of gas glowing through, a wet shine
       ctx.globalAlpha=.32*inf;ctx.fillStyle='#e8f0a0';ctx.beginPath();ctx.ellipse(b.dir*3,-13,12,8,0,0,Math.PI*2);ctx.fill();
       ctx.globalAlpha=.35*inf*(.7+.3*Math.sin(gt*5));ctx.fillStyle='#8ae040';for(let i=0;i<5;i++){const a=i*1.25+.3;ctx.fillRect(Math.round(b.dir*2+Math.cos(a)*7),Math.round(-15+Math.sin(a)*5),Math.round(4+Math.cos(a*2)*2),1);}
@@ -3148,11 +3118,11 @@ function drawFrogBoss(cx){
       rect(x,y-1,1,th,'#d8587a');rect(x,y-1,1,1,'#ffa8bc');rect(x,y+th-2,1,1,'#a83a5a');if((i+Math.floor(gt*8))%9===0)rect(x,y-1,1,1,'#ffe0e8');}
     disc(x1,y1,3,'#c8406a');disc(x1,y1-.5,2,'#e05a80');rect(x1-1,y1-2,1,1,'#ffd0dc');
     if(S==='stuck'&&Math.random()<.3)parts.push({x:b.tipX+(Math.random()*4-2),y:b.tipY,vx:0,vy:10,life:.5,max:.5,c:'#f0a0b8',g:200});}
-  if(b.state!=='dead'){const fx0=v=>b.dir>0?X0+v:X0+55-v,fx=v=>inf>0?BX+(fx0(v)-X0-28)*s1:fx0(v),pl=.5+.5*Math.sin(gt*6);
+  if(b.state!=='dead'){const fx0=v=>b.dir>0?X0+v:X0+75-v,fx=v=>inf>0?BX+(fx0(v)-X0-38)*s1:fx0(v),pl=.5+.5*Math.sin(gt*6);
     if(BF2){if(S!=='g_hit'&&S!=='g_drop'&&S!=='g_tell')for(const [ex,ey,r] of BF2.eyes)glow(BX+(b.dir>0?ex-36:40-ex),BY-64+ey,r+2+pl*3,'rgb(255,90,20)',.22+pl*.2);}
-    else if(k!=='daze'&&k!=='hurt'&&k!=='choke'&&k!=='blink')for(const [ex,ey,r] of fr.eyes)glow(fx(ex),inf>0?BY+(ey-44)*s2:Y0+ey,r+2+pl*3,'rgb(255,90,20)',.22+pl*.2);
+    else if(k!=='daze'&&k!=='hurt'&&k!=='choke'&&k!=='blink')for(const [ex,ey,r] of fr.eyes)glow(fx(ex),inf>0?BY+(ey-48)*s2:Y0+ey,r+2+pl*3,'rgb(255,90,20)',.22+pl*.2);
     if(!BF2&&k!=='air'&&k!=='launch'&&Math.random()<(k==='open'||k==='tug'?.6:.25))parts.push({x:fx(fr.mouth[0]-3+Math.random()*3)+cx,y:Y0+fr.mouth[1]+2,vx:(Math.random()-.5)*4,vy:4,life:.8,max:.8,c:Math.random()<.5?'#a8e048':'#d0f070',g:260});}
-  if(S==='choke'||S==='hit1'||S==='hit2'){for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,b.x-cx+b.dir*6+Math.cos(a)*11,b.y-38+Math.sin(a)*2.5,1);}}
+  if(S==='choke'||S==='hit1'||S==='hit2'){for(let i=0;i<3;i++){const a=gt*5+i*2.1;blit(STAR,b.x-cx+b.dir*6+Math.cos(a)*11,b.y-47+Math.sin(a)*2.5,1);}}
 }
 // everything at the water's surface in the arena, drawn in front of the near water: leaf, rafts, eggs, floating plastic, slime, waves, oil
 // (user) the arena's rafts, big lotus leaf and netted eggs are already there before the fight starts: draw them with a resting stand-in
