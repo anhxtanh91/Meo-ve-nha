@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.20</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.21</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6807,7 +6807,6 @@ function updGH3(dt){if(LV!==3||!GH3||state!=='play')return;const S=GH3,G=GROUND_
   // ---- the vine gates and their UV switches
   for(const g of S.gates){const gx0=ghg(g.g0),gx1=ghg(g.g1+1);
     if(!g.on&&newSw&&Math.abs(p.x-ghg(g.sw))<16&&Math.abs(p.y-3*T)<3){g.on=true;g.t=0;tone(600,900,.08,'square',.04);tone(120,120,.5,'sawtooth',.02,.1);for(let i=0;i<10;i++)parts.push({x:ghg(g.sw),y:3*T-12,vx:(Math.random()*2-1)*60,vy:-30-Math.random()*50,life:.4,max:.4,c:['#fff8a0','#c8a0ff'][i%2],g:200});}
-    if(g.on&&!g.perm&&p.x>gx1+10){g.perm=true;if(!ghUVOn3())S.mt=Math.floor(S.mt/7)*7+1.4;} /* through the gate: it stays open */
     if(g.on&&!g.perm){g.t+=dt;if(g.t>GH_UV3){g.on=false;tone(500,200,.12,'square',.04);hiss(1,.04,700);S.mt=Math.floor(S.mt/7)*7+1.4;}} /* (user) the UV lamp only stays on a while; then the vines grow back and the sprayers start again after a warning */ // (user) the UV lamp only stays on a while; then the vines grow back
     if(!g.on&&g.k>0){const k0=g.k;g.k=Math.max(0,g.k-dt/1.1);if(Math.random()<dt*14)parts.push({x:gx0+Math.random()*(gx1-gx0),y:G-Math.random()*G*(1-g.k),vx:(Math.random()*2-1)*20,vy:-10-Math.random()*20,life:.5,max:.5,c:['#3a6a2a','#5a9a3a','#7a3a4a'][Math.floor(Math.random()*3)],g:-20});}
     if(g.on&&g.k<1){if(g.t>.3){const k0=g.k;g.k=Math.min(1,g.k+dt/.9); /* (user v7.20) the vines shrivel faster, so a cat that drops straight down can walk through */if(k0<.05&&g.k>=.05)hiss(1.4,.05,900);if(Math.random()<dt*20)parts.push({x:gx0+Math.random()*(gx1-gx0),y:G*(1-g.k)*Math.random(),vx:(Math.random()*2-1)*20,vy:20+Math.random()*30,life:.6,max:.6,c:['#5a3a4a','#3a2a30','#8a6a7a'][Math.floor(Math.random()*3)],g:120});}}
