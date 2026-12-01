@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.15</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.16</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2391,7 +2391,7 @@ function frogImgP(A,o={}){const sx=o.sx??1,sy=o.sy??1,rot=o.rot??0,dy=o.dy??0,CW
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){let U=(x+.5-PX)/sx,V=(y+.5-PY-dy)/sy+ah*.45;const u2=U*co+V*si,v2=-U*si+V*co;const ax=Math.floor(u2+aw/2),ay=Math.floor(v2-ah*.45+ah);if(ax<0||ay<0||ax>=aw||ay>=ah)continue;const ch=A[ay][ax];if(ch==='.')continue;const v=K.indexOf(ch),i=(y*CW+x)*4,[r,gg,b]=RGB[v===13?0:v]; /* the eye ring matches the sitting frog's dark ring */id.data[i]=r;id.data[i+1]=gg;id.data[i+2]=b;id.data[i+3]=255;
     if(v===13){ex+=x;ey+=y;en++;}if(v===14){mx+=x;my+=y;mn++;}}
   g.putImageData(id,0,0);return {r:c,l:flipOf(c),w:CW,h:CH,ox:PX,oy:PY,eyes:[[(en?ex/en:62)-PX+38,(en?ey/en:20)-PY+48,3.4]],mouth:[(mn?mx/mn:70)-PX+38,(mn?my/mn:26)-PY+48]};} /* eye/mouth in the 76x50 frame's coordinates */
-{const L2=(a,b,t)=>a+(b-a)*t,N=BF.air.length;BF.air=BF.air.map((_,i)=>{const u=i/(N-1);return u<.55?frogImgP(FRJ,{rot:L2(-.14,.04,u/.55),sx:L2(.97,1,u/.55),sy:L2(1.05,1,u/.55),dy:-Math.sin(u/.55*Math.PI)*1.5}):frogImgP(FRL,{rot:L2(-.06,.03,(u-.55)/.45),sy:L2(1.04,1,(u-.55)/.45)});});
+{const L2=(a,b,t)=>a+(b-a)*t,N=BF.air.length;BF.air=BF.air.map((_,i)=>{const u=i/(N-1);return u<.55?frogImgP(FRJ,{rot:L2(.36,.44,u/.55),sx:L2(.97,1,u/.55),sy:L2(1.05,1,u/.55),dy:-Math.sin(u/.55*Math.PI)*1.5}):frogImgP(FRL,{rot:L2(-.06,.03,(u-.55)/.45),sy:L2(1.04,1,(u-.55)/.45)});});
   const M=BF.land.length,k=Math.round(M*.25);for(let i=0;i<k;i++){const u=i/k;BF.land[i]=frogImgP(FRL,{sx:1+u*.08,sy:1-u*.1,rot:.03*(1-u)});}} /* lift-off and first touch-down use the pictures; the slam and settle stay on the rig */
 const BIGFROG={sit:BF.idle[0],puff:BF.tell[18],open:BF.open[12],crouch:BF.crouch[14],jump:BF.air[4],daze:BF.daze[0]};
 const BOULDER=shapeSprite(34,30,'#1c1a22',m=>{m.cap(9,20,25,20,10,'#7a7486');m.disc(17,12,9,'#7a7486');m.recolor((x,y,c)=>y<11||x<9&&y<20,'#9e98aa');m.recolor((x,y,c)=>y>=24||x>=27,'#5a5566');
