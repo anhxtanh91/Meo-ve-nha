@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.2</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.3</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2249,67 +2249,75 @@ function frogF(k,ph){return shapeSprite(18,14,'#11301a',m=>{const G='#5fb544',D=
 FROG.sit12=[...Array(AF)].map((_,i)=>frogF('sit',i/AF));FROG.tell12=[...Array(AF)].map((_,i)=>frogF('tell',i/AF));FROG.hop12=[...Array(AF)].map((_,i)=>frogF('hop',i/AF));
 // big frog boss rig: one pose = squash/stretch, legs, arms, gape, throat sac, head bob, eyes.
 // Drawn into a 56x46 canvas (art coords shifted +4,+7), faces right; the feet sit on the bottom.
-function bigFrogP(o){const sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.arm??0,gp=o.mouth??0,sac=o.sac??0,hd=o.head??0,cr=o.crown??0,ey=o.eye||'n',lean=o.lean??0;
- let meta;const sp=shapeSprite(56,46,'#0f2a16',m0=>{
-  const ox=22,oy=37,X=x=>4+ox+(x-ox)*sx,Y=y=>7+oy+(y-oy)*sy,s=(sx+sy)/2;
-  // anything on the head follows the head bob / lean
+// (user, v8.3) the frog king redrawn from scratch as a real bullfrog seen side-on: a flat wide head, a bulging gold eye with a
+// horizontal pupil, the big round eardrum, a skin ridge down the back, mottled olive skin with toxic pustules, banded hind legs
+function bigFrogP(o){const sx=o.sx??1,sy=o.sy??1,lg=o.leg??0,ar=o.arm??0,gp=o.mouth??0,sac=o.sac??0,hd=o.head??0,cr=o.crown??0,ey=o.eye||'n',lean=o.lean??0,pu=o.pupil??1;
+ let meta;const sp=shapeSprite(56,46,'#121c0e',m0=>{
+  const ox=26,oy=44,X=x=>ox+(x-ox)*sx,Y=y=>oy+(y-oy)*sy,s=(sx+sy)/2;
   const HX=x=>x+lean,HY=y=>y+hd;
-  const m={cap:(a,b,c,d,r,col)=>m0.cap(X(a),Y(b),X(c),Y(d),r*s,col),disc:(x,y,r,col)=>m0.disc(X(x),Y(y),r*s,col),px:(x,y,col)=>m0.px(Math.round(X(x)),Math.round(Y(y)),col),
-    rect:(x,y,w,h,col)=>m0.rect(Math.round(X(x)),Math.round(Y(y)),Math.max(1,Math.round(w*sx)),Math.max(1,Math.round(h*sy)),col)};
-  const h={cap:(a,b,c,d,r,col)=>m.cap(HX(a),HY(b),HX(c),HY(d),r,col),disc:(x,y,r,col)=>m.disc(HX(x),HY(y),r,col),px:(x,y,col)=>m.px(HX(x),HY(y),col),rect:(x,y,w,h2,col)=>m.rect(HX(x),HY(y),w,h2,col)};
-  const G='#4ea83c',D='#2f7a30',DD='#235e26',B='#dfe48a',BB='#c4c86a',HI='#8fd463',SH='#3d9233';
-  const L=(a,b,t)=>a+(b-a)*t,P=(A,B2,t)=>[L(A[0],B2[0],t),L(A[1],B2[1],t)];
-  // back leg: folded haunch (0) -> kicked straight back (1); tucked forward under the belly (-1)
-  const fold={k:[6,32],f:[19,35],r:8},ext={k:[3,33],f:[-2,37],r:3},tuck={k:[9,30],f:[20,31],r:6};
-  const q=lg>=0?{k:P(fold.k,ext.k,lg),f:P(fold.f,ext.f,lg),r:L(fold.r,ext.r,lg)}:{k:P(fold.k,tuck.k,-lg),f:P(fold.f,tuck.f,-lg),r:L(fold.r,tuck.r,-lg)};
-  m.disc(12,27,q.r,D);m.cap(12,26,q.k[0],q.k[1],2.6,D);m.cap(q.k[0],q.k[1],q.f[0],q.f[1],1.8,D);
-  // webbed toes
-  for(const d of [-1.5,0,1.5])m.cap(q.f[0],q.f[1],q.f[0]+(lg>.5?-3:3),q.f[1]+d*(lg>.5?1:.4),.7,DD);
-  if(lg<.4)m0.recolor((x,y,c)=>c===D&&x<X(9)&&y<Y(26),G);
-  // body + head
-  m.cap(15,24,27,22,11.5,G);h.cap(27,19,35,21,9,G);
-  h.disc(25,9,5.2,G);h.disc(35,10,4.4,G);
-  // belly, soft shading under the flank
-  m0.recolor((x,y,c)=>c===G&&y>=Y(26)&&x>=X(19),B);m0.recolor((x,y,c)=>c===B&&y>=Y(33),BB);
-  m0.recolor((x,y,c)=>c===G&&y>=Y(29)&&x<X(19),SH);
-  m0.recolor((x,y,c)=>c===G&&m0.get(x,y-1)===null,HI);
-  m0.recolor((x,y,c)=>c===G&&m0.get(x,y-2)===null&&x<X(24),HI);
-  for(const [x,y,r] of [[11,17,2.2],[17,14,1.6],[7,24,1.6],[15,21,1.2],[21,16,1.1]])m.disc(x,y,r,DD);
-  // front arm: planted (0), reaching forward/down (1), pulled back to the chest (-1)
-  const sh=[33,26],pl={e:[34,34],h:[38,35]},rc={e:[39,31],h:[44,34]},bk={e:[30,30],h:[34,32]};
-  const A=ar>=0?{e:P(pl.e,rc.e,ar),h:P(pl.h,rc.h,ar)}:{e:P(pl.e,bk.e,-ar),h:P(pl.h,bk.h,-ar)};
-  m.cap(sh[0],sh[1],A.e[0],A.e[1],2.2,G);m.cap(A.e[0],A.e[1],A.h[0],A.h[1],1.3,D);m.cap(A.e[0]-1,A.e[1]+1,A.h[0]-4,A.h[1],1.1,D);
-  m0.recolor((x,y,c)=>c===G&&x>=X(Math.min(31,A.e[0]-3))&&y>=Y(Math.min(29,A.e[1]-3))&&Math.hypot(x-X(A.e[0]),y-Y(A.e[1]))<4,D);
-  // eyes
-  const eyes=[[25,9,3.6],[35,10,3]];
-  if(ey==='daze'){const f=o.ph||0;for(const [ex,ey2] of eyes){h.disc(ex,ey2,3,'#fff3c4');const r=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<4;i++){const [dx,dy]=r[(i+f)%4];if(i<3)h.px(ex+dx,ey2+dy,'#14111b');}h.px(ex,ey2,'#14111b');}}
-  else if(ey==='shut'||ey==='squeeze'){for(const [ex,ey2,r] of eyes){h.disc(ex,ey2,r*.9,G);h.cap(ex-r+.5,ey2+(ey==='squeeze'?-.5:.5),ex+r-.5,ey2+(ey==='squeeze'?.5:.5),.6,'#14111b');if(ey==='squeeze')h.cap(ex-r+.5,ey2-1.5,ex+r-1,ey2+.2,.5,'#14111b');}
-    h.cap(20,4.5,28,6.5,.9,'#14111b');h.cap(32,6.5,39,6,.9,'#14111b');}
-  else{const pu=o.pupil??1;h.disc(25,9,3.6,'#8a1c16');h.disc(35,10,3,'#8a1c16');h.disc(25,9,3,'#f0d23a');h.disc(35,10,2.4,'#f0d23a');h.disc(25.5,9.5,1.6,'#ff8a20');h.disc(35.5,10.5,1.2,'#ff8a20');
-    const pw=pu>1.3?2:1;h.rect(26-(pw-1)*.5,6+(pu<.7?2:0),pw,pu<.7?3:7,'#14111b');h.rect(36,8+(pu<.7?1:0),1,pu<.7?3:5,'#14111b');h.px(24,7,'#ffffff');h.px(34,8,'#ffffff');
-    h.cap(20,4,28,6.5,.9,'#14111b');h.cap(32,6.5,39,6,.9,'#14111b');}
-  for(const [x,y] of [[13,13],[19,19],[9,20],[23,14],[6,28],[16,26],[27,15],[14,30]]){m.px(x,y,DD);m.px(x+1,y,DD);m.px(x,y-1,HI);}
+  const m={cap:(a,b,c,d,r,col)=>m0.cap(X(a),Y(b),X(c),Y(d),r*s,col),disc:(x,y,r,col)=>m0.disc(X(x),Y(y),r*s,col),px:(x,y,col)=>m0.px(Math.round(X(x)),Math.round(Y(y)),col)};
+  const h={cap:(a,b,c,d,r,col)=>m.cap(HX(a),HY(b),HX(c),HY(d),r,col),disc:(x,y,r,col)=>m.disc(HX(x),HY(y),r,col),px:(x,y,col)=>m.px(HX(x),HY(y),col)};
   const gg=(x,y)=>m0.get(Math.round(X(x)),Math.round(Y(y)));
-  // v8.2 (user: more detail): fine speckles and pale warts over the back, a wet shine on the head and back, belly freckles
-  for(let i=0;i<26;i++){const x=6+hash(i*17+3)*28,y=11+hash(i*29+7)*20;const c0=gg(x,y);if(c0===G||c0===SH)m.px(x,y,i%3===0?HI:i%3===1?DD:'#5cb848');}
-  for(const [x,y] of [[10,16],[16,17],[20,12],[8,23],[13,25]]){if(gg(x,y)===G){m.px(x,y,'#a8e070');m.px(x+1,y+1,DD);}}
-  for(const [x,y] of [[22,5],[23,5],[24,6],[33,7],[12,12],[13,12],[18,10]])if(gg(x,y))m.px(x,y,'#e8ffd0');
-  for(let i=0;i<9;i++){const x=21+hash(i*11+1)*16,y=27+hash(i*7+5)*7;if(gg(x,y)===B)m.px(x,y,BB);}
-  // throat sac, swelling out under the chin
-  if(sac>.12){const r=6*sac,cy=27+sac*.8;m.disc(37,cy,r+.6,BB);m.disc(37,cy,r,'#f4eebc');m.disc(36-r*.3,cy-r*.35,Math.max(.6,r*.28),'#ffffff');if(sac>.8)m.cap(33,cy+r*.5,41,cy+r*.5,.5,'#d8d29a');}
-  // mouth: the lower jaw drops open, wide and dark, a fat pink tongue on its floor
-  const lipY=x=>21-(x-30)*(1.6/13);
-  if(gp>.05){const jaw=gp*8,front=44+gp*2.5;
-    for(let x=30;x<=front;x+=.5){const t=(x-30)/(front-30),top=lipY(Math.min(x,43)),bot=top+jaw*(.3+.7*t);h.cap(x,top,x,bot,.6,'#4a1020');if(bot-top>2)h.cap(x,bot-1.2,x,bot-.6,.6,'#d8587a');if(bot-top>3.5)h.px(x,top+.8,'#6a1a2e');}
-    h.cap(30,lipY(30)+.2,front,lipY(43)+jaw+.4,.7,'#1d4a22');h.cap(30,lipY(30),43,lipY(43),.6,'#1d4a22');
-    h.cap(31,lipY(31)+1,front-1,lipY(43)+jaw+1.2,.5,B);
-    if(gp>.5)h.disc(36+gp*3,lipY(40)+jaw*.7,1.3+gp*.6,'#ee7898');}
-  else if(ey==='daze'){h.cap(30,21,42,20,.6,'#1d4a22');h.cap(38,21,40,26,1.2,'#e86a8a');h.px(39,25,'#ffa8bc');}
-  else h.cap(30,21,43,19.4,.6,'#1d4a22');
-  h.px(40,16,'#244f28');h.disc(31,17,1.4,'#e98aa6');
+  // olive skin with dark blotches, a pale cream belly and a lemon throat
+  const G='#5e8c3a',GL='#7aa64a',GH='#9cc460',D='#3e6a2a',DD='#2a4a1e',BL='#234018',B='#e4daa0',BB='#c8bc80',TH='#e0d66a',LG='#4e7a30',LB='#2e4e20';
+  const L=(a,b,t)=>a+(b-a)*t,P=(A,B2,t)=>[L(A[0],B2[0],t),L(A[1],B2[1],t)];
+  // far hind leg peeks out behind (darker)
+  m.cap(10,31,4,36,2.4,LB);m.cap(4,36,14,40,1.8,LB);
+  // body: low and broad, the back sloping up to the hips
+  m.disc(13,23.5,8.6,G);m.cap(13,25,28,29,8.4,G);m.disc(30,30,6,G);
+  // head: flat and wide, snout rounding off at the front
+  h.cap(27,21,39,23,6.2,G);h.cap(37,23,45,26,3.4,G);h.disc(33,18.5,4.8,G);
+  // belly and throat
+  m0.recolor((x,y,c)=>c===G&&y>=Y(31)&&x>=X(17),B);m0.recolor((x,y,c)=>c===B&&y>=Y(35.5),BB);
+  m0.recolor((x,y,c)=>c===G&&y>=Y(HY(27.5))&&x>=X(HX(29))&&x<X(HX(46)),TH);
+  // shading: darker flank low on the back, a lit top edge
+  m0.recolor((x,y,c)=>c===G&&y>=Y(30)&&x<X(16),D);m0.recolor((x,y,c)=>c===G&&m0.get(x,y-1)===null,GH);m0.recolor((x,y,c)=>c===G&&m0.get(x,y-2)===null&&x<X(30),GL);
+  // hind leg: big thigh folded against the flank (0) -> kicked straight back (1); tucked under the belly (-1)
+  const fold={k:[21,36],a:[8,41.5],t:[23,43]},ext={k:[1,33],a:[-7,37],t:[-15,39]},tuck={k:[22,33],a:[12,38.5],t:[26,39]};
+  const Q=lg>=0?{k:P(fold.k,ext.k,lg),a:P(fold.a,ext.a,lg),t:P(fold.t,ext.t,lg)}:{k:P(fold.k,tuck.k,-lg),a:P(fold.a,tuck.a,-lg),t:P(fold.t,tuck.t,-lg)};
+  m.cap(11,28,Q.k[0],Q.k[1],4.4,LG);m.disc(12,29,5.4,LG);m.cap(Q.k[0],Q.k[1],Q.a[0],Q.a[1],2.2,LG);m.cap(Q.a[0],Q.a[1],Q.t[0],Q.t[1],1.4,LG);
+  m0.recolor((x,y,c)=>c===LG&&(m0.get(x-1,y)===G||m0.get(x+1,y)===G||m0.get(x,y-1)===G||m0.get(x,y+1)===G||m0.get(x,y-1)===B||m0.get(x+1,y)===B),DD); // a dark crease where the thigh folds against the body
+  m0.recolor((x,y,c)=>c===LG&&m0.get(x,y-1)===null,GL);
+  // long webbed toes fanning out
+  const tdx=Q.t[0]-Q.a[0],tdy=Q.t[1]-Q.a[1],tl=Math.hypot(tdx,tdy)||1;for(const d of [-2.4,-.8,.8,2.4]){const ex=Q.t[0]+tdx/tl*3.5-tdy/tl*d,ey2=Q.t[1]+tdy/tl*3.5+tdx/tl*d;m.cap(Q.t[0],Q.t[1],ex,ey2,.7,LB);m.px(ex,ey2,'#b8c890');}
+  // dark blotches with paler halos (a bullfrog's mottling), stripes across the thigh
+  for(const [x,y,r] of [[9,22,2.1],[15,19,1.8],[20,22,1.6],[7,28,1.7],[13,27,1.3],[24,19,1.2],[18,28,1.1],[4,25,1.1]]){m.disc(x,y,r+.7,GL);m.disc(x,y,r,DD);}
+  for(let i=0;i<2;i++){const u=.35+i*.3,p0=P([11,28],Q.k,u);m.cap(p0[0]-1,p0[1]-2.6,p0[0]+1,p0[1]+2.6,.5,LB);}
+  {const u=.5,p0=P(Q.k,Q.a,u);m.cap(p0[0]-.6,p0[1]-1.4,p0[0]+.6,p0[1]+1.4,.45,LB);}
+  // the dorsolateral ridge from behind the eye down the back
+  for(let x=7;x<=29;x+=.5){const yy=HY(18)+(29-x)*.1;if(gg(x,yy)===G||gg(x,yy)===GL){m.px(x,yy,GL);if(gg(x,yy+1)===G)m.px(x,yy+1,D);}}
+  // granular skin: warts with a lit top, tiny pits; toxic pustules glowing lime on the back
+  for(let i=0;i<7;i++){const x=5+hash(i*17+3)*24,y=17+hash(i*29+7)*12,c0=gg(x,y);if(c0===G||c0===GL||c0===D){m.px(x,y,i%2?DD:LG);m.px(x,y-1,GH);}}
+  for(const [x,y] of [[10,19],[19,22]]){m.disc(x,y,1,'#7ad83a');m.px(x-.4,y-.5,'#d8ffa0');}
+  // eardrum: a big round disc behind the eye with a pale centre
+  h.disc(26.5,22.5,3.4,'#4a3a1e');h.disc(26.5,22.5,2.6,'#7a6a3a');h.disc(26,22,1.4,'#a8986a');h.px(25.5,21.3,'#d0c49a');
+  // far eye just showing over the head
+  h.disc(29,15.5,2.2,G);h.disc(29,15.2,1.4,'#8a6a1a');
+  // near eye: bulging on top of the head, gold iris speckled dark, a horizontal pupil, a lid ridge over it
+  const ex=34,ey0=16;h.disc(ex,ey0,4.4,G);h.cap(ex-4,ey0-3,ex+3.5,ey0-3.6,1.1,GL);
+  if(ey==='daze'){const f=o.ph||0;h.disc(ex,ey0,3.2,'#f4e8b0');const r4=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<3;i++){const [dx,dy]=r4[(i+f)%4];h.px(ex+dx*1.5,ey0+dy*1.2,'#14111b');}h.px(ex,ey0,'#14111b');}
+  else if(ey==='shut'||ey==='squeeze'){h.disc(ex,ey0,3.4,D);h.cap(ex-3,ey0+(ey==='squeeze'?-.3:.5),ex+3,ey0+(ey==='squeeze'?.3:.5),.6,'#14111b');if(ey==='squeeze')h.cap(ex-3,ey0-1.4,ex+2.5,ey0-.2,.5,'#14111b');}
+  else{h.disc(ex,ey0,3.5,'#6a4a10');h.disc(ex,ey0,3,'#d8a830');h.disc(ex-.4,ey0-.6,1.8,'#f0c850');for(const [dx,dy] of [[-2,1],[2,-1],[1,2],[-1,-2],[2.2,1]])h.px(ex+dx,ey0+dy,'#8a5a18');
+    const pw=pu>1.3?3.6:pu<.7?1.6:2.8;h.cap(ex-pw/2,ey0+.2,ex+pw/2,ey0+.2,pu>1.3?.9:.55,'#0c0a10');h.px(ex-1.2,ey0-1.6,'#ffffff');h.px(ex-.4,ey0-1.8,'#ffffff');}
+  // nostril and the long jaw line curving round the snout
+  h.px(44,24,'#1a2a12');
+  const lipY=x=>26.5-(x-29)*.06-Math.max(0,x-41)*.35;
+  if(gp>.05){const jaw=gp*8,front=45+gp*1.5;
+    for(let x=29;x<=front;x+=.5){const t=(x-29)/(front-29),top=lipY(Math.min(x,45)),bot=top+jaw*(.25+.75*t);h.cap(x,top,x,bot,.6,'#3a0e18');if(bot-top>2)h.cap(x,bot-1.2,x,bot-.6,.6,'#d86a80');if(bot-top>3.5)h.px(x,top+.8,'#5a1424');}
+    h.cap(29,lipY(29),45,lipY(45),.6,'#1a2a12');h.cap(30,lipY(30)+jaw*.3+1,front-1,lipY(44)+jaw+.6,.6,TH);if(gp>.5)h.disc(37+gp*3,lipY(40)+jaw*.7,1.4+gp*.6,'#ee7898');}
+  else if(ey==='daze'){h.cap(29,lipY(29),45,lipY(45),.6,'#1a2a12');h.cap(40,27,41,31,1.2,'#e86a8a');h.px(40.5,30,'#ffa8bc');}
+  else{h.cap(29,lipY(29),45,lipY(45),.6,'#1a2a12');h.px(30,lipY(30)+1,'#c8bc60');}
+  // vocal sac under the chin, swelling pale and veined
+  if(sac>.12){const r=6*sac,cy=29+sac;h.disc(36,cy,r+.6,BB);h.disc(36,cy,r,'#f2ecbc');h.disc(35-r*.3,cy-r*.35,Math.max(.6,r*.28),'#ffffff');if(sac>.6)for(let a=0;a<3;a++)h.cap(36-r*.5+a*r*.4,cy-r*.3,36-r*.4+a*r*.4,cy+r*.5,.35,'#d8cc90');}
+  // front arm: planted (0), reaching forward (1), pulled back (-1); four splayed fingers
+  const sh=[31,31],pl={e:[33,37],h:[34,43]},rc={e:[38,35],h:[44,39]},bk={e:[29,36],h:[31,42]};
+  const A=ar>=0?{e:P(pl.e,rc.e,ar),h:P(pl.h,rc.h,ar)}:{e:P(pl.e,bk.e,-ar),h:P(pl.h,bk.h,-ar)};
+  m.cap(sh[0],sh[1],A.e[0],A.e[1],2,G);m.cap(A.e[0],A.e[1],A.h[0],A.h[1],1.3,LG);for(const d of [-2.2,-.8,.6,2])m.cap(A.h[0],A.h[1],A.h[0]+d,A.h[1]+1.2,.55,LB);
+  // wet shine
+  for(const [x,y] of [[30,14.5],[31,14.5],[14,17],[15,17],[22,19.5],[40,21.5],[8,20]])if(gg(x,y))m.px(x,y,'#eaffd0');
   // crown (lags a beat behind the head)
-  h.rect(28,2+cr,6,3,'#f2c43a');h.px(28,1+cr,'#f2c43a');h.px(31,cr,'#f2c43a');h.px(31,1+cr,'#f2c43a');h.px(33,1+cr,'#f2c43a');h.rect(28,2+cr,6,1,'#ffe58a');h.px(31,3+cr,'#e5484d');h.px(33,4+cr,'#c89a2a');
-  meta={eyes:eyes.map(([x,y,r])=>[X(HX(x+.5)),Y(HY(y+.5)),r]),mouth:[X(HX(43)),Y(HY(lipY(43)+gp*3))]};
+  const kx=22,ky=11+cr;for(const [x,y,c] of [[0,2,'#f2c43a'],[1,2,'#f2c43a'],[2,2,'#f2c43a'],[3,2,'#f2c43a'],[4,2,'#f2c43a'],[5,2,'#f2c43a'],[0,3,'#c89a2a'],[1,3,'#f2c43a'],[2,3,'#e5484d'],[3,3,'#f2c43a'],[4,3,'#f2c43a'],[5,3,'#c89a2a'],[0,1,'#f2c43a'],[2.5,0,'#f2c43a'],[2.5,1,'#ffe58a'],[5,1,'#f2c43a'],[1,4,'#c89a2a'],[4,4,'#c89a2a']])h.px(kx+x,ky+y,c);
+  meta={eyes:[[X(HX(ex+.5)),Y(HY(ey0+.5)),3.4]],mouth:[X(HX(45)),Y(HY(lipY(45)+gp*3))]};
  });return Object.assign(sp,meta);}
 // every pose the frog boss goes through, as frame strips
 const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c0,f)=>{const c=c0*AF/12;F[k]=[];for(let i=0;i<c;i++){const u=c>1?i/(c-1):0;F[k].push(bigFrogP(f(u,i*c0/c)));}}; // (user) 24 frames: twice the poses, sampled between the old ones
@@ -2332,7 +2340,7 @@ const BF=(()=>{const F={},S=Math.sin,PI=Math.PI,n=(k,c0,f)=>{const c=c0*AF/12;F[
 // (user, v8.2) the frog swollen with toxic gas: a round balloon body, stretched pale belly with glowing veins, little legs paddling under it
 function frogBalloonP(o){const r=o.r??1,kick=o.kick??0,kick2=o.kick2??kick,arm=o.arm??0,gp=o.mouth??0,sac=o.sac??0,wr=o.wr??0,sag=o.sag??0,ey=o.eye||'n',cr=o.crown??0,lean=o.lean??0;
  let meta;const sp=shapeSprite(76,76,'#0f2a16',m=>{
-  const G='#4ea83c',D='#2f7a30',DD='#235e26',B='#e8eca0',BB='#cdd27a',HI='#8fd463',SH='#3d9233',VN='#a8e85a';
+  const G='#5e8c3a',D='#3e6a2a',DD='#2a4a1e',B='#ece4a8',BB='#cfc488',HI='#9cc460',SH='#4a7430',VN='#b0f060'; // v8.3: same olive bullfrog skin as the new rig
   const R=13+7*r,Ry=R*(1-sag*.16),ex=sag*6,cx=36,cy=64-Ry,hx=cx+R*.55+lean,hy=cy-Ry*.55+sag*3;
   // far legs and arm first (darker), then the body over them
   const leg=(hx0,k,col)=>{const hipx=hx0,hipy=cy+Ry*.72,kn=[hipx-5+k*4,hipy+7-Math.abs(k)*1.5],ft=[kn[0]+4+k*3,kn[1]+5+(k<0?1:0)];m.cap(hipx,hipy,kn[0],kn[1],2.6,col);m.cap(kn[0],kn[1],ft[0],ft[1],1.7,col);
@@ -2360,11 +2368,11 @@ function frogBalloonP(o){const r=o.r??1,kick=o.kick??0,kick2=o.kick2??kick,arm=o
   // throat / cheeks puffed before a spit
   if(sac>.1){const rr=3+sac*4;m.disc(hx+5,hy+5,rr+.6,BB);m.disc(hx+5,hy+5,rr,'#f4eebc');m.px(hx+4-rr*.3,hy+4-rr*.35,'#ffffff');}
   // eyes
+  m.disc(hx-6,hy+1,3,'#4a3a1e');m.disc(hx-6,hy+1,2.2,'#7a6a3a');m.px(hx-6.5,hy+.4,'#a8986a'); // eardrum
   const E=[[hx-3,hy-6,3.6],[hx+6,hy-5,3]];
   if(ey==='daze'){const f=o.ph||0;for(const [x,y] of E){m.disc(x,y,3,'#fff3c4');const q=[[-1,-1],[1,-1],[1,1],[-1,1]];for(let i=0;i<3;i++){const [dx,dy]=q[(i+f)%4];m.px(x+dx,y+dy,'#14111b');}m.px(x,y,'#14111b');}}
   else if(ey==='squeeze'){for(const [x,y,rr] of E){m.disc(x,y,rr*.9,G);m.cap(x-rr+.5,y-.3,x+rr-.5,y+.5,.6,'#14111b');m.cap(x-rr+.5,y-1.6,x+rr-1,y,.5,'#14111b');}}
-  else{for(const [x,y,rr] of E){m.disc(x,y,rr,'#8a1c16');m.disc(x,y,rr-.6,'#f0d23a');m.disc(x+.5,y+.5,rr*.42,'#ff8a20');}
-    m.rect(hx-2.5,hy-9+(o.pupil<.7?2:0),1,o.pupil<.7?3:6,'#14111b');m.rect(hx+6.5,hy-7,1,4,'#14111b');m.px(hx-4,hy-8,'#ffffff');m.px(hx+5,hy-7,'#ffffff');
+  else{for(const [x,y,rr] of E){m.disc(x,y,rr,'#6a4a10');m.disc(x,y,rr-.5,'#d8a830');m.disc(x-.4,y-.6,rr*.5,'#f0c850');m.cap(x-rr*.6,y+.2,x+rr*.6,y+.2,o.pupil<.7?.4:.6,'#0c0a10');}m.px(hx-4,hy-8,'#ffffff');m.px(hx+5,hy-7,'#ffffff');
     if(ey==='half')for(const [x,y,rr] of E)m.cap(x-rr,y-rr*.5,x+rr,y-rr*.5,rr*.55,G);
     m.cap(hx-7,hy-10,hx,hy-8.5,.8,'#14111b');m.cap(hx+3,hy-8.5,hx+9,hy-8,.8,'#14111b');}
   // mouth
