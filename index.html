@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.33</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.34</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2504,7 +2504,7 @@ function drawJumpers(cx){for(const j of jumpers){if(j.st!=='air'||j.y>WATER_Y+2)
    Attacks: leap (shadow first), tail-slap wave, suction + spat rubbish, dive and snap (bubbles first). Each leap ends with it
    stranded on the surface: the cat climbs on its back and claws (E) one of the three net knots. Freed, it swims a loop
    round the cat, leaps for joy and dives away; only then does the pool open. */
-var CP2=null,CPD2=false,CPI2=false;
+var CP2=null,CPD2=false,CPI2=false,CPC2=0; /* CPI2: intro seen, CPC2: knots already cut (both kept when the cat respawns) */
 const CPB_W=136,CPB_H=72,CPBF={},CP_KN=[.36,.52,.68];
 const cpA0=()=>(EXTC_C+8)*T,cpA1=()=>cpA0()+W,cpVX=()=>(CPGAP2[0]*T)+144;
 function carpBig(f,cb,open,cuts){const key=f+':'+cb+':'+open+':'+cuts;if(CPBF[key])return CPBF[key];const [c,g]=mkCanvas(CPB_W,CPB_H);
@@ -2567,11 +2567,16 @@ function cp2Live(){const S=CP2;return !!S&&S.st!=='idle'&&S.st!=='gone';}
 function cpTop2(x){const b=CP2.b;return b.y-11-Math.max(0,Math.abs(x-b.x)-20)*.25;}
 function carpCollide2(){const S=CP2;if(LV!==2||!S||S.st!=='st'||p.vy<0)return;const b=S.b;if(Math.abs(p.x-b.x)>38)return;const top=cpTop2(p.x);
   if(p.prevY<=top+2&&p.y>=top-3){p.y=top;p.vy=0;p.onGround=true;S.onB=.1;}}
+function cpToss2(S){if(S.toss)return;const b=S.b;if(!(S.onB>0||(Math.abs(p.x-b.x)<44&&p.y<WATER_Y-6&&!p.onGround)))return;let best=null,bd=1e9;
+  for(const d of pads)if(d.cp&&(d.st==='float'||d.st==='wobble')&&Math.abs(d.x-b.x)>40){const k=Math.abs(d.x-p.x);if(k<bd){bd=k;best=d;}}
+  const tx=best?best.x:cpA0()+16,ty=best?WATER_Y-2:GROUND_Y;if(best){best.st='float';best.t=0;}S.toss={x0:p.x,y0:p.y,x1:tx,y1:ty,t:0,pad:best};}
 function cpHit2(x,y,rx,ry){if(state!=='play'||p.inv>0||p.safe>0)return;if(Math.abs(p.x-x)<rx+p.hw&&Math.abs(p.y-6-y)<ry+6)hurt(x,false);}
 function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b,A0=cpA0(),A1=cpA1(),VX=cpVX(),G=WATER_Y,go=s=>{S.st=s;S.t=0;};S.t+=dt;b.ph+=dt*(S.st==='st'?10:18);S.onB=Math.max(0,(S.onB||0)-dt);
   const newSw=(p.swT||0)>(S.swp||0)+.01;S.swp=p.swT||0;
   subBar(cp2Live()&&(S.st!=='intro'||S.t>4.6)&&!/^fr/.test(S.st),carpIcon(),(3-S.cuts)/3);
   if(cp2Live()){if(p.x<A0+8){p.x=A0+8;p.vx=Math.max(0,p.vx);}if(p.x>A1-8){p.x=A1-8;p.vx=Math.min(0,p.vx);}}
+  if(S.toss){const q=S.toss;q.t+=dt;const u=clamp(q.t/.6,0,1);p.ctrl=false;keys.L=keys.R=false;p.x=lerp(q.x0,q.x1,u);p.y=lerp(q.y0,q.y1,u)-Math.sin(u*Math.PI)*34;p.vy=u<.5?-150:150;p.vx=0;p.onGround=false;p.face=q.x1>q.x0?1:-1;if(q.pad&&q.pad.st!=='float'){q.pad.st='float';q.pad.t=0;}
+    if(u>=1){p.y=q.y1;p.vy=0;p.onGround=true;p.ctrl=true;S.toss=null;}}
   const near=d=>{let best=null,bd=1e9;for(const q of pads)if(q.cp&&Math.abs(q.x-d)<bd){bd=Math.abs(q.x-d);best=q;}return best;};
   // the whirlpool, rubbish spiralling in, waves, spat rubbish, bubbles
   S.vk=clamp(S.vk+(S.whirl?dt*.9:-dt*1.2),0,1);
@@ -2581,7 +2586,8 @@ function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b
   S.waves=S.waves.filter(w=>w.x>CPGAP2[0]*T-4&&w.x<(CPGAP2[1]+1)*T+4);
   for(const q of S.sh){q.vy+=330*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=dt*9;if(Math.abs(p.x-q.x)<p.hw+3&&p.y>q.y-3&&p.y-p.h<q.y+3){cpHit2(q.x,q.y,99,99);q.y=H+50;}if(q.y>G&&!q.sp){q.sp=1;puff(q.x,G,5,'#cfeef7',30,40,.35,300);}}S.sh=S.sh.filter(q=>q.y<H+20);
   for(const q of S.bub){q.l-=dt;q.y-=dt*18;}S.bub=S.bub.filter(q=>q.l>0);
-  if(S.st==='idle'){if(!cutView&&p.onGround&&p.x>A0+110&&p.x<A1-20&&p.y<=G){p.ctrl=false;releaseKeys();p.vx=0;go(CPI2?'introR':'intro');S.whirl=1;
+  if(S.st==='idle'){if(CPI2&&!cutView&&p.x>A0+20){go('wait');S.t=-.6;return;} /* (user) no replay of the scene after a fall */
+    if(!cutView&&p.onGround&&p.x>A0+110&&p.x<A1-20&&p.y<=G){p.ctrl=false;releaseKeys();p.vx=0;go('intro');S.whirl=1;
       for(let i=0;i<9;i++)S.tr.push({a:Math.random()*7,r:26+i*7+Math.random()*6,k:i%4});const c2=near(VX);if(c2){c2.hold=1;S.cpad=c2;}}return;}
   if(S.st==='gone')return;
   if(S.st==='intro'||S.st==='introR'){const t=S.t,quick=S.st==='introR',T0=quick?-3:0;p.ctrl=false;keys.L=keys.R=keys.J=false;p.idleT=0;for(const d of pads)if(d.cp&&d!==S.cpad&&d.st==='wobble')d.t=0; /* the pads hold while the scene plays */
@@ -2593,7 +2599,7 @@ function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b
     const tb=quick?.6:4.2;if(t>=tb&&!S.burst){S.burst=1;b.vis=1;SFX.splash();puff(VX,G,26,'#cfeef7',90,150,.6,320);shakeT=.4;shakeA=3;}
     if(S.burst){const u=clamp((t-tb)/1.7,0,1),x=VX-20+u*40,y=G+26-Math.sin(u*Math.PI)*(118);const vx=40/1.7,vy=-Math.cos(u*Math.PI)*118*Math.PI/1.7;b.dir=1;b.x=x;b.y=y;b.ang=Math.atan2(vy,vx*3);b.cb=Math.round(clamp(-vy/150,-2,2));
       if(u>=1&&!S.land){S.land=1;b.vis=0;SFX.splash();puff(VX+20,G,22,'#cfeef7',80,120,.55,320);}}
-    if(t>(quick?3:6.6)){S.whirl=0;if(S.cpad){S.cpad.hold=0;S.cpad=null;}p.ctrl=true;CPI2=true;go('wait');S.title=0;}return;}
+    if(t>(quick?3:6.6)){S.whirl=0;if(S.cpad){S.cpad.hold=0;S.cpad=null;}for(const d of pads)if(d.cp&&d.st!=='under'&&d.st!=='rise'){d.st='float';d.t=0;}p.ctrl=true;CPI2=true;go('wait');S.title=0;}return;}
   const side=()=>p.x<(A0+A1)/2?A1-44:A0+60;
   switch(S.st){
     case 'wait':b.vis=0;if(S.t>1.1){const n=['leap','wave','bite','suck'][S.seq++%4];if(n==='leap'){b.sx=side();b.tx=A0+A1-b.sx+(Math.random()*2-1)*10;go('lw');}else if(n==='wave'){b.sx=side();go('tw');}else if(n==='bite'){b.bx=clamp(p.x,CPGAP2[0]*T+18,(CPGAP2[1]+1)*T-18);go('bb');}else{b.sx=side();go('sw');}}break;
@@ -2601,9 +2607,9 @@ function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b
     case 'lp':{const D=1.3,u=clamp(S.t/D,0,1),dx=b.tx-b.sx;b.vis=1;b.dir=Math.sign(dx)||1;b.x=b.sx+dx*u;b.y=G+12-Math.sin(u*Math.PI)*104;const vx=dx/D,vy=-Math.cos(u*Math.PI)*104*Math.PI/D;b.ang=b.dir>0?Math.atan2(vy,vx*2.2):Math.atan2(-vy,-vx*2.2);b.cb=Math.round(clamp(-vy/160,-2,2));b.open=0;
       cpHit2(b.x,b.y,34,12);if(u>=1){go('st');b.y=G-9;b.ang=0;b.cb=0;SFX.slam&&SFX.slam();shakeT=.3;shakeA=2;puff(b.x,G,24,'#cfeef7',80,70,.5,300);}}break;
     case 'st':{b.vis=1;b.ang=Math.sin(S.t*9)*.02;b.cb=Math.round(Math.sin(S.t*4))*(S.t>3.4?1:0);const k=S.cuts,kx=b.x+b.dir*(CP_KN[k]-.5)*84,on=S.onB>0;S.kx=kx;
-      if(on&&newSw&&Math.abs(p.x-kx)<20&&!cutView){S.cuts++;SFX.clank&&SFX.clank();tone(900,300,.2,'square',.03);for(let i=0;i<10;i++)parts.push({x:kx,y:b.y-14,vx:(Math.random()*2-1)*60,vy:-60-Math.random()*60,life:.8,max:.8,c:i%2?'#f0e8c8':'#d4ccb0',g:300});go(S.cuts>=3?'fr0':'thr');}
-      else if(S.t>4.4)go('dv');}break;
-    case 'thr':b.ang=Math.sin(S.t*30)*.08;if(S.onB>0||(Math.abs(p.x-b.x)<40&&p.y<b.y)){p.vy=-240;p.vx=(p.x<b.x?-1:1)*90;p.onGround=false;}if(S.t>.7)go('dv');break;
+      if(on&&newSw&&Math.abs(p.x-kx)<20&&!cutView){S.cuts++;SFX.clank&&SFX.clank();tone(900,300,.2,'square',.03);for(let i=0;i<10;i++)parts.push({x:kx,y:b.y-14,vx:(Math.random()*2-1)*60,vy:-60-Math.random()*60,life:.8,max:.8,c:i%2?'#f0e8c8':'#d4ccb0',g:300});CPC2=S.cuts;cpToss2(S);go(S.cuts>=3?'fr0':'thr');}
+      else if(S.t>4.4){cpToss2(S);go('dv');}}break;
+    case 'thr':b.ang=Math.sin(S.t*30)*.08;if(S.t>.7)go('dv');break;
     case 'dv':b.y+=dt*70;b.ang=b.dir*.25;if(S.t>.7){b.vis=0;puff(b.x,G,10,'#cfeef7',40,40,.4,300);go('wait');}break;
     case 'tw':{b.vis=1;b.dir=b.sx>VX?-1:1;b.x=b.sx-b.dir*6;b.ang=Math.PI/2;b.y=G+60-ease(clamp(S.t/1.1,0,1))*22+Math.sin(S.t*30)*.8;if(Math.random()<dt*12)parts.push({x:b.x+(Math.random()*2-1)*6,y:b.y-60,vx:0,vy:10,life:.4,max:.4,c:'#cfeef7',g:300});
       if(S.t>1.1){S.waves.push({x:b.sx,dir:b.dir,h:0});SFX.splash();puff(b.sx,G,16,'#cfeef7',70,90,.45,300);shakeT=.2;shakeA=2;go('tw2');}}break;
@@ -2616,7 +2622,7 @@ function updCP2(dt){const S=CP2;if(LV!==2||!S||state!=='play')return;const b=S.b
       cpHit2(mx,G-8,10,10);if(S.t>2.2){go('sp');S.n=0;}}break;
     case 'sp':{const mx=b.x+b.dir*42;if(S.t>S.n*.3&&S.n<3){S.n++;const dx=p.x-mx;S.sh.push({x:mx,y:G-10,vx:dx/0.95+(Math.random()*2-1)*12,vy:-165,rot:0,k:S.n%4});tone(220,120,.12,'square',.03);}if(S.t>1.1){b.open=0;go('dv');}}break;
     // freed: the net and the ring fall away, a loop round the cat, a leap for joy, then it dives off
-    case 'fr0':b.vis=1;b.ang=Math.sin(S.t*24)*.06;if(S.t>1.4){go('fr1');b.cx0=p.x;b.th=Math.atan2(0,b.x-p.x);}break;
+    case 'fr0':b.vis=1;b.ang=Math.sin(S.t*24)*.06;if(S.t>1.4&&!S.toss){go('fr1');b.cx0=p.x;b.th=Math.atan2(0,b.x-p.x);}break;
     case 'fr1':{b.th+=dt*2.2;const r=86,nx=b.cx0+Math.cos(b.th)*r,dx=nx-b.x;b.dir=dx>=0?1:-1;b.x=clamp(nx,A0+48,A1-30);b.y=G+5+Math.sin(b.th*2)*2;b.ang=0;b.cb=Math.round(Math.sin(b.th*3));if(S.t>3){go('fr2');b.sx=b.x;b.tx=b.x<p.x?p.x+70:p.x-70;b.tx=clamp(b.tx,A0+60,A1-44);}}break;
     case 'fr2':{const D=1.3,u=clamp(S.t/D,0,1),dx=b.tx-b.sx;b.dir=Math.sign(dx)||1;b.x=b.sx+dx*u;b.y=G+8-Math.sin(u*Math.PI)*80;const vx=dx/D,vy=-Math.cos(u*Math.PI)*80*Math.PI/D;b.ang=b.dir>0?Math.atan2(vy,vx*2):Math.atan2(-vy,-vx*2);
       if(u>=1){SFX.splash();puff(b.x,G,20,'#cfeef7',70,110,.5,320);go('fr3');}}break;
@@ -2679,9 +2685,9 @@ function padCollide(){if(LV!==2||p.vy<0)return;for(const d of pads){if(!padSolid
   if(Math.abs(p.x-d.x)<PAD_W/2+p.hw-1&&p.prevY<=top+1.5&&p.y>=top-2.5){p.y=top;p.vy=0;p.onGround=true;d.on=true;return;}}}
 function updPads(dt){for(const d of pads){d.t+=dt;d.on2=Math.max(0,(d.on2||0)-dt);
   if(d.st==='float'){d.dip=Math.sin(gt*2+d.x*.1)*(d.raft?1.2:.5);if(d.wh){if(d.on){d.dip+=1;d.on2=.15;}}else if(d.on){d.st='wobble';d.t=0;d.on2=.3;SFX.squish();if(d.raft)hiss(.14,.035,3800);puff(d.x,WATER_Y,3,'#cfeef7',20,10,.3);}}
-  else if(d.st==='wobble'){d.dip=1+Math.abs(Math.sin(d.t*14))*1.2;if(d.t>(d.big?1.7:.6)){d.st='sink';d.t=0;SFX.sink();}}
+  else if(d.st==='wobble'){d.dip=1+Math.abs(Math.sin(d.t*14))*1.2;if(d.t>(d.big?2.6:.6)){d.st='sink';d.t=0;SFX.sink();}}
   else if(d.st==='sink'){d.dip=2+d.t*34;if(d.t>(d.whirl?WH_SUCK:.55)){d.st='under';d.t=0;}}
-  else if(d.st==='under'){d.dip=20;if(d.t>(d.big?2.4:3.3)&&!d.wh&&!d.hold){d.st='rise';d.t=0;}}
+  else if(d.st==='under'){d.dip=20;if(d.t>(d.big?2:3.3)&&!d.wh&&!d.hold){d.st='rise';d.t=0;}}
   else if(d.st==='rise'){d.dip=20*(1-ease(clamp(d.t/.9,0,1)));if(d.t>.95){d.st='float';d.t=0;puff(d.x,WATER_Y-1,6,'#cfeef7',30,24,.35);SFX.bloop();}}
   d.on=false;}}
 // frog babies: watch the cat, puff the throat, then flick a long tongue and reel it back
@@ -3088,7 +3094,7 @@ function resetLevel2(){
   {const x0=WH2GAP2[0]*T,x1=(WH2GAP2[1]+1)*T;for(const [x,dir] of [[x0+20,1],[x0+48,1],[x0+76,1],[x1-20,-1],[x1-48,-1],[x1-76,-1]])pads.push({x,dir,top0:WATER_Y-2,st:'float',t:0,dip:0,v:(x>>3)%3,raft:true,wh:2,on:false});} // second whirlpool: three rafts from each bank drift in, packed close, so the hard part is the leap over the vortex
   jumpers=GAPS2.filter(([a])=>a!==CPGAP2[0]&&a!==TRASH_GAP[0]&&a!==WHGAP2[0]&&a!==WH2GAP2[0]).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
   {const x0=CPGAP2[0]*T;for(let k=1;k<=5;k++)pads.push({x:x0+k*48,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%4,raft:k%2===0,cp:1,big:1});} // (user) the carp's pool: big lily pads and drums that sink slowly
-  CPD2=lastCheck>=(EXTC_C+31)*T||(CPD2&&lastCheck>=(EXTC_C+3)*T); /* beaten stays beaten when the cat falls in on the way across */CP2=CPD2?{st:'gone',b:{vis:0},tr:[],waves:[],sh:[],bub:[],vk:0,cuts:3}:newCP2();
+  CPD2=lastCheck>=(EXTC_C+31)*T||(CPD2&&lastCheck>=(EXTC_C+3)*T);if(lastCheck<(EXTC_C+3)*T){CPI2=false;CPC2=0;} /* beaten stays beaten when the cat falls in on the way across */CP2=CPD2?{st:'gone',b:{vis:0},tr:[],waves:[],sh:[],bub:[],vk:0,cuts:3}:newCP2();if(!CPD2)CP2.cuts=CPC2;
   flags=[62,119,EXTC_C+3,EXTC_C+31,EXTA_C+1,XA2(160),EXTB_C+3,XA2(196),232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
   p=LV===5?newPlayer(START5[0],START5[1]):newPlayer(56,144);
