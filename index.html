@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v7.37</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v7.38</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3095,8 +3095,8 @@ function resetLevel2(){
   {const x0=WH2GAP2[0]*T,x1=(WH2GAP2[1]+1)*T;for(const [x,dir] of [[x0+20,1],[x0+48,1],[x0+76,1],[x1-20,-1],[x1-48,-1],[x1-76,-1]])pads.push({x,dir,top0:WATER_Y-2,st:'float',t:0,dip:0,v:(x>>3)%3,raft:true,wh:2,on:false});} // second whirlpool: three rafts from each bank drift in, packed close, so the hard part is the leap over the vortex
   jumpers=GAPS2.filter(([a])=>a!==CPGAP2[0]&&a!==TRASH_GAP[0]&&a!==WHGAP2[0]&&a!==WH2GAP2[0]).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
   {const x0=CPGAP2[0]*T,pw=(CPGAP2[1]+1-CPGAP2[0])*T;for(let k=1;k<=6;k++)pads.push({x:x0+Math.round(pw*k/7),top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%4,raft:k%2===0,cp:1,big:1});} // (user) the carp's pool: big lily pads and drums that sink slowly
-  CPD2=lastCheck>=(EXTC_C+31)*T||((CPD2||CPC2>=3)&&lastCheck>=(EXTC_C+3)*T);if(lastCheck<(EXTC_C+3)*T){CPI2=false;CPC2=0;} /* beaten stays beaten when the cat falls in on the way across */CP2=CPD2?{st:'gone',b:{vis:0},tr:[],waves:[],sh:[],bub:[],vk:0,cuts:3}:newCP2();if(!CPD2)CP2.cuts=CPC2;
-  flags=[62,119,EXTC_C+3,EXTC_C+31,EXTA_C+1,XA2(160),EXTB_C+3,XA2(196),232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  CPD2=lastCheck>=(EXTA_C+1)*T||((CPD2||CPC2>=3)&&lastCheck>=(EXTC_C+3)*T);if(lastCheck<(EXTC_C+3)*T){CPI2=false;CPC2=0;} /* beaten stays beaten when the cat falls in on the way across */CP2=CPD2?{st:'gone',b:{vis:0},tr:[],waves:[],sh:[],bub:[],vk:0,cuts:3}:newCP2();if(!CPD2)CP2.cuts=CPC2;
+  flags=[62,119,EXTC_C+3,EXTA_C+1,XA2(160),EXTB_C+3,XA2(196),232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
   p=LV===5?newPlayer(START5[0],START5[1]):newPlayer(56,144);
   bus={x:-400,door:0,vx:0,leaving:false,gone:true,dist:0};
