@@ -170,7 +170,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.20</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.21</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -866,10 +866,10 @@ function updBolt2(dt){
   if(BOLT2){const b=BOLT2;b.t+=dt;b.y=surfY2(b.x);
     if(b.t>=BOLT_CH&&!b.hit){b.hit=1;flashT=.3;SFX.thunder();hiss(.25,.09,5200);shakeT=.2;shakeA=1;
       for(let i=0;i<14;i++)puff(b.x,b.y-1,1,i%2?'#e8f4ff':'#ffe9a0',90,120,.4);}
-    if(b.hit&&b.t<BOLT_CH+.14&&p.inv<=0&&Math.abs(p.x-b.x)<15+p.hw&&p.y>b.y-30&&p.y<b.y+6)hurt(b.x);
+    if(b.hit&&b.t<BOLT_CH+.14&&p.inv<=0&&p.ctrl&&!cp2Live()&&Math.abs(p.x-b.x)<15+p.hw&&p.y>b.y-30&&p.y<b.y+6)hurt(b.x);
     if(b.t<BOLT_CH&&Math.random()<dt*9)hiss(.05,.012,6000+Math.random()*3000); // crackle
     if(b.t>BOLT_CH+2.6)BOLT2=null;return;}
-  if(state!=='play'||boss||cutView||clearK>0)return;bolt2T-=dt;if(bolt2T>0)return;bolt2T=3+Math.random()*4; // (user) a strike every 3-7 s
+  if(state!=='play'||boss||cutView||clearK>0||!p.ctrl||cp2Live()||(CP2&&typeof cpA0==='function'&&p.x>cpA0()-W*.6&&p.x<cpA1()+W*.6))return; /* v8.21 (user): no strikes in the koi fight or in cutscenes */bolt2T-=dt;if(bolt2T>0)return;bolt2T=3+Math.random()*4; // (user) a strike every 3-7 s
   const x=p.x+(p.vx>=0?1:-1)*(10+Math.random()*90)+(Math.random()-.5)*30;if(x<40||x>(214+EXT2)*T)return;
   BOLT2={x,y:surfY2(x),t:0,seed:Math.floor(Math.random()*1e6),hit:0};}
 function boltPath2(x0,y0,x1,y1,seed,rough){const pts=[[x0,y0]];const n=Math.max(6,Math.round((y1-y0)/9));let x=x0;
@@ -1026,8 +1026,8 @@ function city5Collide(){if(LV!==5)return;const d=DT5;
     if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
   if(p.onCable){const C=CABLES5[p.cab];p.x+=CSP5*d;p.vx=CSP5;p.coyote=0;p.jumping=false;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
     if(Math.random()<d*16){const a=cabAng5(C,p.x);parts.push({x:p.x+7*Math.cos(a),y:p.y+7*Math.sin(a),vx:-40-Math.random()*50,vy:-20-Math.random()*40,life:.22,max:.22,c:Math.random()<.5?'#ffd070':'#ff8a3a',g:240});} // paw-on-wire friction sparks
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-270:0;p.cabAir=keys.J?1:0;p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
-  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=CSP5;p.jumping=false;}} // a hop (always full height: a short tap no longer cuts it) off the wire keeps the slide's speed
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-300:0;p.cabAir=keys.J?1:0; /* v8.21 (user): the hop off the wire goes higher and farther */p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround||p.x>=C.bx-4)p.cabAir=0;else{p.vx=CSP5*1.4;p.jumping=false;}} // a hop (always full height: a short tap no longer cuts it) off the wire keeps the slide's speed
   if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
     if(p.y>cy-9&&p.y<cy+18){p.onCable=1;p.cab=ci;p.cabAir=0;p.mountY=p.y-cy;p.y=cy;p.vy=0;p.slideT=0;tone(1400,900,.08,'triangle',.03);break;}}}}
 // slow motion while a pigeon sits just ahead on the wire (eased, real time)
@@ -1597,6 +1597,7 @@ function drawSunShafts(){if(clearK<=.35)return;const a=clamp((clearK-.35)/.65,0,
   for(let i=0;i<5;i++){const w0=10+i*5,x0=262-i*34+Math.sin(gt*.6+i)*3;ctx.globalAlpha=a*(.07+.03*Math.sin(gt*1.3+i*2));ctx.fillStyle='#fff2c0';
     ctx.beginPath();ctx.moveTo(x0,0);ctx.lineTo(x0+w0,0);ctx.lineTo(x0-90+w0*2.4,H);ctx.lineTo(x0-120,H);ctx.closePath();ctx.fill();}ctx.restore();}
 // a small sprout pushing up through the poisoned ground
+function drawSprout2(cx){if(LV!==2||!sprout)return;const sx=R(sprout.x-cx);ctx.save();ctx.translate(sx,GROUND_Y);ctx.scale(2,2);ctx.translate(-sx,-GROUND_Y);drawSprout(cx);ctx.restore();}
 function drawSprout(cx){if(!sprout)return;const k=clamp(sprout.t/3,0,1),x=R(sprout.x-cx),y=GROUND_Y;
   const e=v=>clamp(v,0,1),ease=v=>1-Math.pow(1-e(v),2);
   rect(x-5,y,11,1,'#4a9a36');rect(x-3,y,7,2,'#5fb84a');rect(x-2,y-1,5,1,'#6a4a2a'); /* v8.18 (user: too big) a small sprout */
@@ -2345,8 +2346,10 @@ function frogBalloonP(o){const r=o.r??1,kick=o.kick??0,kick2=o.kick2??kick,arm=o
   const take=(mask,fill)=>{const L=[];for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const ax=x-OX,ay=y-OY,c=G[y*CW+x];if(c>=0&&mask(ax,ay)){L.push([ax,ay,c]);G[y*CW+x]=fill(ax,ay,c);}}return L;};
   const drop=(L,dx,dy)=>{for(const [x,y,c] of L)put(x+dx+OX,y+dy+OY,c);};
   // dangling feet paddle; the little arms flap
-  {const L=take((x,y)=>x<=17&&y>=51,()=>-1);drop(L,Math.round(kick*2),Math.round(Math.abs(kick)*-1.6+(kick<0?1:0)));}
-  {const L=take((x,y)=>x>=39&&x<=53&&y>=51,()=>-1);drop(L,Math.round(kick2*2),Math.round(Math.abs(kick2)*-1.6+(kick2<0?1:0)));}
+  /* v8.21 (user: the feet came apart) the feet swing by bending row by row from where they join the body, so they stay attached */
+  const swing=(L,k)=>{const yMax=Math.max(...L.map(q=>q[1]),52);for(const [x,y,c] of L){const t=(y-50)/(yMax-50);put(x+Math.round(k*2.2*t*t)+OX,y+OY,c);}};
+  {const L=take((x,y)=>x<=17&&y>=51,()=>-1);swing(L,kick);}
+  {const L=take((x,y)=>x>=39&&x<=53&&y>=51,()=>-1);swing(L,kick2);}
   {const L=take((x,y)=>x>=54&&y>=24&&y<=39,(x,y,c)=>x<56?c:-1);drop(L,Math.round(arm*1),-Math.round(arm*3));}
   {const L=take((x,y)=>x>=21&&x<=35&&y>=27&&y<=40,(x,y,c)=>x<30?2:8);drop(L,Math.round(arm*.8),-Math.round(arm*2));}
   // head (eyes, crown, snout) and jaw
@@ -3030,7 +3033,7 @@ function updFrogBoss(dt){updFbSink(dt);
       if(Math.random()<dt*5)hiss(.12,.03,600+u*900);if(u>=1){b.shake=0;go('g_rise');b.sy=b.y;tone(200,500,.6,'sine',.05);}break;}
     case 'g_rise':{const u=clamp(b.t/1.4,0,1);b.y=lerp(b.sy,FB_FLY,ease(u));b.dir=p.x<b.x?-1:1;if(u>=1){b.ns=0;b.fx=b.x;go('g_fly');}break;}
     case 'g_fly':{b.dir=p.x<b.x?-1:1;if(Math.abs(b.fx-b.x)<3||b.t<.05){let sd=b.x<p.x?-1:1;if(p.x+sd*80<AX+FB_LB+24||p.x+sd*80>AX+FB_RB-24)sd=-sd;b.fx=clamp(p.x+sd*(64+Math.random()*30),AX+FB_LB+24,AX+FB_RB-24);} /* v8.2: hang off to one side so the slime is lobbed across at the cat */b.x+=clamp(b.fx-b.x,-1,1)*Math.min(Math.abs(b.fx-b.x),dt*(34+b.hits*4));b.y=FB_FLY+Math.sin(gt*2.2)*3;b.ang=Math.sin(gt*1.7)*.06;
-      if(b.ns<3&&b.t>Math.max(.7,1.3-(b.hits-3)*.2)){{const bank=p.x<AX+FB_LB+10||p.x>AX+FB_RB-10;if(bank&&b.ns>0){b.tx=clamp(p.x,AX+FB_LB+18,AX+FB_RB-18);b.ty=WATER_Y-4;}else{b.tx=clamp(p.x,AX+FB_LB-30,AX+FB_RB+20);b.ty=p.y-5;}}go('g_tell'); /* v8.10 (user: no mounds formed): with the cat on the bank, only the first spit aims at it; the others land in the water by the bank and set into mounds */tone(300,180,.3,'sine',.04);}
+      if(b.ns<3&&b.t>Math.max(.7,1.3-(b.hits-3)*.2)){{b.tx=p.x;b.ty=p.y-5;} /* v8.21 (user): every spit aims at where the cat stands, bank or not */go('g_tell'); /* v8.10 (user: no mounds formed): with the cat on the bank, only the first spit aims at it; the others land in the water by the bank and set into mounds */tone(300,180,.3,'sine',.04);}
       else if(b.ns>=3&&b.t>1){go('g_sagT');tone(240,90,.8,'sawtooth',.04);}break;}
     case 'g_tell':{b.y=FB_FLY+Math.sin(gt*2.2)*3;b.dir=b.tx<b.x?-1:1;b.shake=Math.sin(b.t*40)*.5;if(b.t>.75){b.shake=0;const [mx,my]=fbMouth(),T=.75+Math.abs(b.tx-mx)/320;b.blobs.push({x:mx,y:my,vx:(b.tx-mx)/T,vy:(b.ty-my-150*T*T)/T,tx:b.tx,t:0});b.ns++;b.spT=.35;SFX.squish();tone(700,200,.15,'square',.04);go('g_fly');}break;}
     case 'g_sagT':{b.y=FB_FLY+Math.sin(gt*2.2)*3;b.shake=Math.sin(b.t*34)*1.2;if(Math.random()<dt*14){const sd=Math.random()<.5?-1:1;parts.push({x:b.x+sd*20,y:b.y-16,vx:sd*30,vy:-10,life:.6,max:.6,c:'#c8f070',g:-20});}if(Math.random()<dt*6)tone(90+Math.random()*40,60,.12,'sawtooth',.04);
@@ -7106,7 +7109,7 @@ function sp4Glow(cx){if(LV!==4||!SP4)return;const S=SP4,b=S.b,dk=S.dk,A=sp4A();
    the 3 toughened roof panels; with all 3 cut the roof caves in, the sun pours in and the plant withers back to its normal size.
    Then the cat walks out of the far door onto the old fields. ===== */
 var GH3=null,GHD3=false,GHI3=false,GHBK3=null;
-var GH_MIST3=[6,115],GH_COV3=[{k:'pot',g0:12,g1:14},{k:'pipe',g0:22,g1:25},{k:'pot',g0:33,g1:35},{k:'pipe',g0:42,g1:45},{k:'pot',g0:112,g1:114}]; // (user) the sprayers run over the UV-switch racks too: hide under the shelves
+var GH_MIST3=[6,115],GH_COV3=[{k:'pot',g0:8,g1:10},{k:'pipe',g0:22,g1:25},{k:'pot',g0:33,g1:35},{k:'pipe',g0:42,g1:45},{k:'pot',g0:112,g1:114}]; // (user) the sprayers run over the UV-switch racks too: hide under the shelves
 var GH_TOW3=[[[7,50,52],[5,52,54],[3,50,53]],[[7,62,64],[5,64,66],[3,62,65]],
   [[7,76,78],[5,79,80],[3,77,78]],[[7,92,93],[5,94,95],[3,96,97]],[[3,100,102],[5,103,104],[7,101,102]]]; // (user) the later UV climbs get longer and harder: narrow shelves, the switch far from its gate, a jump between two racks
 var GH_GW3=2.4; /* (user, v7.20: give a clear sign before the gas) the glands swell, glow and leak for 2.4 s before the plant vents */
@@ -7216,6 +7219,16 @@ function updGH3(dt){if(LV!==3||!GH3||state!=='play')return;const S=GH3,G=GROUND_
     for(const c of GH_COV3){const top=G-(c.k==='pot'?22:18);if(q.x>ghg(c.g0)&&q.x<ghg(c.g1+1)&&q.y>top-2){q.y=top-2;q.vy=0;}}
     {const c=Math.floor(q.x/T),r=Math.floor(q.y/T);if(tileAt(c,r)==='s'&&q.y-r*T<5&&q.vy>0){q.y=r*T-1;q.vy=0;q.vx+=(Math.random()*2-1)*6;}}}
   S.mist=S.mist.filter(q=>q.l>0);
+  /* v8.21 (user): real water drops: streaks falling from the nozzles, splashes and ripples where they land, slow drips from the nozzles and the table edges after the spray */
+  {S.drops=S.drops||[];S.spl=S.spl||[];const sp=ghSpray3(),nz=[];for(let g=GH_MIST3[0]+1;g<GH_MIST3[1];g+=2){if(GH_GATE3.some(q=>Math.abs(g-q.g0-1)<2))continue;const x=ghg(g)+8;if(Math.abs(x-p.x)<W*.75&&!ghPaused3(x))nz.push(x);}
+    for(const x of nz){if(Math.random()<dt*(sp?8:.5))S.drops.push({x:x+(Math.random()*2-1)*(sp?3:.5),y:19,vx:sp?(Math.random()*2-1)*10:0,vy:sp?50+Math.random()*50:0,big:!sp||Math.random()<.25});}
+    if(sp||S.wetT>0){S.wetT=sp?3:S.wetT-dt;for(const c of GH_COV3){if(Math.random()<dt*.9){const e=Math.random()<.5?ghg(c.g0)+1:ghg(c.g1+1)-2;S.drops.push({x:e,y:G-(c.k==='pot'?22:18)+1,vx:0,vy:0,big:true,hang:.3+Math.random()*.5});}}}
+    for(const q of S.drops){if(q.hang>0){q.hang-=dt;continue;}q.vy+=330*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;let land=q.y>=G-1?G-1:null;
+      if(land===null)for(const c of GH_COV3){const top=G-(c.k==='pot'?22:18);if(q.x>ghg(c.g0)&&q.x<ghg(c.g1+1)&&q.y>=top-1&&q.y-q.vy*dt<top){land=top-1;break;}}
+      if(land===null){const c=Math.floor(q.x/T),r=Math.floor(q.y/T);if(tileAt(c,r)==='s'&&q.y-r*T<4)land=r*T-1;}
+      if(land!==null){q.dead=1;const n=q.big?4:2;for(let i=0;i<n;i++){const a=-Math.PI/2+(i-(n-1)/2)*.7;S.spl.push({x:q.x,y:land,vx:Math.cos(a)*(26+Math.random()*18),vy:Math.sin(a)*(40+Math.random()*30),l:.32});}S.spl.push({x:q.x,y:land+1,ring:1,l:.5});}}
+    S.drops=S.drops.filter(q=>!q.dead&&q.y<H);if(S.drops.length>260)S.drops.splice(0,S.drops.length-260);
+    for(const q of S.spl){q.l-=dt;if(!q.ring){q.vy+=300*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;}}S.spl=S.spl.filter(q=>q.l>0);}
   // ---- the drones
   for(const d of S.drones){d.t+=dt;if(d.st==='dead'){d.vy+=500*dt;d.y+=d.vy*dt;d.ang+=dt*9;if(d.y>G-4){if(!d.dead){d.dead=1;puff(d.x,G-4,10,'#8a8a94',60,40,.5);tone(200,60,.3,'sawtooth',.04);for(let i=0;i<10;i++)parts.push({x:d.x,y:G-4,vx:(Math.random()*2-1)*80,vy:-40-Math.random()*80,life:.6,max:.6,c:['#ffd060','#c8c8d0','#6aa83a'][i%3],g:300});}d.y=G-4;d.vy=0;}continue;}
     if(Math.abs(d.x-p.x)>W*1.2)continue;
@@ -7638,6 +7651,9 @@ function drawGH3Over(cx){if(LV!==3||!GH3)return;const X0=GHX0(),X1=GHX1();if(X1-
   if(hz>0){const a=ghg(GH_MIST3[0])-cx,z=ghg(GH_MIST3[1])-cx;for(let x=Math.max(0,R(a));x<Math.min(W,R(z));x+=2){let bot=G;for(const c of GH_COV3){const ca=ghg(c.g0)-cx,cb=ghg(c.g1+1)-cx;if(x>=ca&&x<cb)bot=G-(c.k==='pot'?24:18);}{const c=Math.floor((x+cx)/T);for(let r=0;r<ROWS;r++)if(tileAt(c,r)==='s'){bot=Math.min(bot,r*T);break;}}
       alpha(hz*(.24+.06*Math.sin((x+cx)*.05+gt*2)),()=>rect(x,16,2,bot-16,'#c8e070'));}}
   for(const q of S.mist){const x=q.x-cx;if(x<-10||x>W+10)continue;alpha(Math.min(1,q.l)*.35,()=>disc(R(x),R(q.y),Math.max(1,Math.round(q.r)),'#d8e8a0'));}
+  if(S.drops)for(const q of S.drops){const x=R(q.x-cx),y=R(q.y);if(x<-4||x>W+4)continue;if(q.hang>0){const k=1-q.hang/.8;rect(x,y,1,1+Math.round(k*1.5),'#bfe4f0');rect(x,y,1,1,'#ffffff');continue;}
+    const L=Math.min(4,1+Math.round(q.vy/45));alpha(.85,()=>rect(x,y-L,1,L,'#b8e2f2'));rect(x,y,1,1,'#ffffff');if(q.big){rect(x,y+1,1,1,'#d8f2fc');rect(x-1,y,1,1,'#8ccbe2');}}
+  if(S.spl)for(const q of S.spl){const x=R(q.x-cx),y=R(q.y);if(x<-6||x>W+6)continue;if(q.ring){const k=1-q.l/.5,r=1+Math.round(k*4);alpha(.8*(1-k),()=>{rect(x-r,y,r,1,'#d0eef8');rect(x+1,y,r,1,'#d0eef8');});}else alpha(Math.min(1,q.l*4),()=>rect(x,y,1,1,'#ffffff'));}
   
   for(const d of S.drones)ghDrone3(d,cx);
   // boss bits
@@ -8844,7 +8860,7 @@ function drawDream(){if(!dream)return;const k=dream.k,d=dream.d;if(k<=0&&d<=0)re
     gr=ctx.createRadialGradient(sx,sy,0,sx,sy,r0+44);gr.addColorStop(0,`rgba(255,214,182,${.5*k})`);gr.addColorStop(.55,`rgba(255,200,205,${.26*k})`);gr.addColorStop(1,'rgba(255,200,190,0)');ctx.globalCompositeOperation='screen';ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);}
   ctx.globalCompositeOperation='source-over';
   drawBossVignette();
-  if(catVis){drawPlayer(cam);drawBed(cam,1);} // the cat stays crisp black on top of the grade, still tucked under the front of its bed
+  if(catVis){drawPlayer(cam);drawBed(cam,1);drawSprout2(cam);} /* v8.21 (user): the sprout stays in front of the cat */ // the cat stays crisp black on top of the grade, still tucked under the front of its bed
   if(d>0){const gr=ctx.createRadialGradient(sx,sy,Math.max(0,r0*(1-d)),sx,sy,Math.max(1,r1*(1.2-d)));gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,d*d*1.1)})`);gr.addColorStop(1,`rgba(0,0,0,${Math.min(1,d*1.6)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
     if(d>=1){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);}}
   ctx.restore();}
@@ -9700,7 +9716,7 @@ function drawWorld(){
   if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
   if(LV===6&&BURST6.length)drawBurst6(BURST6,cx);
   drawParts(cx);
-  drawFore(cx);if(LV===4)drawLake4(cx);if(LV===2&&sprout){const sx=R(sprout.x-cx);ctx.save();ctx.translate(sx,GROUND_Y);ctx.scale(2,2);ctx.translate(-sx,-GROUND_Y);drawSprout(cx);ctx.restore();} /* v7.39 (user): the frog-ending sprout sits in front of the foreground, drawn 2x so it reads */ // the lake sits in front of the foreground band so the water reads clearly
+  drawFore(cx);if(LV===4)drawLake4(cx);drawSprout2(cx); /* v7.39 (user): the frog-ending sprout sits in front of the foreground, drawn 2x so it reads */ // the lake sits in front of the foreground band so the water reads clearly
   if(LV===6)drawMB6Over(cx);
   if(LV===3)drawGH3Over(cx);
   if(LV===4)drawSP4Over(cx);
