@@ -5993,7 +5993,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
       else{b.spr=RAT6.heave[Math.round(Math.min(1,.8+(t-1.9)*.4)*40)];
         if(!b.smashed){b.smashed=1;b.broken[b.plate]=1;SFX.stomp();SFX.clank();tone(90,40,.6,'sawtooth',.07);hiss(.5,.1,2600);shakeT=.45;shakeA=3;const X0=sl?sl.x:b.x+b.dir*22;
           for(let i=0;i<18;i++){const w=3+Math.floor(Math.random()*5),hh=2+Math.floor(Math.random()*3);b.shards.push({x:X0-16+i*1.9,y:G0-4,vx:(i-8.5)*12+(Math.random()-.5)*30,vy:-90-Math.random()*150,w,h:hh,c:['#a8b0bc','#16181c','#f2c43a','#7a828e','#c8ccd2'][i%5],t:0,g:i%3===0});}
-          puff(X0,G0-3,18,'#c8c0a8',90,70,.7);puff(X0,G0-2,10,'#6a5a4a',60,40,.6);if(Math.abs(p.x-X0)<26&&p.onGround)ratHurtCat(X0);b.slab=null;}}
+          puff(X0,G0-3,18,'#c8c0a8',90,70,.7);puff(X0,G0-2,10,'#6a5a4a',60,40,.6);b.slab=null;}}
       if(t>2.6){b.smashed=0;b.slab=null;go('p2pick');}break;}
     case 'throw':{b.dir=p.x<b.x?-1:1;hitP();for(const at of [.35,.85]){if(b.t>=at&&b.t-dt<at){const T=.95,ox=b.x+b.dir*18,oy=b.y-28;const k=Math.random()<.5?'box':'bottle';
           b.proj.push({k,x:ox,y:oy,vx:clamp((p.x-ox)/T,-170,170),vy:(G0-8-oy)/T-.5*560*T,t:0,rot:0});hiss(.12,.04,1700);}}
