@@ -98,6 +98,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .dots i{font-style:normal;animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes dot{0%,60%,100%{opacity:.2}30%{opacity:1}}
 #ovL2{background:rgba(0,0,0,.35);animation:endIn 2.4s ease both}
+#ovCred{position:absolute;inset:0;overflow:hidden;z-index:30;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.25) 30%,rgba(0,0,0,.25) 70%,rgba(0,0,0,.55))}
+#credRoll{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;color:#f4ecd8;text-align:center;text-shadow:0 2px 0 #000;font-size:max(13px,2.8cqw)}
+#credRoll h2{font-size:max(22px,5.4cqw);margin:.2em 0;color:#f2d84a}#credRoll h3{font-size:max(15px,3.4cqw);margin:.8em 0 .1em;color:#cfe8ff}#credRoll .big{font-size:max(30px,8cqw);color:#f2d84a;margin:.3em 0}
+#credRoll table{border-collapse:collapse;font-size:max(12px,2.7cqw);font-variant-numeric:tabular-nums}#credRoll td,#credRoll th{padding:.15em .7em}#credRoll tr.na{opacity:.5}#credRoll .gap{height:14cqw}
+#credSkip{position:absolute;right:2cqw;bottom:2cqw;font-size:max(12px,2.4cqw);opacity:.75}
 #ovL2 .row{animation:endIn 1.2s 1.6s ease both}
 #ovStats{background:rgba(10,8,14,.9);gap:1cqw;justify-content:center;padding:1.6cqw 3cqw;overflow:auto;animation:endIn 1s ease both}
 #ovStats h2{font-size:max(22px,5.4cqw)}
@@ -170,7 +175,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.21</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.22</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -219,6 +224,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
     <p class="best" id="stBest"></p>
     <button class="btn" id="btnStatsOk" type="button">Tiếp tục</button>
   </div>
+  <div id="ovCred" hidden><div id="credRoll"></div><button class="btn ghost" id="credSkip" type="button">Bỏ qua ▶</button></div>
   <div class="ov" id="ovOver" hidden>
     <h2>Mèo kiệt sức rồi</h2>
     <p>Nghỉ một chút rồi đi tiếp nhé.</p>
@@ -3686,6 +3692,23 @@ function drawSigns5(cx){for(const s of signs5()){const x0=s.x0-cx-8,w=s.w+16,ty=
     // a buzzing glow over the whole word, and its light on the roof
     const k=.75+.1*Math.sin(gt*13+s.seed);glow(s.x0+s.w/2-cx,ty+28,s.w*.6,`rgb(${s.rgb})`,.14*k);
     alpha(.35*k,()=>{for(let i=0;i<s.w;i+=2)if(signLit5(s,Math.min(s.L.length-1,Math.floor(i/(s.w/s.L.length)))))rect(s.x0+i-cx,s.gy,2,1,`rgb(${s.rgb})`);});}}
+/* v8.21 (user): little potted plants on the city balconies; press E by one and the cat paws it: it rocks, leaves fall, and it blooms */
+let POTS5=null,POTSW5=0;
+function buildPots5(){POTS5=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(map[r][c]!=='p'||tileAt(c-1,r)==='p')continue;let e=c;while(tileAt(e+1,r)==='p')e++;const n=e-c+1;if(hashD(c*7+r*3)>.7||n<2)continue;
+  const side=hashD(c*11+r)<.5,x=side?c*T+6:(e+1)*T-7;POTS5.push({x,y:r*T,k:Math.floor(hashD(c*5+r)*3),wob:0,vw:0,bloom:0,fl:[]});}}
+function drawPots5(cx){if(LV!==5)return;if(!POTS5)buildPots5();const sw=(p.swT||0)>POTSW5+.01;POTSW5=p.swT||0;const dt=DT5;
+  for(const q of POTS5){const X=R(q.x-cx);if(X<-20||X>W+20)continue;const near=state==='play'&&p.onGround&&Math.abs(p.x-q.x)<14&&Math.abs(p.y-q.y)<4;
+    if(near&&sw){q.vw+=(p.x<q.x?1:-1)*7;q.bloom=Math.min(1,q.bloom+.5);tone(700+Math.random()*200,500,.08,'triangle',.03);for(let i=0;i<3;i++)q.fl.push({x:q.x+(Math.random()*2-1)*4,y:q.y-12-Math.random()*4,vx:(Math.random()*2-1)*12,vy:-10-Math.random()*10,t:0,c:i%2?'#6ab84a':'#9ad86a'});}
+    q.vw+=(-q.wob*60-q.vw*5)*dt;q.wob+=q.vw*dt;const w=q.wob+Math.sin(gt*1.6+q.x)*.25,Y=q.y;
+    // the pot: terracotta, a rim and a shadow
+    ctx.save();ctx.translate(X,Y);ctx.rotate(q.wob*.04);
+    rect(-4,-1,9,1,'rgba(0,0,0,.35)');rect(-3,-6,7,5,'#b85a32');rect(-4,-7,9,2,'#d27444');rect(-4,-7,9,1,'#e89060');rect(-3,-2,7,1,'#8a3a1e');rect(-2,-5,1,3,'#d27444');rect(-3,-7,7,1,'#3a2416');
+    // leaves (three kinds of plant) swaying
+    const L=[[-3,-1.2,7],[0,-.2,9],[3,1,7],[-1,-.7,6],[2,.6,6]];for(let i=0;i<(q.k===1?5:3);i++){const [bx,a0,len]=L[i],a=a0*.35+w*.12;for(let s=0;s<len;s++){const yy=-7-s,xx=bx*.6+Math.sin(a)*s*.9+(q.k===2?Math.sin(s*.9)*.6:0);rect(R(xx),R(yy),q.k===0&&s>len-3?2:1,1,s<2?'#3a6a2a':s%3?'#5aa83a':'#7ac850');}}
+    if(q.bloom>0){const bx=R(Math.sin(w*.12)*8*.9),by=-17,c=['#ff7aa8','#ffd84a','#ff9a4a'][q.k],b2=Math.round(q.bloom*2);rect(bx-b2,by,1+b2*2,1,c);rect(bx,by-b2,1,1+b2*2,c);rect(bx,by,1,1,'#fff6c0');}
+    ctx.restore();
+    for(const f of q.fl){f.t+=dt;f.vy+=50*dt;f.vx*=Math.exp(-dt*1.5);f.x+=f.vx*dt+Math.sin(f.t*6)*.2;f.y+=f.vy*dt;if(f.y<q.y+40)rect(R(f.x-cx),R(f.y),2,1,f.c);}q.fl=q.fl.filter(f=>f.t<2.5);
+    if(near)keyHint(X-3,Y-24,'');}}
 function drawBalc5(cx){
   for(let i=0;i<CITY_BLD.length;i++){const [c0,c1,top,kind]=CITY_BLD[i],ex=bldExt5(i);const x=c0*T-6-ex-cx,w=(c1-c0+1)*T+12+ex;if(x>W||x+w<0)continue;ctx.drawImage(getFac5(i),R(x),top*T);}
   for(let i=0;i<CITY_ROOFS.length;i++){const [c0,c1,top]=CITY_ROOFS[i];const x=c0*T-cx,w=(c1-c0+1)*T;if(x>W||x+w<0)continue;if(!ROOF5[i])ROOF5[i]=makeFacade(w,162-(top+1)*T,(i+1)%3,i*11+5,{noCornice:1,winY:6});ctx.drawImage(ROOF5[i],R(x),(top+1)*T);
@@ -3695,6 +3718,7 @@ function drawBalc5(cx){
   drawSigns5(cx);
   const c0=Math.max(0,Math.floor(cx/T)-2),c1=Math.min(COLS-1,Math.floor(cx/T)+22);
   for(let r=0;r<ROWS;r++)for(let c=c0;c<=c1;c++){if(map[r][c]!=='p'||tileAt(c-1,r)==='p')continue;let e=c;while(tileAt(e+1,r)==='p')e++;drawBalcony(c*T-cx,r*T,(e-c+1)*T,c*13+r);}
+  drawPots5(cx);
 }
 const balLit5=seed=>hashD(seed)<.6&&!(hashD(seed*17)<.3&&Math.sin(gt*19+seed)>.55&&Math.sin(gt*2.3+seed)>.2);
 const NEON5=[[54*16+40,10,'NHA TRO','255,90,160'],[90*16+60,22,'BAR','80,220,255'],[128*16+70,12,'HOTEL','255,90,160'],[172*16+50,22,'NHA TRO','120,255,140'],[3790+EXT5*16,40,'BAR','255,90,160']];
@@ -6063,7 +6087,8 @@ function drawRatBoss0(cx){const b=boss;if(b.state==='gone')return;const x=b.x-cx
   else if(b.state==='run'&&Math.abs(p.x-b.x)<46&&Math.sign(p.x-b.x)===b.dir)spr=fr(A.bite,16);
   else spr=fr(A.run,b.state==='run'||b.state==='flee'?24:12);
   const face=-b.dir,left=R(x-(face>=0?spr._cx:spr.w-spr._cx)),top=R(y)-RGND+(spr._dy||0),sxp=k=>face>=0?left+R(k):left+spr.w-1-R(k);
-  const draw=()=>ctx.drawImage(face>=0?spr.r:spr.l,left,top);
+  const tg=b.state==='climb'&&(b.cph==='up'||b.cph==='up2'||b.cph==='slip')?.62:0;b.tilt=(b.tilt||0)+(tg-(b.tilt||0))*Math.min(1,DT5*8); /* v8.21 (user: climb looked wrong) the body leans to the heap's slope so the paws stay on it */
+  const draw=()=>{if(Math.abs(b.tilt)<.01){ctx.drawImage(face>=0?spr.r:spr.l,left,top);return;}const k=b.tilt/.62;ctx.save();ctx.translate(R(x)+R(8*k*b.dir),R(y)+R(13*k));ctx.rotate(-b.tilt*b.dir);ctx.translate(-R(x),-R(y));ctx.drawImage(face>=0?spr.r:spr.l,left,top);ctx.restore();};
   if(b.state==='intro'||b.state==='dive'){ctx.save();ctx.beginPath();ctx.rect(0,0,W,GROUND_Y+1);ctx.clip();draw();ctx.restore();}
   else if(b.flash>0&&Math.floor(b.flash*20)%2)alpha(.5,draw);else draw();
   // burning eye and toxic green drool dripping from its jaws
@@ -8277,6 +8302,7 @@ addEventListener('keydown',e=>{
   ensureAudio();
   if(e.code==='KeyM'){$('mute').click();return;}
   if(e.code==='KeyF'){toggleFS();return;}
+  if(CRED){if(e.code==='Escape'||e.code==='Enter'||e.code==='Space')endCredits();return;}
   if(state==='title'){const it=TI();if(e.code==='ArrowDown'||e.code==='KeyS'){titleSel=(titleSel+1)%it.length;titleMark();return;}if(e.code==='ArrowUp'||e.code==='KeyW'){titleSel=(titleSel+it.length-1)%it.length;titleMark();return;}
     if(e.code==='Enter'||e.code==='Space'){e.preventDefault();titleDo(it[titleSel].dataset.a);return;}}
   if((state==='cut'||state==='arrive')&&(e.code==='Enter'||e.code==='Escape')){if(state==='cut'||LV===1||LV===5||cutView)skipCut();return;}
@@ -8849,6 +8875,23 @@ function showStats(first){
   show('ovL2',false);show('ovStats',true);$('btnStatsOk').focus({preventScroll:true});}
 $('btnStatsOk').onclick=()=>{show('ovStats',false);show('ovL2',true);$('btnL2Again').focus({preventScroll:true});};
 $('btnStats').onclick=()=>showStats(false);
+/* v8.21 (user): after the last cutscene the stats roll up on their own, then END GAME and the credits, over every level's scenery in turn (about a minute) */
+let CRED=null;const CRED_SEG=10.5,CRED_DUR=64;
+function credLevel(i){LV=ORDER[i%ORDER.length];lastCheck=0;boss=null;cutView=false;resetLevel();cam=0;}
+function startCredits(){showStats(true);show('ovStats',false);show('ovL2',false);
+  const R0=$('credRoll'),tb=$('stTable').outerHTML.replace('id="stTable"',''),kl=$('stKills').innerHTML,bs=$('stBest').innerHTML;
+  const L=(h,x)=>`<${h}>${x}</${h}>`;
+  R0.innerHTML=L('h2','THỐNG KÊ')+tb+(kl?`<div>${kl}</div>`:'')+(bs?`<p>${bs}</p>`:'')+'<div class="gap"></div>'+
+    '<div class="big">END GAME</div>'+L('p','Mèo đã về đến nhà rồi.')+'<div class="gap"></div>'+
+    L('h2','HOME')+L('h3','Tác giả')+L('p','Anhxtanh')+L('h3','Ý tưởng, câu chuyện và thiết kế màn chơi')+L('p','Anhxtanh')+
+    L('h3','Các màn chơi')+LEVELS.map(M=>L('p',`${M.n}. ${M.name}`)).join('')+
+    L('h3','Nhân vật chính')+L('p','Chú mèo đen nhỏ đi tìm đường về nhà')+'<div class="gap"></div>'+L('h2','Cảm ơn bạn đã chơi!')+'<div class="gap"></div>';
+  CRED={t:0,i:0};credLevel(0);state='title';st=0;show('ovTitle',false);show('hud',false);show('menuBtn',false);show('skip',false);$('bossBar').hidden=true;show('ovCred',true);
+  requestAnimationFrame(()=>{const sh=$('ovCred').clientHeight,rh=R0.scrollHeight;CRED.anim=R0.animate([{transform:'translateY(0)'},{transform:`translateY(${-(rh+sh)}px)`}],{duration:CRED_DUR*1000,easing:'linear',fill:'forwards'});});}
+function credUpd(dt){const C=CRED;C.t+=dt;const i=Math.floor(C.t/CRED_SEG);if(i!==C.i){C.i=i;credLevel(i);}if(C.t>=CRED_DUR)endCredits();}
+function endCredits(){if(!CRED)return;if(CRED.anim)CRED.anim.cancel();CRED=null;show('ovCred',false);LV=1;lastCheck=140;resetLevel();setState('title');}
+$('credSkip').onclick=()=>endCredits();
+
 
 /* ---- sleep/wake dream look: pastel warmth around the cat, grey gloom further away, darkness over everything ---- */
 let dream=null; // {k: 0..1 strength of the warm/grey grade, d: 0..1 darkness}
@@ -10332,11 +10375,11 @@ function updEnding(dt){const e=endS;if(!e)return;e.t+=dt;e.pt+=dt;const t=e.pt;l
   else if(e.ph==='turn'){const n=Math.floor(t/.95);e.face=n%2?-1:1;e.ph2+=dt*8*.17;P=lowerE(poseWalkE(e.ph2,gt),.4);e.x=222+Math.sin(t/.95*Math.PI)*2;if(t>2.85){e.face=-1;go('curl');}}
   else if(e.ph==='curl'){const k=ease(clamp(t/1.8,0,1));P=k<.5?lowerE(poseStand(gt),k*2*3):lerpV(lowerE(poseStand(gt),3),poseSleep(gt),(k-.5)*2);rate=6;if(t>1.9)go('sleep');}
   else if(e.ph==='sleep'){P=poseSleep(gt);rate=4;if(Math.sin(gt*.9)>.97)P.tail={...P.tail,curl:P.tail.curl-.1};e.purrT-=dt;if(e.purrT<=0){e.purrT=1.2;tone(52,46,.5,'sine',.035);tone(50,44,.4,'sine',.03,.6);}
-    if(t>4.5)e.fade=clamp((t-4.5)/3.5,0,1);if(t>8.5&&cutView){endCutView();return;}if(t>8.5&&!e.done){e.done=true;showStats(true);show('skip',false);}}
+    if(t>4.5)e.fade=clamp((t-4.5)/3.5,0,1);if(t>8.5&&cutView){endCutView();return;}if(t>8.5&&!e.done){e.done=true;show('skip',false);startCredits();}}
   if(['pad','look','knead','turn','curl','sleep','land2'].includes(e.ph))e.y=endSurf(e.x);
   e.pose=lerpV(e.pose,P,1-Math.exp(-dt*rate));
 }
-function skipEnding(){if(!endS)return;endS.ph='sleep';endS.pt=8.5;endS.x=222;endS.face=-1;endS.pose=poseSleep(gt);endS.fade=1;if(!endS.done){endS.done=true;showStats(true);}}
+function skipEnding(){if(!endS)return;endS.ph='sleep';endS.pt=8.5;endS.x=222;endS.face=-1;endS.pose=poseSleep(gt);endS.fade=1;if(!endS.done){endS.done=true;startCredits();}}
 const END_STARS=(()=>{const r=mulberry(77);return Array.from({length:18},()=>[22+r()*60,32+r()*26,r()]);})();
 const END_DUST=(()=>{const r=mulberry(31);return Array.from({length:70},()=>({x:r()*W,y:r()*150,s:r(),z:r()}));})();
 const FAIRY=[[86,38],[94,42],[102,45],[110,47],[118,47],[126,45],[134,42],[142,38],[150,35]];
@@ -10524,7 +10567,7 @@ function frame(now){
 function reportErr(e){ctx=mainCtx;for(let i=0;i<16;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);errN++;if(errN<=5){errMsg=(e&&e.message)||String(e);console.error('[Meo] '+state+' LV'+LV+': ',e);}}
 function update(dt){
   shakeT=Math.max(0,shakeT-dt);if(LV===2&&state!=='play')updPads(dt);
-  if(state==='title'){cam=(gt*18)%(LW-W);}
+  if(state==='title'){cam=(gt*18)%(LW-W);if(CRED)credUpd(dt);}
   else if(state==='cut'){updCut(dt);updParts(dt);}
   else if(state==='arrive'){updArrive(dt);updBus(dt);updParts(dt);}
   else if(state==='play'&&den1){updDen1(dt);}
@@ -10658,6 +10701,7 @@ function render(){
   if(state==='arrive'&&!wakeS){rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');if(st<.7&&LV!==1)alpha(1-st/.7,()=>rect(0,0,W,H,'#000'));if(LV===5&&arr5&&arr5.fade>0)alpha(arr5.fade,()=>rect(0,0,W,H,'#000'));}
   if(LV===5&&fadeIn5>0&&state==='play')alpha(clamp(fadeIn5,0,1),()=>rect(0,0,W,H,'#000'));
   if(state==='title')alpha(.12,()=>rect(0,0,W,H,'#0f0d16'));
+  if(CRED){const u=CRED.t%CRED_SEG,a=u<.9?1-u/.9:u>CRED_SEG-.9?(u-(CRED_SEG-.9))/.9:0;if(a>0)alpha(a,()=>rect(0,0,W,H,'#000'));}
 }
 requestAnimationFrame(frame);
 setState('title');
