@@ -175,7 +175,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.22</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.23</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -5651,8 +5651,11 @@ function ratPose(k,ph){const T=Math.PI*2,S=Math.sin,C=Math.cos,q=ph*T;
     o.lg=[[-.25,-.3,1.2],[-.4,-.2,1],hind(-.25),hind(-.1)];o.tail=-.18;o.ta=.14;o.tw=q*2;return o;}
   if(k==='daze'){const o=base(),w=S(q);o.mid=[45+w*.6,23];o.sh=[30+w*.4,29];o.head=[22.5+w*1.2,29.5+C(q)*.6];o.hd=.42;o.jaw=.5;o.daze=1;o.ear=.3;
     o.lg=[[-.2,-.1,1.4],[.25,-.25,.9],hind(.15),hind(-.25)];o.tail=.14;o.tc=-.02;o.ta=.04;o.tw=q;return o;}
-  if(k==='dig'){const o=base(),d=S(q);o.mid=[46,23];o.sh=[30,32];o.hip=[59,27];o.head=[21,35];o.hd=.7;o.jaw=.2;o.ear=-.9;
-    o.lg=[fore(.6*d,Math.max(0,d)),fore(-.6*d,Math.max(0,-d)),hind(.12+S(q*2)*.04),hind(.25-S(q*2)*.04)];o.tail=-.35;o.tc=.01;o.ta=.1;o.tw=q*2;return o;}
+  if(k==='dig'){ // v8.23 (user: dig looked wrong) nose down, front paws take turns: lift and reach forward, then slam down and rake the rubbish back under the chest
+    const o=base(),paw=f=>{const a=q+f;return fore(.35+1.15*S(a),Math.max(0,C(a))*1.5);},rk=S(q*2);
+    o.mid=[46,23.5+rk*.5];o.sh=[31,31+rk*.8];o.hip=[59,27];o.head=[24+S(q)*.9,29.5+rk*.8];o.hd=.55+S(q)*.08;o.jaw=.25+Math.max(0,S(q*2))*.35;o.ear=-.9;
+    for(const l of o.lumps)l[1]+=rk*.3;
+    o.lg=[paw(0),paw(Math.PI),hind(.12+rk*.05),hind(.25-rk*.05)];o.tail=-.35+S(q)*.1;o.tc=.01;o.ta=.12;o.tw=q*2;return o;}
   if(k==='leapU'){const o=base();o.mid=[45,20];o.sh=[29,23];o.hip=[59,28];o.head=[20,20];o.hd=-.18;o.jaw=1.1;o.ear=-1;o.lg=[fore(1,.2),fore(.8,.4),hind(-1.15),hind(-.95)];o.tail=.25;o.ta=.1;o.ground=false;return o;}
   if(k==='leap'){const o=base();o.mid=[45,22];o.sh=[29,25];o.hip=[59,25];o.head=[19,24];o.hd=.05;o.jaw=1.25;o.ear=-1;o.lg=[fore(1.25,.1),fore(1.05,.3),hind(-1.3),hind(-1.1)];o.tail=.05;o.ta=.14;o.ground=false;return o;}
   if(k==='leapD'){const o=base();o.mid=[45,23];o.sh=[30,28];o.hip=[58,23];o.head=[20,29];o.hd=.3;o.jaw=1;o.ear=-.9;o.lg=[fore(.55,0),fore(.3,0),hind(.4),hind(.2)];o.tail=-.25;o.ta=.12;o.ground=false;return o;}
@@ -6084,8 +6087,8 @@ function drawRatBoss0(cx){const b=boss;if(b.state==='gone')return;const x=b.x-cx
   else if(b.state==='intro'&&b.t>5.4&&b.t<7.3)spr=fr(A.roar,14);else if(b.state==='intro')spr=fr(A.idle,9);
   else if(b.state==='dive')spr=fr(A.dig,16);
   if(b.spr)spr=b.spr;if(ROAR&&!ROAR.sub&&RAT6.roar)spr=ROAR.t<.45?RAT6.idle[Math.floor(gt*9)%8]:ROAR.t<2.05?RAT6.roar[Math.floor(gt*14)%6]:RAT6.idle[Math.floor(gt*9)%8];
-  else if(b.state==='run'&&Math.abs(p.x-b.x)<46&&Math.sign(p.x-b.x)===b.dir)spr=fr(A.bite,16);
-  else spr=fr(A.run,b.state==='run'||b.state==='flee'?24:12);
+  else if(!b.spr&&b.state==='run'&&Math.abs(p.x-b.x)<46&&Math.sign(p.x-b.x)===b.dir)spr=fr(A.bite,16);
+  else if(!spr)spr=fr(A.run,b.state==='run'||b.state==='flee'?24:12); // v8.23 fix: this used to replace every pose (dig, heave, daze, idle...) with the run cycle
   const face=-b.dir,left=R(x-(face>=0?spr._cx:spr.w-spr._cx)),top=R(y)-RGND+(spr._dy||0),sxp=k=>face>=0?left+R(k):left+spr.w-1-R(k);
   const tg=b.state==='climb'&&(b.cph==='up'||b.cph==='up2'||b.cph==='slip')?.62:0;b.tilt=(b.tilt||0)+(tg-(b.tilt||0))*Math.min(1,DT5*8); /* v8.21 (user: climb looked wrong) the body leans to the heap's slope so the paws stay on it */
   const draw=()=>{if(Math.abs(b.tilt)<.01){ctx.drawImage(face>=0?spr.r:spr.l,left,top);return;}const k=b.tilt/.62;ctx.save();ctx.translate(R(x)+R(8*k*b.dir),R(y)+R(13*k));ctx.rotate(-b.tilt*b.dir);ctx.translate(-R(x),-R(y));ctx.drawImage(face>=0?spr.r:spr.l,left,top);ctx.restore();};
