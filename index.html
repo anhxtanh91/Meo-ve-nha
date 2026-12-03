@@ -175,7 +175,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.27</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.28</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -203,6 +203,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
     <div class="mlist" id="slist" hidden>
       <div class="mi vol" data-a="mus"><span class="lab">Nhạc nền</span><button type="button" data-d="-1" aria-label="Giảm">◀</button><b class="bar" id="barMus"></b><button type="button" data-d="1" aria-label="Tăng">▶</button></div>
       <div class="mi vol" data-a="sfx"><span class="lab">Hiệu ứng</span><button type="button" data-d="-1" aria-label="Giảm">◀</button><b class="bar" id="barSfx"></b><button type="button" data-d="1" aria-label="Tăng">▶</button></div>
+      <button class="mi" type="button" data-a="lang">Ngôn ngữ: Tiếng Việt</button>
       <button class="mi" type="button" data-a="back">Quay lại</button>
     </div>
     <div class="mlist" id="llist" hidden></div>
@@ -239,6 +240,93 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 <p class="foot"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> chạy · <kbd>W</kbd> / <kbd>Space</kbd> nhảy · <kbd>Enter</kbd> bỏ qua cutscene · <kbd>M</kbd> tắt tiếng · <kbd>F</kbd> toàn màn hình · <kbd>Esc</kbd> menu</p>
 <div id="rotate"><div class="ph"></div><p>Xoay ngang điện thoại để chơi</p><small>Home chơi ở màn hình ngang</small></div>
 
+<script>
+/* (user v8.28) English language option. LANG is kept in localStorage; switching reloads the page so every cached sign and menu redraws.
+   TR(s) translates one string; a MutationObserver translates every text node and label that the game puts into the page. */
+var LANG=(()=>{try{return localStorage.getItem('meo-ve-nha-lang')==='en'?'en':'vi';}catch(e){return 'vi';}})();
+function setLang(l){try{localStorage.setItem('meo-ve-nha-lang',l);}catch(e){}location.reload();}
+var EN={
+// title, menus, overlays
+'Màn hình trò chơi':'Game screen','◀ Quay lại':'◀ Back','Quay lại':'Back','BẤT TỬ':'GOD MODE','Toàn màn hình':'Fullscreen','Bật/tắt âm thanh':'Sound on/off',
+'Bỏ qua ▸':'Skip ▸','Bỏ qua ▶':'Skip ▶','Một chú mèo đen bị lạc':'A little black cat, lost and far from home',
+'Chơi mới':'New game','Chơi tiếp':'Continue','Chọn màn':'Select level','Cài đặt':'Settings','Thoát game':'Quit game',
+'A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch':'A D or ← → to run · W / Space to jump · jump on heads to beat enemies',
+'Tạm biệt!':'Goodbye!','Chú mèo đang đợi bạn quay lại.':'The cat is waiting for you to come back.','Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại':'You can close this tab · click anywhere to go back',
+'Chú mèo đã rời trạm xe. Đường về nhà vẫn còn xa lắm…':'The cat has left the bus stop. Home is still a long way off…','Xem lại cutscene':'Watch the cutscene again',
+'Tiếp tục':'Continue','Âm thanh':'Sound','Quay về màn hình chính':'Back to the title screen','Nhập mã':'Enter code',
+'Nhạc nền':'Music','Hiệu ứng':'Effects','Giảm':'Lower','Tăng':'Raise','Ngôn ngữ: Tiếng Việt':'Language: English',
+'↑ ↓ chọn · Enter xác nhận · Esc đóng':'↑ ↓ select · Enter confirm · Esc close','↑ ↓ chọn · ← → chỉnh âm lượng · Esc quay lại':'↑ ↓ select · ← → volume · Esc back',
+'← → ↑ ↓ chọn · Enter xem · Esc quay lại':'← → ↑ ↓ select · Enter view · Esc back','← → ↑ ↓ chọn · Enter chơi · Esc quay lại':'← → ↑ ↓ select · Enter play · Esc back',
+'Đang lưu trò chơi':'Saving game','Đã lưu ✓':'Saved ✓','Không lưu được (trình duyệt chặn bộ nhớ)':'Could not save (the browser blocks storage)',
+'Đã lưu · Hoàn thành Màn 6':'Saved · Level 6 complete','Mèo đã về đến nhà rồi.':'The cat is finally home.','Thống kê':'Stats','Màn hình chính':'Title screen',
+'THỐNG KÊ':'STATS','Mèo kiệt sức rồi':'The cat is worn out','Nghỉ một chút rồi đi tiếp nhé.':'Rest a little, then keep going.','Thử lại từ cờ gần nhất':'Retry from the last flag',
+'Sang trái':'Left','Sang phải':'Right','Tương tác':'Interact','Nhảy':'Jump',
+'chạy ·':'run ·','nhảy ·':'jump ·','bỏ qua cutscene ·':'skip cutscene ·','tắt tiếng ·':'mute ·','toàn màn hình ·':'fullscreen ·',
+'Xoay ngang điện thoại để chơi':'Turn your phone sideways to play','Home chơi ở màn hình ngang':'Home is played in landscape',
+'Đã bật bất tử: mèo không mất máu':'God mode on: the cat takes no damage','Đã tắt bất tử':'God mode off','Sai mã':'Wrong code',
+'Kỷ vật bí mật':'Secret keepsake','đã thêm vào Album':'added to the Album','chưa hoàn thành':'not completed yet',
+'Bạn chưa hoàn thành màn nào. Hạ Ong Chúa để mở khoá chơi lại Màn 1.':'You have not completed any level yet. Beat the Queen Bee to unlock Level 1 for replay.',
+'Tranh':'Paintings','Kỷ vật':'Keepsakes',
+// levels
+'Trạm xe giữa đồng':'Bus Stop in the Fields','Bãi rác':'The Dump','Cánh đồng hoàng hôn':'Sunset Fields','Rừng đêm':'Night Forest','Hồ sen':'Lotus Pond','Phố đêm':'Night City',
+// cutscenes and paintings
+'Mở đầu':'Prologue','Chuyến xe buýt':'The bus ride','Bầy ong và Ong Chúa':'The bees and the Queen Bee','Mèo cứu mảnh tổ ong cuối':'The cat saves the last piece of honeycomb',
+'Bức tranh khu rừng':'A picture of the forest','Chuột Chúa bãi rác':'The Rat King of the dump','Chuột trong bếp':'A rat in the kitchen','Quạ và chuột':'The crow and the rat',
+'Mèo cứu tổ quạ con':'The cat saves the baby crows’ nest','Cánh đồng lúa chín':'Ripe rice fields','Đám cháy bắt đầu':'The fire begins','Chó hoang giữa rừng cháy':'A stray dog in the burning forest',
+'Chó cứu mèo khỏi biển lửa':'The dog saves the cat from the flames','Mưa dập lửa':'Rain puts out the fire','Chó con đuổi mèo':'A puppy chases the cat','Ếch con hoá Ếch Chúa':'A little frog becomes the Frog King',
+'Hồ sen sạch lại':'The lotus pond is clean again','Câu cá bên hồ':'Fishing by the pond','Con hẻm phố đêm':'The alley at night','Mèo hoang':'The stray cat','Hai chú mèo và cô bé':'Two cats and a little girl',
+'Kết thúc':'Ending','Về đến nhà':'Home at last',
+'Bầy ong và mảnh tổ cuối cùng':'The bees and the last piece of honeycomb','Bầy chuột băng qua bãi rác':'Rats crossing the dump','Đàn quạ bay về phía chân trời':'Crows flying toward the horizon',
+'Chó hoang và muông thú thoát khỏi rừng cháy':'The stray dog and the animals escape the burning forest','Ếch dẫn bầy nòng nọc đi':'The frog leads the tadpoles away','Đêm trong con hẻm của bầy mèo hoang':'Night in the stray cats’ alley',
+// keepsakes
+'Tấm ảnh cũ chụp cô bé và chú mèo đen trước hiên nhà. Gương mặt cô bé đã phai mờ theo năm tháng.':'An old photo of a little girl and the black cat on the porch. Her face has faded over the years.',
+'Tấm ảnh cũ':'Old photo','Gương mặt cô bé đã phai mờ, chỉ còn chú mèo đen':'The girl’s face has faded; only the black cat remains',
+'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.':'A broken blue-glazed plate. The girl used to serve the cat’s rice on it.',
+'Chiếc đĩa vỡ':'Broken plate','Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ':'The blue-rimmed plate that once held the cat’s rice, now only shards',
+'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.':'A jet-black crow feather with a blue-violet sheen in the evening sun. The cat once brought it home to show the girl.',
+'Lông chim đen tuyền':'Jet-black feather','Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều':'A jet-black crow feather, shining blue in the evening sun',
+'Cuộn len có mùi của chó và mèo.':'A ball of yarn that smells of the dog and the cat.','Cuộn len đỏ':'Red yarn','Cuộn len của bà, cả buổi chiều lăn mãi không chán':'Grandma’s ball of yarn, rolled around all afternoon',
+'Chiếc cần câu tre bị gãy.':'A broken bamboo fishing rod.','Cần câu gãy':'Broken fishing rod','Chiếc cần câu cũ đã gãy làm đôi':'The old fishing rod, snapped in two',
+'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.':'A little cloth mouse the girl sewed herself, with a pink patch on its back. The cat carried it all over the house.',
+'Chuột đồ chơi nhỏ':'Little toy mouse','Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà':'The toy the girl sewed for the cat, carried all over the house',
+// stats
+'KỶ LỤC MỚI!':'NEW RECORD!','Màn':'Level','Thời gian':'Time','Hạ':'Beaten','Bị thương':'Hurt','Chết':'Deaths','Tổng':'Total','★ kỷ lục':'★ record','Quái đã hạ:':'Enemies beaten:',
+'Bọ rùa':'Ladybug','Ong':'Bee','Ong lính':'Soldier bee','Chuột nhỏ':'Little rat','Quạ gắp rác':'Trash crow','Chuột':'Rat','Quạ':'Crow','Rắn':'Snake','Dơi':'Bat','Ếch con':'Little frog','Bọ':'Beetle',
+'Chuồn chuồn':'Dragonfly','Gián':'Cockroach','Bồ câu':'Pigeon','Ong Chúa':'Queen Bee','Chuột Chúa':'Rat King','Quạ Đầu Đàn':'Crow Chief','Chó Hoang':'Stray Dog','Ếch Chúa':'Frog King','Mèo Hoang':'Stray Cat',
+'thời gian':'time','ít chết nhất':'fewest deaths','hạ nhiều quái nhất':'most enemies beaten',
+'Chơi hết 6 màn từ “Chơi mới” để lập kỷ lục cả game. · ★ = kỷ lục':'Play all 6 levels from “New game” to set a game record. · ★ = record',
+// credits
+'Tác giả':'Author','Ý tưởng, câu chuyện và thiết kế màn chơi':'Idea, story and level design','Các màn chơi':'Levels','Nhân vật chính':'Main character',
+'Chú mèo đen nhỏ đi tìm đường về nhà':'A little black cat finding its way home','Cảm ơn bạn đã chơi!':'Thank you for playing!',
+// pixel-font text drawn in the game (signs, E prompts, boss names): capitals only
+'NHẢY!':'JUMP!','CHUI VÀO':'CRAWL IN','RA NGOÀI':'GO OUT','NHẶT':'PICK UP','ĐÀO':'DIG','CÀO':'CLAW','BẬT':'TURN ON','CẢNH BÁO':'WARNING',
+'ONG CHÚA':'QUEEN BEE','CHUỘT CHÚA':'RAT KING','QUẠ ĐẦU ĐÀN':'CROW CHIEF','CHÓ HOANG':'STRAY DOG','ẾCH CHÚA':'FROG KING','MÈO HOANG':'STRAY CAT',
+'CÁ KOI RÁC':'TRASH KOI','GIUN ĐẤT KHỔNG LỒ':'GIANT EARTHWORM','HOA ĂN THỊT ĐỘT BIẾN':'MUTANT MAN-EATING FLOWER','NHỆN RỪNG KHỔNG LỒ':'GIANT FOREST SPIDER',
+'CẦM ĐỒ':'PAWN','NHÀ NGHỈ':'MOTEL','KHÁCH SẠN':'HOTEL','BIA HƠI':'BEER',
+'KHU NGHỈ DƯỠNG SINH THÁI XANH':'GREEN ECO RESORT','KHU NGHỈ DƯỠNG':'GREEN RESORT','SINH THÁI XANH':'ECO PARADISE',
+'THÔNG BÁO':'NOTICE','GIẢI TỎA RỪNG':'CLEARING','CẤM ĐỐT LỬA':'NO FIRES','DỄ CHÁY RỪNG':'FIRE RISK','DỄ CHÁY':'FIRE','RỪNG':'RISK',
+'BÃI RÁC':'DUMP','CẤM VÀO':'KEEP OUT','KHU VỰC CHẤT THẢI NGUY HẠI':'TOXIC WASTE AREA','KHU VỰC':'TOXIC','CHẤT THẢI':'WASTE','NGUY HẠI':'AREA',
+'NHÀ':'HOME','XUỐNG':'DOWN','LÊN':'UP'};
+var EN_RX=[
+ [/^Màn (\d+)$/,(m,n)=>'Level '+n],[/^Hết màn (\d+)$/,(m,n)=>'Level '+n+' complete'],[/^Chơi lại màn (\d+)$/,(m,n)=>'Replay level '+n],
+ [/^Tranh (\d+)$/,(m,n)=>'Painting '+n],[/^(\d+)\. (.+)$/,(m,n,s)=>n+'. '+TR(s)],
+ [/^(\d+)\/(\d+) cảnh$/,(m,a,b)=>a+'/'+b+' scenes'],[/^(\d+)\/(\d+) giấc mơ$/,(m,a,b)=>a+'/'+b+' dreams'],[/^(\d+)\/(\d+) bức tranh$/,(m,a,b)=>a+'/'+b+' paintings'],[/^(\d+)\/(\d+) kỷ vật$/,(m,a,b)=>a+'/'+b+' keepsakes'],
+ [/^tìm lối bí mật ở Màn (\d+)$/,(m,n)=>'find the secret path in Level '+n],[/^hoàn thành Màn (\d+) để mở$/,(m,n)=>'complete Level '+n+' to unlock'],
+ [/^Màn (\d+): (\S+) \(cũ (\S+)\)$/,(m,n,a,b)=>'Level '+n+': '+a+' (was '+b+')'],
+ [/^★ KỶ LỤC MỚI cả game: (.+)! ★$/,(m,s)=>'★ NEW GAME RECORD: '+s.split(', ').map(TR).join(', ')+'! ★'],
+ [/^Kỷ lục cả game: (.+) · (\d+) lần chết · (\d+) quái · ★ = kỷ lục$/,(m,t,d,k)=>'Game record: '+t+' · '+d+' deaths · '+k+' enemies · ★ = record'],
+ [/^Cá nhặt được: (\S+) · Kẻ địch đã hạ: (\d+) · Đã đánh bại Ong Chúa$/,(m,f,k)=>'Fish collected: '+f+' · Enemies beaten: '+k+' · Queen Bee defeated'],
+ [/^🔒 (.+)$/,(m,s)=>'🔒 '+TR(s)]];
+function TR(s){if(LANG!=='en'||typeof s!=='string')return s;const k=s.trim();if(!k)return s;let r=EN[k];
+  if(r===undefined)for(const [rx,f] of EN_RX){if(rx.test(k)){r=k.replace(rx,f);break;}}
+  return r===undefined?s:s.replace(k,r);}
+if(LANG==='en'){document.documentElement.lang='en';
+  const AT=['aria-label','placeholder','alt','title'],trEl=el=>{if(el.nodeType===3){const v=TR(el.nodeValue);if(v!==el.nodeValue)el.nodeValue=v;return;}if(el.nodeType!==1||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+    for(const a of AT)if(el.hasAttribute(a)){const v=el.getAttribute(a),t=TR(v);if(t!==v)el.setAttribute(a,t);}for(const c of el.childNodes)trEl(c);};
+  const go=()=>{trEl(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trEl(m.target);else if(m.type==='attributes')trEl(m.target);else for(const n of m.addedNodes)trEl(n);}})
+    .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});};
+  if(document.body)go();else addEventListener('DOMContentLoaded',go);}
+</script>
 <script>
 (()=>{
 'use strict';
@@ -1083,7 +1171,7 @@ function drawCat5(cx){ // returns true when the city's cable poses drew the cat
   return false;}
 function drawSlowHint5(cx){if(LV!==5||SLOW5>.85||!p.onCable)return;const nb=nearBird5(),now=nb&&nb.dd<42&&nb.dd>18,a=clamp((1-SLOW5)/.6,0,1)*(now?1:.55),X=R(p.x-cx),Y=R(cabY5(CABLES5[p.cab],p.x)-20),bl=now&&Math.floor(gt*8/Math.max(SLOW5,.3))%2;
   alpha(a,()=>{ctx.fillStyle='rgba(10,8,16,.75)';ctx.fillRect(X-17,Y-9,34,11);ctx.strokeStyle=bl?'#ffd84a':'#c8a020';ctx.lineWidth=1;ctx.strokeRect(X-16.5,Y-8.5,33,10);
-    ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=bl?'#ffffff':'#ffd84a';ctx.fillText('NHẢY!',X,Y-3);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.font='bold 8px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=bl?'#ffffff':'#ffd84a';ctx.fillText(TR('NHẢY!'),X,Y-3);ctx.textAlign='left';ctx.textBaseline='alphabetic';
     rect(X-1,Y+3,3,1,'#ffd84a');rect(X,Y+4,1,1,'#ffd84a');});
   alpha(a*.35,()=>{ctx.fillStyle='#0a0814';ctx.fillRect(0,0,W,6);ctx.fillRect(0,H-6,W,6);});} // letterbox bars while time is slowed
 function drawCity5Extra(cx){if(LV!==5)return;
@@ -3664,7 +3752,7 @@ function getFac5(i){if(!FAC5[i]){const [c0,c1,top,kind]=CITY_BLD[i],ex=bldExt5(i
   FAC5[i]=makeFacade(fw,162-top*T,kind,i*7+3,{avoid,winY});}return FAC5[i];}
 // rooftop neon signs (user): big letters hung on a steel lattice frame standing at the back of each roof, buzzing and glowing,
 // throwing coloured light down on the wet roof. One letter now and then sputters.
-const SIGNS5=[['CẦM ĐỒ','120,255,140'],['NHÀ NGHỈ','90,220,255'],['KHÁCH SẠN','255,80,150'],['KARAOKE','220,110,255'],['BIA HƠI','255,190,70']];
+const SIGNS5=[['CẦM ĐỒ','120,255,140'],['NHÀ NGHỈ','90,220,255'],['KHÁCH SẠN','255,80,150'],['KARAOKE','220,110,255'],['BIA HƠI','255,190,70']].map(([t,c])=>[TR(t),c]); // the neon is built letter by letter, so translate the whole word first
 let SIGN5C=null;
 function neonLetter5(ch,rgb){const S=4,pad=5,w0=vnText(ch,0,0,'#fff',false)||3,[m,mg]=mkCanvas(w0,11);vnText(ch,0,4,'#fff',true,mg);const d=mg.getImageData(0,0,w0,11).data;
   const W2=w0*S+pad*2,H2=11*S+pad*2,[c,g]=mkCanvas(W2,H2),on=(x,y)=>x>=0&&y>=0&&x<w0&&y<11&&d[(y*w0+x)*4+3]>0;
@@ -8534,6 +8622,7 @@ function titleDo(a){ensureAudio();
 $('ovBye').addEventListener('click',()=>{show('ovBye',false);show('ovTitle',true);try{if(ac)ac.resume();}catch(e){}});
 $('tlist').addEventListener('click',e=>{const it=e.target.closest('.mi');if(!it)return;titleSel=TI().indexOf(it);titleMark();titleDo(it.dataset.a);it.blur();});
 function menuDo(a){
+  if(a==='lang'){setLang(LANG==='en'?'vi':'en');return;}
   if(a==='resume')closeMenu();
   else if(a==='sound')setPage('sound');
   else if(a==='levels')setPage('levels');
@@ -9125,11 +9214,11 @@ const VNF={A:["010","101","111","101","101"],B:["110","101","110","101","110"],C
   '0':["111","101","101","101","111"],'1':["01","11","01","01","01"],'2':["111","001","111","100","111"],'3':["111","001","011","001","111"],'5':["111","100","111","001","111"],'6':["111","100","111","101","111"],'8':["111","101","111","101","111"],'9':["111","101","111","001","111"]};
 const VNDEC={'Á':'A/','À':'A\\','Ả':'A?','Ã':'A~','Ạ':'A.','Ấ':'A^/','Ầ':'A^\\','Ậ':'A^.','Â':'A^','Ô':'O^','Ố':'O^/','Ồ':'O^\\','Ổ':'O^?','Ỏ':'O?','Ó':'O/','Ò':'O\\','Ọ':'O.',
   'Ỉ':'I?','Í':'I/','Ì':'I\\','Ị':'I.','Ừ':'Ư\\','Ứ':'Ư/','Ự':'Ư.','Ữ':'Ư~','Ử':'Ư?','Ờ':'Ơ\\','Ớ':'Ơ/','Ỡ':'Ơ~','Ở':'Ơ?','Ợ':'Ơ.','É':'E/','È':'E\\','Ê':'E^','Ễ':'E^~','Ể':'E^?','Ã':'A~','Ế':'E^/','Ệ':'E^.','Ú':'U/','Ù':'U\\','Ủ':'U?','Ụ':'U.','Ý':'Y/','Ỳ':'Y\\','Đ':'Đ'};
-VNF['Q']=["010","101","101","110","011"];VNF['Đ']=["0110","0101","1101","0101","0110"];
+VNF['Q']=["010","101","101","110","011"];VNF['F']=["111","100","110","100","100"];VNF['J']=["001","001","001","101","010"];VNF['W']=["10001","10001","10101","11011","10001"];VNF['Z']=["111","001","010","100","111"];VNF['4']=["101","101","111","001","001"];VNF['7']=["111","001","010","010","010"];VNF['?']=["110","001","010","000","010"];VNF["'"]=["1","1","0","0","0"]; // (v8.28) letters the English text needsVNF['Đ']=["0110","0101","1101","0101","0110"];
 // draws text with its top-left letter row at y (marks go up to 3px above, dot below 1px under); returns the width
 const VNMK={'\u0301':'/','\u0300':'\\','\u0309':'?','\u0303':'~','\u0323':'.','\u0302':'^'};
 function vnDec(ch){const n=ch.normalize('NFD');if(n.length<2)return ch;let m='';for(const c of n.slice(1))if(VNMK[c])m+=VNMK[c];return n[0]+(m.includes('^')?'^'+m.replace('^',''):m);} // any accented capital the table misses (Ộ, Ẽ …)
-function vnText(str,x,y,col,draw=true,g=null){let cx0=x;const P=(px,py)=>{if(!draw)return;if(g){g.fillStyle=col;g.fillRect(px,py,1,1);}else rect(px,py,1,1,col);};
+function vnText(str,x,y,col,draw=true,g=null){str=TR(str);let cx0=x;const P=(px,py)=>{if(!draw)return;if(g){g.fillStyle=col;g.fillRect(px,py,1,1);}else rect(px,py,1,1,col);};
   for(const ch of str){if(ch===' '){cx0+=3;continue;}const d=VNDEC[ch]||vnDec(ch),base=d[0],marks=d.slice(1),gl=VNF[base]||VNF['-'];
     for(let j=0;j<5;j++)for(let i=0;i<gl[j].length;i++)if(gl[j][i]==='1')P(cx0+i,y+j);
     const circ=marks.includes('^'),ox=circ?3:1;if(circ){P(cx0,y-1);P(cx0+1,y-2);P(cx0+2,y-1);}
