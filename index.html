@@ -49,6 +49,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 #mute{right:1cqw}
 #fs{right:11cqw}
 #menuBtn{right:19cqw}
+/* v8.29: no fullscreen button where the page cannot go fullscreen (iPhone) or already is (home-screen app, Android APK); the menu button takes its place */
+html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 .ov.menu{background:rgba(10,8,14,.82);gap:1.6cqw}
 .mlist{display:flex;flex-direction:column;align-items:stretch;gap:1.1cqw;min-width:min(78%,420px)}
 .mi{font-family:var(--pix);font-size:max(18px,4.4cqw);background:none;border:0;color:var(--ink);padding:.15em .6em;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5em;border-radius:.2em}
@@ -175,7 +177,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.28</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.29</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -8484,6 +8486,12 @@ touch.querySelectorAll('button').forEach(b=>{
 function releaseKeys(){keys.L=keys.R=keys.J=false;jumpPressed=0;touch.querySelectorAll('button').forEach(b=>{b.classList.remove('on');b._pid=null;});}
 addEventListener('blur',releaseKeys);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys();});
 cv.addEventListener('pointerdown',()=>{ensureAudio();});
+/* v8.29 (iOS home-screen app): iOS only unlocks sound on a touch that ends, so also try on touchend */
+addEventListener('touchend',()=>{if(!ac||ac.state==='suspended')ensureAudio();},{passive:true});
+/* v8.29: turning the phone upright mid-level pauses the game behind the "turn your phone" screen */
+{const mq=matchMedia('(pointer:coarse) and (orientation:portrait)'),onRot=()=>{if(mq.matches&&state==='play'&&!paused)openMenu();};
+  if(mq.addEventListener)mq.addEventListener('change',onRot);else if(mq.addListener)mq.addListener(onRot);}
+try{if(!document.documentElement.requestFullscreen||navigator.standalone||window.HomeApp||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('nofs');}catch(e){}
 
 /* ================= state transitions ================= */
 function show(id,v){$(id).hidden=!v;}
