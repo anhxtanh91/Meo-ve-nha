@@ -175,7 +175,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.25</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.26</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6285,7 +6285,22 @@ function drawDrones3(cx){const P=.15,SP=74,L0=cx*P,du=dusk3();
     alpha(.78,()=>{rect(x-6+(fl?1:0),y-2,fl?3:4,1,c);rect(x+3,y-2,fl?3:4,1,c);rect(x-4,y-1,1,1,c);rect(x+4,y-1,1,1,c);
       rect(x-5,y,11,1,c);rect(x-1,y-1,3,3,c);rect(x-2,y+2,1,2,c);rect(x+2,y+2,1,2,c);rect(x-3,y+1,1,1,c);rect(x+3,y+1,1,1,c);});}}
 // Màn 5 (lotus pond): people on the far bank tossing bags of rubbish into the pond
-function drawLitter2(cx){const P=.38,SP=104,L0=cx*P,c='#0c1216';if(clearK>=1)return;drawLitter2b(cx,P,SP,L0,c,1-clearK);} // the people are gone once the sky clears
+function drawLitter2(cx){const P=.38,SP=104,L0=cx*P,c='#0c1216';drawFishers2(cx,P,SP,L0,c);if(clearK>=1)return;drawLitter2b(cx,P,SP,L0,c,1-clearK);} // the people are gone once the sky clears
+// v8.26 (user) people sitting on the far bank fishing, in the slots the litterers leave empty; they stay after the sky clears
+function drawFishers2(cx,P,SP,L0,c){
+  for(let k=Math.floor((L0-40)/SP);k<=Math.floor((L0+W+40)/SP);k++){const pr=polluteK((k*SP+SP/2-W/2)/P);if(hashD(k*23+7)<pr*.95||hashD(k*41+9)>=.5)continue;
+    const x=R(k*SP+hashD(k*5+4)*60-L0),y=118,dir=hashD(k*43)<.5?1:-1,hat=hashD(k*47+2)<.6,per=6+hashD(k*53)*5,t=(gt+hashD(k*59)*per)%per;
+    const bite=t>per-1.1?Math.sin((t-(per-1.1))/1.1*Math.PI*3)*Math.max(0,1-(t-(per-1.1))/1.1):0,dip=R(bite*2);
+    const hx=x+dir*4,hy=y-8,tx=x+dir*16,ty=y-20+dip,fx=tx+dir*2,fy=125+R(Math.sin(gt*1.8+k)*.5)+(bite>.3?1:0);
+    alpha(.9,()=>{const hd=x-1+dir;rect(hd,y-15,3,3,c);if(hat){rect(hd-3,y-15,9,1,c);rect(hd-2,y-16,7,1,c);rect(hd,y-17,3,1,c);}else rect(hd,y-16,3,1,c); // head leaning forward
+      rect(x-1,y-12,3,6,c);rect(hd,y-12,3,3,c); // hunched back
+      rect(dir>0?x-1:x-4,y-6,6,2,c);rect(dir>0?x+3:x-4,y-4,2,4,c); // thighs forward, shins down
+      rect(x-2-dir,y-4,4,1,c);rect(x-2-dir,y-3,1,3,c);rect(x+1-dir,y-3,1,3,c); // little stool
+      for(let i=0;i<=3;i++)rect(R(x+dir+dir*i),R(y-11+i),1,1,c); // arm to the rod
+      for(let i=0;i<=12;i++)rect(R(hx+(tx-hx)*i/12),R(hy+(ty-hy)*i/12),1,1,c);});
+    alpha(.4,()=>{for(let yy=ty+1;yy<fy;yy++)rect(R(tx+(fx-tx)*(yy-ty)/(fy-ty)),yy,1,1,'#c8d0d8');});
+    alpha(.9,()=>{rect(fx,fy-1,1,1,'#e04a3a');rect(fx,fy,1,1,'#e8e8e0');});
+    if(bite>.3){const rr=2+(1-bite)*3;alpha(.4,()=>{ctx.strokeStyle='#c8d6e2';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(fx+.5,fy+1.5,rr,rr*.3,0,0,Math.PI*2);ctx.stroke();});}}}
 function drawLitter2b(cx,P,SP,L0,c,f){
   for(let k=Math.floor((L0-40)/SP);k<=Math.floor((L0+W+40)/SP);k++){const pr=polluteK((k*SP+SP/2-W/2)/P);if(hashD(k*23+7)>=pr*.95)continue;
     const x=R(k*SP+hashD(k*3+2)*60-L0),y=118,dir=hashD(k*11)<.5?1:-1,hat=hashD(k*13+1)<.5,per=5.5+hashD(k*19)*3,t=(gt+hashD(k*29)*per)%per;
