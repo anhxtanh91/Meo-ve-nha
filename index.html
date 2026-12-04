@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.30</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.31</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -8620,7 +8620,7 @@ function titleMark(){TI().forEach((el,i)=>el.classList.toggle('sel',i===titleSel
 function openTitleSub(pg){fromTitle=true;paused=true;show('ovTitle',false);$('cheatBox').hidden=true;setPage(pg);show('ovMenu',true);if(pg==='sound')document.querySelector('#ovMenu h2').textContent='Cài đặt';}
 function titleDo(a){ensureAudio();
   if(a==='new'){runReset();startCut();}
-  else if(a==='cont'){const n=contLevel();if(!n){tone(200,120,.15,'square',.05);return;}startLevel(n);}
+  else if(a==='cont'){const n=progLevel();if(!n){tone(200,120,.15,'square',.05);return;}const cx=loadCheck(n);if(cx){ensureAudio();seenIntro={};ign4Done=false;lvReset();LV=n;lastCheck=cx;startPlay(true);return;}startLevel(n);}
   else if(a==='levels')openTitleSub('levels');
   else if(a==='album')openTitleSub('album');
   else if(a==='opt')openTitleSub('sound');
@@ -8688,7 +8688,7 @@ function menuKey(e){
 function setState(s){
   if(paused&&s!=='play')closeMenu();
   state=s;st=0;
-  show('ovTitle',s==='title');if(s==='title'){const n=contLevel();$('btnCont').classList.toggle('locked',!n);$('btnCont').innerHTML=n?`Chơi tiếp <span class="note">Màn ${dispN(n)}</span>`:'Chơi tiếp';titleSel=0;titleMark();}show('ovWin',false);show('ovOver',s==='over');show('ovSave',s==='saving');show('ovL2',s==='l2');show('ovStats',false);
+  show('ovTitle',s==='title');if(s==='title'){const n=progLevel();$('btnCont').classList.toggle('locked',!n);$('btnCont').innerHTML=n?`Chơi tiếp <span class="note">Màn ${dispN(n)}</span>`:'Chơi tiếp';titleSel=0;titleMark();}show('ovWin',false);show('ovOver',s==='over');show('ovSave',s==='saving');show('ovL2',s==='l2');show('ovStats',false);
   show('skip',s==='cut'||(s==='arrive'?(LV===1||LV===5||!!cutView):(s==='ending'||s==='dream1'))); // (user) only the bus ride and the city opening can be skipped at a level start; others only when replayed from the menu
   show('hud',s==='play'||s==='win'||s==='over'||s==='outro');show('menuBtn',s==='play');
   show('banner',false);
@@ -8807,7 +8807,7 @@ function updPlayer(dt){
   if(LV===2&&p.y>WATER_Y+4&&!p.splashed){p.splashed=true;SFX.splash();puff(p.x,WATER_Y,12,'#cfeef7',60,80,.6,300);}
   if(LV===6&&lakeAt6(p.x)&&p.y>WATER6_Y+3&&!p.splashed){p.splashed=true;SFX.splash();puff(p.x,WATER6_Y,12,'#a8b494',60,80,.6,300);}
   if(p.y>(LV===2?WATER_Y+20:LV===6&&lakeAt6(p.x)?WATER6_Y+16:H+30)){p.splashed=false;hurt(p.x,true);return;}
-  for(const f of flags){if(!f.on&&p.x>f.x-4){f.on=true;p.spawnX=f.x;lastCheck=f.x;if(p.lives<3){p.lives=3;updateHud();for(let i=0;i<6;i++)parts.push({x:p.x+(Math.random()*16-8),y:p.y-14,vx:(Math.random()*2-1)*20,vy:-40-Math.random()*30,life:.9,max:.9,c:'#e5484d',g:20});}SFX.flag();puff(f.x+5,f.y-24,10,'#f2c43a',50,40,.6);}}
+  for(const f of flags){if(!f.on&&p.x>f.x-4){f.on=true;p.spawnX=f.x;lastCheck=f.x;saveCheck();if(p.lives<3){p.lives=3;updateHud();for(let i=0;i<6;i++)parts.push({x:p.x+(Math.random()*16-8),y:p.y-14,vx:(Math.random()*2-1)*20,vy:-40-Math.random()*30,life:.9,max:.9,c:'#e5484d',g:20});}SFX.flag();puff(f.x+5,f.y-24,10,'#f2c43a',50,40,.6);}}
   if(!boss&&!bossWarn&&p.x>ARENA_X+60&&state==='play')bossWarn={t:0,b:-1}; // user: a 3s red flashing warning before every boss appears, retries after dying too
   if(boss&&p.x<LTREE_X+14){p.x=LTREE_X+14;p.vx=Math.max(0,p.vx);}
   if(p.x>TREE_X-14){p.x=TREE_X-14;p.vx=Math.min(0,p.vx);}
@@ -8818,7 +8818,13 @@ let outro=null;
 const SAVE_KEY='meo-ve-nha-save';
 function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE_KEY)||'null')||{};}catch(e){return {};}}
 function completedLevels(){const sv=loadSave();return sv.completed||(sv.level>=2?[1]:[]);}
-function saveGame(){try{const done=new Set(completedLevels());done.add(LV);localStorage.setItem(SAVE_KEY,JSON.stringify({level:Math.max(loadSave().level||1,LV+1),completed:[...done],fish:stats.fish,stomps:stats.stomps,at:Date.now()}));return true;}catch(e){return false;}}
+/* v8.31 (user): every checkpoint flag (the ones before and after each mini-boss too) is saved, so "Chơi tiếp" resumes there instead of at the level's start */
+const CHECK_KEY='meo-ve-nha-check';
+function saveCheck(){if(cutView||state!=='play'||LV!==(contLevel()||ORDER[0]))return;try{localStorage.setItem(CHECK_KEY,JSON.stringify({lv:LV,x:lastCheck}));}catch(e){}}
+function loadCheck(lv){try{const c=JSON.parse(localStorage.getItem(CHECK_KEY)||'null');return c&&c.lv===lv&&c.x>56?c.x:0;}catch(e){return 0;}}
+const progLevel=()=>contLevel()||(loadCheck(ORDER[0])?ORDER[0]:0); // the first level can be resumed too once a flag is passed
+function clearCheck(){try{localStorage.removeItem(CHECK_KEY);}catch(e){}}
+function saveGame(){clearCheck();try{const done=new Set(completedLevels());done.add(LV);localStorage.setItem(SAVE_KEY,JSON.stringify({level:Math.max(loadSave().level||1,LV+1),completed:[...done],fish:stats.fish,stomps:stats.stomps,at:Date.now()}));return true;}catch(e){return false;}}
 /* ---- after the boss the cat walks to a dry, cosy spot to sleep: a cardboard box (junkyard, city), an old wool sweater (fields, pond), the root hollow of an old surviving tree (forests) ---- */
 let bedS=null;
 function bedSpot(){const key=LV+':'+LW+':'+(LV===5&&boss?boss.bin:'');if(bedS&&bedS.key===key)return bedS;
