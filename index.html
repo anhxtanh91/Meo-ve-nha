@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.33</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.34</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1124,8 +1124,8 @@ function city5Collide(){if(LV!==5)return;const d=DT5;
     if(mine&&p.x>ox+10&&p.x<ox+80)fly();} // the cat got past: off it goes
   if(p.onCable){const C=CABLES5[p.cab];p.x+=CSP5*d;p.vx=CSP5;p.coyote=0;p.jumping=false;p.vy=0;p.onGround=false;p.y=cabY5(C,p.x);p.face=1;p.slideT=(p.slideT||0)+d;p.mountY=(p.mountY||0)*Math.max(0,1-d*14);
     if(Math.random()<d*16){const a=cabAng5(C,p.x);parts.push({x:p.x+7*Math.cos(a),y:p.y+7*Math.sin(a),vx:-40-Math.random()*50,vy:-20-Math.random()*40,life:.22,max:.22,c:Math.random()<.5?'#ffd070':'#ff8a3a',g:240});} // paw-on-wire friction sparks
-    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-345:0;p.cabAir=keys.J?1:0; /* v8.21 (user): the hop off the wire goes higher and farther; v8.30 (user) higher and farther still */p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
-  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround)p.cabAir=0;else{p.vx=CSP5*1.85;p.jumping=false;}} /* v8.30: the slide's push lasts the whole hop, even past the end of the wire */ // a hop (always full height: a short tap no longer cuts it) off the wire keeps the slide's speed
+    if((keys.J&&!p.cabJ)||p.x>=C.bx-4){p.onCable=0;p.cabCd=.3;p.vy=keys.J?-325:0;p.cabAir=keys.J?1:0; /* v8.21 (user): the hop off the wire goes higher and farther; v8.30 (user) higher and farther still */p.cabJT=0;if(keys.J)SFX.jump&&SFX.jump();}p.cabJ=keys.J;return;}
+  p.cabJ=keys.J;if(p.cabAir){const C=CABLES5[p.cab];if(p.onGround)p.cabAir=0;else{p.vx=CSP5*1.6;p.jumping=false;}} /* v8.30: the slide's push lasts the whole hop, even past the end of the wire */ // a hop (always full height: a short tap no longer cuts it) off the wire keeps the slide's speed
   if(!p.onGround&&!(p.cabCd>0)&&p.vy>-80)for(let ci=0;ci<CABLES5.length;ci++){const C=CABLES5[ci];if(p.x>C.ax-4&&p.x<C.bx-20){const cy=cabY5(C,Math.max(p.x,C.ax));
     if(p.y>cy-9&&p.y<cy+18){p.onCable=1;p.cab=ci;p.cabAir=0;p.mountY=p.y-cy;p.y=cy;p.vy=0;p.slideT=0;tone(1400,900,.08,'triangle',.03);break;}}}}
 // slow motion while a pigeon sits just ahead on the wire (eased, real time)
@@ -4937,9 +4937,9 @@ function updSlide6(dt){const S=SL6;S.t+=dt;updBurst6(S.fx,dt,GROUND_Y);if(lvS&&!
   if(S.ph!=='lip'&&S.ph!=='fly'&&S.ph!=='bury'&&S.ph!=='roll')S.d+=S.v*dt;
   // the cat: hops off the slope
   if(S.ph==='slide'||S.ph==='tilt'||S.ph==='lip'){
-    if(S.ph!=='tilt'&&jumpPressed>0&&S.h<=0){S.vh=-JV*1.1;S.jumping=true;S.jt=0;jumpPressed=0;SFX.jump();}S.jt=(S.jt||0)+dt;S.st=(S.st||0)+dt;
+    if(S.ph!=='tilt'&&jumpPressed>0&&S.h<=0){S.vh=-JV*1.04;S.jumping=true;S.jt=0;jumpPressed=0;SFX.jump();}S.jt=(S.jt||0)+dt;S.st=(S.st||0)+dt;
     if(S.jumping&&!keys.J&&S.vh>120)S.vh=120;if(S.vh<=0)S.jumping=false;
-    S.h+=S.vh*dt;S.vh-=G*(S.h>0?.85:1)*dt;if(S.h>0&&(S.ph==='slide'))S.cx=clamp(S.cx+28*dt,70,190); /* v8.30 (user): a hop off the slide flies longer and carries the cat forward */if(S.h<=0){if(S.vh<-220)for(let i=0;i<5;i++)S.parts.push({u:S.d+S.cx+(Math.random()*2-1)*5,y:0,vx:-20-Math.random()*40,vy:-30-Math.random()*40,l:.5,c:'#8a7a5a'});S.h=0;S.vh=0;}
+    S.h+=S.vh*dt;S.vh-=G*(S.h>0?.93:1)*dt;if(S.h>0&&(S.ph==='slide'))S.cx=clamp(S.cx+10*dt,70,190); /* v8.30 (user): a hop off the slide flies longer and carries the cat forward */if(S.h<=0){if(S.vh<-220)for(let i=0;i<5;i++)S.parts.push({u:S.d+S.cx+(Math.random()*2-1)*5,y:0,vx:-20-Math.random()*40,vy:-30-Math.random()*40,l:.5,c:'#8a7a5a'});S.h=0;S.vh=0;}
     if(S.h<=0&&Math.random()<dt*30)S.parts.push({u:S.d+S.cx-6,y:-1,vx:-30-Math.random()*50,vy:-20-Math.random()*50,l:.45+Math.random()*.3,c:['#8a7a5a','#6a5a40','#b8a888'][Math.floor(Math.random()*3)]});
     if(S.ph==='lip'){S.cx+=S.v*dt;if(S.d+S.cx>=SL6_LIP){S.ph='fly';S.t=0;S.air={x:S.cx,y:sl6Y(S,S.cx)-S.h,vx:S.v*.75,vy:-40};SFX.jump();}}}
   else if(S.ph==='fly'){const A=S.air;A.vy+=G*dt;A.x+=A.vx*dt;A.y+=A.vy*dt;const py=pile6Top(S);if(A.y>=py&&A.vy>0){A.y=py;S.ph='bury';S.t=0;S.bt=0;shakeT=.25;shakeA=1.5;tone(160,60,.3,'triangle',.06);hiss(.4,.05,900);
@@ -5199,7 +5199,7 @@ function updMB6(dt){const m=MB6;if(LV!==6||!m||state!=='play')return;subBar(m.on
   else if(m.st==='eat'){ // gulps the rubbish: bits fly into its mouth and the cat is pulled toward it
     const hd=wgBody(m)[0];if(Math.random()<dt*14){const sx=m.xs+m.dir*(60+Math.random()*120);m.eat.push({x:sx,y:G-2-Math.random()*20,c:['#1e2420','#c8c0a8','#2e4a7a','#8a3a2a','#d8a83a','#9a9aa4'][Math.floor(Math.random()*6)],w:1+Math.floor(Math.random()*3)});}
     for(const e of m.eat){const dx=hd[0]-e.x,dy=hd[1]-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*150*dt;e.y+=dy/d*150*dt;e.done=d<6;}m.eat=m.eat.filter(e=>!e.done);
-    {const d=Math.abs(p.x-m.xs);if(d<230&&d>8){const k=Math.min(1,m.t/.4)*(p.onGround?84:52)*(1.2-d/280);p.x+=Math.sign(m.xs-p.x)*k*dt;}} // (user) a strong pull: the cat has to run hard to hold its ground
+    {const d=Math.abs(p.x-m.xs);if(d<230&&d>8){const k=Math.min(1,m.t/.4)*(p.onGround?98:62)*(1.2-d/280);p.x+=Math.sign(m.xs-p.x)*k*dt;}} // (user) a strong pull: the cat has to run hard to hold its ground; v8.34 (user) stronger still
     if(Math.random()<dt*26){const sd=m.dir,x=m.xs+sd*(40+Math.random()*170),y=G-4-Math.random()*44;parts.push({x,y,vx:-sd*(160+Math.random()*80),vy:(hd[1]-y)*.9,life:.45,max:.45,c:Math.random()<.5?'#e8dcc0':'#b8ac90',g:0});}
     if(m.t>2.1){m.eat=[];go('spit');m.sp=0;}}
   else if(m.st==='spit'){const hd=wgBody(m)[0];if(m.t>.35+m.sp*.45&&m.sp<3){m.sp++;const tx=p.x+(m.sp-2)*26,dx=tx-hd[0],tt=.85;m.balls.push({x:hd[0]+m.dir*6,y:hd[1],vx:dx/tt,vy:(G-6-hd[1])/tt-.5*420*tt,r:4,rot:0});tone(300,120,.18,'square',.05);}
@@ -9250,9 +9250,9 @@ const VNF={A:["010","101","111","101","101"],B:["110","101","110","101","110"],C
   '0':["111","101","101","101","111"],'1':["01","11","01","01","01"],'2':["111","001","111","100","111"],'3':["111","001","011","001","111"],'5':["111","100","111","001","111"],'6':["111","100","111","101","111"],'8':["111","101","111","101","111"],'9':["111","101","111","001","111"]};
 const VNDEC={'Á':'A/','À':'A\\','Ả':'A?','Ã':'A~','Ạ':'A.','Ấ':'A^/','Ầ':'A^\\','Ậ':'A^.','Â':'A^','Ô':'O^','Ố':'O^/','Ồ':'O^\\','Ổ':'O^?','Ỏ':'O?','Ó':'O/','Ò':'O\\','Ọ':'O.',
   'Ỉ':'I?','Í':'I/','Ì':'I\\','Ị':'I.','Ừ':'Ư\\','Ứ':'Ư/','Ự':'Ư.','Ữ':'Ư~','Ử':'Ư?','Ờ':'Ơ\\','Ớ':'Ơ/','Ỡ':'Ơ~','Ở':'Ơ?','Ợ':'Ơ.','É':'E/','È':'E\\','Ê':'E^','Ễ':'E^~','Ể':'E^?','Ã':'A~','Ế':'E^/','Ệ':'E^.','Ú':'U/','Ù':'U\\','Ủ':'U?','Ụ':'U.','Ý':'Y/','Ỳ':'Y\\','Đ':'Đ'};
-VNF['Q']=["010","101","101","110","011"];VNF['F']=["111","100","110","100","100"];VNF['J']=["001","001","001","101","010"];VNF['W']=["10001","10001","10101","11011","10001"];VNF['Z']=["111","001","010","100","111"];VNF['4']=["101","101","111","001","001"];VNF['7']=["111","001","010","010","010"];VNF['?']=["110","001","010","000","010"];VNF["'"]=["1","1","0","0","0"]; // (v8.28) letters the English text needsVNF['Đ']=["0110","0101","1101","0101","0110"];
+VNF['Q']=["010","101","101","110","011"];VNF['F']=["111","100","110","100","100"];VNF['J']=["001","001","001","101","010"];VNF['W']=["10001","10001","10101","11011","10001"];VNF['Z']=["111","001","010","100","111"];VNF['4']=["101","101","111","001","001"];VNF['7']=["111","001","010","010","010"];VNF['?']=["110","001","010","000","010"];VNF["'"]=["1","1","0","0","0"]; /* (v8.28) letters the English text needs; v8.34 fix: this used to be a // comment that hid the Đ glyph below */VNF['Đ']=["0110","0101","1101","0101","0110"];
 // draws text with its top-left letter row at y (marks go up to 3px above, dot below 1px under); returns the width
-const VNMK={'\u0301':'/','\u0300':'\\','\u0309':'?','\u0303':'~','\u0323':'.','\u0302':'^'};
+const VNMK={'\u0301':'/','\u0300':'\\','\u0309':'?','\u0303':'~','\u0323':'.','\u0302':'^','\u0306':'u'}; // u = breve (Ă)
 function vnDec(ch){const n=ch.normalize('NFD');if(n.length<2)return ch;let m='';for(const c of n.slice(1))if(VNMK[c])m+=VNMK[c];return n[0]+(m.includes('^')?'^'+m.replace('^',''):m);} // any accented capital the table misses (Ộ, Ẽ …)
 function vnText(str,x,y,col,draw=true,g=null){str=TR(str);let cx0=x;const P=(px,py)=>{if(!draw)return;if(g){g.fillStyle=col;g.fillRect(px,py,1,1);}else rect(px,py,1,1,col);};
   for(const ch of str){if(ch===' '){cx0+=3;continue;}const d=VNDEC[ch]||vnDec(ch),base=d[0],marks=d.slice(1),gl=VNF[base]||VNF['-'];
@@ -9260,7 +9260,7 @@ function vnText(str,x,y,col,draw=true,g=null){str=TR(str);let cx0=x;const P=(px,
     const circ=marks.includes('^'),ox=circ?3:1;if(circ){P(cx0,y-1);P(cx0+1,y-2);P(cx0+2,y-1);}
     if(marks.includes('/')){P(cx0+ox,y-2);P(cx0+ox+1,y-3);}if(marks.includes('\\')){P(cx0+ox-1,y-3);P(cx0+ox,y-2);}
     if(marks.includes('?')){P(cx0+ox-1,y-3);P(cx0+ox,y-3);P(cx0+ox,y-2);}if(marks.includes('~')){const u=circ?2:0;P(cx0,y-2-u);P(cx0+1,y-3-u);P(cx0+2,y-2-u);P(cx0+3,y-3-u);}
-    if(marks.includes('.'))P(cx0+1,y+6);cx0+=gl[0].length+1;}
+    if(marks.includes('u')){const u=marks.length>1?2:0;P(cx0,y-2-u);P(cx0+1,y-1-u);P(cx0+2,y-2-u);}if(marks.includes('.'))P(cx0+1,y+6);cx0+=gl[0].length+1;}
   return cx0-x-1;}
 function vnTextC(str,cxm,y,col,g){const w=vnText(str,0,0,col,false);vnText(str,Math.round(cxm-w/2),y,col,true,g);return w;}
 const STORYART={};
