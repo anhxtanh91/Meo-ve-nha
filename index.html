@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.48</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.49</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -7520,7 +7520,7 @@ function ghReset3(){if(LV!==3)return;subBar(false);
   GH3={mt:0,exp:0,hint:0,mist:[],swp:0,
     drones:[{x0:ghg(15),x1:ghg(30),y0:58,x:ghg(20),dir:1},{x0:ghg(34),x1:ghg(47),y0:50,x:ghg(40),dir:-1},{x0:ghg(67),x1:ghg(67),y0:84,x:ghg(67),dir:1},{x0:ghg(83),x1:ghg(83),y0:84,x:ghg(83),dir:1},{x0:ghg(96),x1:ghg(106),y0:100,x:ghg(100),dir:-1}].map((d,i)=>({...d,y:d.y0,t:i*1.7,st:'fly',cool:1+i,dead:0,vy:0,ang:0})),
     gates:GH_GATE3.map(g=>({...g,on:pastG,perm:pastG,k:pastG?1:0,t:0})),
-    b:{st:GHD3?'done':'idle',t:0,k:GHD3?0:0,w:GHD3?1:0,wl:0,door:GHD3?1:0,cuts:0,atk:null,cool:1.4,stun:0,flash:0,seeds:[],spores:[],title:0,jar:null,
+    b:{st:GHD3?'done':'idle',t:0,k:GHD3?0:GHI3?1:0, /* (user, v8.49: after a death the room looked untouched, then the plant popped in) on a retry it is already sprawled through the room */w:GHD3?1:0,wl:0,door:GHD3?1:0,cuts:0,atk:null,cool:1.4,stun:0,flash:0,seeds:[],spores:[],title:0,jar:null,
       latches:[56,160,264].map(dx=>({dx,hp:3,cut:GHD3,sw:0,open:GHD3?1:0})),fall:[],lit:GHD3?1:0,fl:[0,0,0],
       bots:GHD3||GHI3?0:1,bot:[],spill:GHD3||GHI3?1:0,sw:GHD3||GHI3?1:0,vw:GHD3||GHI3?1:0,gl:GHD3||GHI3?1:0,tj:0,gasB:[],gasF:[],gd:0,gasN:0,cs:null}};}
 function gh3Cam(){const b=GH3&&GH3.b;return LV===3&&b&&b.st!=='idle'&&b.st!=='done'?ghArena().x0:null;}
@@ -7670,7 +7670,12 @@ function gLeaf3(g,x,y,ang,len,wid,rnd,dark){const ca=Math.cos(ang),sa=Math.sin(a
       g.fillStyle=edge?c[0]:Math.abs(v)<.6?c[3]:((Math.round(u)%5===0&&Math.abs(Math.abs(v)-(u%10)*.3)<.6))?c[0]:v<0?c[2]:c[1];g.fillRect(Math.round(px),Math.round(py),1,1);}
     if(rnd()<.06){const v=(rnd()*2-1)*hw*.6;g.fillStyle='#c8c040';g.fillRect(Math.round(x+ca*u-sa*v),Math.round(y+sa*u+ca*v),1,1);}}}
 function gGland3(g,x,y,r){gDisc3(g,x,y,r,'#2a5a1a');gDisc3(g,x,y,r-1,'#7ae03a');gDisc3(g,x-1,y-1,Math.max(1,r-2),'#b8ff7a');g.fillStyle='#f0fff0';g.fillRect(Math.round(x-r*.4),Math.round(y-r*.5),1,1);}
-function ghPlantCv3(){if(GHPL3)return GHPL3;const G=GROUND_Y,rnd=mulberry(4242);
+/* (user, v8.49: walking back in after a death, the overgrowth ended in a hard straight edge at the arena wall) the vine mat thins out raggedly at both sides */
+function ghFeather3(P){const rnd=mulberry(9191),G=GROUND_Y;const E=[];for(let y=0;y<G;y++)E.push(8+Math.abs(Math.sin(y*.13)*10+Math.sin(y*.047+1)*8)+rnd()*4);
+  for(const c of [P.bg,P.fr,P.bgW,P.frW]){if(!c)continue;const g=c.getContext('2d');g.save();g.globalCompositeOperation='destination-out';g.fillStyle='#000';
+    for(let y=0;y<G;y++){const e=E[y],e2=E[(y*7+31)%G];for(let x=0;x<e+6;x++){const u=x/e;if(u<.55||rnd()>u-.55+.25)g.fillRect(x,y,1,1);}for(let x=0;x<e2+6;x++){const u=x/e2;if(u<.55||rnd()>u-.55+.25)g.fillRect(c.width-1-x,y,1,1);}}g.restore();}}
+function ghPlantCv3(){if(GHPL3)return GHPL3;GHPL3=ghPlantCv3b();ghFeather3(GHPL3);return GHPL3;}
+function ghPlantCv3b(){const G=GROUND_Y,rnd=mulberry(4242);
   const pal=['#16280f','#2e5a20','#5a9a3a'],palD=['#0e1a0a','#1e3a16','#3a6a2a'];
   // --- the creeping vines over the whole arena (W x G), core base at (160, G)
   const [bc,bg]=mkCanvas(W,G);const cxL=160;
