@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.50</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.51</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
     <div class="mlist" id="mlist">
       <button class="mi" type="button" data-a="resume">Tiếp tục</button>
       <button class="mi" type="button" data-a="levels">Chọn màn</button>
-      <button class="mi" type="button" data-a="sound">Âm thanh</button>
+      <button class="mi" type="button" data-a="sound">Cài đặt</button>
       <button class="mi" type="button" data-a="album">Album</button>
       <button class="mi" type="button" data-a="home">Quay về màn hình chính</button>
       <button class="mi" type="button" data-a="cheat">Cheat</button>
@@ -246,7 +246,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 /* (user v8.28) English language option. LANG is kept in localStorage; switching reloads the page so every cached sign and menu redraws.
    TR(s) translates one string; a MutationObserver translates every text node and label that the game puts into the page. */
 var LANG=(()=>{try{return localStorage.getItem('meo-ve-nha-lang')==='en'?'en':'vi';}catch(e){return 'vi';}})();
-function setLang(l){try{localStorage.setItem('meo-ve-nha-lang',l);}catch(e){}location.reload();}
+function setLang(l){try{localStorage.setItem('meo-ve-nha-lang',l);if(window.__langResume&&window.__langResume())sessionStorage.setItem('meo-ve-nha-resume','1');}catch(e){}location.reload();} /* (user, v8.51) switched from the pause menu: the game comes back at the last checkpoint */
 var EN={
 // title, menus, overlays
 'Màn hình trò chơi':'Game screen','◀ Quay lại':'◀ Back','Quay lại':'Back','BẤT TỬ':'GOD MODE','Toàn màn hình':'Fullscreen','Bật/tắt âm thanh':'Sound on/off',
@@ -8878,7 +8878,7 @@ function adjVol(which,d){if(which==='mus')musVol=clamp(musVol+d,0,10);else{vol=c
 function menuMark(){MI().forEach((el,i)=>{el.classList.toggle('sel',i===menuSel);if(i===menuSel&&menuPage!=='main'&&el.scrollIntoView)try{el.scrollIntoView({block:'nearest'});}catch(e){}});}
 const GRID_PG=['album','cuts','flash','pics','mem','levels'];
 function setPage(pg){menuPage=pg;if(pg==='levels')buildLevels();if(pg==='cuts'||pg==='flash')buildCuts();if(pg==='pics')buildAlbum();if(pg==='mem')buildMem();if(pg==='album')buildHub();$('llist').classList.toggle('thumbs',GRID_PG.includes(pg));$('llist').classList.toggle('alb',pg==='album'||pg==='pics'||pg==='mem'||pg==='levels');$('llist').classList.toggle('lv',false);$('llist').classList.toggle('lvt',pg==='levels');$('mlist').hidden=pg!=='main';$('slist').hidden=pg!=='sound';$('llist').hidden=pg!=='levels'&&!GRID_PG.includes(pg);$('menuKeys').textContent=pg==='main'?'↑ ↓ chọn · Enter xác nhận · Esc đóng':'↑ ↓ chọn · ← → chỉnh âm lượng · Esc quay lại';
-  menuSel=0;drawVol();menuMark();document.querySelector('#ovMenu h2').textContent=pg==='main'?'Cài đặt':pg==='sound'?'Âm thanh':pg==='cuts'?'Cutscene':pg==='flash'?'Flashback':pg==='pics'?'Tranh':pg==='mem'?'Kỷ vật':pg==='album'?'Album':'Chọn màn';
+  menuSel=0;drawVol();menuMark();document.querySelector('#ovMenu h2').textContent=pg==='main'?'Cài đặt':pg==='sound'?'Cài đặt':pg==='cuts'?'Cutscene':pg==='flash'?'Flashback':pg==='pics'?'Tranh':pg==='mem'?'Kỷ vật':pg==='album'?'Album':'Chọn màn';
   if(GRID_PG.includes(pg)){$('menuKeys').textContent='← → ↑ ↓ chọn · Enter xem · Esc quay lại';}
   if(pg==='levels'){$('menuKeys').textContent='← → ↑ ↓ chọn · Enter chơi · Esc quay lại';const it=MI();const k=it.findIndex(e=>!e.classList.contains('locked'));menuSel=Math.max(0,k);menuMark();}}
 function openMenu(){if(state!=='play'||paused)return;paused=true;keys.L=keys.R=keys.J=false;show('banner',false);$('cheatBox').hidden=true;$('cheatMsg').textContent='';setPage('main');show('ovMenu',true);}
@@ -11149,6 +11149,8 @@ function render(){
 }
 requestAnimationFrame(frame);
 setState('title');
+window.__langResume=()=>!fromTitle&&state!=='title'&&!!loadCheck(LV);
+try{if(sessionStorage.getItem('meo-ve-nha-resume')){sessionStorage.removeItem('meo-ve-nha-resume');setTimeout(()=>{if(state==='title')titleDo('cont');},300);}}catch(e){} // (v8.51) back into the level after a language switch from the pause menu
 })();
 </script>
 
