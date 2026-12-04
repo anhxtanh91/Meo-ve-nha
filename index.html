@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.40</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.41</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -7189,7 +7189,7 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     if(p.vy>0&&Math.abs(p.x-b.x)<20&&p.y>=b.y-16&&p.y<=b.y+8&&p.prevY<=b.y-10){b.stomp=1;b.flash=.8;p.vy=-340;p.onGround=false;SFX.bossHit();shakeT=.5;shakeA=3;
       for(let i=0;i<14;i++)parts.push({x:b.x,y:b.y-4,vx:(Math.random()*2-1)*90,vy:-40-Math.random()*90,life:.6,max:.6,c:['#2aff8a','#a8bccc','#4a3a2a'][i%3],g:300});
       b.ph=2;b.st='roar';b.t=0;}
-    else if(t>2.5){b.st='rise';b.t=0;}}
+    else if(t>5){b.st='rise';b.t=0;}} /* (user, v8.41) it lies on its back longer */
   else if(st==='rise'){b.pose='web';b.ang=lerp(b.ang,Math.PI,dt*5);b.y-=dt*90;if(b.y<82)b.y=82;
     if(t>.4)S.web.drop=Math.max(0,S.web.drop-dt/1.4);
     if(S.web.drop<=0&&b.y<=82){for(const a of S.anchors){a.cut=false;a.hp=2;}b.st='web';b.t=0;b.z=1;b.cool=2;}else if(t>.5)b.z=1;}
