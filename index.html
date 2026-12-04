@@ -146,6 +146,26 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 .foot{margin:0;color:var(--muted);font-size:16px;text-align:center}
 .foot kbd{font-family:var(--pix);color:var(--ink);border:1px solid var(--line);padding:0 .3em}
 @media (max-height:500px){ .foot{display:none} body{padding-block:4px;gap:0} #wrap{width:min(100%, calc((100dvh - 8px) * 320 / 176));box-shadow:none} }
+/* (user, v8.53: the touch buttons covered the game) on touch screens the buttons sit in their own strip under the game */
+@media (pointer:coarse){
+  :root{--ctl:clamp(76px,24dvh,150px)}
+  .foot{display:none}
+  body{padding-bottom:calc(var(--ctl) + 4px);gap:0}
+  #wrap{width:min(100%, calc((100dvh - var(--ctl) - 20px) * 320 / 176))}
+  #touch.show{position:fixed;left:0;right:0;bottom:0;top:auto;height:var(--ctl);align-items:center;box-sizing:border-box;
+    padding:0 max(18px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(18px,env(safe-area-inset-left,0px))}
+  #touch .grp{gap:clamp(10px,3vw,28px)}
+  #touch button{width:min(calc(var(--ctl) - 18px),96px);height:min(calc(var(--ctl) - 18px),96px);min-width:52px;min-height:52px;font-size:clamp(20px,calc(var(--ctl) * .3),32px);background:rgba(255,255,255,.06)}
+}
+/* phones (short landscape screens): the game keeps the full height and the buttons sit in the side margins */
+@media (pointer:coarse) and (max-height:500px){
+  :root{--ctl:0px;--side:clamp(118px,17vw,168px)}
+  body{padding-bottom:4px}
+  #wrap{width:min(calc(100vw - 2 * var(--side)), calc((100dvh - 8px) * 320 / 176))}
+  #touch.show{height:auto;bottom:max(10px,env(safe-area-inset-bottom,0px));padding:0 max(8px,env(safe-area-inset-right,0px)) 0 max(8px,env(safe-area-inset-left,0px))}
+  #touch .grp{gap:8px;width:calc(var(--side) - 12px);justify-content:center}
+  #touch button{width:min(calc((var(--side) - 28px) / 2),64px);height:min(calc((var(--side) - 28px) / 2),64px);min-width:48px;min-height:48px;font-size:20px}
+}
 @media (prefers-reduced-motion:reduce){ .btn:active{transform:none} #rotate .ph{animation:none;transform:rotate(-90deg)} }
 </style>
 
@@ -177,7 +197,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.52</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.53</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
