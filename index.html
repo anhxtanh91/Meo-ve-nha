@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.37</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.38</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -684,14 +684,14 @@ function drawBoat2(cx){const X=R(boatL2()-cx),Y=GROUND_Y+2-BOAT_H2,M=memNow;if(X
   if(k<1)ctx.drawImage(boatArt2(),X,Y);
   if(k>0){alpha(k,()=>ctx.drawImage(boatInArt2(),X,Y));
 }
-  else if(!M.got){const g=(gt*.7)%2.6;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X+20,GROUND_Y-4,q*2.5,q);}} // a glint from the gap under the propped-up end
+  if(!M.got&&k<1){const K=1-k,GX=X+24,GY=GROUND_Y-4;glow(GX+1,GY+1,12,'rgb(255,236,170)',(.35+Math.sin(gt*2.4)*.12)*K);for(let i=0;i<3;i++){const g=(gt*.9+i*.37)%1.1;if(g<.5){const q=Math.sin(g/.5*Math.PI)*K;starGlint(GX-4+i*5,GY-(i%2)*3,q*(i===1?3.5:2.5),q);}}} // (user: shine like the other keepsakes) a warm glow and twinkling glints from the gap under the propped-up end
   if(M.nt>0){const u=M.nt,rx=boatRod2()-cx;for(let i=0;i<6;i++){const q=(u*1.2+i/6)%1;starGlint(rx-8+i*3+Math.sin(i*2+u*4)*3,GROUND_Y-6-q*16-u*4,(1-q)*2.5,(1-q)*clamp(1.4-u/1.2,0,1));}}
   if(nearBoat2())keyHint(boatEnt2()-cx-10,GROUND_Y-40,'CHUI VÀO');
   if(boat2&&boat2.ph==='room'&&!M.got)keyHint(boatRod2()-cx-6,GROUND_Y-40,'NHẶT');}
 // front pass (after the cat): the hull drawn over the cat, see-through while it is inside
 function drawBoat2Front(cx){if(!memNow||!memNow.m.boat||!boat2)return;const X=R(boatL2()-cx),Y=GROUND_Y+2-BOAT_H2;alpha(lerp(1,.22,boat2.k),()=>ctx.drawImage(boatArt2(),X,Y));
-  const M=memNow,k=boat2.k;if(!M.got&&k>0){const rx=R(boatRod2()-cx);glow(rx,GROUND_Y-5,14,'rgb(255,236,170)',(.35+Math.sin(gt*2.4)*.1)*k);alpha(k,()=>blit(memSprite(M.m.id),rx,GROUND_Y+1));
-    const g=(gt*.9)%1.1;if(g<.5){const q=Math.sin(g/.5*Math.PI)*k;starGlint(rx+4,GROUND_Y-9,q*3,q);}}} // the rod glints in front, so it reads through the hull
+  const M=memNow,k=boat2.k;if(!M.got&&k>0){const rx=R(boatRod2()-cx);glow(rx,GROUND_Y-5,14,'rgb(255,236,170)',(.35+Math.sin(gt*2.4)*.12)*k);alpha(k,()=>blit(memSprite(M.m.id),rx,GROUND_Y+1));
+    const K=k,GX=rx,GY=GROUND_Y-7;for(let i=0;i<3;i++){const g=(gt*.9+i*.37)%1.1;if(g<.5){const q=Math.sin(g/.5*Math.PI)*K;starGlint(GX-4+i*5,GY-(i%2)*3,q*(i===1?3.5:2.5),q);}}}} // the rod glints in front, so it reads through the hull
 
 /* ===== v8.37 (user chose 6-1): LV5 city keepsake: the high secret ledge is the balcony of a child's room with its window still lit.
    The little toy mouse has fallen into the big flower pot at the end; its ears and tail peek out of the soil. E paws it out ===== */
@@ -727,7 +727,7 @@ function drawPot5(cx){const M=memNow,m=M.m,a=balcArt5(),X=R(m.c0*T-14-cx);if(X>W
   ctx.drawImage(a,X,0);const px=R(potX5()-cx),py=balcY5();
   if(!M.got){const ms=memSprite(m.id),bob=Math.round(Math.sin(gt*1.7)*.6);ctx.save();ctx.beginPath();ctx.rect(px-12,0,24,py-8);ctx.clip();blit(ms,px-1,py-7+bob,1);ctx.restore(); // its ears, pink patch and back peeking over the soil
     rect(px+5,py-10,1,2,'#e8b0b8');rect(px+6,py-12,1,2,'#e8b0b8');rect(px+7,py-13,1,1,'#e8b0b8'); // the tail curls over the rim
-    const g=(gt*.6)%2.2;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(px-2,py-12,q*3,q);}}
+    {glow(px+1,py-11,12,'rgb(255,236,170)',.35+Math.sin(gt*2.4)*.12);const K=1,GX=px,GY=py-12;for(let i=0;i<3;i++){const g=(gt*.9+i*.37)%1.1;if(g<.5){const q=Math.sin(g/.5*Math.PI)*K;starGlint(GX-4+i*5,GY-(i%2)*3,q*(i===1?3.5:2.5),q);}}}} // (user: shine like the other keepsakes)
   // the big pot in front of the mouse: terracotta with a chipped rim, a leggy geranium
   for(let y=py-8;y<py;y++){const hw=y<py-6?6:5-Math.floor((y-(py-6))/3);rect(px-hw,y,hw*2+1,1,y===py-8?'#d4764a':y===py-7?'#8a4426':'#b05a32');rect(px-hw,y,1,1,'#7a3a20');}
   rect(px+3,py-8,2,1,'#6a3a20');rect(px-7,py-15,1,7,'#3c7a3a');rect(px-8,py-16,3,2,'#4ea83c');rect(px-9,py-17,2,1,'#e85a6a');rect(px-7,py-18,2,1,'#e85a6a');
