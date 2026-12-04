@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.47</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.48</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3686,7 +3686,7 @@ function buildMapN(){
 }
 let fires4=[];
 function resetLevelN(){
-  buildMapN();hoppers=[];pads=[];waves=[];enemies=[];drops=[];fishes=[];parts=[];fireK=LV===4&&!ign4Done?0:1;rainK=0;chase4=null;anim4=[];ign4=null;ffGone4=ign4Done?-99:null;
+  buildMapN();hoppers=[];pads=[];waves=[];enemies=[];drops=[];fishes=[];parts=[];fireK=LV===4&&!ign4Done?0:1;rainK=0;chase4=null;anim4=[];DOG4W=0;ign4=null;ffGone4=ign4Done?-99:null;
   const beetles=LV===6?[14,30,38,60,70,122,130,152,162,176,186,205].map(X6):LV===5?[45,48,80,84,160,165,198,202]:LV===3?[18,32,49,58,78,120,134,151,165,173,187,200,214].map(X3):[12,28,46,57,66,84,104,114,135,148,166,180,194,210].map(c=>LV===4?X4(c):c);
   const camp4=c=>LV===4&&c>=92&&c<=X4(132)&&!(c>=WK4_C&&c<WK4_C+EXTW4); // (user) no small monsters at the campsite or around it
   beetles.filter(c=>!camp4(c)).forEach(c=>enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}));
@@ -3695,6 +3695,7 @@ function resetLevelN(){
   if(LV===4)fly.push([114,4],[130,3],[WK4_C+17,4],[WK4_C+44,3]);if(LV===4)for(const c of [WK4_C+6,WK4_C+22,WK4_C+33,WK4_C+52])enemies.push({type:'beetle',x:c*T+8,y:groundY(c),vx:-18,vy:0,hw:6,h:8,dir:-1,alive:true,dead:0,onGround:true}); /* the walk after the spider */
   fly.filter(([c])=>!camp4(c)||(LV===4&&(c<SP4_C||c>=WK4_C&&c<WK4_C+EXTW4))).forEach(([c,r])=>enemies.push({type:'bee',x0:c*T+8,y0:r*T+12,x:c*T+8,y:r*T+12,hw:5,h:8,t:hash(c)*6,dir:-1,alive:true,dead:0,vy:0}));
   flags=(LV===6?[22,52,76,116,SL6_C+1,SL6_C+14,SL6_C+44,...[146,168,196].map(X6),EXT6_C+1]:LV===5?[46,81,118,162,200,...[0,1,2,3,4].map(k=>unit5(k)+4)]:LV===3?[38,88,X3(126),GI3+2,GH3_C+5,GH3_C+49,GH3_C+74,GH3_C+GH_A3-2,GH3_C+GH_A3+22,X3(167),X3(206)]:[34,70,101+2,101+32 /* (user: the cat fell in a pit and froze) was 101+30, over the pit at 129-131 */,SP4_C+2,SP4_C+34,WK4_C+31,X4(110),X4(150),EXT4_C+1,X4(212)]).map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  {const AC=COLS-20,extra=LV===6?[AC-14]:LV===5?[AC-8]:LV===3?[AC-13]:[];for(const c of extra)if(groundY(c)<H)flags.push({x:c*T+8,y:groundY(c),on:false});} // (user, v8.48: some checkpoints were too far from the boss) one more flag just before the arena
   fires4=LV===4?[124,129,138,141,147,154,159,166,175,181,193,202,211,219].map(X4).map((c,i)=>({x:c*T+8,ph:i*1.37,c})):[];
   // (user: no campfires in the middle of the dog arena any more; in phase 3 the dog burns itself on the closing fire walls instead)
   scareWob=0;if(LV===5)reset5();
@@ -8442,7 +8443,7 @@ const DSC=1.25*2/3,DEYE_X=()=>ARENA_X+170,DEYE_Y=GROUND_Y-24,DLEAP=.78; // dog a
 function newDogBoss(){return {ph1:true,phase:1,dodges:0,kind:'dog',x:ARENA_X+232,y:116,state:'intro',t:0,dir:-1,hits:0,flash:0,hw:10,h:15,spd:1,vx:0,vy:0,sc:.42,cnt:0,shake:0,sx:0,sy:0,burnCD:0};}
 const arenaFires=()=>fires4.filter(f=>f.arena);
 let seenIntro={};var bossWarn=null; // after the first try, boss intros are shortened
-function startRescue4(b){b.vx=b.vy=0;b.y=GROUND_Y;b.cs=p.x>=b.x?1:-1;{const X0=ARENA_X+170,sd=b.x>=X0?1:-1;b.x=X0+sd*52;b.cs=-sd;b.br={g:1,sd,k:0,x:X0,y:GROUND_Y-106,a:0,off:0};}b.fwOv=1;
+function startRescue4(b){DOG4W=1;b.vx=b.vy=0;b.y=GROUND_Y;b.cs=p.x>=b.x?1:-1;{const X0=ARENA_X+170,sd=b.x>=X0?1:-1;b.x=X0+sd*52;b.cs=-sd;b.br={g:1,sd,k:0,x:X0,y:GROUND_Y-106,a:0,off:0};}b.fwOv=1;
   p.ctrl=false;keys.L=keys.R=keys.J=false;$('bossBar').hidden=true;SFX.whimper();bossSet('r_fall');if(!cutView)show('skip',false);}
 // the giant tree on top of the dog, and the black fade as they leap out
 function drawRescue4(cx){const b=boss;if(!b||b.kind!=='dog')return;const r=b.br;
@@ -8553,6 +8554,8 @@ function updDogBoss(dt){
   }
 }
 /* ---- v8.40 dog fight helpers ---- */
+var DOG4W=0,DOG4IDLE=null; /* (user, v8.48: the arena props popped in only when the dog came) */
+function drawDog4Idle(cx){if(LV!==4||boss||DOG4W||ARENA_X-cx>W+60)return;let o=DOG4IDLE;if(!o||o.ax!==ARENA_X){o=DOG4IDLE={state:'idle',sm:0,ax:ARENA_X,x:ARENA_X+150,y:GROUND_Y};dog4Parts(o);}for(const r of o.brs)r.st=DOGP4>=2?'gone':'hang';drawDog4Back(o,cx);}
 var DOGP4=0; // the furthest part of the fight reached (2 = the trees); a retry after part 1 skips the smoke
 const DBR4=[[96,-1],[170,1],[244,-1]],DBR_Y=GROUND_Y-62,DTR4=[100,166,228],DTR_H=50,DLOG=46;
 function dog4Spark(x,n){for(let i=0;i<n;i++)parts.push({x:x+(Math.random()*6-3),y:GROUND_Y-1,vx:(Math.random()-.5)*40,vy:-20-Math.random()*50,life:.5+Math.random()*.4,max:.9,c:['#ffd070','#ff8a30','#ff5a20','#6a4a30'][i%4],g:90});}
@@ -10187,7 +10190,7 @@ function drawWorld(){
   drawAmbient(cx);
   drawFish(cx);
   for(const e of enemies){if(Math.abs(e.x-cx-W/2)>W/2+80)continue;e.type==='beetle'?drawBeetle(e,cx):e.type==='frog'?drawFrogE(e,cx):drawBee(e,cx);}
-  if(LV!==4)drawBed(cx,0);drawDrops(cx);drawBoss(cx);if(LV===6)drawMB6(cx);if(LV===4)drawRescue4(cx);
+  if(LV!==4)drawBed(cx,0);drawDrops(cx);drawDog4Idle(cx);drawBoss(cx);if(LV===6)drawMB6(cx);if(LV===4)drawRescue4(cx);
   if(state!=='title'&&!(LV===2&&p.y<=WATER_Y+1))drawPlayer(cx);
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
