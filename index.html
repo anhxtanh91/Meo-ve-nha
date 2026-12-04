@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.36</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.37</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -301,7 +301,7 @@ var EN={
 'Tác giả':'Author','Ý tưởng, câu chuyện và thiết kế màn chơi':'Idea, story and level design','Các màn chơi':'Levels','Nhân vật chính':'Main character',
 'Chú mèo đen nhỏ đi tìm đường về nhà':'A little black cat finding its way home','Cảm ơn bạn đã chơi!':'Thank you for playing!',
 // pixel-font text drawn in the game (signs, E prompts, boss names): capitals only
-'NHẢY!':'JUMP!','CHUI VÀO':'CRAWL IN','RA NGOÀI':'GO OUT','NHẶT':'PICK UP','ĐÀO':'DIG','CÀO':'CLAW','BẬT':'TURN ON','CẢNH BÁO':'WARNING',
+'NHẢY!':'JUMP!','CHUI VÀO':'CRAWL IN','RA NGOÀI':'GO OUT','NHẶT':'PICK UP','ĐÀO':'DIG','MÓC':'PAW OUT','CÀO':'CLAW','BẬT':'TURN ON','CẢNH BÁO':'WARNING',
 'ONG CHÚA':'QUEEN BEE','CHUỘT CHÚA':'RAT KING','QUẠ ĐẦU ĐÀN':'CROW CHIEF','CHÓ HOANG':'STRAY DOG','ẾCH CHÚA':'FROG KING','MÈO HOANG':'STRAY CAT',
 'CÁ KOI RÁC':'TRASH KOI','GIUN ĐẤT KHỔNG LỒ':'GIANT EARTHWORM','HOA ĂN THỊT ĐỘT BIẾN':'MUTANT MAN-EATING FLOWER','NHỆN RỪNG KHỔNG LỒ':'GIANT FOREST SPIDER',
 'CẦM ĐỒ':'PAWN','NHÀ NGHỈ':'MOTEL','KHÁCH SẠN':'HOTEL','BIA HƠI':'BEER',
@@ -409,8 +409,8 @@ var MEMS=[
   {lv:6,id:'m6',desc:'Cái đĩa men xanh bị vỡ. Ngày trước cô bé vẫn đựng cơm cho mèo bằng chiếc đĩa này.',name:'Chiếc đĩa vỡ',note:'Chiếc đĩa sứ viền xanh ngày xưa đựng cơm cho mèo, giờ chỉ còn mảnh vỡ',c0:34,c1:36,r:3,dig:148},
   {lv:3,id:'m3',desc:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh tím dưới nắng chiều. Mèo từng tha nó về khoe cô bé.',name:'Lông chim đen tuyền',note:'Chiếc lông quạ đen tuyền, ánh lên sắc xanh dưới nắng chiều',c0:86,c1:88,r:2,nest:230+EXTG3-CUT3},
   {lv:4,id:'m4',desc:'Cuộn len có mùi của chó và mèo.',name:'Cuộn len đỏ',note:'Cuộn len của bà, cả buổi chiều lăn mãi không chán',c0:89,c1:91,r:3,stump:105} /* (user) inside a hollow stump, like keepsake 1 */,
-  {lv:2,id:'m2',desc:'Chiếc cần câu tre bị gãy.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4},
-  {lv:5,id:'m5',desc:'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2}];
+  {lv:2,id:'m2',desc:'Chiếc cần câu tre bị gãy.',name:'Cần câu gãy',note:'Chiếc cần câu cũ đã gãy làm đôi',c0:40,c1:42,r:4,boat:228} /* (user, v8.37) under an old upturned sampan on the bank */,
+  {lv:5,id:'m5',desc:'Chú chuột bông nhỏ cô bé tự khâu, trên lưng có miếng vá hồng. Mèo tha nó đi khắp nhà.',name:'Chuột đồ chơi nhỏ',note:'Món đồ chơi cô bé tự khâu tặng, mèo từng tha đi khắp nhà',c0:99,c1:101,r:2,pot:1} /* (user, v8.37) in the flower pot on a lit child's balcony */];
 const MEM_KEY='meo-ve-nha-mem';
 function memGot(){try{return JSON.parse(localStorage.getItem(MEM_KEY)||'[]');}catch(e){return [];}}
 function memSave(id){try{const g=new Set(memGot());g.add(id);localStorage.setItem(MEM_KEY,JSON.stringify([...g]));}catch(e){}}
@@ -434,15 +434,15 @@ function memThumb(id,ok){const [c,g]=mkCanvas(160,88);const gr=g.createLinearGra
     if(!ok){tg.globalCompositeOperation='source-in';tg.fillStyle='#8a8490';tg.fillRect(0,0,w,h);g.globalAlpha=.45;}g.drawImage(t,80-w/2,44-h/2);return c.toDataURL();}
   const s=memSprite(id),k=5;g.globalAlpha=ok?1:.35;g.drawImage(s.r,80-s.w*k/2,46-s.h*k/2,s.w*k,s.h*k);return c.toDataURL();}
 let memNow=null; // this level's keepsake {m,x,y,got,t}
-function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump&&!m.dig&&!m.nest)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
+function buildSecret(){memNow=null;const m=MEMS.find(q=>q.lv===LV);if(!m)return;if(!m.stump&&!m.dig&&!m.nest&&!m.boat)for(let c=m.c0;c<=m.c1;c++)if(map[m.r][c]===' ')map[m.r][c]='s';
   memNow={m,x:(m.c0+m.c1+1)*T/2,y:m.r*T-2,got:!MEM_REPEAT&&memGot().includes(m.id),t:0,seen:0};}
-function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(M&&M.m.dig){updDig6(dt);return;}if(M&&M.m.nest){updNest3(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
+function updSecret(dt){const M=memNow;if(M&&M.m.stump){updStump1(dt);return;}if(M&&M.m.dig){updDig6(dt);return;}if(M&&M.m.nest){updNest3(dt);return;}if(M&&M.m.boat){updBoat2(dt);return;}if(M&&M.m.pot){updPot5(dt);return;}if(!M||M.got||state!=='play'||cutView)return;M.t+=dt;
   if(Math.abs(p.x-M.x)<p.hw+6&&p.y>M.y-16&&p.y-p.h<M.y+2){M.got=true;memSave(M.m.id);SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
     for(let i=0;i<14;i++){const a=i/14*Math.PI*2;parts.push({x:M.x,y:M.y-6,vx:Math.cos(a)*50,vy:Math.sin(a)*50-20,life:.8,max:.8,c:i%2?'#fff3a0':'#ffffff',g:30});}
     memToast(M.m);}}
 function memToast(m){const el=$('memToast');if(!el)return;el.innerHTML=`<b>Kỷ vật bí mật</b>${m.name}<i>đã thêm vào Album</i>`;el.classList.add('on');clearTimeout(memToast.t);memToast.t=setTimeout(()=>el.classList.remove('on'),3400);}
 // the ledge: themed per level, faint until the cat is near
-function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;}if(m.nest){drawBanyan3(cx);return;}if(m.dig)return; // drawn later, in front of the heaps (drawDig6) // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
+function drawSecret(cx){const M=memNow;if(!M)return;const m=M.m,x0=m.c0*T-cx,w=(m.c1-m.c0+1)*T,y=m.r*T;if(m.stump){drawStump1(cx);return;}if(m.nest){drawBanyan3(cx);return;}if(m.boat){drawBoat2(cx);return;}if(m.pot){drawPot5(cx);return;}if(m.dig)return; // drawn later, in front of the heaps (drawDig6) // (user: 'bỏ cây này') the old tree-crown ledge is gone in Màn 1; only the hollow stump hides the keepsake
   if(x0>W+20||x0+w<-20)return;
   const d=Math.abs(p.x-(M.x));ctx.save();ctx.globalAlpha=clamp(1.15-(d-30)/110,.14,1);
   if(LV===1){ctx.restore();const gy=Math.min(H+2,groundY(Math.floor((m.c0+m.c1+1)/2))),img=makePlatTree(w,gy-y+3,m.c0*7+m.r);ctx.drawImage(img,R(x0+w/2-img.width/2),y-1);ctx.save();} // (user) the photo rests in the crown of a tall tree
@@ -634,6 +634,106 @@ function updNest3(dt){const M=memNow;ePressed-=dt;if(M.nt>0){M.nt+=dt;if(M.nt>2.
     SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
     for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:nestX3(),y:nestY3()-6,vx:Math.cos(a)*48,vy:Math.sin(a)*40-30,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}
     memToast(M.m);}}
+/* ===== v8.37 (user chose 5-1): LV2 lotus pond keepsake: an old sampan lies upside down on the bank, its left end propped on a brick.
+   At the gap, E takes the cat under the boat; the hull turns see-through to show the dark inside (ribs, a torn net) and the broken
+   rod glinting. E picks it up and the cat crawls back out; left/right also leaves ===== */
+let BOAT2=null,BOATIN2=null,boat2=null;
+const BOAT_W2=104,BOAT_H2=34,boatX2=()=>memNow.m.boat*T+8,boatL2=()=>boatX2()-BOAT_W2/2,boatEnt2=()=>boatL2()+8,boatRod2=()=>boatX2()+14;
+const boatGun2=x=>BOAT_H2-2-Math.round(11*(1-x/BOAT_W2)*(1-x/BOAT_W2)), /* the gunwale: the left end is propped up on a brick, the right rests on the bank */
+  boatTop2=x=>{const u=(x+.5)/BOAT_W2*2-1;return boatGun2(x)-Math.round(17*Math.pow(Math.max(0,1-Math.pow(Math.abs(u),2.6)),.55));}; // the upturned keel line
+function boatArt2(){if(BOAT2)return BOAT2;const w=BOAT_W2,h=BOAT_H2,[c,g]=mkCanvas(w,h),rnd=mulberry(2207);const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
+  const PAINT=['#1e3048','#2c4866','#3c6084','#527aa0','#7a9ec0'],WOOD=['#3a2818','#54391f','#6e4c2c','#8a6440'];
+  const peel=(x,y)=>{const q=Math.sin(x*.21+y*.9)+Math.sin(x*.09-y*.5)*1.2;return q>1.25;}; // a few big patches where the blue paint has flaked off to grey wood
+  // the brick that props the left end up, and the dark gap under it (the way in)
+  for(let x=5;x<15;x++)for(let y=boatGun2(x)+1;y<h;y++){const top=y===boatGun2(x)+1;P(x,y,top?'#c07a56':(y-boatGun2(x))%4===0?'#5a2e20':(x===9&&(y-boatGun2(x))%8<4)||(x===12&&(y-boatGun2(x))%8>=4)?'#5a2e20':'#9a5438');}
+  for(let x=15;x<w;x++)for(let y=boatGun2(x)+1;y<h;y++)P(x,y,y>h-3?'#060504':'#0e0b08');
+  for(let x=0;x<w;x++){const t0=boatTop2(x),g0=boatGun2(x),d=Math.max(1,g0-t0);for(let y=t0;y<=g0;y++){const v=(g0-y)/d;
+      let k=v>.82?4:v>.55?3:v>.25?2:1;if(x<w*.2)k=Math.min(4,k+1);if(x>w*.86)k=Math.max(0,k-1); // round hull lit from the upper left
+      let col=PAINT[k];if(peel(x,y))col=WOOD[Math.min(3,k)];
+      if(Math.abs(v-.36)<.5/d||Math.abs(v-.64)<.5/d)col=PAINT[Math.max(0,k-2)]; // plank seams
+      if(g0-y===2||g0-y===3)col=(x>>2)%2?'#e8e0d0':'#c83a32'; // the red and white band under the gunwale
+      if(g0-y===1)col='#5a3a22';if(y===g0)col='#2a1a10';P(x,y,col);}
+    if(x%12===5)for(let y=t0+2;y<g0-4;y+=3)P(x,y,'#8a6a4a');} // rusty nails along the frames
+  for(let i=0;i<10;i++){P(56+i,boatTop2(56+i)+4+(i>>2),'#0e1420');P(56+i,boatTop2(56+i)+5+(i>>2),'#7a9ec0');} // a long split in the planks
+  for(let x=30;x<w-2;x++){const g0=boatGun2(x);if(Math.sin(x*.6)+Math.sin(x*.21)>.6){P(x,g0-4,'#4e7a2e');if(rnd()<.6)P(x,g0-5,'#6a9a3a');}} // moss creeping up the side
+  // the outline, so the hull reads against the reeds
+  {const d=g.getImageData(0,0,w,h).data,A=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&d[(j*w+i)*4+3]>0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!A(i,j)&&(A(i-1,j)||A(i+1,j)||A(i,j+1)||A(i,j-1)))P(i,j,'#0c0a10');}
+  // a torn fishing net draped over the right end
+  for(let x=w-28;x<w-3;x++)for(let y=boatTop2(x)-1;y<h-2;y++){if(((x+y)%5===0||(x-y+200)%5===0)&&rnd()<.85&&!(x>w-14&&y>h-9))P(x,y,y>boatGun2(x)?'#8a8a80':'#d8d4c4');}
+  for(let i=0;i<4;i++){const x=w-26+i*6;for(let y=boatGun2(x);y<h-1;y++)if(rnd()<.7)P(x+((y&1)?1:0),y,'#b8b6a8');P(x,h-2,'#e0dccc');}
+  return BOAT2=c;}
+function boatInArt2(){if(BOATIN2)return BOATIN2;const w=BOAT_W2,h=BOAT_H2,[c,g]=mkCanvas(w,h),rnd=mulberry(9341);const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
+  for(let x=0;x<w;x++)for(let y=boatTop2(x);y<h;y++){const v=(y-boatTop2(x))/Math.max(1,h-boatTop2(x));P(x,y,v<.15?'#6a5038':v<.5?'#5a4430':'#4a3826');} // the belly of the boat, lit by grey daylight from the gap so the black cat still reads against it
+  for(let x=6;x<w-4;x+=9)for(let y=boatTop2(x)+1;y<boatGun2(x);y++){P(x,y,'#3a2a1a');P(x+1,y,'#2a1e14');} // the ribs
+  for(let x=0;x<w;x++){P(x,boatTop2(x),'#2a1e14');P(x,boatTop2(x)+1,'#8a6a48');}
+  for(let x=w-30;x<w-4;x++)for(let y=h-7;y<h-1;y++)if(((x+y)%4===0||(x-y+100)%4===0)&&rnd()<.7&&y>h-8+Math.abs(x-(w-17))/5)P(x,y,'#6a6a62'); // a heap of torn net
+  for(let i=0;i<10;i++)P(Math.floor(rnd()*w),h-2,rnd()<.5?'#3a3020':'#4e7a2e');
+  return BOATIN2=c;}
+function nearBoat2(){return state==='play'&&!boss&&!boat2&&p.onGround&&Math.abs(p.x-boatEnt2())<14&&Math.abs(p.y-GROUND_Y)<3;}
+function updBoat2(dt){const M=memNow;ePressed-=dt;if(M.nt>0){M.nt+=dt;if(M.nt>2.4)M.nt=0;}
+  const B=boat2;if(!B){if(ePressed>0&&nearBoat2()&&!cutView){ePressed=0;boat2={ph:'in',t:0,k:0,x0:p.x};p.ctrl=false;p.vx=0;keys.L=keys.R=false;p.face=1;SFX.jump&&SFX.jump();}return;}
+  B.t+=dt;p.safe=Math.max(p.safe||0,.3);p.vx=0;
+  if(B.ph==='in'){const u=clamp(B.t/1,0,1);p.x=lerp(B.x0,boatX2()-4,ease(u));p.face=1;B.k=clamp((u-.35)/.5,0,1);if(u>=1){B.ph='room';B.t=0;}return;}
+  if(B.ph==='room'){B.k=1;
+    if(ePressed>0&&!M.got){ePressed=0;M.got=true;M.nt=.001;memSave(M.m.id);p.swT=SWIPE_T;B.t=0;SFX.fish();tone(784,1568,.12,'triangle',.05,.12);tone(1046,2093,.16,'triangle',.05,.24);
+      for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:boatRod2(),y:GROUND_Y-5,vx:Math.cos(a)*40,vy:Math.sin(a)*30-24,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}memToast(M.m);}
+    if(keys.L||keys.R||(M.got&&B.t>1.4)){B.ph='out';B.t=0;}return;}
+  const u=clamp(B.t/1,0,1);p.x=lerp(boatX2()-4,boatEnt2()-14,ease(u));p.face=-1;B.k=clamp(1-u/.6,0,1);if(u>=1){boat2=null;p.ctrl=true;}}
+// back pass (behind the cat): the boat, or its dark inside once the cat is under it
+function drawBoat2(cx){const X=R(boatL2()-cx),Y=GROUND_Y+2-BOAT_H2,M=memNow;if(X>W+10||X+BOAT_W2<-10)return;const k=boat2?boat2.k:0;
+  if(k<1)ctx.drawImage(boatArt2(),X,Y);
+  if(k>0){alpha(k,()=>ctx.drawImage(boatInArt2(),X,Y));
+}
+  else if(!M.got){const g=(gt*.7)%2.6;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(X+20,GROUND_Y-4,q*2.5,q);}} // a glint from the gap under the propped-up end
+  if(M.nt>0){const u=M.nt,rx=boatRod2()-cx;for(let i=0;i<6;i++){const q=(u*1.2+i/6)%1;starGlint(rx-8+i*3+Math.sin(i*2+u*4)*3,GROUND_Y-6-q*16-u*4,(1-q)*2.5,(1-q)*clamp(1.4-u/1.2,0,1));}}
+  if(nearBoat2())keyHint(boatEnt2()-cx-10,GROUND_Y-40,'CHUI VÀO');
+  if(boat2&&boat2.ph==='room'&&!M.got)keyHint(boatRod2()-cx-6,GROUND_Y-40,'NHẶT');}
+// front pass (after the cat): the hull drawn over the cat, see-through while it is inside
+function drawBoat2Front(cx){if(!memNow||!memNow.m.boat||!boat2)return;const X=R(boatL2()-cx),Y=GROUND_Y+2-BOAT_H2;alpha(lerp(1,.22,boat2.k),()=>ctx.drawImage(boatArt2(),X,Y));
+  const M=memNow,k=boat2.k;if(!M.got&&k>0){const rx=R(boatRod2()-cx);glow(rx,GROUND_Y-5,14,'rgb(255,236,170)',(.35+Math.sin(gt*2.4)*.1)*k);alpha(k,()=>blit(memSprite(M.m.id),rx,GROUND_Y+1));
+    const g=(gt*.9)%1.1;if(g<.5){const q=Math.sin(g/.5*Math.PI)*k;starGlint(rx+4,GROUND_Y-9,q*3,q);}}} // the rod glints in front, so it reads through the hull
+
+/* ===== v8.37 (user chose 6-1): LV5 city keepsake: the high secret ledge is the balcony of a child's room with its window still lit.
+   The little toy mouse has fallen into the big flower pot at the end; its ears and tail peek out of the soil. E paws it out ===== */
+let BALC5=null;
+const potX5=()=>(memNow.m.c1+1)*T-9,balcY5=()=>memNow.m.r*T;
+function balcArt5(){if(BALC5)return BALC5;const m=memNow.m,bw=(m.c1-m.c0+1)*T,w=bw+28,h=m.r*T+14,[c,g]=mkCanvas(w,h),rnd=mulberry(5517);const P=(x,y,col)=>{if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1);};
+  const yb=m.r*T,ox=14; // ox: where the balcony starts inside the canvas
+  // the wall of the flat: dark stucco with water stains
+  for(let y=0;y<yb+2;y++)for(let x=2;x<w-2;x++){const n=rnd();P(x,y,n<.08?'#1c1822':n>.95?'#3a3440':((x+y*3)%11===0)?'#2a2430':'#26202c');}
+  for(let x=2;x<w-2;x++){P(x,0,'#3a3442');if(x%9===0)for(let y=yb-10;y<yb+2;y++)if(rnd()<.6)P(x,y,'#1a1620');}
+  // the lit window: warm lamp light, pink curtains, star stickers, a paper-star mobile and a small kid's drawing taped to the glass
+  const wx=ox+6,ww=bw-12,wy=3,wh=yb-6;for(let y=wy;y<wy+wh;y++)for(let x=wx;x<wx+ww;x++){const v=(y-wy)/wh,dx=Math.abs(x-(wx+ww/2))/(ww/2);P(x,y,v<.2&&dx<.4?'#ffe9a8':dx<.5?'#f6cf7a':'#e8b060');}
+  for(let y=wy-1;y<=wy+wh;y++){P(wx-1,y,'#5a4a3e');P(wx+ww,y,'#5a4a3e');}for(let x=wx-1;x<=wx+ww;x++){P(x,wy-1,'#5a4a3e');P(x,wy+wh,'#6a5a4c');}
+  for(let y=wy;y<wy+wh;y++){P(wx+(ww>>1),y,'#7a6050');}for(let x=wx;x<wx+ww;x++)P(x,wy+(wh>>1),'#8a7058');
+  for(let y=wy;y<wy+wh;y++){const cw=4+Math.round(Math.sin(y*.5)*1);for(let i=0;i<cw;i++){P(wx+i,y,i===cw-1?'#c86a88':(i+y)%3?'#e88aa4':'#f4a8bc');P(wx+ww-1-i,y,i===cw-1?'#c86a88':(i+y)%3?'#e88aa4':'#f4a8bc');}}
+  for(const [sx,sy] of [[wx+9,wy+4],[wx+ww-12,wy+6],[wx+14,wy+wh-6]]){P(sx,sy,'#fffbe0');P(sx-1,sy,'#fff3a0');P(sx+1,sy,'#fff3a0');P(sx,sy-1,'#fff3a0');P(sx,sy+1,'#fff3a0');}
+  for(let i=0;i<3;i++){const mx=wx+(ww>>1)-6+i*6;for(let y=wy;y<wy+3+i*2;y++)P(mx,y,'#8a6a48');P(mx,wy+3+i*2,'#d85a5a');P(mx-1,wy+4+i*2,'#d85a5a');P(mx+1,wy+4+i*2,'#d85a5a');} // the mobile
+  {const dx=wx+ww-11,dy=wy+wh-10;for(let y=0;y<7;y++)for(let x=0;x<8;x++)P(dx+x,dy+y,'#fbf6ea');P(dx+2,dy+3,'#18141c');P(dx+3,dy+2,'#18141c');P(dx+3,dy+3,'#18141c');P(dx+4,dy+3,'#18141c');P(dx+3,dy+4,'#18141c');P(dx+5,dy+5,'#e85a5a');P(dx+6,dy+1,'#f0c030');} // a crayon drawing of a black cat
+  // the balcony slab and its railing
+  for(let x=ox-2;x<ox+bw+2;x++){P(x,yb,'#8a8494');P(x,yb+1,'#6a6474');P(x,yb+2,'#4e4858');P(x,yb+3,'#3a3444');}for(let x=ox;x<ox+bw;x+=3)P(x,yb+4,'#2a2630');
+  for(let x=ox-1;x<ox+bw+1;x++){P(x,yb-11,'#a8a2b0');P(x,yb-10,'#6a6474');}for(let x=ox;x<ox+bw;x+=4)for(let y=yb-9;y<yb;y++)P(x,y,'#7a7484');
+  // small pots on the left, a big pot at the right end holds the mouse
+  for(const px of [ox+4,ox+12]){for(let y=yb-5;y<yb;y++)for(let x=-2;x<=2;x++)P(px+x,y,y===yb-5?'#c86a3a':'#a0522e');for(let i=0;i<5;i++)P(px-2+i,yb-6-(i%2)-Math.floor(rnd()*3),'#4ea83c');P(px,yb-9,'#e87a9a');}
+  return BALC5=c;}
+function nearPot5(){return state==='play'&&!memNow.got&&!(memNow.nt>0)&&p.onGround&&Math.abs(p.x-potX5())<18&&Math.abs(p.y-balcY5())<3;}
+function updPot5(dt){const M=memNow;ePressed-=dt;if(M.nt>0){M.nt+=dt;if(M.nt>2.6)M.nt=0;}
+  if(ePressed>0&&nearPot5()&&!cutView){ePressed=0;M.got=true;M.nt=.001;memSave(M.m.id);p.face=potX5()>=p.x?1:-1;p.swT=SWIPE_T;SFX.swipe();
+    for(let i=0;i<10;i++)parts.push({x:potX5(),y:balcY5()-9,vx:(Math.random()-.5)*70,vy:-40-Math.random()*50,life:.6,max:.6,c:['#3a281a','#4c3624','#5e4630'][i%3],g:320});
+    tone(784,1568,.12,'triangle',.05,.22);tone(1046,2093,.16,'triangle',.05,.34);setTimeout(()=>SFX.fish(),180);
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2;parts.push({x:potX5(),y:balcY5()-14,vx:Math.cos(a)*44,vy:Math.sin(a)*36-26,life:.9,max:.9,c:i%2?'#fff3a0':'#ffffff',g:30});}memToast(M.m);}}
+function drawPot5(cx){const M=memNow,m=M.m,a=balcArt5(),X=R(m.c0*T-14-cx);if(X>W+10||X+a.width<-10)return;
+  glow(X+a.width/2,balcY5()-14,44,'rgb(255,214,140)',.16+Math.sin(gt*1.3)*.02); // lamp light spilling out of the window
+  ctx.drawImage(a,X,0);const px=R(potX5()-cx),py=balcY5();
+  if(!M.got){const ms=memSprite(m.id),bob=Math.round(Math.sin(gt*1.7)*.6);ctx.save();ctx.beginPath();ctx.rect(px-12,0,24,py-8);ctx.clip();blit(ms,px-1,py-7+bob,1);ctx.restore(); // its ears, pink patch and back peeking over the soil
+    rect(px+5,py-10,1,2,'#e8b0b8');rect(px+6,py-12,1,2,'#e8b0b8');rect(px+7,py-13,1,1,'#e8b0b8'); // the tail curls over the rim
+    const g=(gt*.6)%2.2;if(g<.5){const q=Math.sin(g/.5*Math.PI);starGlint(px-2,py-12,q*3,q);}}
+  // the big pot in front of the mouse: terracotta with a chipped rim, a leggy geranium
+  for(let y=py-8;y<py;y++){const hw=y<py-6?6:5-Math.floor((y-(py-6))/3);rect(px-hw,y,hw*2+1,1,y===py-8?'#d4764a':y===py-7?'#8a4426':'#b05a32');rect(px-hw,y,1,1,'#7a3a20');}
+  rect(px+3,py-8,2,1,'#6a3a20');rect(px-7,py-15,1,7,'#3c7a3a');rect(px-8,py-16,3,2,'#4ea83c');rect(px-9,py-17,2,1,'#e85a6a');rect(px-7,py-18,2,1,'#e85a6a');
+  if(M.nt>0){const u=M.nt;if(u<1.1){const k=u/1.1,mx=px-p.face*4-k*6*p.face,my=py-10-Math.sin(k*Math.PI)*26-k*8;alpha(clamp(1.6-k*1.4,0,1),()=>blit(memSprite(m.id),mx,my,1));}
+    for(let i=0;i<6;i++){const q=(u*1.2+i/6)%1;starGlint(px-8+i*3+Math.sin(i*2+u*4)*3,py-12-q*18-u*6,(1-q)*2.5,(1-q)*clamp(1.4-u/1.2,0,1));}}
+  if(nearPot5())keyHint(px-4,Math.max(12,py-26),'MÓC');}
 function nearStump1(){return state==='play'&&!boss&&Math.abs(p.x-stumpX1())<12&&Math.abs(p.y-GROUND_Y)<2;}
 function updStump1(dt){ePressed-=dt;if(den1||cutView)return;if(ePressed>0&&nearStump1()){ePressed=0;den1={ph:'in',t:0,x:DEN_EXIT+8,face:1,wp:0,mv:0,sp:[]};p.ctrl=false;p.vx=0;keys.L=keys.R=false;SFX.jump&&SFX.jump();}}
 function updDen1(dt){const d=den1;d.t+=dt;ePressed-=dt;
@@ -3433,7 +3533,7 @@ let jumpPressed=0;
 let p,enemies,fishes,parts,flags,bus,cut,stats;
 
 function newPlayer(x,y){return {x,y,vx:0,vy:0,hw:5,h:10,face:1,onGround:true,coyote:0,inv:0,lives:3,spawnX:x,jumping:false,ph:0,blinkT:2,landT:0,ctrl:false,prevY:y,pose:poseStand(0),idleT:0};}
-function resetLevel(){den1=null;denFade=0;resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();buildSq1();BIRDS5=null;}
+function resetLevel(){den1=null;boat2=null;denFade=0;resetLevel0();buildProps();buildLife();buildMoment();buildSecret();FF4=null;resetTrees4();buildSq1();BIRDS5=null;}
 function resetLevel0(){pic1(false);ROAR=null;bossWarn=null;SC3=null;clearK=0;sprout=null;giant4F=null;
   setGeom();if(LV===2){resetLevel2();return;}if(LV>2){resetLevelN();return;}
   buildMap();pads=[];waves=[];
@@ -9952,7 +10052,7 @@ function drawWorld(){
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
-  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}
+  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}drawBoat2Front(cx);
   if(LV===6&&BURST6.length)drawBurst6(BURST6,cx);
   drawParts(cx);
   drawFore(cx);if(LV===4)drawLake4(cx);drawSprout2(cx); /* v7.39 (user): the frog-ending sprout sits in front of the foreground, drawn 2x so it reads */ // the lake sits in front of the foreground band so the water reads clearly
