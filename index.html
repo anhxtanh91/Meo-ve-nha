@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.40</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.42</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -7189,7 +7189,7 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     if(p.vy>0&&Math.abs(p.x-b.x)<20&&p.y>=b.y-16&&p.y<=b.y+8&&p.prevY<=b.y-10){b.stomp=1;b.flash=.8;p.vy=-340;p.onGround=false;SFX.bossHit();shakeT=.5;shakeA=3;
       for(let i=0;i<14;i++)parts.push({x:b.x,y:b.y-4,vx:(Math.random()*2-1)*90,vy:-40-Math.random()*90,life:.6,max:.6,c:['#2aff8a','#a8bccc','#4a3a2a'][i%3],g:300});
       b.ph=2;b.st='roar';b.t=0;}
-    else if(t>2.5){b.st='rise';b.t=0;}}
+    else if(t>5){b.st='rise';b.t=0;}} /* (user, v8.41) it lies on its back longer */
   else if(st==='rise'){b.pose='web';b.ang=lerp(b.ang,Math.PI,dt*5);b.y-=dt*90;if(b.y<82)b.y=82;
     if(t>.4)S.web.drop=Math.max(0,S.web.drop-dt/1.4);
     if(S.web.drop<=0&&b.y<=82){for(const a of S.anchors){a.cut=false;a.hp=2;}b.st='web';b.t=0;b.z=1;b.cool=2;}else if(t>.5)b.z=1;}
@@ -8471,7 +8471,12 @@ function updDogBoss(dt){
     // ======== part 1 (user's script): the smoke. The dog hunts by scent, only its red eyes show; dry leaves spark where it treads.
     //          Lure it under a burning branch hanging on a vine, then claw the vine: the branch drops on it. Three times and the smoke lifts
     case 'growl':{face();b.shake=.15;if(b.t>.6){if((DOGP4||0)>=2){dog4Part2(b);bossSet('rampage');}else{b.phase=1;bossSet('p1in');SFX.growl();}}break;}
-    case 'p1in':{b.sm=Math.min(1,(b.sm||0)+dt*.6);vis(.12,1.5);b.dir=b.x<AX+160?-1:1;b.x=clamp(b.x+b.dir*70*dt,L,Rx);if(b.t>1.8)bossSet('lurk');break;}
+    case 'p1in':{b.sm=Math.min(1,(b.sm||0)+dt*.6);vis(.12,1.5);b.dir=b.x<AX+160?-1:1;b.x=clamp(b.x+b.dir*70*dt,L,Rx);if(b.t>1.8){if(!seenIntro.dog4demo){seenIntro.dog4demo=1;bossSet('demo');}else bossSet('lurk');}break;}
+    // (user, v8.42: hard to see how to beat it) the first time, it sniffs right under a branch and the vine burns through by itself: the falling branch scares it off
+    case 'demo':{const r=b.brs[1];vis(.9,3);const d=r.x-b.x;if(Math.abs(d)>2){b.dir=Math.sign(d);b.x+=b.dir*Math.min(Math.abs(d),80*dt);}else b.dir=Math.floor(b.t*1.6)%2?-1:1;
+      if(b.t>1.9&&r.st==='hang'&&!b.dm){b.dm=1;r.st='fall';r.t=0;r.vy=0;r.demo=1;SFX.crackle();for(let i=0;i<8;i++){const u=i/8,bx=r.x+r.s*24;parts.push({x:lerp(bx,r.x+r.s*18,u),y:lerp(GROUND_Y-3,r.y,u),vx:(Math.random()-.5)*20,vy:-20,life:.6,max:.6,c:'#ffd070',g:60});}}
+      if(b.t>4)bossSet('lurk');break;}
+    case 'demoHit':{vis(1,8);b.shake=.3;if(b.t>.9)bossSet('lurk');break;}
     case 'lurk':{vis(.12);const sd=Math.sign(b.x-p.x)||1,tx=clamp(p.x+sd*72,L,Rx),d=tx-b.x;if(Math.abs(d)>3){b.dir=Math.sign(d);b.x+=b.dir*Math.min(Math.abs(d),64*dt);}else face();
       if((b.lf=(b.lf||0)-dt)<=0){b.lf=.16;dog4Spark(b.x+(Math.random()*10-5),3);if(Math.random()<.3)SFX.crackle();}
       if(b.t>(b.lw||(b.lw=1.6+Math.random()*1.2))){b.lw=0;b.tx=clamp(p.x,L,Rx);face();SFX.growl();dog4Spark(b.x,14);bossSet('tell');}break;}
@@ -8556,21 +8561,24 @@ function dog4Snag(b){let best=null,bd=1e9;for(const t of b.trs){if(t.st!=='down'
 function dog4Wire(b){const A=b.anc,D=[b.x-b.sd*12,b.y-6];return {A,D,taut:b.state==='pull'&&b.t>.25};}
 function dog4Props(b,dt,E){const near=(x,r)=>Math.abs(p.x-x)<r&&p.onGround&&state==='play';b.hint=null;
   for(const r of b.brs||[]){r.t+=dt;const base=r.x+r.s*24;
-    if(r.st==='hang'){if(b.phase===1&&near(base,12)){b.hint=[base,GROUND_Y-30];if(E()){r.st='fall';r.t=0;r.vy=0;SFX.crackle();tone(300,120,.2,'square',.04);}}}
+    if(r.st==='hang'){if(b.phase===1&&near(base,30))b.hint=[base,GROUND_Y-30];if(b.phase===1&&near(base,13)){if(E()){r.st='fall';r.t=0;r.vy=0;SFX.crackle();tone(300,120,.2,'square',.04);}}}
     else if(r.st==='fall'){r.vy+=G*dt;r.y+=r.vy*dt;if(r.y>=GROUND_Y-4){r.y=GROUND_Y-4;r.st='down';r.t=0;shakeT=.15;shakeA=1.5;SFX.clank();puff(r.x,GROUND_Y-3,10,'#ffb040',60,50,.5);puff(r.x,GROUND_Y-6,8,'#3a3030',40,40,.8,-20);
-        if(Math.abs(b.x-r.x)<24&&b.y>GROUND_Y-10&&b.phase===1&&b.state!=='hitB'){b.p1++;b.flash=.5;SFX.whimper();SFX.bossHit();bossBar();bossSet('hitB');}}}
+        if(r.demo){r.demo=0;if(Math.abs(b.x-r.x)<30){b.flash=.3;SFX.whimper();bossSet('demoHit');}}
+        else if(Math.abs(b.x-r.x)<24&&b.y>GROUND_Y-10&&b.phase===1&&b.state!=='hitB'){b.p1++;b.flash=.5;SFX.whimper();SFX.bossHit();bossBar();bossSet('hitB');}}}
     else if(r.st==='down'){if(r.t>2.4){r.st='gone';r.t=0;}}
     else if(r.st==='gone'){if(b.phase===1&&r.t>3.5){r.st='grow';r.t=0;}}
     else if(r.st==='grow'){r.y=lerp(14,DBR_Y,ease(clamp(r.t/1.6,0,1)));if(r.t>1.6){r.y=DBR_Y;r.st='hang';}}}
   for(const t of b.trs||[]){t.t+=dt;
-    if(t.st==='up'){if(b.phase===2&&b.state!=='clear'&&near(t.x,13)){b.hint=[t.x,GROUND_Y-DTR_H-12];if(E()){t.st='creak';t.t=0;SFX.crackle();tone(140,80,.5,'sawtooth',.04);}}}
+    if(t.st==='up'){if(b.phase===2&&near(t.x,30))b.hint=[t.x,GROUND_Y-DTR_H-12];if(b.phase===2&&near(t.x,14)){if(E()){t.st='creak';t.t=0;SFX.crackle();tone(140,80,.5,'sawtooth',.04);}}}
+    if(t.st==='up'&&b.phase===2&&Math.abs(b.x-t.x)<16&&(t.bump=(t.bump||0)-dt)<=0){t.bump=.9;t.wob=.6;SFX.crackle();dog4Spark(t.x,6);puff(t.x,GROUND_Y-DTR_H+6,4,'#ffb040',30,20,.4);} // the dog brushes past: the weak tree sways and sheds sparks
+    if(t.wob>0)t.wob=Math.max(0,t.wob-dt);
     else if(t.st==='creak'){if(Math.random()<.4)dog4Spark(t.x,1);if(t.t>.7){t.st='fall';t.t=0;t.dir=Math.sign(b.x-t.x)||1;}}
     else if(t.st==='fall'){const k=clamp(t.t/.75,0,1);t.a=t.dir*Math.PI/2*k*k;if(k>=1){t.st='down';t.a=t.dir*Math.PI/2;shakeT=.35;shakeA=2.5;SFX.clank();hiss(.5,.06,400);const m=t.x+t.dir*DLOG/2;puff(m,GROUND_Y-4,16,'#3a3030',70,40,.8,-20);puff(m,GROUND_Y-4,12,'#ffb040',70,50,.5);
         b.p2++;bossBar();const a=Math.min(t.x,t.x+t.dir*DLOG)-14,c=Math.max(t.x,t.x+t.dir*DLOG)+14;if(b.x>a&&b.x<c){b.x=b.x>(a+c)/2?c:a;b.flash=.4;SFX.whimper();}
         if(b.phase===2){if(b.state==='whip'||b.state==='turn2'||b.state==='rampage'){b.kicked=0;b.bagOff=0;bossSet('hitL');}}}}}
   if(b.phase===3&&b.anc&&b.state!=='free'){const W4=dog4Wire(b);b.kn=b.kn||[.28,.52,.76].map(u=>({u,cut:0}));
     if(W4.taut&&p.onWire4)for(const k of b.kn){if(k.cut)continue;const kx=lerp(W4.A[0],W4.D[0],k.u);if(Math.abs(p.x-kx)<9){b.hint=[kx,lerp(W4.A[1],W4.D[1],k.u)-22];if(E()){k.cut=1;b.p3++;bossBar();SFX.clank();tone(1200,500,.12,'square',.04);puff(kx,lerp(W4.A[1],W4.D[1],k.u),8,'#d8d4c4',40,40,.4);
-        if(b.p3>=3){b.state='free';b.t=0;p.onWire4=0;p.vy=-120;p.onGround=false;SFX.whimper();tone(800,1600,.2,'triangle',.05);for(let i=0;i<14;i++)parts.push({x:kx,y:W4.A[1]+10,vx:(Math.random()-.5)*90,vy:-30-Math.random()*60,life:.7,max:.7,c:i%2?'#ffe8a0':'#c8c4b4',g:200});}}break;}}}}
+        if(b.p3>=3){b.state='free';b.t=0;p.onWire4=0;b.loose=b.anc;b.anc=null;b.rev=0;b.rp=null;b.bagOff=1;b.hint=null;p.vy=-120;p.onGround=false;SFX.whimper();tone(800,1600,.2,'triangle',.05);for(let i=0;i<14;i++)parts.push({x:kx,y:W4.A[1]+10,vx:(Math.random()-.5)*90,vy:-30-Math.random()*60,life:.7,max:.7,c:i%2?'#ffe8a0':'#c8c4b4',g:200});}}break;}}}}
 // the snare's wire: a little rope sim trailing behind the dog's hind leg (cans and the burning bag ride on it)
 function dog4Rope(b,dt){if(b.phase===3)return;const {leg}=dog4Parts(b),N=9,SEG=6;if(!b.rp){b.rp=[];b.rq=[];for(let i=0;i<N;i++){b.rp.push([leg[0]-b.dir*i*SEG,GROUND_Y-1]);b.rq.push([leg[0]-b.dir*i*SEG,GROUND_Y-1]);}}
   const P=b.rp,Q=b.rq;P[0]=[leg[0],leg[1]];for(let i=1;i<N;i++){const c=P[i],o=Q[i],vx=(c[0]-o[0])*.86,vy=(c[1]-o[1])*.86;Q[i]=[c[0],c[1]];c[0]+=vx;c[1]+=vy+600*dt*dt;if(c[1]>GROUND_Y-1){c[1]=GROUND_Y-1;c[0]-=vx*.5;}}
@@ -8615,21 +8623,23 @@ function dog4Line(x0,y0,x1,y1,col,col2){const n=Math.max(1,Math.ceil(Math.max(Ma
 function drawDog4Back(b,cx){if(!b.brs||(b.state.startsWith('r_')&&b.logGone&&gt-b.logGone>1.5))return;const fade=b.state.startsWith('r_')?clamp(1-(gt-(b.logGone||gt))/1.5,0,1):1;if(fade<=0)return;
   ctx.save();ctx.globalAlpha=fade;
   // burnt trees standing, falling, or lying across the clearing as trunks
-  for(const t of b.trs){const x=R(t.x-cx);if(x<-60||x>W+60)continue;const a=dog4TreeArt();ctx.save();ctx.globalAlpha=fade*clamp(1-(b.sm||0)*1.2,0,1);if(ctx.globalAlpha<=0){ctx.restore();continue;}ctx.translate(x,GROUND_Y+1);ctx.rotate(t.a+(t.st==='creak'?Math.sin(gt*40)*.02:0));ctx.drawImage(a,-12,-a.height);ctx.restore();
+  for(const t of b.trs){const x=R(t.x-cx);if(x<-60||x>W+60)continue;const a=dog4TreeArt();ctx.save();ctx.globalAlpha=fade*clamp(1-(b.sm||0)*1.2,0,1);if(ctx.globalAlpha<=0){ctx.restore();continue;}ctx.translate(x,GROUND_Y+1);ctx.rotate(t.a+(t.st==='creak'?Math.sin(gt*40)*.02:0)+(t.wob>0?Math.sin(gt*26)*.05*t.wob:0));ctx.drawImage(a,-12,-a.height);ctx.restore();
     const fk=t.st==='down'?.8:1;for(let i=0;i<3;i++){const u=.15+i*.33;let fx,fy;if(t.st==='down'){fx=x+t.dir*(DTR_H*(1-u));fy=GROUND_Y-5;}else{const ang=t.a,hh=DTR_H*(1-u);fx=x+Math.sin(ang)*hh;fy=GROUND_Y-Math.cos(ang)*hh;}flame(fx,fy,(6+4*Math.abs(Math.sin(gt*3+i+t.x)))*fk,3,i*5+t.x);}
     if(t.st==='down'){const a0=Math.min(t.x,t.x+t.dir*DLOG),a1=Math.max(t.x,t.x+t.dir*DLOG);for(let xx=R(a0-cx)+2;xx<R(a1-cx)-2;xx++){const q=Math.sin(xx*.7+gt*4);rect(xx,GROUND_Y-9,1,1,q>.3?'#ffb040':q>-.4?'#c04010':'#5a3a26');}glow((a0+a1)/2-cx,GROUND_Y-8,30,'rgb(255,110,40)',.22);} // the fallen trunk smoulders along its top
     if(t.st==='up'&&b.phase===2)glow(x,GROUND_Y-3,8,'rgb(255,120,40)',.25+.12*Math.sin(gt*5+t.x));
-    if(t.st==='down'&&b.anc&&Math.abs(t.x+t.dir*DLOG*.5-b.anc[0])<1){const sx=R(b.anc[0]-cx);for(let y=GROUND_Y-9;y>=b.anc[1];y--){rect(sx,y,2,1,'#1c140e');rect(sx+2,y,1,1,'#3a2a20');}rect(sx-2,b.anc[1],4,1,'#2a1c14');}} // the broken limb the wire caught on
+    {const an=b.anc||b.loose;if(t.st==='down'&&an&&Math.abs(t.x+t.dir*DLOG*.5-an[0])<1){const sx=R(an[0]-cx);for(let y=GROUND_Y-9;y>=an[1];y--){rect(sx,y,2,1,'#1c140e');rect(sx+2,y,1,1,'#3a2a20');}rect(sx-2,an[1],4,1,'#2a1c14');
+      if(!b.anc){for(let y=an[1]+1;y<GROUND_Y-1;y++)rect(sx+3+((y>>2)&1),y,1,1,'#d8d8d0');rect(sx+5,GROUND_Y-7,5,6,'#9a9aa2');rect(sx+5,GROUND_Y-7,5,1,'#e0e0e4');rect(sx+11,GROUND_Y-5,6,5,'#8a8a90');}}}} // the broken limb the wire caught on
   // burning branches hung on smouldering vines, each vine tied off to a root on the ground
   for(const r of b.brs){if(r.st==='gone')continue;const x=R(r.x-cx);if(x<-40||x>W+40)continue;const A=dog4BranchArt();
     if(r.st==='hang'||r.st==='grow'){for(const vx of [x-12,x+10]){dog4Line(vx,0,vx,r.y,'#5a4030','#ff7a20');dog4Line(vx+1,0,vx+1,r.y,'#2a1c14');}
       if(r.st==='hang'){const bx=x+r.s*24,tx=x+r.s*18;dog4Line(tx,r.y+2,bx,GROUND_Y-3,'#a08058','#ff8a30');dog4Line(tx+1,r.y+2,bx+1,GROUND_Y-3,'#4a3424'); // the vine is tied off to a root: claw it there
-        rect(bx-4,GROUND_Y-3,9,3,'#2a1c14');rect(bx-3,GROUND_Y-4,7,1,'#4a3424');rect(bx-1,GROUND_Y-5,3,2,'#a08058');glow(bx,GROUND_Y-4,6,'rgb(255,140,60)',.25+.1*Math.sin(gt*4+r.x));}}
+        rect(bx-4,GROUND_Y-3,9,3,'#2a1c14');rect(bx-3,GROUND_Y-4,7,1,'#4a3424');rect(bx-1,GROUND_Y-5,3,2,'#a08058');const hot=b.phase===1&&Math.abs(b.x-r.x)<24&&(b.state==='sniff'||b.state==='demo');glow(bx,GROUND_Y-4,hot?11:6,'rgb(255,140,60)',hot?.5+.25*Math.sin(gt*10):.25+.1*Math.sin(gt*4+r.x));
+        if(hot){const q=(gt*1.4)%1;starGlint(bx,GROUND_Y-6,2+q*2,1-q);for(let i=0;i<6;i++){const u=((gt*.9+i/6)%1);rect(R(lerp(bx,tx,u)),R(lerp(GROUND_Y-3,r.y+2,u)),1,1,'#ffe0a0');}}}}
     ctx.save();ctx.translate(x,R(r.y));ctx.rotate(r.st==='down'?r.s*.05:r.s*.14);ctx.drawImage(A,-22,-8);ctx.restore();for(const [ox,hh] of [[-17,.7],[-6,1.1],[2,.6],[12,1]]){const ty=r.y-1+(r.st==='down'?0:ox*r.s*.14);flame(x+ox,ty,(5+5*hh*Math.abs(Math.sin(gt*3.3+ox+r.x)))*(r.st==='down'?.6:1),3,ox+r.x);}glow(x,r.y,18,'rgb(255,120,40)',.3);}
   ctx.restore();}
 function drawDog4Rope(b,cx){if(b.phase===3&&b.anc){const W4=dog4Wire(b),[ax,ay]=W4.A,[dx,dy]=W4.D,n=24,pt=u=>{const x=lerp(ax,dx,u);let y=lerp(ay,dy,u);if(!W4.taut)y=Math.min(GROUND_Y-1,y+Math.sin(u*Math.PI)*16);return [x,y];};
     for(let i=0;i<=n*2;i++){const [x,y]=pt(i/(n*2));rect(R(x-cx),R(y),1,1,'#f4f4ec');rect(R(x-cx),R(y)+1,1,1,'#7a7a74');}if(W4.taut)glow((ax+dx)/2-cx,(ay+dy)/2,20,'rgb(255,230,200)',.12); // a bright steel wire, humming when pulled tight
-    for(const k of b.kn||[]){const [x,y]=pt(k.u);if(k.cut){rect(R(x-cx)-2,R(y),1,2,'#a8a8a0');rect(R(x-cx)+2,R(y)-1,1,2,'#a8a8a0');continue;}rect(R(x-cx)-2,R(y)-2,5,4,'#2a2620');rect(R(x-cx)-1,R(y)-2,3,1,'#6a6458');rect(R(x-cx)-1,R(y)-1,1,1,'#c8c4b4');}
+    for(const k of b.kn||[]){const [x,y]=pt(k.u);if(!k.cut&&W4.taut){const q=(gt*1.1+k.u*2)%1.4;if(q<.5)starGlint(x-cx,y-3,Math.sin(q/.5*Math.PI)*3,Math.sin(q/.5*Math.PI));}if(k.cut){rect(R(x-cx)-2,R(y),1,2,'#a8a8a0');rect(R(x-cx)+2,R(y)-1,1,2,'#a8a8a0');continue;}rect(R(x-cx)-2,R(y)-2,5,4,'#2a2620');rect(R(x-cx)-1,R(y)-2,3,1,'#6a6458');rect(R(x-cx)-1,R(y)-1,1,1,'#c8c4b4');}
     for(const u of [.4,.64]){const [x,y]=pt(u);rect(R(x-cx),R(y)+1,1,3,'#8a8a82');rect(R(x-cx)-2,R(y)+4,5,6,'#8a8a90');rect(R(x-cx)-2,R(y)+4,5,1,'#c8c8cc');rect(R(x-cx)-1,R(y)+6,2,2,'#a0522e');}
     return;}
   if(!b.rev||!b.rp)return;const P=b.rp;for(let i=1;i<P.length;i++){dog4Line(P[i-1][0]-cx,P[i-1][1],P[i][0]-cx,P[i][1],'#f4f4ec');dog4Line(P[i-1][0]-cx,P[i-1][1]+1,P[i][0]-cx,P[i][1]+1,'#5a5a56');}
@@ -8659,6 +8669,7 @@ function drawDogBoss(cx){const b=boss;if(b.state2==='gone')return;drawDog4Back(b
   if(s==='intro')k='leap';
   else if(s==='lurk'||s==='p1in'||s==='rampage'||s==='snag'||s==='back')k=R12(s==='rampage'||s==='snag'?40:26);else if(s==='pull')k=R12(60);
   else if(s==='tell'||s==='turn2'||s==='turnS')k=s==='turnS'?'growl'+(Math.floor(gt*10)%8):'crouch';else if(s==='pounce'||s==='snapL'||(s==='free'&&b.t<.6))k=air();
+  else if(s==='demo')k=b.t<1.9&&Math.abs(b.brs[1].x-b.x)>2?R12(26):'stand'+(Math.floor(gt*5)%8);else if(s==='demoHit')k=air();
   else if(s==='hitB'||s==='hitL')k='daze'+(Math.floor(gt*8)%8);else if(s==='clear'||(s==='free'&&b.t>=.6))k='sit'+(Math.floor(gt*3)%4);else if(s==='whip')k='kick'+(Math.floor(b.t*22)%8);else if(s==='sniff')k='stand'+(Math.floor(gt*5)%8);
   else if(s==='leap'||s==='bonk')k=air();else if(s==='crouch'||s==='prep'||s==='land'||s==='skid'||s==='r_crouch')k='crouch';else if(s==='charge'||s==='flee')k=R12(40);
   else if(s==='daze'||s==='hurt'||s==='burnt'||s==='shake'||s==='r_fall')k='daze'+(Math.floor(gt*8)%8);else if(s==='roar')k='rear'+(Math.floor(gt*10)%8);else if(s==='growl')k='growl'+(Math.floor(gt*10)%8);else if(s==='kick')k='kick'+(Math.floor(b.t*22)%8);
