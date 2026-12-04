@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.44</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.46</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6086,6 +6086,7 @@ function updRat6Extras(dt){const b=boss,L=ARENA_X;
   b.proj=b.proj.filter(o=>!o.dead);
   b.wallSh[0]=Math.max(0,b.wallSh[0]-dt);b.wallSh[1]=Math.max(0,b.wallSh[1]-dt);}
 function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
+  /* (user, v8.45) after being flung, the cat lies stunned until the king hurls its next tyre */if(b.daze6){if(['yelp','top','kick'].includes(b.state)&&state==='play'){p.ctrl=false;keys.L=keys.R=keys.J=false;jumpPressed=0;if(p.onGround)p.vx=0;p.idleT=0;}else{b.daze6=0;p.ctrl=true;}}
   const L=ARENA_X+WALL6L+16,Rr=ARENA_X+WALL6R-16,G0=GROUND_Y;
   const hitP=()=>{if(p.vy>0&&p.prevY<=b.y-b.h+12)return;if(Math.abs(p.x-b.x)<b.hw+p.hw-4&&p.y>b.y-b.h+4&&p.y-p.h<b.y)ratHurtCat(b.x);}; // coming down onto it never hurts
   const go=s=>ratSet(s),A=RAT6;b.spr=null;b.hold=null;b.dig=null;if(/^e_|gone|intro|toss|collapse/.test(b.state))p.idleT=0; // never doze off during its cutscenes (user)
@@ -6155,7 +6156,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
             b.dig={x:lerp(sx,px,k*.6),y:sy,e:1,ty:lerp(sy+2,py-2,k*k)+jerk,wob:jerk,held:0};if(Math.random()<.35)parts.push({x:sx+(Math.random()*2-1)*6,y:sy-1,vx:(Math.random()-.5)*40,vy:-30-Math.random()*40,life:.5,max:.5,c:'#5a4a38',g:520});
             if(u>=.46&&b.ku<.46){tone(140,260,.25,'sawtooth',.035);puff(sx,sy,10,'#5a4a38',60,50,.5);shakeT=Math.max(shakeT,.12);shakeA=1;}} // pop! it comes free
           else if(u<.8)b.hold='tire';
-          if(u>=.8&&b.ku<.8){b.trash.push({k:'tire',x:px,y:py+5,vx:-(80+Math.random()*25)*sp,vy:-95,t:0,rot:0});hiss(.2,.06,1800);tone(160,90,.15,'sawtooth',.03);}
+          if(u>=.8&&b.ku<.8){if(b.daze6){b.daze6=0;p.ctrl=true;p.safe=0;}b.trash.push({k:'tire',x:px,y:py+5,vx:-(80+Math.random()*25)*sp,vy:-95,t:0,rot:0});hiss(.2,.06,1800);tone(160,90,.15,'sawtooth',.03);}
           if(u>=.66&&u<.76&&Math.random()<.3)parts.push({x:px+(Math.random()*2-1)*6,y:py,vx:(Math.random()-.5)*20,vy:10,life:.6,max:.6,c:'#5a4a38',g:400}); // dirt still falling off it
           b.ku=u;}
         else b.spr=A.idle[Math.floor(gt*10)%8];
@@ -6170,7 +6171,7 @@ function updRatBoss(dt){const b=boss;b.t+=dt;b.flash=Math.max(0,b.flash-dt);
           if(k<1){p.x=lerp(b.jx,tx,k);p.y=lerp(b.jy,G0,k)-Math.sin(k*Math.PI)*34;p.spin=-k*Math.PI*4;p.pose=AIR_DN;if(Math.random()<.4)parts.push({x:p.x,y:p.y-5,vx:0,vy:0,life:.25,max:.25,c:'#c8c0a8',g:0});}
           else{const r=q-1.05;p.spin=0;if(!b.landed){b.landed=1;SFX.stomp();puff(tx,G0,10,'#6a5a4a',50,24,.45);shakeT=.25;shakeA=1.5;}
             p.x=tx-16*ease(clamp(r/.7,0,1));p.y=r<.3?G0-Math.sin(r/.3*Math.PI)*7:G0;if(r>=.3){p.onGround=true;if(r<.7&&Math.random()<.6)puff(p.x,G0,1,'#6a5a4a',20,10,.3);} // bounces once and skids
-            if(r>.95){p.ctrl=true;p.safe=1.2;b.rel=0;b.landed=0;b.grab=0;
+            if(r>.95){p.ctrl=true;p.safe=1.2;b.rel=0;b.landed=0;b.grab=0;if(b.p1<3){b.daze6=1;p.ctrl=false;}
               if(b.p1>=3){go('collapse');b.trash=[];b.ct6=null;b.thud=0;}else go('yelp');}}}}
       else if(b.state==='yelp'){if(b.frz){p.ctrl=false;keys.L=keys.R=keys.J=false;if(p.onGround)p.vx=0;p.idleT=0;}if(b.t<.05){tone(220,70,.9,'sawtooth',.05);}shakeT=Math.max(shakeT,.04);shakeA=1;if(b.t>1){if(b.frz){b.frz=0;p.ctrl=true;}go('top');}}
       // the cat lands on its head
@@ -6297,7 +6298,7 @@ function drawArena6(cx){const b=boss&&boss.kind==='rat6'?boss:null,X=ARENA_X-cx,
     for(const o of b.proj){const x=R(o.x-cx),y=R(o.y);if(o.k==='box'){const f=Math.floor(o.rot*2)%2;rect(x-3,y-3,6,6,'#5a3a22');rect(x-3,y-3,6,6,'#a07848');rect(x-3,y-3,6,1,'#c89a60');rect(x+f*2-2,y-3,1,6,'#7a5a34');}else{const a=o.rot;for(let i=-3;i<=3;i++)rect(R(x+Math.cos(a)*i),R(y+Math.sin(a)*i),1,1,i>1?'#d8ecf0':'#6ab0d8');}}}}
 function drawRatBoss(cx){drawRatBoss0(cx);}
 // drawn after the boss wrapper so the debris and dust don't pick up its red aura or squash
-function drawRat6Over(cx){const b=boss;if(!b||b.kind!=='rat6'||LV!==6)return;
+function drawRat6Over(cx){const b=boss;if(!b||b.kind!=='rat6'||LV!==6)return;if(b.daze6&&state==='play'){for(let i=0;i<3;i++){const an=gt*5+i*2.1;blit(STAR,p.x-cx+Math.cos(an)*7,p.y-p.h-4+Math.sin(an)*2,1);}}
   for(const m of b.babies)blit(RAT_RUN24[Math.floor((m.ph)*AF/5)%AF],m.x-cx,m.y+RAT_DY,-m.dir);if(b.state==='e_crash'){const t=b.t;
     for(const m of b.babies)if(m.st==='pre'&&t>2.9&&t<4.2)bubble(m.x-cx,m.y-15-m.i%2*4,GLY.ex);
     if(t>3.3&&t<5.4)bubble(p.x-cx,p.y-22,GLY.ex);}
@@ -7462,10 +7463,15 @@ function ghVinePath3(){if(GHVP3)return GHVP3;const P=[],G=GROUND_Y;
 /* (user: the poison gas made the frame rate stutter) a disc drawn once per radius+colour, then stamped with drawImage */
 const DISC_C={};function discImg(r,c){const k=r+c;let im=DISC_C[k];if(!im){const [cv,g]=mkCanvas(2*r+3,2*r+1);g.fillStyle=c;for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r-dy*dy+r*0.6));g.fillRect(r+1-w,r+dy,w*2+1,1);}im=DISC_C[k]=cv;}return im;}
 function discS(x,y,r,c){const im=discImg(r,c);ctx.drawImage(im,R(x)-r-1,R(y)-r);}
-function ghPuff3(q,cx,k){const a=Math.min(1,(q.max-q.l)/.35)*Math.min(1,q.l/.9)*k;if(a<=.02)return;const x=q.x-cx,y=q.y,r=Math.max(2,q.r);
-  for(let j=0;j<3;j++){const aa=q.s*2+j*2.09+gt*.7*(j%2?1:-1),ox=Math.cos(aa)*r*.42,oy=Math.sin(aa)*r*.3,rr=Math.max(1,R(r*(.5+.13*j)));
-    const o=ctx.globalAlpha;ctx.globalAlpha=o*a*.15;discS(x+ox+1,y+oy+2,rr+1,'#1a340a');ctx.globalAlpha=o*a*.2;discS(x+ox,y+oy,rr,'#6a9a2a');discS(x+ox-rr*.3,y+oy-rr*.35,Math.max(1,R(rr*.5)),'#bce862');ctx.globalAlpha=o;}
-  const o=ctx.globalAlpha;ctx.fillStyle='#e0ff90';for(let i=0;i<4;i++){const aa=q.s+i*1.57+gt*(1.2+i*.2);for(let j=0;j<4;j++){const b2=aa+j*.18,rr=r*(.85+.05*j);ctx.globalAlpha=o*a*(.5-j*.1);ctx.fillRect(R(x+Math.cos(b2)*rr),R(y+Math.sin(b2)*rr*.7),1,1);}}ctx.globalAlpha=o;}
+/* (user, v8.46: the poison gas still lagged) each puff is baked once per radius and spin step into one small image, so a cloud of 140 puffs is 140 drawImage calls instead of ~3500 */
+const GHP_C={};function ghPuffImg3(r,st){const k=r*16+st;let im=GHP_C[k];if(im)return im;const S=2*Math.ceil(r*1.1)+8,c0=S>>1,[cv,g]=mkCanvas(S,S),sv=ctx;ctx=g;
+  const ph=st/16*Math.PI*2;
+  for(let j=0;j<3;j++){const aa=ph*(j%2?1:-1)+j*2.09,ox=Math.cos(aa)*r*.42,oy=Math.sin(aa)*r*.3,rr=Math.max(1,R(r*(.5+.13*j)));
+    g.globalAlpha=.15;discS(c0+ox+1,c0+oy+2,rr+1,'#1a340a');g.globalAlpha=.2;discS(c0+ox,c0+oy,rr,'#6a9a2a');discS(c0+ox-rr*.3,c0+oy-rr*.35,Math.max(1,R(rr*.5)),'#bce862');}
+  g.fillStyle='#e0ff90';for(let i=0;i<4;i++){const aa=ph*1.7+i*1.57;for(let j=0;j<4;j++){const b2=aa+j*.18,rr=r*(.85+.05*j);g.globalAlpha=.5-j*.1;g.fillRect(R(c0+Math.cos(b2)*rr),R(c0+Math.sin(b2)*rr*.7),1,1);}}
+  ctx=sv;cv.c0=c0;return GHP_C[k]=cv;}
+function ghPuff3(q,cx,k){const a=Math.min(1,(q.max-q.l)/.35)*Math.min(1,q.l/.9)*k;if(a<=.02)return;const r=Math.max(2,Math.round(q.r)),st=((Math.floor((q.s*2+gt*.7)/(Math.PI*2)*16)%16)+16)%16,im=ghPuffImg3(r,st);
+  const o=ctx.globalAlpha;ctx.globalAlpha=o*a;ctx.drawImage(im,R(q.x-cx)-im.c0,R(q.y)-im.c0);ctx.globalAlpha=o;}
 function ghUpdPuffs3(L,dt,A){const G=GROUND_Y;for(const q of L){q.x+=q.vx*dt;q.y+=q.vy*dt;const f=Math.exp(-dt*1.3);q.vx*=f;q.vy=q.vy*f+5*dt;q.r=Math.min(18,q.r+q.gr*dt*(q.r<16?1:.35));q.l-=dt;
     if(q.x<A.x0+6){q.x=A.x0+6;q.vx=Math.abs(q.vx)*.4;}if(q.x>A.x1-6){q.x=A.x1-6;q.vx=-Math.abs(q.vx)*.4;}if(q.y<4){q.y=4;q.vy=Math.abs(q.vy)*.3;}if(q.y>G-5){q.y=G-5;q.vy=-Math.abs(q.vy)*.3;}}
   return L.filter(q=>q.l>0);}
