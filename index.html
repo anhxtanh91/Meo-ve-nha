@@ -9250,9 +9250,9 @@ const VNF={A:["010","101","111","101","101"],B:["110","101","110","101","110"],C
   '0':["111","101","101","101","111"],'1':["01","11","01","01","01"],'2':["111","001","111","100","111"],'3':["111","001","011","001","111"],'5':["111","100","111","001","111"],'6':["111","100","111","101","111"],'8':["111","101","111","101","111"],'9':["111","101","111","001","111"]};
 const VNDEC={'Á':'A/','À':'A\\','Ả':'A?','Ã':'A~','Ạ':'A.','Ấ':'A^/','Ầ':'A^\\','Ậ':'A^.','Â':'A^','Ô':'O^','Ố':'O^/','Ồ':'O^\\','Ổ':'O^?','Ỏ':'O?','Ó':'O/','Ò':'O\\','Ọ':'O.',
   'Ỉ':'I?','Í':'I/','Ì':'I\\','Ị':'I.','Ừ':'Ư\\','Ứ':'Ư/','Ự':'Ư.','Ữ':'Ư~','Ử':'Ư?','Ờ':'Ơ\\','Ớ':'Ơ/','Ỡ':'Ơ~','Ở':'Ơ?','Ợ':'Ơ.','É':'E/','È':'E\\','Ê':'E^','Ễ':'E^~','Ể':'E^?','Ã':'A~','Ế':'E^/','Ệ':'E^.','Ú':'U/','Ù':'U\\','Ủ':'U?','Ụ':'U.','Ý':'Y/','Ỳ':'Y\\','Đ':'Đ'};
-VNF['Q']=["010","101","101","110","011"];VNF['F']=["111","100","110","100","100"];VNF['J']=["001","001","001","101","010"];VNF['W']=["10001","10001","10101","11011","10001"];VNF['Z']=["111","001","010","100","111"];VNF['4']=["101","101","111","001","001"];VNF['7']=["111","001","010","010","010"];VNF['?']=["110","001","010","000","010"];VNF["'"]=["1","1","0","0","0"]; // (v8.28) letters the English text needsVNF['Đ']=["0110","0101","1101","0101","0110"];
+VNF['Q']=["010","101","101","110","011"];VNF['F']=["111","100","110","100","100"];VNF['J']=["001","001","001","101","010"];VNF['W']=["10001","10001","10101","11011","10001"];VNF['Z']=["111","001","010","100","111"];VNF['4']=["101","101","111","001","001"];VNF['7']=["111","001","010","010","010"];VNF['?']=["110","001","010","000","010"];VNF["'"]=["1","1","0","0","0"]; /* (v8.28) letters the English text needs; v8.34 fix: this used to be a // comment that hid the Đ glyph below */VNF['Đ']=["0110","0101","1101","0101","0110"];
 // draws text with its top-left letter row at y (marks go up to 3px above, dot below 1px under); returns the width
-const VNMK={'\u0301':'/','\u0300':'\\','\u0309':'?','\u0303':'~','\u0323':'.','\u0302':'^'};
+const VNMK={'\u0301':'/','\u0300':'\\','\u0309':'?','\u0303':'~','\u0323':'.','\u0302':'^','\u0306':'u'}; // u = breve (Ă)
 function vnDec(ch){const n=ch.normalize('NFD');if(n.length<2)return ch;let m='';for(const c of n.slice(1))if(VNMK[c])m+=VNMK[c];return n[0]+(m.includes('^')?'^'+m.replace('^',''):m);} // any accented capital the table misses (Ộ, Ẽ …)
 function vnText(str,x,y,col,draw=true,g=null){str=TR(str);let cx0=x;const P=(px,py)=>{if(!draw)return;if(g){g.fillStyle=col;g.fillRect(px,py,1,1);}else rect(px,py,1,1,col);};
   for(const ch of str){if(ch===' '){cx0+=3;continue;}const d=VNDEC[ch]||vnDec(ch),base=d[0],marks=d.slice(1),gl=VNF[base]||VNF['-'];
@@ -9260,7 +9260,7 @@ function vnText(str,x,y,col,draw=true,g=null){str=TR(str);let cx0=x;const P=(px,
     const circ=marks.includes('^'),ox=circ?3:1;if(circ){P(cx0,y-1);P(cx0+1,y-2);P(cx0+2,y-1);}
     if(marks.includes('/')){P(cx0+ox,y-2);P(cx0+ox+1,y-3);}if(marks.includes('\\')){P(cx0+ox-1,y-3);P(cx0+ox,y-2);}
     if(marks.includes('?')){P(cx0+ox-1,y-3);P(cx0+ox,y-3);P(cx0+ox,y-2);}if(marks.includes('~')){const u=circ?2:0;P(cx0,y-2-u);P(cx0+1,y-3-u);P(cx0+2,y-2-u);P(cx0+3,y-3-u);}
-    if(marks.includes('.'))P(cx0+1,y+6);cx0+=gl[0].length+1;}
+    if(marks.includes('u')){const u=marks.length>1?2:0;P(cx0,y-2-u);P(cx0+1,y-1-u);P(cx0+2,y-2-u);}if(marks.includes('.'))P(cx0+1,y+6);cx0+=gl[0].length+1;}
   return cx0-x-1;}
 function vnTextC(str,cxm,y,col,g){const w=vnText(str,0,0,col,false);vnText(str,Math.round(cxm-w/2),y,col,true,g);return w;}
 const STORYART={};
