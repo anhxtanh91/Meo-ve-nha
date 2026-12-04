@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.46</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.47</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -8495,7 +8495,7 @@ function updDogBoss(dt){
     // ======== part 2: it rampages, dragging the wire with the burning bag. Claw the weak burnt trees: each one crashes across the clearing
     //          and fences it in; at the third, the wire catches on a fallen trunk and holds it fast
     case 'rampage':{vis(1,6);const [lo,hi]=dog4Seg(b,b.x,L,Rx),same=p.x>lo-8&&p.x<hi+8;if(b.rdir==null)b.rdir=Math.sign(p.x-b.x)||1;b.dir=b.rdir;
-      b.x+=b.rdir*150*b.spd*dt;if(Math.random()<.5)puff(b.x-b.dir*14,GROUND_Y,1,'#6a5a4a',30,10,.3);
+      b.x=clamp(b.x+b.rdir*150*b.spd*dt,L,Rx);if(Math.random()<.5)puff(b.x-b.dir*14,GROUND_Y,1,'#6a5a4a',30,10,.3);
       if((b.rdir>0&&b.x>=hi)||(b.rdir<0&&b.x<=lo)){b.x=clamp(b.x,lo,hi);bossSet('turn2');break;}
       if(same&&Math.sign(p.x-b.x)!==b.rdir&&Math.abs(p.x-b.x)>46){bossSet('turn2');break;}if(same&&Math.sign(p.x-b.x)===b.rdir&&Math.abs(p.x-b.x)<64&&b.trs.some(t=>t.st==='up'&&Math.abs(p.x-t.x)<22)){b.wc=0;face();bossSet('whip');break;} /* (user, v8.44: it kept trampling round the last tree) it won't charge the cat while the cat hugs a standing tree, it stops and flings the burning bag instead */
       if((b.wc=(b.wc||0)+dt)>(same?4.2:2.4)){b.wc=0;face();bossSet('whip');}break;}
@@ -8504,7 +8504,7 @@ function updDogBoss(dt){
         b.waves=b.waves||[];b.waves.push({x:e[0],y:e[1]-4,vx:(tx-e[0])/T0,vy:(GROUND_Y-e[1]-.5*g*T0*T0)/T0,g,t:0,r:3,sp:0,bag:1});b.bagOff=1;}
       if(b.t>1.1){b.kicked=0;b.bagOff=0;bossSet('rampage');}break;}
     case 'hitL':{b.shake=.3;if(b.t>.8){if(b.p2>=3)dog4Snag(b);else bossSet('rampage');}break;}
-    case 'snag':{const A=b.anc,sd=b.sd;b.dir=sd;const tx=A[0]+sd*b.tlen;b.x+=sd*Math.min(Math.abs(tx-b.x),230*dt);
+    case 'snag':{const A=b.anc,sd=b.sd;b.dir=sd;const tx=A[0]+sd*b.tlen;b.x+=Math.sign(tx-b.x)*Math.min(Math.abs(tx-b.x),230*dt); /* (user, v8.47: the dog ran off the screen here) step TOWARDS the end of the wire, whichever side it is on */
       if(Math.abs(tx-b.x)<1&&!b.jk){b.jk=1;b.t=0;SFX.clank();shakeT=.3;shakeA=2;puff(b.x,GROUND_Y,10,'#5a4a40',60,30,.5);SFX.whimper();}
       if(b.jk&&b.t>1.1){b.jk=0;b.phase=3;DOGP4=Math.max(DOGP4||0,2);bossSet('pull');}break;}
     // ======== part 3: caught by the wire, it strains and snaps at the cat. Jump on the taut wire and claw through the three knots
@@ -8563,7 +8563,7 @@ function dog4Parts(b){if(!b.brs){b.p1=b.p1||0;b.p2=b.p2||0;b.p3=b.p3||0;b.brs=DB
 function dog4Seg(b,x,L,Rx){let lo=L,hi=Rx;for(const t of b.trs||[]){if(t.st!=='down')continue;const a=Math.min(t.x,t.x+t.dir*DLOG),c=Math.max(t.x,t.x+t.dir*DLOG);if(c<=x+2)lo=Math.max(lo,c+14);else if(a>=x-2)hi=Math.min(hi,a-14);}return [lo,Math.max(lo,hi)];}
 function dog4Snag(b){let best=null,bd=1e9;for(const t of b.trs){if(t.st!=='down')continue;const m=t.x+t.dir*DLOG*.5,d=Math.abs(m-b.x);if(d<bd){bd=d;best=t;}}
   const m=best.x+best.dir*DLOG*.5,sd=Math.sign(b.x-m)||1,FW=(b.fw||0)*46,[lo,hi]=dog4Seg(b,b.x,LTREE_X+22+FW,TREE_X-22-FW),room=sd>0?hi-m:m-lo;
-  b.anc=[m,GROUND_Y-26];b.sd=sd;b.tlen=clamp(room-6,36,62);b.jk=0;b.bagOff=1;SFX.growl();bossSet('snag');}
+  b.anc=[m,GROUND_Y-26];b.sd=sd;b.tlen=clamp(room-6,24,62);{const L0=LTREE_X+22+FW,R0=TREE_X-22-FW,tx=clamp(m+sd*b.tlen,L0,R0);b.tlen=Math.max(18,Math.abs(tx-m));} /* (v8.47) never pulled past the fire walls */b.jk=0;b.bagOff=1;SFX.growl();bossSet('snag');}
 function dog4Wire(b){const A=b.anc,D=[b.x-b.sd*12,b.y-6];return {A,D,taut:b.state==='pull'&&b.t>.25};}
 function dog4Props(b,dt,E){const near=(x,r)=>Math.abs(p.x-x)<r&&p.onGround&&state==='play';b.hint=null;
   for(const r of b.brs||[]){r.t+=dt;const base=r.x+r.s*24;
@@ -8578,9 +8578,9 @@ function dog4Props(b,dt,E){const near=(x,r)=>Math.abs(p.x-x)<r&&p.onGround&&stat
     if(t.st==='up'){if(b.phase===2&&near(t.x,30))b.hint=[t.x,GROUND_Y-DTR_H-12];if(b.phase===2&&near(t.x,20)){if(E()){t.st='creak';t.t=0;SFX.crackle();tone(140,80,.5,'sawtooth',.04);}}}
     if(t.st==='up'&&b.phase===2&&Math.abs(b.x-t.x)<16&&(t.bump=(t.bump||0)-dt)<=0){t.bump=.9;t.wob=.6;SFX.crackle();dog4Spark(t.x,6);puff(t.x,GROUND_Y-DTR_H+6,4,'#ffb040',30,20,.4);} // the dog brushes past: the weak tree sways and sheds sparks
     if(t.wob>0)t.wob=Math.max(0,t.wob-dt);
-    else if(t.st==='creak'){if(Math.random()<.4)dog4Spark(t.x,1);if(t.t>.7){t.st='fall';t.t=0;t.dir=Math.sign(b.x-t.x)||1;}}
+    else if(t.st==='creak'){if(Math.random()<.4)dog4Spark(t.x,1);if(t.t>.7){t.st='fall';t.t=0;t.dir=Math.sign(b.x-t.x)||1;const FW=(b.fw||0)*46,L0=LTREE_X+22+FW,R0=TREE_X-22-FW,e=t.x+t.dir*DLOG;if(e<L0+6||e>R0-6)t.dir=-t.dir;} /* (user, v8.47: the dog vanished behind a log at the edge) a tree by the wall always falls inward */}
     else if(t.st==='fall'){const k=clamp(t.t/.75,0,1);t.a=t.dir*Math.PI/2*k*k;if(k>=1){t.st='down';t.a=t.dir*Math.PI/2;shakeT=.35;shakeA=2.5;SFX.clank();hiss(.5,.06,400);const m=t.x+t.dir*DLOG/2;puff(m,GROUND_Y-4,16,'#3a3030',70,40,.8,-20);puff(m,GROUND_Y-4,12,'#ffb040',70,50,.5);
-        b.p2++;bossBar();const a=Math.min(t.x,t.x+t.dir*DLOG)-14,c=Math.max(t.x,t.x+t.dir*DLOG)+14;if(b.x>a&&b.x<c){b.x=b.x>(a+c)/2?c:a;b.flash=.4;SFX.whimper();}
+        b.p2++;bossBar();const a=Math.min(t.x,t.x+t.dir*DLOG)-14,c=Math.max(t.x,t.x+t.dir*DLOG)+14;if(b.x>a&&b.x<c){const FW=(b.fw||0)*46,L0=LTREE_X+22+FW,R0=TREE_X-22-FW,ok=x=>x>=L0&&x<=R0;let nx=b.x>(a+c)/2?c:a;if(!ok(nx))nx=nx===c?a:c;b.x=clamp(nx,L0,R0);b.flash=.4;SFX.whimper();}
         if(b.phase===2){if(b.state==='whip'||b.state==='turn2'||b.state==='rampage'){b.kicked=0;b.bagOff=0;bossSet('hitL');}}}}}
   if(b.phase===3&&b.anc&&b.state!=='free'){const W4=dog4Wire(b);b.kn=b.kn||[.28,.52,.76].map(u=>({u,cut:0}));
     if(W4.taut&&p.onWire4)for(const k of b.kn){if(k.cut)continue;const kx=lerp(W4.A[0],W4.D[0],k.u);if(Math.abs(p.x-kx)<9){b.hint=[kx,lerp(W4.A[1],W4.D[1],k.u)-22];if(E()){k.cut=1;b.p3++;bossBar();SFX.clank();tone(1200,500,.12,'square',.04);puff(kx,lerp(W4.A[1],W4.D[1],k.u),8,'#d8d4c4',40,40,.4);
