@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.32</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.33</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -5691,6 +5691,12 @@ function ratRig(o){
      for(const [ox,oy,r] of o.lumps){const lx=mx+ox,ly=my-7+oy;for(let a=.25;a<2.9;a+=.09){const x=Math.round(lx+Math.cos(a)*r),y=Math.round(ly+Math.sin(a)*r);if(m.get(x,y)&&m.get(x,y-1))m.px(x,y,a>.7&&a<2.4?E:D);}
        for(let a=3.6;a<5.6;a+=.1){const x=Math.round(lx+Math.cos(a)*(r-.6)),y=Math.round(ly+Math.sin(a)*(r-.6));if(m.get(x,y))m.px(x,y,a>4.1&&a<5.1?HL:H2);}
        const px0=Math.round(lx-r*.25),py0=Math.round(ly-r*.15);if(r>3.4){m.px(px0,py0,SKIN);m.px(px0+1,py0,SKD);}}
+     // v8.33 (user) open, festering sores on the back: raw red flesh in a dark scabbed rim, wet highlights and yellow pus
+     o._sores=[];for(const [k,dx,dy,rr] of [[1,.5,-.4,1.9],[2,-.6,-.9,2.3],[3,.8,-.5,1.7],[4,-.2,.2,1.4]]){const [ox,oy,r]=o.lumps[k],cx0=mx+ox+dx,cy0=my-7+oy+dy-r*.35;
+       for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const d=Math.hypot(x/1.3,y)/rr,X=Math.round(cx0+x),Y=Math.round(cy0+y);if(d>1.15||!m.get(X,Y))continue;
+         m.px(X,Y,d>.85?'#3a1612':d>.55?'#7a1e1a':(X+Y)%3?'#b0302a':'#cc4a3a');}
+       m.px(Math.round(cx0-.6),Math.round(cy0-.6),'#f0a0a0');m.px(Math.round(cx0+.8),Math.round(cy0+.4),'#e0c050');if(rr>1.8)m.px(Math.round(cx0-1),Math.round(cy0+.8),'#c8b040');
+       o._sores.push([cx0,cy0]);}
      // fur clumps: short strokes swept back and down, each with a lit tip; laid on a jittered grid so they read as locks of fur
      for(let gy=1;gy<RH;gy+=4)for(let gx=(gy>>2&1)*3;gx<RW;gx+=6){const x=gx+Math.floor(hashD(gx*7+gy*3)*3),y=gy+(hashD(gx+gy*9)>.5?1:0);const c=m.get(x,y),i=RAMP.indexOf(c);if(i<1||i>4)continue;
        const dk=RAMP[i+1],lt=RAMP[i-1];if(RAMP.indexOf(m.get(x+1,y+1))>=0&&RAMP.indexOf(m.get(x+2,y+2))>=0){m.px(x,y,lt);m.px(x+1,y+1,dk);m.px(x+2,y+2,dk);if(RAMP.indexOf(m.get(x+1,y))>=0)m.px(x+1,y,lt);}}
@@ -5730,7 +5736,7 @@ function ratRig(o){
      for(const [x,y,lf,tp,rt,rt2,bt] of N)m.px(x,y,tp?H2:lf?A:rt?E:bt?D:rt2?C:B);
      // bare pink-grey skin on the hands and feet: lit on top, darker underneath
      const P=[];for(let y=0;y<RH;y++)for(let x=0;x<RW;x++)if(m.get(x,y)==='__P')P.push([x,y,m.get(x,y-1)!=='__P',m.get(x,y+1)!=='__P']);for(const [x,y,tp,bt] of P)m.px(x,y,tp?'#b8847a':bt?'#6e4440':'#966058');}});
-  s._ex=o._e[0]+.5;s._ey=o._e[1]+.5;s._px=o._pw[0]+.5;s._py=o._pw[1]+.5;s._mx=o._m[0]+.5;s._my=o._m[1]+.5;s._cx=RCX;return s;}
+  s._ex=o._e[0]+.5;s._ey=o._e[1]+.5;s._sores=o._sores;s._px=o._pw[0]+.5;s._py=o._pw[1]+.5;s._mx=o._m[0]+.5;s._my=o._m[1]+.5;s._cx=RCX;return s;}
 function legAng6(l,front){const [a,b]=l;
   if(front){const lift=Math.max(0,-(b+.15)/1.2),s1=a-.45*(1-clamp(a/1.6,0,1)),s2=s1+.7-lift*1.1+(a>1?.35:0),s3=s2+1.15-lift*.7;return [s1,s2-s1,s3-s2];}
   const w=a+.15,s1=.5+w*.95,s2=-.85+w*.55,s3=1.45+Math.min(0,w)*1.25+Math.max(0,w)*.1;return [s1,s2-s1,s3-s2];}
@@ -6221,6 +6227,10 @@ function drawRatBoss0(cx){const b=boss;if(b.state==='gone')return;const x=b.x-cx
   {const dz=DZ;
     if(!dz&&b.state!=='dive'){const ex=sxp(spr._ex-.5),ey=top+R(spr._ey-.5),pl=.5+.5*Math.sin(gt*9);glow(ex,ey,3.5+pl*1.5,'rgb(255,190,40)',.32+pl*.2);}
     if(!dz&&Math.random()<.35){const mx=sxp(spr._mx)+cx,my=top+spr._my;parts.push({x:mx+(Math.random()*4-2),y:my,vx:(Math.random()-.5)*8,vy:10,life:.7,max:.7,c:Math.random()<.5?'#9adf5a':'#c8f080',g:320});}}
+  if(spr._sores&&b.state!=='dive'&&!(Math.abs(b.tilt||0)>.01)){ // v8.33 (user) flies swarm the sores: they buzz in loops, now and then one settles on a wound
+    for(let i=0;i<9;i++){const [sx0,sy0]=spr._sores[i%spr._sores.length],bx=sxp(sx0),by=top+sy0,ph=gt*(2.2+i*.37)+i*2.4,land=Math.sin(gt*.7+i*1.9)>.75;
+      const fx=land?bx+(i%3-1):bx+Math.sin(ph)*(5+i%4*2)+Math.sin(ph*2.3)*2,fy=land?by-1:by-4-Math.abs(Math.cos(ph*1.3))*(4+i%3*2);
+      rect(R(fx),R(fy),1,1,'#141018');if(!land&&Math.floor(gt*30+i)%2)rect(R(fx)-1,R(fy)-1,1,1,'rgba(220,230,255,.6)');}}
   if(b.hold==='tire'){const [hx,hy]=ratPt6(spr,spr._px,spr._py);drawTyre6(hx-cx,hy-2,gt*.5);}
   if(b.dig){const d=b.dig;drawTyre6(d.x-cx,d.ty,d.wob*.2,d.e<1||d.wob?R(d.y):undefined);if(d.e<1||d.held===0){const hx=R(d.x-cx),hy=R(d.y);for(let k=-9;k<=9;k++){const h=R((1-Math.abs(k)/9)*2*(d.e||0));if(h>0)rect(hx+k,hy-h,1,h,k%3?'#5a4a38':'#7a6a52');}}}
   if(S==='bonk'||S==='stun'){const px0=R(x),py=R(b.y-b.h+2-(S==='bonk'?Math.max(0,10-b.t*40):0));rect(px0-18,py-1,36,7,'#16181c');rect(px0-17,py,34,2,'#a8b0bc');rect(px0-17,py,34,1,'#e0e6ee');for(let k=0;k<34;k++)rect(px0-17+k,py+2,1,3,((k>>1)&1)?'#f2c43a':'#1a1a1a');for(let k=0;k<(b.dents[b.plate]||0)&&k<3;k++)rect(px0-3+k*3,py,2,1,'#4a5058');}
