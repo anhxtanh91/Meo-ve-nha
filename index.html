@@ -146,7 +146,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 .foot{margin:0;color:var(--muted);font-size:16px;text-align:center}
 .foot kbd{font-family:var(--pix);color:var(--ink);border:1px solid var(--line);padding:0 .3em}
 @media (max-height:500px){ .foot{display:none} body{padding-block:4px;gap:0} #wrap{width:min(100%, calc((100dvh - 8px) * 320 / 176));box-shadow:none} }
-/* (user, v8.54: "nâng nền lên hạ trời xuống") on touch screens the ground continues below the game in its own band (#deep), and the buttons sit on that band */
+/* (user, v8.54: "nâng nền lên hạ trời xuống") on touch screens the ground continues below the game in its own band (#deep); the buttons keep their old size and corners, now over that band */
 #deep{display:none}
 @media (pointer:coarse){
   :root{--dh:44}
@@ -155,9 +155,6 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
   #wrap{aspect-ratio:auto;width:min(100%, calc(100dvh * 320 / (176 + var(--dh))));box-shadow:none}
   #wrap>canvas{height:auto}
   #deep{display:block}
-  #touch.show{align-items:flex-end;padding:0 3cqw calc(var(--dh) * 100cqw / 320 * .1) 3cqw}
-  #touch .grp{gap:2.4cqw}
-  #touch button{--b:calc(var(--dh) * 100cqw / 320 * .74);width:var(--b);height:var(--b);min-width:46px;min-height:46px;font-size:calc(var(--b) * .34);background:rgba(10,8,14,.28);border-color:rgba(255,255,255,.4)}
 }
 @media (prefers-reduced-motion:reduce){ .btn:active{transform:none} #rotate .ph{animation:none;transform:rotate(-90deg)} }
 </style>
@@ -190,7 +187,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.54</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.55</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
