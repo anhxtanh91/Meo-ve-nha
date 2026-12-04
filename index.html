@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.35</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.36</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -6723,7 +6723,7 @@ var SP4=null,SPD4=false,SPI4=false,SPB4=null,SPBK4=null,SPWEB4=null,SPAR4=null,S
 /* (user: the side anchors could not be clawed) the knot is in reach when it is level with the cat's body or just under its feet */
 function sp4Reach(a,dx){return Math.abs(p.x-a.x)<dx+8&&a.y>=p.y-28&&a.y<=p.y+10;}
 var SP4_LED=[[7,13,17],[5,14,16],[3,19,24],[5,27,29],[7,26,30]]; /* (user) the two middle branches shorter */ // kept below the boss bar
-var SP4_MND=[[5,7],[12,14],[18,19],[24,25],[29,31],[40,43],[48,49]];
+var SP4_MND=[[5,7],[18,19],[24,25], /* (user, v8.36) the two outer arena mounds removed */ [40,43],[48,49]];
 var SP4_HANG=[[2,34,0],[7,22,1],[10,40,2],[13,18,3],[31,24,1],[35,46,0],[39,30,2],[45,20,3],[52,38,1]]; // col, thread length, variant
 var SP4_EYE=[[-4,-5],[-1.5,-6.5],[1.5,-6.5],[4,-5],[-5.5,-2.5],[5.5,-2.5],[-2.5,-3.5],[2.5,-3.5]],SP4_BLIND=[2,3];
 function spX(n){return (SP4_C+n)*T;}
