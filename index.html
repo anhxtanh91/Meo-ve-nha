@@ -177,7 +177,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.31</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.33</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -5637,20 +5637,27 @@ const BOSS6_PAL={"a": "#5c4238", "b": "#4a322a", "c": "#3c261e", "d": "#301c16",
 const RW=124,RH=60,RGND=57,RCX=44; // 16 rows of headroom so it can rear up and lift things over its head // RCX: middle of the body (the hitbox centre), the tail hangs off to the right
 function ratRig(o){
   const P=BOSS6_PAL,HL=P.i,H2=P.h,A=P.a,B=P.b,C=P.c,D=P.d,E=P.e,F=P.f,G=P.g,SKIN='#8a5a50',SKD='#6a3e38',BEL='#6e5446',BEL2='#86705e',TL='#9a7066',TL2='#7a5248',TL3='#5a3a34',CLW='#d8ccb0';
-  const FLEN=[6.6,6.4,2.8],HLEN=[7.8,7.6,6];
+  // v8.32 (user: legs should look like a real rat's). Poses still give each leg as [swing, bend, …]; legAng6 turns that into real rat joints:
+  // front = upper arm back-down from the shoulder, elbow behind, forearm forward-down, a small pink hand flat on the ground;
+  // hind = thigh forward-down from the haunch, knee in front, shin back-down to the heel, then a long flat pink foot pointing forward
+  const FLEN=[5,6.2,3.6],HLEN=[7.4,8,8.2];
+  o.lg=o.lg.map((l,i)=>legAng6(l,i<2));
   const fk=(rx,ry,a,L)=>{let x=rx,y=ry,s=0;const pts=[[x,y]];for(let i=0;i<a.length;i++){s+=a[i];x-=Math.sin(s)*L[i];y+=Math.cos(s)*L[i];pts.push([x,y]);}return pts;};
   if(o.ground!==false){let my=-99;for(let i=0;i<4;i++){const f=i<2,pts=fk(f?o.sh[0]:o.hip[0],(f?o.sh[1]+3:o.hip[1]+2),o.lg[i],f?FLEN:HLEN);for(const q of pts.slice(2))my=Math.max(my,q[1]);}
     const dy=RGND-my;for(const k of ['sh','hip','head','mid'])o[k]=[o[k][0],o[k][1]+dy];}
   else for(const k of ['sh','hip','head','mid'])o[k]=[o[k][0],o[k][1]+RH-44];
   const s=shapeSprite(RW,RH,'#0a0504',m=>{
     const [sx,sy]=o.sh,[hx,hy]=o.hip,[nx,ny]=o.head,[mx,my]=o.mid,jw=o.jaw||0,hd=o.hd||0; // hd: head pitch (+ = nose down)
-    const frontLeg=(rx,ry,a,col,claws)=>{const p=fk(rx,ry,a,FLEN);m.cap(p[0][0],p[0][1],p[1][0],p[1][1],2.7,col);m.cap(p[1][0],p[1][1],p[2][0],p[2][1],1.5,col);m.cap(p[2][0],p[2][1],p[3][0],p[3][1],1.3,col);
-      if(claws){const [px,py]=p[3];m.px(Math.round(px-1),Math.round(py)+1,CLW);m.px(Math.round(px+.6),Math.round(py)+1,CLW);}return p;};
-    const hindLeg=(rx,ry,a,col,claws)=>{const p=fk(rx,ry,a,HLEN);m.cap(p[0][0],p[0][1],p[0][0]+(p[1][0]-p[0][0])*.55,p[0][1]+(p[1][1]-p[0][1])*.55,4.6,col);m.cap(p[0][0],p[0][1],p[1][0],p[1][1],3,col);
-      m.cap(p[1][0],p[1][1],p[2][0],p[2][1],1.5,col);m.cap(p[2][0],p[2][1],p[3][0],p[3][1],1.25,col);
-      if(claws){const [px,py]=p[3];m.px(Math.round(px-1),Math.round(py)+1,CLW);m.px(Math.round(px+.8),Math.round(py)+1,CLW);}return p;};
+    const digits=(p2,p3,skin,claws)=>{const dx=p3[0]-p2[0],dy=p3[1]-p2[1],l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l; // fingers / toes fan out past the palm, each tipped with a pale claw
+      for(const sp of [-.55,0,.55]){const ax=ux*Math.cos(sp)-uy*Math.sin(sp),ay=ux*Math.sin(sp)+uy*Math.cos(sp),tx=p3[0]+ax*1.6,ty=p3[1]+ay*1.6;m.cap(p3[0],p3[1],tx,ty,.5,skin);if(claws)m.px(Math.round(tx+ax*.9),Math.round(ty+ay*.9),CLW);}};
+    const frontLeg=(rx,ry,a,col,claws,skin)=>{const p=fk(rx,ry,a,FLEN);m.cap(p[0][0],p[0][1],p[1][0],p[1][1],2.6,col);m.disc(p[1][0],p[1][1],1.9,col); // furry upper arm, a bony elbow behind
+      m.cap(p[1][0],p[1][1],p[2][0],p[2][1],1.35,col);m.cap(p[1][0],p[1][1],(p[1][0]+p[2][0])/2,(p[1][1]+p[2][1])/2,1.7,col); // forearm thins to the wrist
+      m.cap(p[2][0],p[2][1],p[3][0],p[3][1],.85,skin);digits(p[2],p[3],skin,claws);return p;}; // a thin bare hand
+    const hindLeg=(rx,ry,a,col,claws,skin)=>{const p=fk(rx,ry,a,HLEN);m.cap(p[0][0],p[0][1],p[0][0]+(p[1][0]-p[0][0])*.6,p[0][1]+(p[1][1]-p[0][1])*.6,4.4,col);m.cap(p[0][0],p[0][1],p[1][0],p[1][1],3,col); // heavy thigh
+      m.cap(p[1][0],p[1][1],p[2][0],p[2][1],1.6,col);m.cap(p[1][0],p[1][1],(p[1][0]+p[2][0])*.4+p[1][0]*.2,(p[1][1]+p[2][1])*.4+p[1][1]*.2,2.2,col); // lean shin, calf muscle up top
+      m.disc(p[2][0],p[2][1],1.25,skin);m.cap(p[2][0],p[2][1],p[3][0],p[3][1],.95,skin);digits(p[2],p[3],skin,claws);return p;}; // bare heel and the long sole
     // far legs first, sunk in shadow
-    frontLeg(sx+2,sy+3,o.lg[1],G,0);hindLeg(hx+2,hy+1.5,o.lg[3],G,0);
+    frontLeg(sx+2,sy+3,o.lg[1],G,0,'__Q');hindLeg(hx+2,hy+1.5,o.lg[3],G,0,'__Q');m.recolor((x,y,c)=>c==='__Q','#4e302c');
     {const L=[];for(let y=0;y<RH;y++)for(let x=0;x<RW;x++)if(m.get(x,y)===G&&m.get(x-1,y)!==G)L.push([x,y]);for(const [x,y] of L)m.px(x,y,F);}
     // tail: thick at the root, thin scaly whip, pink-grey with dark rings; drawn before the body so the haunch covers its root
     {let x=hx+7,y=hy+1,a=o.tail;const N=22;for(let i=0;i<N;i++){const r=Math.max(.5,2.3*(1-i/N)),tx=x+Math.cos(a)*1.6,ty=y+Math.sin(a)*1.6;m.cap(x,y,tx,ty,r,i%3===2?TL3:i<4?TL2:TL);x=tx;y=ty;a+=(o.tc||0)+Math.sin(i*.45+(o.tw||0))*(o.ta||0);}
@@ -5684,6 +5691,12 @@ function ratRig(o){
      for(const [ox,oy,r] of o.lumps){const lx=mx+ox,ly=my-7+oy;for(let a=.25;a<2.9;a+=.09){const x=Math.round(lx+Math.cos(a)*r),y=Math.round(ly+Math.sin(a)*r);if(m.get(x,y)&&m.get(x,y-1))m.px(x,y,a>.7&&a<2.4?E:D);}
        for(let a=3.6;a<5.6;a+=.1){const x=Math.round(lx+Math.cos(a)*(r-.6)),y=Math.round(ly+Math.sin(a)*(r-.6));if(m.get(x,y))m.px(x,y,a>4.1&&a<5.1?HL:H2);}
        const px0=Math.round(lx-r*.25),py0=Math.round(ly-r*.15);if(r>3.4){m.px(px0,py0,SKIN);m.px(px0+1,py0,SKD);}}
+     // v8.33 (user) open, festering sores on the back: raw red flesh in a dark scabbed rim, wet highlights and yellow pus
+     o._sores=[];for(const [k,dx,dy,rr] of [[1,.5,-.4,1.9],[2,-.6,-.9,2.3],[3,.8,-.5,1.7],[4,-.2,.2,1.4]]){const [ox,oy,r]=o.lumps[k],cx0=mx+ox+dx,cy0=my-7+oy+dy-r*.35;
+       for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const d=Math.hypot(x/1.3,y)/rr,X=Math.round(cx0+x),Y=Math.round(cy0+y);if(d>1.15||!m.get(X,Y))continue;
+         m.px(X,Y,d>.85?'#3a1612':d>.55?'#7a1e1a':(X+Y)%3?'#b0302a':'#cc4a3a');}
+       m.px(Math.round(cx0-.6),Math.round(cy0-.6),'#f0a0a0');m.px(Math.round(cx0+.8),Math.round(cy0+.4),'#e0c050');if(rr>1.8)m.px(Math.round(cx0-1),Math.round(cy0+.8),'#c8b040');
+       o._sores.push([cx0,cy0]);}
      // fur clumps: short strokes swept back and down, each with a lit tip; laid on a jittered grid so they read as locks of fur
      for(let gy=1;gy<RH;gy+=4)for(let gx=(gy>>2&1)*3;gx<RW;gx+=6){const x=gx+Math.floor(hashD(gx*7+gy*3)*3),y=gy+(hashD(gx+gy*9)>.5?1:0);const c=m.get(x,y),i=RAMP.indexOf(c);if(i<1||i>4)continue;
        const dk=RAMP[i+1],lt=RAMP[i-1];if(RAMP.indexOf(m.get(x+1,y+1))>=0&&RAMP.indexOf(m.get(x+2,y+2))>=0){m.px(x,y,lt);m.px(x+1,y+1,dk);m.px(x+2,y+2,dk);if(RAMP.indexOf(m.get(x+1,y))>=0)m.px(x+1,y,lt);}}
@@ -5718,10 +5731,15 @@ function ratRig(o){
      else{m.px(ex,ey,'#ffd65a');m.px(ex+1,ey,'#c08020');m.px(ex-1,ey,'#fffac8');m.px(ex,ey+1,E);m.px(ex+1,ey+1,E);}
      o._e=[ex,ey];const ja=jw*.75,[j0x,j0y]=H(1,3.4);o._m=[Math.round(j0x-Math.cos(hd+ja)*7),Math.round(j0y+Math.sin(hd+ja)*7)];}
     // near legs on top: lit front edge, shaded back edge, pale claws
-    {const pw=frontLeg(sx-.5,sy+3,o.lg[0],'__N',1),pw2=fk(sx+2,sy+3,o.lg[1],FLEN);o._pw=[(pw[3][0]+pw2[3][0])/2,(pw[3][1]+pw2[3][1])/2];}hindLeg(hx-1,hy+2,o.lg[2],'__N',1);
+    {const pw=frontLeg(sx-.5,sy+3,o.lg[0],'__N',1,'__P'),pw2=fk(sx+2,sy+3,o.lg[1],FLEN);o._pw=[(pw[3][0]+pw2[3][0])/2,(pw[3][1]+pw2[3][1])/2];}hindLeg(hx-1,hy+2,o.lg[2],'__N',1,'__P');
     {const N=[],isN=(x,y)=>m.get(x,y)==='__N';for(let y=0;y<RH;y++)for(let x=0;x<RW;x++)if(isN(x,y))N.push([x,y,!isN(x-1,y),!m.get(x,y-1),!isN(x+1,y),!isN(x+2,y),!m.get(x,y+1)]);
-     for(const [x,y,lf,tp,rt,rt2,bt] of N)m.px(x,y,tp?H2:lf?A:rt?E:bt?D:rt2?C:B);}});
-  s._ex=o._e[0]+.5;s._ey=o._e[1]+.5;s._px=o._pw[0]+.5;s._py=o._pw[1]+.5;s._mx=o._m[0]+.5;s._my=o._m[1]+.5;s._cx=RCX;return s;}
+     for(const [x,y,lf,tp,rt,rt2,bt] of N)m.px(x,y,tp?H2:lf?A:rt?E:bt?D:rt2?C:B);
+     // bare pink-grey skin on the hands and feet: lit on top, darker underneath
+     const P=[];for(let y=0;y<RH;y++)for(let x=0;x<RW;x++)if(m.get(x,y)==='__P')P.push([x,y,m.get(x,y-1)!=='__P',m.get(x,y+1)!=='__P']);for(const [x,y,tp,bt] of P)m.px(x,y,tp?'#b8847a':bt?'#6e4440':'#966058');}});
+  s._ex=o._e[0]+.5;s._ey=o._e[1]+.5;s._sores=o._sores;s._px=o._pw[0]+.5;s._py=o._pw[1]+.5;s._mx=o._m[0]+.5;s._my=o._m[1]+.5;s._cx=RCX;return s;}
+function legAng6(l,front){const [a,b]=l;
+  if(front){const lift=Math.max(0,-(b+.15)/1.2),s1=a-.45*(1-clamp(a/1.6,0,1)),s2=s1+.7-lift*1.1+(a>1?.35:0),s3=s2+1.15-lift*.7;return [s1,s2-s1,s3-s2];}
+  const w=a+.15,s1=.5+w*.95,s2=-.85+w*.55,s3=1.45+Math.min(0,w)*1.25+Math.max(0,w)*.1;return [s1,s2-s1,s3-s2];}
 // poses: shoulders near x=30, hips near x=58, back hump in between; leg angles hang straight down at 0 (+ swings the foot forward)
 function ratPose(k,ph){const T=Math.PI*2,S=Math.sin,C=Math.cos,q=ph*T;
   const LUMPS=[[-12,4,3.2],[-7,1.2,3.8],[-1.5,0,4.4],[4.5,.6,3.9],[9.5,2.6,3.3],[13.5,5.2,2.6]];
@@ -6209,6 +6227,10 @@ function drawRatBoss0(cx){const b=boss;if(b.state==='gone')return;const x=b.x-cx
   {const dz=DZ;
     if(!dz&&b.state!=='dive'){const ex=sxp(spr._ex-.5),ey=top+R(spr._ey-.5),pl=.5+.5*Math.sin(gt*9);glow(ex,ey,3.5+pl*1.5,'rgb(255,190,40)',.32+pl*.2);}
     if(!dz&&Math.random()<.35){const mx=sxp(spr._mx)+cx,my=top+spr._my;parts.push({x:mx+(Math.random()*4-2),y:my,vx:(Math.random()-.5)*8,vy:10,life:.7,max:.7,c:Math.random()<.5?'#9adf5a':'#c8f080',g:320});}}
+  if(spr._sores&&b.state!=='dive'&&!(Math.abs(b.tilt||0)>.01)){ // v8.33 (user) flies swarm the sores: they buzz in loops, now and then one settles on a wound
+    for(let i=0;i<9;i++){const [sx0,sy0]=spr._sores[i%spr._sores.length],bx=sxp(sx0),by=top+sy0,ph=gt*(2.2+i*.37)+i*2.4,land=Math.sin(gt*.7+i*1.9)>.75;
+      const fx=land?bx+(i%3-1):bx+Math.sin(ph)*(5+i%4*2)+Math.sin(ph*2.3)*2,fy=land?by-1:by-4-Math.abs(Math.cos(ph*1.3))*(4+i%3*2);
+      rect(R(fx),R(fy),1,1,'#141018');if(!land&&Math.floor(gt*30+i)%2)rect(R(fx)-1,R(fy)-1,1,1,'rgba(220,230,255,.6)');}}
   if(b.hold==='tire'){const [hx,hy]=ratPt6(spr,spr._px,spr._py);drawTyre6(hx-cx,hy-2,gt*.5);}
   if(b.dig){const d=b.dig;drawTyre6(d.x-cx,d.ty,d.wob*.2,d.e<1||d.wob?R(d.y):undefined);if(d.e<1||d.held===0){const hx=R(d.x-cx),hy=R(d.y);for(let k=-9;k<=9;k++){const h=R((1-Math.abs(k)/9)*2*(d.e||0));if(h>0)rect(hx+k,hy-h,1,h,k%3?'#5a4a38':'#7a6a52');}}}
   if(S==='bonk'||S==='stun'){const px0=R(x),py=R(b.y-b.h+2-(S==='bonk'?Math.max(0,10-b.t*40):0));rect(px0-18,py-1,36,7,'#16181c');rect(px0-17,py,34,2,'#a8b0bc');rect(px0-17,py,34,1,'#e0e6ee');for(let k=0;k<34;k++)rect(px0-17+k,py+2,1,3,((k>>1)&1)?'#f2c43a':'#1a1a1a');for(let k=0;k<(b.dents[b.plate]||0)&&k<3;k++)rect(px0-3+k*3,py,2,1,'#4a5058');}
