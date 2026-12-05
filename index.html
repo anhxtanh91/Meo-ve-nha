@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.79</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.80</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11140,13 +11140,15 @@ function tlThread(x0,x1,y){const g=TLG;const a=Math.min(x0,x1),b=Math.max(x0,x1)
 function tlWrap(cx,w,n,front,y0){const g=TLG,x0=R(cx-w/2-1),x1=R(cx+w/2+1);
   /* (user v8.79: the winding looked wrong, like flat red planks) a single thin strand wound as a helix: each turn crosses the front of the leg on a slight slope with a curved sag,
      the wool is lit in the middle and darker where it turns away at the edges, casts a hairline shadow on the wall, and only its turn-round shows at the edges from behind */
-  for(let i=0;i<n;i++){const yb=y0-i*3-(i&1)*.5;
-    if(!front){g.fillStyle='#7a1a22';g.fillRect(x0,R(yb-2),1,1);g.fillRect(x1,R(yb-2.5),1,1);continue;}
-    for(let x=x0;x<=x1;x++){const u=(x-x0)/(x1-x0),yy=R(yb-u*1.5+Math.sin(u*Math.PI)*1.1);
+  /* (user v8.80: not even and straight) the turns go on any old how: some steep, some sloping the other way, high and low, crossing over each other */
+  for(let i=0;i<n;i++){const [yl,yr]=TLWR[i%TLWR.length].map(d=>y0+d);
+    if(!front){g.fillStyle='#7a1a22';g.fillRect(x1,R(yr-1),1,1);const nx=TLWR[(i+1)%TLWR.length];g.fillRect(x0,R(y0+nx[0]-1),1,1);continue;}
+    for(let x=x0;x<=x1;x++){const u=(x-x0)/(x1-x0),yy=R(lerp(yl,yr,u)+Math.sin(u*Math.PI)*1.1);
       if(x>x0&&x<x1){g.globalAlpha=.35;g.fillStyle='#2a1008';g.fillRect(x,yy+1,1,1);g.globalAlpha=1;}
       g.fillStyle=u<.1||u>.9?'#9a2430':u>.28&&u<.46?'#ff9a9a':(x+i)%4?'#d8404a':'#b83038';g.fillRect(x,yy,1,1);}}}
 // where the strand leaves the wound leg: off the last turn, on the side the ball is
-function tlWrapEnd(cx,w,n,y0,bx){const yb=y0-(n-1)*3-((n-1)&1)*.5;return bx<cx?[cx-w/2-1,yb]:[cx+w/2+1,yb-1.5];}
+const TLWR=[[0,-5],[-8,-2],[-3,-10],[-11,-7],[-6,-12]]; // each turn's front crossing: height at the left edge, at the right edge (from the lowest turn)
+function tlWrapEnd(cx,w,n,y0,bx){const t=TLWR[(n-1)%TLWR.length];return bx<cx?[cx-w/2-1,y0+t[0]]:[cx+w/2+1,y0+t[1]];}
 /* (user v8.64/v8.65) the loop, 24 s: the cat bats the ball beside the H; a hard swat sends it rolling between the legs (round behind the left leg, leaving a thread);
    the cat chases it round and round the right leg so the yarn winds on, plays a while, jumps up onto the top of the o (v8.71; was the crossbar), stretches, yawns and sleeps;
    wakes, stalks, pounces, and chases the ball back round the leg (unwinding it) and out to the start */
@@ -11194,15 +11196,15 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
   // behind the letters
   tlGrass(true);
   if(ball[0]>S+1||circ){const to=circ||wraps?rc-SW/2:ball[0]-3;tlThread(S,Math.max(S,to),BL-1);}   // the thread on the ground, behind the left leg
-  tlWrap(rc,SW,wraps,false,BL-9);
+  tlWrap(rc,SW,wraps,false,BL-8);
   if(ballBack||!circ){sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}
   if(catBack&&!front){sh(cat[0],cat[1],8);drawCatAt(P,gt,cat[0],cat[1],face);}
   g.drawImage(TL.c,0,0);
   tlGrass(false);
   // in front of the letters
-  if(past)tlWrap(lc,SW+4,1,true,BL-2);                                                                 // the thread caught once round the left leg
-  tlWrap(rc,SW,wraps,true,BL-9);
-  if(wraps>0&&!ballBack)tlThreadLine(tlWrapEnd(rc,SW,wraps,BL-9,ball[0]),ball); // (user v8.79) the strand always runs on from the wound leg to the ball
+  if(past)tlWrap(lc,SW+4,1,true,BL);                                                                 // the thread caught once round the left leg
+  tlWrap(rc,SW,wraps,true,BL-8);
+  if(wraps>0&&!ballBack)tlThreadLine(tlWrapEnd(rc,SW,wraps,BL-8,ball[0]),ball); // (user v8.79) the strand always runs on from the wound leg to the ball
   if(circ&&!ballBack){sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}
   if(!catBack||front){if(cat[1]>=BL-1)sh(cat[0],BL,8);drawCatAt(P,gt,cat[0],cat[1],face);}
   /* the butterfly: drifts in over the e while the cat hops on the m, then flits off when it pounces */
