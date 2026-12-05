@@ -187,7 +187,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.57</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.58</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -256,7 +256,10 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 /* (user v8.28) English language option. LANG is kept in localStorage; switching reloads the page so every cached sign and menu redraws.
    TR(s) translates one string; a MutationObserver translates every text node and label that the game puts into the page. */
 var LANG=(()=>{try{return localStorage.getItem('meo-ve-nha-lang')==='en'?'en':'vi';}catch(e){return 'vi';}})();
-function setLang(l){try{localStorage.setItem('meo-ve-nha-lang',l);if(window.__langResume&&window.__langResume())sessionStorage.setItem('meo-ve-nha-resume','1');}catch(e){}location.reload();} /* (user, v8.51) switched from the pause menu: the game comes back at the last checkpoint */
+/* (user, v8.58) the language switches in place, mid-level too: the page text is retranslated (or put back from the Vietnamese kept on each node)
+   and the game drops its cached signs (window.__langLive) so they redraw in the new language. No reload, play carries on. */
+function setLang(l){try{localStorage.setItem('meo-ve-nha-lang',l);}catch(e){}if(l===LANG)return;LANG=l;document.documentElement.lang=l;
+  if(window.__trAll)window.__trAll();if(window.__langLive)try{window.__langLive();}catch(e){}}
 var EN={
 // title, menus, overlays
 'Màn hình trò chơi':'Game screen','◀ Quay lại':'◀ Back','Quay lại':'Back','BẤT TỬ':'GOD MODE','Toàn màn hình':'Fullscreen','Bật/tắt âm thanh':'Sound on/off',
@@ -332,11 +335,13 @@ var EN_RX=[
 function TR(s){if(LANG!=='en'||typeof s!=='string')return s;const k=s.trim();if(!k)return s;let r=EN[k];
   if(r===undefined)for(const [rx,f] of EN_RX){if(rx.test(k)){r=k.replace(rx,f);break;}}
   return r===undefined?s:s.replace(k,r);}
-if(LANG==='en'){document.documentElement.lang='en';
-  const AT=['aria-label','placeholder','alt','title'],trEl=el=>{if(el.nodeType===3){const v=TR(el.nodeValue);if(v!==el.nodeValue)el.nodeValue=v;return;}if(el.nodeType!==1||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
-    for(const a of AT)if(el.hasAttribute(a)){const v=el.getAttribute(a),t=TR(v);if(t!==v)el.setAttribute(a,t);}for(const c of el.childNodes)trEl(c);};
+{if(LANG==='en')document.documentElement.lang='en';
+  /* each translated text node / attribute keeps its Vietnamese original (__vi / __via) so switching back to Vietnamese restores it */
+  const AT=['aria-label','placeholder','alt','title'],trEl=el=>{if(el.nodeType===3){const o=el.__vi!=null&&el.nodeValue===el.__vt?el.__vi:el.nodeValue,v=TR(o);if(v!==o){el.__vi=o;el.__vt=v;}else el.__vi=null;if(v!==el.nodeValue)el.nodeValue=v;return;}if(el.nodeType!==1||el.tagName==='SCRIPT'||el.tagName==='STYLE')return;
+    for(const a of AT)if(el.hasAttribute(a)){const m=el.__via||(el.__via={}),cur=el.getAttribute(a),o=m[a]&&cur===m[a][1]?m[a][0]:cur,t=TR(o);m[a]=t!==o?[o,t]:null;if(t!==cur)el.setAttribute(a,t);}for(const c of el.childNodes)trEl(c);};
   const go=()=>{trEl(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trEl(m.target);else if(m.type==='attributes')trEl(m.target);else for(const n of m.addedNodes)trEl(n);}})
     .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});};
+  window.__trAll=()=>{if(document.body)trEl(document.body);};
   if(document.body)go();else addEventListener('DOMContentLoaded',go);}
 </script>
 <script>
@@ -3878,7 +3883,7 @@ function getFac5(i){if(!FAC5[i]){const [c0,c1,top,kind]=CITY_BLD[i],ex=bldExt5(i
   FAC5[i]=makeFacade(fw,162-top*T,kind,i*7+3,{avoid,winY});}return FAC5[i];}
 // rooftop neon signs (user): big letters hung on a steel lattice frame standing at the back of each roof, buzzing and glowing,
 // throwing coloured light down on the wet roof. One letter now and then sputters.
-const SIGNS5=[['CẦM ĐỒ','120,255,140'],['NHÀ NGHỈ','90,220,255'],['KHÁCH SẠN','255,80,150'],['KARAOKE','220,110,255'],['BIA HƠI','255,190,70']].map(([t,c])=>[TR(t),c]); // the neon is built letter by letter, so translate the whole word first
+const SIGNS5VI=[['CẦM ĐỒ','120,255,140'],['NHÀ NGHỈ','90,220,255'],['KHÁCH SẠN','255,80,150'],['KARAOKE','220,110,255'],['BIA HƠI','255,190,70']],SIGNS5=SIGNS5VI.map(([t,c])=>[TR(t),c]); // the neon is built letter by letter, so translate the whole word first
 let SIGN5C=null;
 function neonLetter5(ch,rgb){const S=4,pad=5,w0=vnText(ch,0,0,'#fff',false)||3,[m,mg]=mkCanvas(w0,11);vnText(ch,0,4,'#fff',true,mg);const d=mg.getImageData(0,0,w0,11).data;
   const W2=w0*S+pad*2,H2=11*S+pad*2,[c,g]=mkCanvas(W2,H2),on=(x,y)=>x>=0&&y>=0&&x<w0&&y<11&&d[(y*w0+x)*4+3]>0;
@@ -11173,7 +11178,8 @@ function render(){
 }
 requestAnimationFrame(frame);
 setState('title');
-window.__langResume=()=>!fromTitle&&state!=='title'&&!!loadCheck(LV);
+window.__langResume=()=>false;
+window.__langLive=()=>{SIGNS5VI.forEach(([t,c],i)=>SIGNS5[i]=[TR(t),c]);SIGN5C=null;for(const k in SIGNART)delete SIGNART[k];for(const k in STORYART)delete STORYART[k];}; // (v8.58) language switched in place: cached signs redraw
 try{if(sessionStorage.getItem('meo-ve-nha-resume')){sessionStorage.removeItem('meo-ve-nha-resume');setTimeout(()=>{if(state==='title')titleDo('cont');},300);}}catch(e){} // (v8.51) back into the level after a language switch from the pause menu
 })();
 </script>
