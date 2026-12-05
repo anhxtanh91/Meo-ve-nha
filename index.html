@@ -110,16 +110,16 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 #ovCred{position:absolute;inset:0;overflow:hidden;z-index:30;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.25) 30%,rgba(0,0,0,.25) 70%,rgba(0,0,0,.55))}
 #credRoll{position:absolute;left:0;right:0;top:100%;display:flex;flex-direction:column;align-items:center;gap:1.4cqw;color:#f4ecd8;text-align:center;text-shadow:0 2px 0 #000;font-size:max(13px,2.8cqw)}
 #credRoll h2{font-size:max(22px,5.4cqw);margin:.2em 0;color:#f2d84a}#credRoll h3{font-size:max(15px,3.4cqw);margin:.8em 0 .1em;color:#cfe8ff}#credRoll .big{font-size:max(30px,8cqw);color:#f2d84a;margin:.3em 0}
-#credRoll table{border-collapse:collapse;font-size:max(12px,2.7cqw);font-variant-numeric:tabular-nums}#credRoll td,#credRoll th{padding:.15em .7em}#credRoll tr.na{opacity:.5}#credRoll .gap{height:14cqw}
-#credSkip{position:absolute;right:2cqw;bottom:2cqw;font-size:max(12px,2.4cqw);opacity:.75}
+#credRoll table{border-collapse:collapse;font-size:max(12px,2.7cqw);font-variant-numeric:tabular-nums}#credRoll td,#credRoll th{padding:.35em 1em;line-height:1.3}#credRoll tr.na{opacity:.5}#credRoll .gap{height:14cqw}
+#credSkip{position:absolute;left:2cqw;top:2cqw; /* (user v8.68) top left */font-size:max(12px,2.4cqw);opacity:.75}
 #ovL2 .row{animation:endIn 1.2s 1.6s ease both}
-#ovStats{background:rgba(10,8,14,.9);gap:1cqw;justify-content:center;padding:1.6cqw 3cqw;overflow:auto;animation:endIn 1s ease both}
+#ovStats{background:rgba(10,8,14,.9);gap:1.6cqw;justify-content:center;padding:1.6cqw 3cqw;overflow:auto;animation:endIn 1s ease both}
 #ovStats h2{font-size:max(22px,5.4cqw)}
 #ovStats .btn{font-size:max(16px,3.4cqw)}
 #ovStats .cols{display:flex;gap:3cqw;align-items:flex-start;justify-content:center;width:100%;flex-wrap:wrap}
-#ovStats table{border-collapse:collapse;font-size:max(12px,2.7cqw);line-height:1.1;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #000}
-#ovStats th{font-weight:400;color:var(--muted,#bdb3cf);padding:0 .6em .25em;text-align:right}
-#ovStats td{padding:.12em .6em;text-align:right;white-space:nowrap}
+#ovStats table{border-collapse:collapse;font-size:max(12px,2.7cqw);line-height:1.25;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #000}
+#ovStats th{font-weight:400;color:var(--muted,#bdb3cf);padding:0 1em .45em;text-align:right}
+#ovStats td{padding:.2em 1em;text-align:right;white-space:nowrap}
 #ovStats th:first-child,#ovStats td:first-child{text-align:left}
 #ovStats tr.tot td{border-top:1px solid rgba(255,255,255,.35);color:var(--accent);padding-top:.3em}
 #ovStats .na{opacity:.45}
@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.67</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.68</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -240,7 +240,6 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
   <div class="ov" id="ovStats" hidden>
     <h2>THỐNG KÊ</h2>
     <table id="stTable"></table>
-    <div class="kills" id="stKills"></div>
     <p class="best" id="stBest"></p>
     <button class="btn" id="btnStatsOk" type="button">Tiếp tục</button>
   </div>
@@ -336,7 +335,7 @@ var EN_RX=[
  [/^tìm lối bí mật ở Màn (\d+)$/,(m,n)=>'find the secret path in Level '+n],[/^hoàn thành Màn (\d+) để mở$/,(m,n)=>'complete Level '+n+' to unlock'],
  [/^Màn (\d+): (\S+) \(cũ (\S+)\)$/,(m,n,a,b)=>'Level '+n+': '+a+' (was '+b+')'],
  [/^★ KỶ LỤC MỚI cả game: (.+)! ★$/,(m,s)=>'★ NEW GAME RECORD: '+s.split(', ').map(TR).join(', ')+'! ★'],
- [/^Kỷ lục cả game: (.+) · (\d+) lần chết · (\d+) quái · ★ = kỷ lục$/,(m,t,d,k)=>'Game record: '+t+' · '+d+' deaths · '+k+' enemies · ★ = record'],
+ [/^Kỷ lục cả game: (.+) · (\d+) lần chết · ★ = kỷ lục$/,(m,t,d)=>'Game record: '+t+' · '+d+' deaths · ★ = record'],
  [/^Cá nhặt được: (\S+) · Kẻ địch đã hạ: (\d+) · Đã đánh bại Ong Chúa$/,(m,f,k)=>'Fish collected: '+f+' · Enemies beaten: '+k+' · Queen Bee defeated'],
  [/^🔒 (.+)$/,(m,s)=>'🔒 '+TR(s)]];
 function TR(s){if(LANG!=='en'||typeof s!=='string')return s;const k=s.trim();if(!k)return s;let r=EN[k];
@@ -9319,25 +9318,23 @@ function finishLevelStats(){if(!lvS)return;
 function recToast(a,b){const old=$('recToast');if(old)old.remove();const d=document.createElement('div');d.id='recToast';d.innerHTML=`<b>${a}</b><span>${b}</span>`;$('wrap').appendChild(d);try{tone(880,1320,.25,'square',.05);setTimeout(()=>tone(1320,1760,.3,'square',.05),180);}catch(e){}setTimeout(()=>d.remove(),3700);}
 function showStats(first){
   const run=lsGet(RUN_KEY),L=run.levels||{},rec=lsGet(REC_KEY);rec.lv=rec.lv||{};
-  let h='<tr><th>Màn</th><th>Thời gian</th><th>Hạ</th><th>Bị thương</th><th>Chết</th></tr>',T=0,K=0,Hu=0,D=0,all=true;const kills={};
+  let h='<tr><th>Màn</th><th>Thời gian</th><th>Bị thương</th><th>Chết</th></tr>',T=0,K=0,Hu=0,D=0,all=true;const kills={};
   for(const M of LEVELS){const r=L[M.id];
-    if(!r){all=false;h+=`<tr class="na"><td>${M.n}. ${M.name}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;continue;}
+    if(!r){all=false;h+=`<tr class="na"><td>${M.n}. ${M.name}</td><td>—</td><td>—</td><td>—</td></tr>`;continue;}
     const rk=Object.fromEntries(Object.entries(r.kills).filter(([n])=>n[0]!=='★'));const k=Object.values(rk).reduce((a,b)=>a+b,0);T+=r.t;K+=k;Hu+=r.hurts;D+=r.deaths;
     for(const [n,c] of Object.entries(rk))kills[n]=(kills[n]||0)+c;
     const isRec=rec.lv[M.id]&&Math.abs(rec.lv[M.id].t-r.t)<1e-6;
-    h+=`<tr><td>${M.n}. ${M.name}</td><td>${fmtT(r.t)}${isRec?'<span class="rec">★</span>':''}</td><td>${k}</td><td>${r.hurts}</td><td>${r.deaths}</td></tr>`;}
+    h+=`<tr><td>${M.n}. ${M.name}</td><td>${fmtT(r.t)}${isRec?'<span class="rec">★</span>':''}</td><td>${r.hurts}</td><td>${r.deaths}</td></tr>`;}
   let gRec='',gNew='';const tt=$('recToast');if(tt)tt.remove();
   if(all){rec.game=rec.game||{};const g=rec.game,news=[];
-    if(first){if(!(g.t<=T)){if(g.t)news.push('thời gian');g.t=T;}if(!(g.d<=D)){if(g.d!==undefined)news.push('ít chết nhất');g.d=D;}if(!(g.k>=K)){if(g.k!==undefined)news.push('hạ nhiều quái nhất');g.k=K;}lsSet(REC_KEY,rec);
+    if(first){if(!(g.t<=T)){if(g.t)news.push('thời gian');g.t=T;}if(!(g.d<=D)){if(g.d!==undefined)news.push('ít chết nhất');g.d=D;}lsSet(REC_KEY,rec);
       if(news.length){gNew='★ KỶ LỤC MỚI cả game: '+news.join(', ')+'! ★';try{tone(880,1320,.25,'square',.05);setTimeout(()=>tone(1320,1760,.3,'square',.05),180);}catch(e){}}}
     const st=(v,b)=>v===b?'<span class="rec">★ kỷ lục</span>':'';
-    gRec=`Kỷ lục cả game: ${fmtT(g.t)} · ${g.d} lần chết · ${g.k} quái`;
-    h+=`<tr class="tot"><td>Tổng</td><td>${fmtT(T)}${T===g.t?'<span class="rec">★</span>':''}</td><td>${K}</td><td>${Hu}</td><td>${D}${D===g.d?'<span class="rec">★</span>':''}</td></tr>`;}
-  else{h+=`<tr class="tot"><td>Tổng</td><td>${fmtT(T)}</td><td>${K}</td><td>${Hu}</td><td>${D}</td></tr>`;gRec='Chơi hết 6 màn từ “Chơi mới” để lập kỷ lục cả game.';}
+    gRec=g.t==null?'':`Kỷ lục cả game: ${fmtT(g.t)} · ${g.d} lần chết`;
+    h+=`<tr class="tot"><td>Tổng</td><td>${fmtT(T)}${T===g.t?'<span class="rec">★</span>':''}</td><td>${Hu}</td><td>${D}${D===g.d?'<span class="rec">★</span>':''}</td></tr>`;}
+  else{h+=`<tr class="tot"><td>Tổng</td><td>${fmtT(T)}</td><td>${Hu}</td><td>${D}</td></tr>`;gRec='Chơi hết 6 màn từ “Chơi mới” để lập kỷ lục cả game.';}
   $('stTable').innerHTML=h;
-  const ks=Object.entries(kills).sort((a,b)=>b[1]-a[1]);
-  $('stKills').innerHTML='<span class="h">Quái đã hạ:</span>'+(ks.length?ks.map(([n,c])=>`<span class="${n[0]==='★'?'boss':''}">${n.replace('★ ','')} <b>×${c}</b></span>`).join(''):'<span>—</span>');
-  $('stBest').innerHTML=gNew||(gRec+' · ★ = kỷ lục');$('stBest').classList.toggle('new',!!gNew);
+  $('stBest').innerHTML=gNew||(gRec?gRec+' · ★ = kỷ lục':'');$('stBest').classList.toggle('new',!!gNew);
   show('ovL2',false);show('ovStats',true);$('btnStatsOk').focus({preventScroll:true});}
 $('btnStatsOk').onclick=()=>{show('ovStats',false);show('ovL2',true);$('btnL2Again').focus({preventScroll:true});};
 $('btnStats').onclick=()=>showStats(false);
@@ -9345,7 +9342,7 @@ $('btnStats').onclick=()=>showStats(false);
 let CRED=null;const CRED_SEG=10.5,CRED_DUR=64;
 function credLevel(i){LV=ORDER[i%ORDER.length];lastCheck=0;boss=null;cutView=false;resetLevel();cam=0;}
 function startCredits(){showStats(true);show('ovStats',false);show('ovL2',false);
-  const R0=$('credRoll'),tb=$('stTable').outerHTML.replace('id="stTable"',''),kl=$('stKills').innerHTML,bs=$('stBest').innerHTML;
+  const R0=$('credRoll'),tb=$('stTable').outerHTML.replace('id="stTable"',''),kl='',bs=$('stBest').innerHTML;
   const L=(h,x)=>`<${h}>${x}</${h}>`;
   R0.innerHTML=L('h2','THỐNG KÊ')+tb+(kl?`<div>${kl}</div>`:'')+(bs?`<p>${bs}</p>`:'')+'<div class="gap"></div>'+
     '<div class="big">END GAME</div>'+L('p','Mèo đã về đến nhà rồi.')+'<div class="gap"></div>'+
@@ -9397,7 +9394,7 @@ function winLevel(){if(!cutView)finishLevelStats();waves=[];clearK=0;sprout=null
 let drops=[]; // pigeon droppings
 const edgeAhead=(e,d)=>{const ahead=Math.floor((e.x+d*(e.hw+1))/T),below=Math.floor((e.y+1)/T);const t=tileAt(ahead,below);if(LV===6&&!SOLID.has(t)&&SOLID.has(tileAt(ahead,below+1)))return false;return !SOLID.has(t)&&t!=='p';};
 function walkStep(e,v,dt){e.wv=v;e.vy=Math.min(e.vy+G*dt,FALLMAX);moveX(e,v*dt);if(e.hitWall){e.dir*=-1;e.hit=1;}moveY(e,e.vy*dt);if(e.onGround&&edgeAhead(e,e.dir)){e.dir*=-1;e.hit=1;}}
-const SNAKE_SC=1; // (user v8.59) snakes back at full size, twice the old half size
+const SNAKE_SC=2/3; // (user v8.68) two thirds of the v8.59 size
 function updWalker(e,dt){if(LV===6){updJunkRat(e,dt);return;}e.t=(e.t||0)+dt;e.st=e.st||'idle';e.st_t=(e.st_t||0)+dt;const go=s=>{e.st=s;e.st_t=0;e.hit=0;};
   const dx=p.x-e.x,adx=Math.abs(dx),near=Math.abs(p.y-e.y)<24;
   if(LV===3){ // RAT: sniffs about, then tenses and bolts straight at the cat, then pants
@@ -9406,11 +9403,11 @@ function updWalker(e,dt){if(LV===6){updJunkRat(e,dt);return;}e.t=(e.t||0)+dt;e.s
     else if(e.st==='dash'){walkStep(e,165*e.dir,dt);if(e.st_t>.75||e.hit)go('rest');}
     else{walkStep(e,0,dt);if(e.st_t>1.1)go('idle');}
   }else if(LV===4){ // SNAKE: lies coiled in the grass; when the cat comes close it rears up and strikes forward
-    if(!e.small){e.small=1;e.hw=8;e.h=10;}e.hx=e.hx===undefined?e.x:e.hx;
-    if(e.st==='idle'){walkStep(e,7*e.dir,dt);if(Math.abs(e.x-e.hx)>20){e.dir=e.x>e.hx?-1:1;}if(adx<48&&near&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('rear');}}
+    if(!e.small){e.small=1;e.hw=5;e.h=7;}e.hx=e.hx===undefined?e.x:e.hx;
+    if(e.st==='idle'){walkStep(e,7*e.dir,dt);if(Math.abs(e.x-e.hx)>20){e.dir=e.x>e.hx?-1:1;}if(adx<36&&near&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('rear');}}
     else if(e.st==='rear'){walkStep(e,0,dt);if(e.st_t>.38){go('strike');e.sx=e.x;tone(700,200,.08,'sawtooth',.03);}}
-    else if(e.st==='strike'){const k=Math.min(1,e.st_t/.14);e.lunge=20*k;moveX(e,(e.sx+e.dir*e.lunge)-e.x);if(e.st_t>.3)go('back');}
-    else if(e.st==='back'){const k=Math.min(1,e.st_t/.45);moveX(e,(e.sx+e.dir*20*(1-k))-e.x);e.lunge=20*(1-k);if(k>=1){e.lunge=0;e.cd=1.1;go('idle');}}
+    else if(e.st==='strike'){const k=Math.min(1,e.st_t/.14);e.lunge=14*k;moveX(e,(e.sx+e.dir*e.lunge)-e.x);if(e.st_t>.3)go('back');}
+    else if(e.st==='back'){const k=Math.min(1,e.st_t/.45);moveX(e,(e.sx+e.dir*14*(1-k))-e.x);e.lunge=14*(1-k);if(k>=1){e.lunge=0;e.cd=1.1;go('idle');}}
     e.cd=Math.max(0,(e.cd||0)-dt);
   }else{ if(!e.small){e.small=1;e.hw=3;e.h=4;} // ROACH (half size): skitters in fits and starts, and when the cat is close it leaps at it
     if(e.st==='idle'){const burst=Math.sin(e.t*5+e.x*.1)>-.2;walkStep(e,(burst?44:0)*e.dir,dt);if(Math.random()<dt*.7)e.dir*=-1;if(adx<48&&adx>8&&near&&e.onGround&&p.onGround&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('leap');e.vy=-210;e.lx=clamp(adx/0.62,60,130)*e.dir;tone(1200,800,.05,'square',.02);}}
@@ -9672,9 +9669,9 @@ function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RA
     blit(ROACH.f[Math.floor((gt*(Math.abs(e.vx||0)>1||air?30:6)+e.x*.3)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
     if(air){const fl=Math.floor(gt*30)%2;alpha(.6,()=>{rect(e.x-cx-2,e.y-4-fl,2,1,'#c8b89a');rect(e.x-cx+1,e.y-4-fl,2,1,'#c8b89a');});}return;}
   if(LV===4){const st=e.st||'idle',up=st==='rear'?Math.min(1,e.st_t/.3):st==='strike'||st==='back'?1:0,S=SNAKE_SC;
-    if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-2-up*4*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,4,'#4a9a34');rect(R(xx),R(yy),1,2,'#7cc850');}}
+    if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-1-up*3*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,3,'#4a9a34');rect(R(xx),R(yy),1,1,'#7cc850');}}
     ctx.save();ctx.translate(R(e.x-cx),R(e.y+1));ctx.scale(S,S*(1+up*.35));ctx.translate(-R(e.x-cx),-R(e.y+1));blit(SNAKE.f[Math.floor((gt*9+e.x*.2)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
-    if(st==='rear'||st==='strike'){const hx=e.x-cx+e.dir*12,hy=e.y-6-up*4;rect(R(hx),R(hy),2,2,'#ff3a24');if(Math.floor(gt*14)%2)rect(R(hx+e.dir*2),R(hy+2),e.dir*4,1,'#e8466a');}return;}
+    if(st==='rear'||st==='strike'){const hx=e.x-cx+e.dir*8,hy=e.y-4-up*3;rect(R(hx),R(hy),1,1,'#ff3a24');if(Math.floor(gt*14)%2)rect(R(hx+e.dir),R(hy+1),e.dir*3,1,'#e8466a');}return;}
   blit(SK.f?SK.f[Math.floor((gt*14+e.x*.3)*AF/12)%AF]:Math.floor(gt*8)%2?SK.a:SK.b,e.x-cx,e.y+1,-e.dir);}
 function drawBee(e,cx){if(!e.alive&&e.y>H+20)return;const SK=LV===6?CROW_S:LV===5?PIGEON:LV===3?CROW_S:LV===4?BAT:BEE;
   if(LV===4&&e.alive&&(e.st==='idle'||e.st==='wake'&&e.st_t<.2)){ // hanging upside down, wings folded, asleep
