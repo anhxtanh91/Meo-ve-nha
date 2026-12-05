@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.75</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.76</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -8641,7 +8641,7 @@ function dog4Snag(b){let best=null,bd=1e9;for(const t of b.trs){if(t.st!=='down'
 function dog4Wire(b){const A=b.anc,D=[b.x-b.sd*12,b.y-6];return {A,D,taut:b.state==='pull'&&b.t>.25};}
 function dog4Props(b,dt,E){const near=(x,r)=>Math.abs(p.x-x)<r&&p.onGround&&state==='play';b.hint=null;
   for(const r of b.brs||[]){r.t+=dt;const base=r.x+r.s*24;
-    if(r.st==='hang'){if(b.phase===1&&near(base,30))b.hint=[base,GROUND_Y-30];if(b.phase===1&&near(base,13)){if(E()){r.st='fall';r.t=0;r.vy=0;SFX.crackle();tone(300,120,.2,'square',.04);}}}
+    if(r.st==='hang'){if(b.phase===1&&near(base,30))b.hint=[base,GROUND_Y-30];if(b.phase===1&&near(base,30)){if(E()){r.st='fall'; /* (user v8.76: pressing E under the CÀO prompt did nothing) one E anywhere the prompt shows cuts the rope */r.t=0;r.vy=0;SFX.crackle();tone(300,120,.2,'square',.04);}}}
     else if(r.st==='fall'){r.vy+=G*dt;r.y+=r.vy*dt;if(r.y>=GROUND_Y-4){r.y=GROUND_Y-4;r.st='down';r.t=0;shakeT=.15;shakeA=1.5;SFX.clank();puff(r.x,GROUND_Y-3,10,'#ffb040',60,50,.5);puff(r.x,GROUND_Y-6,8,'#3a3030',40,40,.8,-20);
         if(r.demo){r.demo=0;if(Math.abs(b.x-r.x)<30){b.flash=.3;SFX.whimper();bossSet('demoHit');}}
         else if(Math.abs(b.x-r.x)<24&&b.y>GROUND_Y-10&&b.phase===1&&b.state!=='hitB'){b.p1++;b.flash=.5;SFX.whimper();SFX.bossHit();bossBar();bossSet('hitB');}}}
@@ -8649,7 +8649,7 @@ function dog4Props(b,dt,E){const near=(x,r)=>Math.abs(p.x-x)<r&&p.onGround&&stat
     else if(r.st==='gone'){if(b.phase===1&&r.t>3.5){r.st='grow';r.t=0;}}
     else if(r.st==='grow'){r.y=lerp(14,DBR_Y,ease(clamp(r.t/1.6,0,1)));if(r.t>1.6){r.y=DBR_Y;r.st='hang';}}}
   for(const t of b.trs||[]){t.t+=dt;
-    if(t.st==='up'){if(b.phase===2&&near(t.x,30))b.hint=[t.x,GROUND_Y-DTR_H-12];if(b.phase===2&&near(t.x,20)){if(E()){t.st='creak';t.t=0;SFX.crackle();tone(140,80,.5,'sawtooth',.04);}}}
+    if(t.st==='up'){if(b.phase===2&&near(t.x,30))b.hint=[t.x,GROUND_Y-DTR_H-12];if(b.phase===2&&near(t.x,30)){if(E()){t.st='creak';t.t=0;SFX.crackle();tone(140,80,.5,'sawtooth',.04);}}}
     if(t.st==='up'&&b.phase===2&&Math.abs(b.x-t.x)<16&&(t.bump=(t.bump||0)-dt)<=0){t.bump=.9;t.wob=.6;SFX.crackle();dog4Spark(t.x,6);puff(t.x,GROUND_Y-DTR_H+6,4,'#ffb040',30,20,.4);} // the dog brushes past: the weak tree sways and sheds sparks
     if(t.wob>0)t.wob=Math.max(0,t.wob-dt);
     else if(t.st==='creak'){if(Math.random()<.4)dog4Spark(t.x,1);if(t.t>.7){t.st='fall';t.t=0;t.dir=Math.sign(b.x-t.x)||1;const FW=(b.fw||0)*46,L0=LTREE_X+22+FW,R0=TREE_X-22-FW,e=t.x+t.dir*DLOG;if(e<L0+6||e>R0-6)t.dir=-t.dir;} /* (user, v8.47: the dog vanished behind a log at the edge) a tree by the wall always falls inward */}
