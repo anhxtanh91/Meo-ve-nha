@@ -44,7 +44,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .btn:active{transform:translateY(.15em);box-shadow:0 .1em 0 #8f7f1c,0 0 0 3px #1b1622}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:4px}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-#skip{position:absolute;right:2cqw;bottom:1cqw;font-family:var(--pix);font-size:max(14px,3.2cqw);background:rgba(0,0,0,.55);color:var(--ink);border:1px solid rgba(255,255,255,.35);padding:.2em .7em;cursor:pointer;z-index:6}
+#skip{position:absolute;right:1.5cqw;top:7.5cqw; /* (user v8.57) top right, under the corner buttons, clear of the touch buttons */ font-family:var(--pix);font-size:max(14px,3.2cqw);background:rgba(0,0,0,.55);color:var(--ink);border:1px solid rgba(255,255,255,.35);padding:.2em .7em;cursor:pointer;z-index:6}
 .corner{position:absolute;top:.8cqw;font-family:var(--pix);font-size:max(14px,3.4cqw);background:none;border:0;color:var(--ink);cursor:pointer;text-shadow:0 2px 0 #000;padding:.2em .35em;z-index:6}
 #mute{right:1cqw}
 #fs{right:11cqw}
@@ -187,7 +187,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.55</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.57</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -2414,7 +2414,7 @@ function sawSound1(dt){return;if(LV!==1||state==='title'||!ac||muted)return;cons
 
 /* ================= level 2: Hồ Sen (lotus pond) ================= */
 const WATER_Y=148,PAD_W=28;
-let pads=[],waves=[],shakeT=0,shakeA=0;var ROAR=null; /* boss roar, see roarStart */
+let pads=[],waves=[],shakeT=0,shakeA=0,SHX=0,SHY=0,LBOX=0; /* LBOX: a cutscene drew black letterbox bars this frame */ /* SHX/SHY: this frame's shake offset, reused by the touch-screen ground band (drawDeep) */var ROAR=null; /* boss roar, see roarStart */
 // --- sprites ---
 function padSprite(flower,v){return shapeSprite(32,16,'#173a22',m=>{
   m.cap(5,11,27,11,3.7,'#4fa03e');
@@ -8866,7 +8866,7 @@ function updBossWarn(dt){const w=bossWarn;w.t+=dt;p.ctrl=false;keys.L=keys.R=key
   if(w.t>=WARN_T){bossWarn=null;p.ctrl=true;startBoss();}}
 function drawBossWarn(){const t=bossWarn.t,ph=(t%.5)/.5,a=Math.sin(ph*Math.PI)*Math.min(1,(WARN_T-t)*4);
   alpha(.38*a,()=>rect(0,0,W,H,'#e01818'));
-  alpha(.75*a,()=>{rect(0,0,W,4,'#ff3030');rect(0,H-4,W,4,'#ff3030');rect(0,0,4,H,'#ff3030');rect(W-4,0,4,H,'#ff3030');});
+  alpha(.75*a,()=>{rect(0,0,W,4,'#ff3030');if(!DEEPH)rect(0,H-4,W,4,'#ff3030');rect(0,0,4,H,'#ff3030');rect(W-4,0,4,H,'#ff3030');});
   if(Math.floor(t*4)%2===0||a>.5)alpha(Math.max(.55,a),()=>{rect(0,58,W,22,'rgba(20,0,0,.55)');rect(0,58,W,1,'#ff4040');rect(0,79,W,1,'#ff4040');ctx.save();ctx.scale(2,2);vnTextC('CẢNH BÁO',W/4,31,'#ffe0d0');ctx.restore();for(const sx of [W/2-62,W/2+50]){for(let i=0;i<9;i++)rect(sx+6-i*.6,62+i*1.6,1.2*i+1,1.6,'#ffcc30');rect(sx+5.5,65,1.4,6,'#3a0a0a');rect(sx+5.5,73,1.4,1.4,'#3a0a0a');}});}
 function updCutView(dt){if(cutView!=='boss')return;cvT+=dt;if(boss&&boss.state!=='intro'&&boss.state!=='wake'&&!boss.intro&&!ROAR){cvEnd+=dt;if(cvEnd>.6){endCutView();return;}}if(cvT>25)endCutView();}
 // thumbnail cards: scenes the player has already reached are in colour, the rest grey (cheat still lets them play)
@@ -10184,7 +10184,7 @@ function drawFore(cx){
 function drawWorld(){
   const cx=R(cam);
   drawBack(cx);
-  if(shakeT>0){ctx.save();ctx.translate(R((Math.random()*2-1)*shakeA),R((Math.random()*2-1)*shakeA));}
+  SHX=SHY=0;if(shakeT>0){SHX=R((Math.random()*2-1)*shakeA);SHY=R((Math.random()*2-1)*shakeA);ctx.save();ctx.translate(SHX,SHY);}
   if(LV===1)drawShelter(156-cx);
   for(const f of flags)drawFlag(f,cx);
   drawStory(cx); // no "NHÀ" signpost before the bosses any more (user removed it)
@@ -10392,7 +10392,7 @@ function drawInterior(t){
   if(c.bub)bubble(c.catX+(c.face>0?7:-7),c.catY-(c.sitting?20:14),c.bub==='!'?GLY.ex:GLY.q);
   if(c.inDoor){ctx.save();ctx.beginPath();ctx.rect(DOOR.x,DOOR.y,DOOR.w,DOOR.h);ctx.clip();drawCatAt(c.pose,t,c.catX,c.catY,c.face);ctx.restore();}
   ctx.restore();
-  rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');
+  rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');LBOX=1;
 }
 const CUT_STOP=5.2,CUT_END=12.4;
 function updCut(dt){
@@ -11024,8 +11024,14 @@ const DEEP=document.getElementById('deep'),DEEPX=DEEP.getContext('2d'),DEEPQ=mat
 function deepSize(){if(!DEEPQ.matches)return;const dh=Math.round(clamp(innerHeight*320/Math.max(1,innerWidth)-176,30,64));if(dh!==DEEPH){DEEPH=dh;DEEP.height=dh;document.documentElement.style.setProperty('--dh',dh);}}
 addEventListener('resize',deepSize);deepSize();
 function drawDeep(){if(!DEEPQ.matches)return;if(!DEEPH)deepSize();const g=DEEPX,h=DEEPH;g.imageSmoothingEnabled=false;
-  for(let y=0,k=0;y<h;y+=16,k++){if(k&1)g.drawImage(cv,0,H-16,W,16,0,y,W,16);else{g.save();g.translate(0,y+16);g.scale(1,-1);g.drawImage(cv,0,H-16,W,16,0,0,W,16);g.restore();}}
-  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(8,6,12,.35)');gr.addColorStop(.4,'rgba(8,6,12,.65)');gr.addColorStop(1,'rgba(8,6,12,.92)');g.fillStyle=gr;g.fillRect(0,0,W,h);}
+  if(LBOX){LBOX=0;g.fillStyle='#000';g.fillRect(0,0,W,h);return;} // (v8.57) a cutscene's black bottom bar simply carries on through the band
+  // (v8.56) the band shakes with the world (SHX/SHY from drawWorld), and takes its rows from above any edge the shake uncovered
+  const sy=H-16-Math.max(0,-SHY);g.fillStyle='#08060c';g.fillRect(0,0,W,h);g.save();g.translate(SHX,SHY);
+  for(let y=-16,k=1;y<h+16;y+=16,k++){if(k&1)g.drawImage(cv,0,sy,W,16,0,y,W,16);else{g.save();g.translate(0,y+16);g.scale(1,-1);g.drawImage(cv,0,sy,W,16,0,0,W,16);g.restore();}}
+  g.restore();
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(8,6,12,.35)');gr.addColorStop(.4,'rgba(8,6,12,.65)');gr.addColorStop(1,'rgba(8,6,12,.92)');g.fillStyle=gr;g.fillRect(0,0,W,h);
+  // (v8.56) the boss warning's red frame carries on around the band (its red wash comes in with the copied rows), its bottom edge at the very bottom
+  if(bossWarn){const t=bossWarn.t,ph=(t%.5)/.5,a=Math.sin(ph*Math.PI)*Math.min(1,(WARN_T-t)*4);if(a>0){g.globalAlpha=.75*a;g.fillStyle='#ff3030';g.fillRect(0,h-4,W,4);g.fillRect(0,0,4,h);g.fillRect(W-4,0,4,h);g.globalAlpha=1;}}}
 function reportErr(e){ctx=mainCtx;for(let i=0;i<16;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);errN++;if(errN<=5){errMsg=(e&&e.message)||String(e);console.error('[Meo] '+state+' LV'+LV+': ',e);}}
 function update(dt){
   shakeT=Math.max(0,shakeT-dt);if(LV===2&&state!=='play')updPads(dt);
@@ -11160,7 +11166,7 @@ function render(){
   if(den1)alpha(clamp(den1.t/.4,0,1),()=>rect(0,0,W,H,'#000'));if(denFade>0)alpha(denFade/.45,()=>rect(0,0,W,H,'#000'));
   if(bossWarn)drawBossWarn();drawRoarFX();drawBossTitle();
   if(state==='outro'||(state==='arrive'&&wakeS))drawDream();
-  if(state==='arrive'&&!wakeS){rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');if(st<.7&&LV!==1)alpha(1-st/.7,()=>rect(0,0,W,H,'#000'));if(LV===5&&arr5&&arr5.fade>0)alpha(arr5.fade,()=>rect(0,0,W,H,'#000'));}
+  if(state==='arrive'&&!wakeS){rect(0,0,W,10,'#000');rect(0,H-10,W,10,'#000');LBOX=1;if(st<.7&&LV!==1)alpha(1-st/.7,()=>rect(0,0,W,H,'#000'));if(LV===5&&arr5&&arr5.fade>0)alpha(arr5.fade,()=>rect(0,0,W,H,'#000'));}
   if(LV===5&&fadeIn5>0&&state==='play')alpha(clamp(fadeIn5,0,1),()=>rect(0,0,W,H,'#000'));
   if(state==='title')alpha(.12,()=>rect(0,0,W,H,'#0f0d16'));
   if(CRED){const u=CRED.t%CRED_SEG,a=u<.9?1-u/.9:u>CRED_SEG-.9?(u-(CRED_SEG-.9))/.9:0;if(a>0)alpha(a,()=>rect(0,0,W,H,'#000'));}
