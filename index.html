@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.71</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.72</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11100,10 +11100,12 @@ function tlWrap(cx,w,n,front,y0){const g=TLG;for(let i=0;i<n;i++){const y=R(y0-i
    the cat chases it round and round the right leg so the yarn winds on, plays a while, jumps up onto the top of the o (v8.71; was the crossbar), stretches, yawns and sleeps;
    wakes, stalks, pounces, and chases the ball back round the leg (unwinding it) and out to the start */
 function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL){const F="700 56px 'Pixelify Sans'";if(document.fonts&&document.fonts.check&&!document.fonts.check(F)){if(!TLC.ld){TLC.ld=1;document.fonts.load(F).catch(()=>{});}return;}TL=tlBuild();TL.t=0;}
-  TL.t+=dt;const LOOP=31,T0=TL.t%LOOP,{BL,mid,BY,L:hx0,SW,lc,rc}=TL,g=TLG;g.clearRect(0,0,TLC.width,TLC.height);g.imageSmoothingEnabled=false;
+  TL.t+=dt;const LOOP=36.5,T0=TL.t%LOOP,{BL,mid,BY,L:hx0,SW,lc,rc}=TL,g=TLG;g.clearRect(0,0,TLC.width,TLC.height);g.imageSmoothingEnabled=false;
   const save=ctx;ctx=g;const P=TLP,ss=u=>u*u*(3-2*u),arc=(a,b,u,h)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u)-Math.sin(u*Math.PI)*h];
   const S=hx0-14,CS=S-13,RX=SW/2+6,RY=3,at=a=>[rc+Math.cos(a)*RX,BL+Math.sin(a)*RY],BM=rc-RX,CM=BM-11,seat=[TL.oMid,TL.oTop];
   let ball=[S,BL],cat=[CS,BL],face=1,sp=0,front=false,lie=false,ballBack=false,catBack=true,wraps=0,circ=false;P.spd=110;P.ph=TL.t*14;
+  /* (user v8.72) every jump is a slow 24-frame move: 4 frames crouch, then up, apex, down, and 3 frames landing crouch; the position steps with the frames */
+  const jmp=(a,b,u,h)=>{const f=Math.min(23,Math.floor(u*24));P.k=f<4||f>20?'crouch':f<10?'up':f<15?'apex':'down';const v=f<4?0:f>20?1:(f-4)/16;return arc(a,b,ss(v),h);};
   const bat=(t,k)=>{P.k=(t%.9)<.35?'play':'crouch';return Math.max(0,Math.sin((t%.9)/.9*Math.PI*2))*k;};
   const lap=(a0,a1,u)=>{const a=lerp(a0,a1,u);ball=at(a);ballBack=Math.sin(a)<0;const ca=a+(a1<a0?.85:-.85);cat=at(ca);catBack=Math.sin(ca)<0;P.k='run';circ=true;return a;};
   if(T0<3.2){ball=[S+bat(T0,3),BL];sp=-ball[0];}                                                    // batting the ball about beside the H
@@ -11113,22 +11115,22 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
   else if(T0<11.2){wraps=4;const t=T0-8.2;ball=[BM+bat(t,2.5),BL];cat=[CM,BL];sp=-ball[0];}          // plays with it between the legs
   else if(T0<11.55){wraps=4;P.k='crouch';ball=[BM,BL];cat=[CM,BL];}
   else{wraps=4;ball=[BM,BL];
-    if(T0<12.1){const u=(T0-11.55)/.55;cat=arc([CM,BL],seat,ss(u),18);P.k=u<.5?'up':'down';front=true;}
+    if(T0<12.55){const u=(T0-11.55)/1;cat=jmp([CM,BL],seat,u,18);front=true;}
     else if(T0<12.8){cat=seat;P.k='stand';face=1;front=true;}
     else if(T0<13.9){cat=seat;P.k='stretch';face=1;front=true;}
     else if(T0<15.7){cat=seat;P.k='yawn';P.yt=(T0-13.9)/1.8;face=1;front=true;}
     else if(T0<21.5){cat=seat;P.k='curl';face=-1;front=true;lie=true;}
     else if(T0<22.6){cat=seat;P.k='yawn';P.yt=(T0-21.5)/1.1;face=-1;front=true;}
     /* (user v8.71) awake: it hops back and forth between the two humps of the m, spots the butterfly over the e and pounces on it, then jumps down and runs back to the ball */
-    else if(T0<25.4){front=true;const mL=[TL.mL,TL.mTop],mR=[TL.mR,TL.mTop],H=[[22.6,23,seat,mL],[23.2,23.55,mL,mR],[23.75,24.1,mR,mL],[24.3,24.65,mL,mR]];let done=false;
-      for(const [a,b2,p0,p1] of H){if(T0<a){cat=p0;P.k='stand';done=true;break;}if(T0<b2){const u=(T0-a)/(b2-a);cat=arc(p0,p1,ss(u),9);P.k=u<.5?'up':'down';done=true;break;}}
-      if(!done){cat=[mR[0]+Math.sin((T0-24.65)*30)*.4,mR[1]];P.k='crouch';face=1;}}
-    else if(T0<25.85){const u=(T0-25.4)/.45;cat=arc([TL.mR,TL.mTop],[TL.eMid,TL.eTop],ss(u),12);P.k=u<.5?'up':'down';front=true;} // pounce at the butterfly
-    else if(T0<26.4){cat=[TL.eMid,TL.eTop];P.k='play';face=1;front=true;}                           // misses: it flutters away
-    else if(T0<26.8){const u=(T0-26.4)/.4;cat=arc([TL.eMid,TL.eTop],[TL.eMid+12,BL],ss(u),6);P.k=u<.4?'up':'down';front=true;}
-    else if(T0<28.3){const u=(T0-26.8)/1.5;cat=[lerp(TL.eMid+12,CM,u),BL];P.k='run';front=true;}    // runs back along the front to the ball
-    else if(T0<29.8){const u=(T0-28.3)/1.5,e=ss(u);lap(Math.PI,Math.PI+Math.PI*4,e);wraps=4-Math.floor(e*4);sp=T0*9;} // chases it back round the leg: the yarn unwinds
-    else{const u=ss(Math.min(1,(T0-29.8)/1.1));wraps=0;ball=[lerp(BM,S,u),BL];sp=ball[0]*.9;cat=[lerp(CM,CS,u),BL];P.k='run';catBack=true;}} // and back out to the start
+    else if(T0<28.3){front=true;const mL=[TL.mL,TL.mTop],mR=[TL.mR,TL.mTop],H=[[22.6,23.6,seat,mL],[23.9,24.9,mL,mR],[25.2,26.2,mR,mL],[26.5,27.5,mL,mR]];let done=false;
+      for(const [a,b2,p0,p1] of H){if(T0<a){cat=p0;P.k='stand';done=true;break;}if(T0<b2){cat=jmp(p0,p1,(T0-a)/(b2-a),9);done=true;break;}}
+      if(!done){cat=[mR[0]+Math.sin((T0-27.5)*30)*.4,mR[1]];P.k='crouch';face=1;}}
+    else if(T0<29.3){cat=jmp([TL.mR,TL.mTop],[TL.eMid,TL.eTop],T0-28.3,12);front=true;} // pounce at the butterfly
+    else if(T0<31.3){cat=[TL.eMid,TL.eTop];P.k=T0<30?'play':'stand';face=1;front=true;}            // misses, and watches it flutter away a while
+    else if(T0<32.3){cat=jmp([TL.eMid,TL.eTop],[TL.eMid+12,BL],T0-31.3,6);front=true;}
+    else if(T0<33.8){const u=(T0-32.3)/1.5;cat=[lerp(TL.eMid+12,CM,u),BL];P.k='run';front=true;}    // runs back along the front to the ball
+    else if(T0<35.3){const u=(T0-33.8)/1.5,e=ss(u);lap(Math.PI,Math.PI+Math.PI*4,e);wraps=4-Math.floor(e*4);sp=T0*9;} // chases it back round the leg: the yarn unwinds
+    else{const u=ss(Math.min(1,(T0-35.3)/1.1));wraps=0;ball=[lerp(BM,S,u),BL];sp=ball[0]*.9;cat=[lerp(CM,CS,u),BL];P.k='run';catBack=true;}} // and back out to the start
   if(!circ&&!front)catBack=true;
   if(TL.cx!=null&&!/^(play|crouch|stand|curl|yawn|stretch|sitwag)$/.test(P.k)){const dx=cat[0]-TL.cx;if(Math.abs(dx)>.02)face=dx>0?1:-1;}
   TL.cx=cat[0];
@@ -11147,10 +11149,10 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
   if(circ){const top=[rc+(ballBack?-1:1)*(SW/2+1),BL-3-Math.max(0,wraps-1)*2.6];if(!ballBack){tlThreadLine(top,ball);sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}}
   if(!catBack||front){if(cat[1]>=BL-1)sh(cat[0],BL,8);drawCatAt(P,gt,cat[0],cat[1],face);}
   /* the butterfly: drifts in over the e while the cat hops on the m, then flits off when it pounces */
-  if(T0>21.8&&T0<28){const t=T0-21.8,fl=Math.floor(gt*14)%2;let bx=TL.eMid+Math.sin(t*1.7)*5,by=TL.eTop-8+Math.sin(t*2.6)*3;
+  if(T0>21.8&&T0<31.5){const t=T0-21.8,fl=Math.floor(gt*14)%2;let bx=TL.eMid+Math.sin(t*1.7)*5,by=TL.eTop-8+Math.sin(t*2.6)*3;
     if(T0<22.6){const u=(T0-21.8)/.8;bx=lerp(TL.eMid+30,bx,u);by=lerp(TL.eTop-26,by,u);}
-    if(T0>25.6){const u=T0-25.6;bx+=u*22+Math.sin(u*9)*3;by-=u*16;}
-    if(by>-4)alpha(T0>27.2?Math.max(0,(28-T0)/.8):1,()=>{const X=R(bx),Y=R(by);g.fillStyle='#2a1a10';g.fillRect(X,Y-1,1,2);g.fillStyle=fl?'#f8e070':'#fff4b8';
+    if(T0>28.9){const u=T0-28.9;bx+=u*14+Math.sin(u*9)*3;by-=u*11;}
+    if(by>-4)alpha(T0>30.5?Math.max(0,(31.5-T0)):1,()=>{const X=R(bx),Y=R(by);g.fillStyle='#2a1a10';g.fillRect(X,Y-1,1,2);g.fillStyle=fl?'#f8e070':'#fff4b8';
       /* (user) a tiny butterfly */if(fl){g.fillRect(X-1,Y-1,1,1);g.fillRect(X+1,Y-1,1,1);}else{g.fillRect(X-1,Y-2,1,1);g.fillRect(X+1,Y-2,1,1);}});}
   if(lie){const z=(T0-15.7)%2.2/2.2;alpha(Math.min(1,(1-z)*1.5),()=>{g.fillStyle='#fff';const zx=R(cat[0]-6-z*6),zy=R(cat[1]-14-z*10);g.fillRect(zx,zy,3,1);g.fillRect(zx+1,zy+1,1,1);g.fillRect(zx,zy+2,3,1);});}
   ctx=save;}
