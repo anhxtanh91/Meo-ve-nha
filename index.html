@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.76</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.78</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11067,6 +11067,50 @@ addEventListener('gamepadconnected',()=>{});requestAnimationFrame(gpPoll);
    and the black cat chasing a red ball of yarn round the H: along its front, up onto its top for a swat, along the top and back down the left side */
 const TLC=document.getElementById('tLogo'),TLG=TLC.getContext('2d');let TL=null;
 /* (user v8.61) the H is a pillar standing on the ground: two stems and a crossbar wide enough for the cat to lie on; "ome" beside it in Pixelify Sans */
+/* (user v8.77) the letters are an old wall: weathered yellow plaster with stains and cracks, patches fallen off showing the bricks,
+   moss along every top edge and at the foot, and ivy climbing up from the ground */
+function tlWall(m,W0,H0,BL){const [t,g]=mkCanvas(W0,H0),rnd=mulberry(5150),P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const md=m.getContext('2d').getImageData(0,0,W0,H0).data,on=(x,y)=>x>=0&&y>=0&&x<W0&&y<H0&&md[(y*W0+x)*4+3]>0;
+  // plaster: mottled ochre-yellow, grimier towards the foot, rain streaks running down
+  const PL=['#d6d0be','#c8c1ad','#e2ddcc','#b9b29e','#cfc9b5']; // (user v8.78) grey-cream old limewash instead of yellow
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(!on(x,y))continue;const n=(Math.sin(x*.9+y*.31)+Math.sin(x*.23-y*.77)+rnd()*1.6)/3.6+.5;P(x,y,1,1,PL[Math.min(4,Math.floor(n*5))]);}
+  for(let i=0;i<46;i++){const x=Math.floor(rnd()*W0);let y=0;while(y<BL&&!on(x,y))y++;if(y>=BL)continue;const L=4+Math.floor(rnd()*22);for(let k=0;k<L;k++)if(on(x,y+k)&&rnd()<.85){g.globalAlpha=.35*(1-k/L);P(x,y+k,1,1,'#5a5448');}}
+  g.globalAlpha=1;for(let y=BL-14;y<BL;y++)for(let x=0;x<W0;x++)if(on(x,y)&&rnd()<(y-BL+14)/18){g.globalAlpha=.35;P(x,y,1,1,'#4a463a');}g.globalAlpha=1;
+  // patches where the plaster has fallen away: brick courses behind a dark broken rim
+  for(let i=0,got=0;i<400&&got<22;i++){const cx=Math.floor(rnd()*W0),cy=6+Math.floor(rnd()*(BL-12));if(!on(cx,cy))continue;got++;const rx=4+rnd()*8,ry=3+rnd()*6,ph=rnd()*6;
+    const inP=(x,y)=>{const a=Math.atan2(y-cy,x-cx),r=1+.28*Math.sin(a*3+ph)+.18*Math.sin(a*5+ph*2);return ((x-cx)/rx)**2+((y-cy)/ry)**2<r*r;};
+    for(let y=Math.floor(cy-ry*1.5);y<cy+ry*1.5;y++)for(let x=Math.floor(cx-rx*1.5);x<cx+rx*1.5;x++){if(!on(x,y)||!inP(x,y))continue;
+      const row=Math.floor(y/4),bx=(x+(row%2)*3)%7,by=y%4;let c=by===3||bx===6?'#cfc2a4':['#a8442e','#97392a','#b4523a','#8c3426'][Math.floor((Math.sin(row*7.1+Math.floor((x+(row%2)*3)/7)*3.3)+1)*2)%4];if(by===0&&bx!==6)c='#c06448';P(x,y,1,1,c);
+      if(!inP(x-1,y-1)){P(x,y,1,1,'#4a2416');}}
+    for(let y=Math.floor(cy-ry*1.5)-1;y<cy+ry*1.5+1;y++)for(let x=Math.floor(cx-rx*1.5)-1;x<cx+rx*1.5+1;x++)if(on(x,y)&&!inP(x,y)&&(inP(x+1,y)||inP(x,y+1)||inP(x-1,y)||inP(x,y-1)))P(x,y,1,1,'#eeeadf');}
+  // hairline cracks
+  for(let i=0;i<12;i++){let x=Math.floor(rnd()*W0),y=Math.floor(rnd()*BL);if(!on(x,y))continue;const L=5+Math.floor(rnd()*12);for(let k=0;k<L;k++){if(on(x,y)){P(x,y,1,1,'#4e4a42');if(on(x+1,y))P(x+1,y,1,1,'#ece8dc');}y+=1;x+=rnd()<.33?-1:rnd()<.5?1:0;}}
+  // moss: thick on every upward-facing edge, creeping down in tufts, and a band at the foot
+  const MO=['#3a6a24','#4e8a2c','#62a234','#7cba42','#2c5420'];
+  for(let x=0;x<W0;x++)for(let y=1;y<H0;y++){if(!on(x,y)||on(x,y-1))continue;const th=1+Math.floor(rnd()*2.5+Math.max(0,Math.sin(x*.37)*1.5));for(let k=0;k<th;k++)if(on(x,y+k))P(x,y+k,1,1,MO[k===0?3:Math.floor(rnd()*3)]);if(on(x,y+th)){g.globalAlpha=.45;P(x,y+th,1,1,'#2a2a1e');g.globalAlpha=1;}
+    if(rnd()<.18){const L=2+Math.floor(rnd()*5);for(let k=th;k<th+L;k++)if(on(x,y+k)&&rnd()<.8)P(x,y+k,1,1,MO[Math.floor(rnd()*2)]);}}
+  for(let x=0;x<W0;x++)for(let y=BL-6;y<BL;y++)if(on(x,y)&&rnd()<(y-BL+7)/7)P(x,y,1,1,MO[Math.floor(rnd()*5)]);
+  for(let i=0;i<60;i++){const x=Math.floor(rnd()*W0),y=Math.floor(rnd()*BL);if(on(x,y)&&on(x+1,y))P(x,y,1+Math.floor(rnd()*2),1,MO[Math.floor(rnd()*3)]);}
+  // (user v8.78) form shading, light from the upper left: lit rim on top/left edges, a soft shade on right/bottom edges (also inside the o and e), darker towards the foot
+  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(!on(x,y))continue;
+    let dD=9,dL=9;for(let r=1;r<=4;r++){if(dD===9&&(!on(x+r,y)||!on(x,y+r)||!on(x+r,y+r)))dD=r;if(dL===9&&(!on(x-r,y)||!on(x,y-r)))dL=r;}
+    if(dD<=4){g.globalAlpha=[0,.42,.28,.16,.07][dD];P(x,y,1,1,'#1e1a16');}
+    else if(dL<=2){g.globalAlpha=dL===1?.38:.16;P(x,y,1,1,'#ffffff');}
+    if(y>BL-30){g.globalAlpha=(y-BL+30)/30*.16;P(x,y,1,1,'#1e1a16');}}
+  g.globalAlpha=1;
+  const [k2,kg]=mkCanvas(W0,H0);kg.drawImage(t,0,0);kg.globalCompositeOperation='destination-in';kg.drawImage(m,0,0);return k2;}
+function tlIvy(g0,m,W0,H0,BL,hx0,SW,GAP,ox,ow){const [iv,g]=mkCanvas(W0,H0),rnd=mulberry(8181),P=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  const LF=['#2e6a22','#3e8a2c','#56a838','#74c04a'];
+  const leaf=(x,y,s)=>{P(x-1,y,3,2,LF[1]);P(x,y-1,2,1,LF[2]);P(x-1,y,1,1,LF[0]);if(s)P(x+1,y-1,1,1,LF[3]);};
+  // stems climbing from the ground: up the left leg of the H, up its right leg and along under the crossbar, over the m and up the e
+  const vines=[[hx0+3,BL,52,.5],[hx0+SW+GAP+SW-4,BL,44,-.4],[ox+ow*.42,BL,34,.6],[ox+ow*.86,BL,30,-.5],[hx0+SW+GAP+2,BL,20,.3]];
+  for(const [x0,y0,L,lean] of vines){let x=x0,y=y0;const md=m.getContext('2d').getImageData(0,0,W0,H0).data,top=x=>{x=Math.round(x);for(let y=0;y<H0;y++)if(md[(y*W0+x)*4+3]>0)return y;return H0;};
+    for(let k=0;k<L;k++){if(y<top(x)+2)break;const nx=x+Math.sin(k*.45+x0)*.7+lean*.25;P(nx,y,1,1,k%5?'#3a2a14':'#5a4220');if(k%4===2)leaf(nx+(k%8<4?2:-2),y,rnd()<.5);if(rnd()<.12){const d=rnd()<.5?-1:1;for(let j=1;j<5;j++)P(nx+d*j,y-j*.6,1,1,'#3a2a14');leaf(nx+d*5,y-3,1);}x=nx;y-=1;}
+    leaf(x,y-1,1);leaf(x+2,y+1,0);}
+  // a few leaves dangling from the crossbar of the H
+  for(let i=0;i<4;i++){const x=hx0+SW+3+i*5,yb=BL-34+10;for(let j=0;j<3+i%3;j++)P(x,yb+j,1,1,'#3a2a14');leaf(x,yb+3+i%3,i%2);}
+  const [sh,sg]=mkCanvas(W0,H0);sg.drawImage(iv,1,1);sg.globalCompositeOperation='source-in';sg.fillStyle='rgba(20,16,10,.45)';sg.fillRect(0,0,W0,H0);sg.globalCompositeOperation='destination-in';sg.drawImage(m,0,0); // the ivy casts a shadow on the wall
+  g0.drawImage(sh,0,0);g0.drawImage(iv,0,0);}
 function tlBuild(){const W0=TLC.width,H0=TLC.height,[c,g]=mkCanvas(W0,H0),BL=86,SW=16,GAP=20,HH=60,BY=BL-34,BH=10;
   const [m,mg]=mkCanvas(W0,H0);mg.font="700 56px 'Pixelify Sans'";const ow=Math.round(mg.measureText('ome').width),tot=SW*2+GAP+6+ow,hx0=Math.round((W0-tot)/2),ox=hx0+SW*2+GAP+6; // the word is centred on the canvas, which is centred over the menu
   mg.fillStyle='#fff';mg.fillText('ome',ox,BL);const d=mg.getImageData(0,0,W0,H0).data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>110?255:0;
@@ -11076,10 +11120,10 @@ function tlBuild(){const W0=TLC.width,H0=TLC.height,[c,g]=mkCanvas(W0,H0),BL=86,
   const gm=gl[1]||{a:ox+ow*.36,b:ox+ow*.66,top:oT},ge=gl[2]||{a:ox+ow*.7,b:ox+ow,top:oT},mw=gm.b-gm.a;mg.putImageData(new ImageData(new Uint8ClampedArray(d),W0,H0),0,0);
   for(const x of [hx0,hx0+SW+GAP]){mg.fillRect(x,BL-HH,SW,HH);mg.fillRect(x-2,BL-5,SW+4,5);mg.fillRect(x-1,BL-7,SW+2,2);mg.fillRect(x-1,BL-HH,SW+2,4);}mg.fillRect(hx0+SW,BY,GAP,BH); // the H pillar: thick legs on a wider foot, a cap on top
   const tint=col=>{const [t,tg]=mkCanvas(W0,H0);tg.drawImage(m,0,0);tg.globalCompositeOperation='source-in';tg.fillStyle=col;tg.fillRect(0,0,W0,H0);return t;};
-  const blk=tint('#000'),brn=tint('#7a4a1c'),yel=tint('#e8d84a'),hi=tint('#fff6b0'),dk=tint('#c8b438');
-  g.drawImage(brn,0,3);g.drawImage(blk,0,-1);g.drawImage(blk,-1,0);g.drawImage(blk,1,0);g.drawImage(blk,0,1);g.drawImage(yel,0,0);
-  g.save();g.beginPath();g.rect(0,0,W0,BL-HH+3);g.clip();g.drawImage(hi,0,0);g.restore();
-  g.save();g.beginPath();for(const x of [hx0+SW-3,hx0+SW*2+GAP-3])g.rect(x,BL-HH+4,3,HH-11);g.rect(hx0+SW,BY+BH-2,GAP,2);g.clip();g.drawImage(dk,0,0);g.restore(); // shaded right faces and the bar's underside
+  const blk=tint('#000'),brn=tint('#3a3024');
+  g.drawImage(brn,2,3);g.drawImage(brn,1,2);g.drawImage(blk,0,-1);g.drawImage(blk,-1,0);g.drawImage(blk,1,0);g.drawImage(blk,0,1);g.drawImage(tlWall(m,W0,H0,BL),0,0);
+  g.save();g.beginPath();for(const x of [hx0+SW-3,hx0+SW*2+GAP-3])g.rect(x,BL-HH+4,3,HH-11);g.rect(hx0+SW,BY+BH-2,GAP,2);g.clip();g.globalAlpha=.3;g.drawImage(tint('#2a2620'),0,0);g.restore(); // shaded right faces and the bar's underside
+  tlIvy(g,m,W0,H0,BL,hx0,SW,GAP,ox,ow);
   // (user v8.67) the ground runs under the whole word: a strip of earth with a turf edge, pebbles and roots; the grass on it is drawn each frame (tlGrass)
   const G0=hx0-30,G1=ox+ow+10,rnd=mulberry(77);g.fillStyle='#000';g.fillRect(G0,BL+1,G1-G0,4);g.fillStyle='#4a3424';g.fillRect(G0+1,BL+1,G1-G0-2,3);
   g.fillStyle='#3a7a2a';g.fillRect(G0+1,BL,G1-G0-2,1);g.fillStyle='#2a5a20';g.fillRect(G0+1,BL+1,G1-G0-2,1);g.fillStyle='#5a4030';for(let x=G0+2;x<G1-2;x+=2+Math.floor(rnd()*4))g.fillRect(x,BL+2+Math.floor(rnd()*2),1+Math.floor(rnd()*2),1);
