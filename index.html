@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.72</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.73</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11105,7 +11105,7 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
   const S=hx0-14,CS=S-13,RX=SW/2+6,RY=3,at=a=>[rc+Math.cos(a)*RX,BL+Math.sin(a)*RY],BM=rc-RX,CM=BM-11,seat=[TL.oMid,TL.oTop];
   let ball=[S,BL],cat=[CS,BL],face=1,sp=0,front=false,lie=false,ballBack=false,catBack=true,wraps=0,circ=false;P.spd=110;P.ph=TL.t*14;
   /* (user v8.72) every jump is a slow 24-frame move: 4 frames crouch, then up, apex, down, and 3 frames landing crouch; the position steps with the frames */
-  const jmp=(a,b,u,h)=>{const f=Math.min(23,Math.floor(u*24));P.k=f<4||f>20?'crouch':f<10?'up':f<15?'apex':'down';const v=f<4?0:f>20?1:(f-4)/16;return arc(a,b,ss(v),h);};
+  const jmp=(a,b,u,h)=>{const f=Math.min(23,Math.floor(u*24));P.k=f<4||f>20?'crouch':f<10?'up':f<15?'apex':'down';const v=clamp((u*24-4)/17,0,1);return arc(a,b,ss(v),h);}; // (user v8.73: it looked jerky) the pose steps through 24 frames but the body glides smoothly every display frame
   const bat=(t,k)=>{P.k=(t%.9)<.35?'play':'crouch';return Math.max(0,Math.sin((t%.9)/.9*Math.PI*2))*k;};
   const lap=(a0,a1,u)=>{const a=lerp(a0,a1,u);ball=at(a);ballBack=Math.sin(a)<0;const ca=a+(a1<a0?.85:-.85);cat=at(ca);catBack=Math.sin(ca)<0;P.k='run';circ=true;return a;};
   if(T0<3.2){ball=[S+bat(T0,3),BL];sp=-ball[0];}                                                    // batting the ball about beside the H
