@@ -94,7 +94,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 .ov h1,.ov h2{margin:0;font-weight:400;line-height:.9;text-wrap:balance}
 .ov h1{font-size:max(40px,13cqw);color:var(--accent);letter-spacing:.04em;text-shadow:0 .08em 0 #7a4a1c,0 .16em 0 #000}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#tLogo{display:block;width:calc(220cqw / 3.2);height:auto;image-rendering:pixelated;margin:-6cqw 0 -1cqw} /* (v8.60) the title logo is drawn at game-pixel size, then scaled up like the game */
+#tLogo{display:block;width:calc(260cqw / 3.2);height:auto;image-rendering:pixelated;margin:-6cqw 0 -1cqw} /* (v8.60) the title logo is drawn at game-pixel size, then scaled up like the game */
 .ov h2{font-size:max(28px,8cqw);color:var(--accent);text-shadow:0 .1em 0 #000}
 /* pause menu (7 entries): compact so it fits short phone screens (user) */#ovMenu{gap:1cqw;justify-content:center;overflow-y:auto}#ovMenu h2{font-size:max(22px,6cqw)}#mlist{gap:.35cqw}#mlist .mi{font-size:max(14px,3.5cqw);padding:.08em .6em}#cheatMsg:empty{display:none}#ovMenu .keys{margin:0}
 /* user: every menu's text at one small size (title, pause, sound, level select, album lists); thumbnail captions keep their own */.mi:not(.tc),.tmenu .mi,#mlist .mi,#slist .mi,#llist.lv .mi,#llist.cuts .mi,#llist.cuts .crow .mi,#llist.cuts .mi[data-a=back]{font-size:max(12px,2.2cqw)}#llist.thumbs .mi[data-a=back]{font-size:max(12px,2.2cqw);padding:.2em .7em}#llist.thumbs .tc{font-size:max(11px,1.9cqw)}
@@ -184,7 +184,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
 
   <div class="ov" id="ovTitle">
     <span class="sub">Một chú mèo đen bị lạc</span>
-    <h1 id="tTitle"><span class="vh">Home</span><canvas id="tLogo" width="220" height="92" aria-hidden="true"></canvas></h1>
+    <h1 id="tTitle"><span class="vh">Home</span><canvas id="tLogo" width="260" height="92" aria-hidden="true"></canvas></h1>
     <div class="mlist tmenu" id="tlist">
       <button class="mi sel" type="button" id="btnStart" data-a="new">Chơi mới</button>
       <button class="mi" type="button" id="btnCont" data-a="cont">Chơi tiếp</button>
@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.63</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.64</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11040,41 +11040,38 @@ function tlBuild(){const W0=TLC.width,H0=TLC.height,[c,g]=mkCanvas(W0,H0),BL=86,
 const TLP={k:'run',ph:0};
 function tlBall(x,y,r,sp){TLG.fillStyle='#000';TLG.fillRect(R(x-r),R(y-r*2),r*2,r*2);TLG.fillStyle='#c83a3a';TLG.fillRect(R(x-r+1),R(y-r*2+1),r*2-2,r*2-2);TLG.fillStyle='#e8686a';TLG.fillRect(R(x-r+1),R(y-r*2+1),r,1);
   TLG.fillStyle='#8a1e24';for(let i=0;i<3;i++){const a=sp+i*2.1,yy=R(y-r+Math.sin(a)*(r-1.5));TLG.fillRect(R(x-r+1),yy,r*2-2,1);}}
-// the yarn wound round the foot of the left stem: n turns, back halves hidden behind the stem
-function tlCoil(n,front){const g=TLG,{BL,lc:rc,SW}=TL;g.fillStyle=front?'#c83a3a':'#7a1e24';for(let i=0;i<n;i++){const y=BL-3-i*2.2;if(front){g.fillRect(R(rc-SW/2-1),R(y),SW+2,1);g.fillStyle='#e8686a';g.fillRect(R(rc-SW/2),R(y),2,1);g.fillStyle='#c83a3a';}else g.fillRect(R(rc-SW/2-1),R(y-1),SW+2,1);}}
-function tlThread(x0,y0,x1,y1){const g=TLG;g.fillStyle='#c83a3a';const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)));for(let i=0;i<=n;i++){const u=i/n,sag=Math.sin(u*Math.PI)*1.5;g.fillRect(R(lerp(x0,x1,u)),R(lerp(y0,y1,u)+sag),1,1);}}
+// the thread the ball leaves behind as it rolls away from where it started (drawn behind the letters, so the legs hide it)
+function tlThread(x0,x1,y){const g=TLG;const a=Math.min(x0,x1),b=Math.max(x0,x1);for(let x=Math.round(a);x<=b;x++){const yy=R(y+Math.sin(x*.55)*.6+(Math.sin(x*.21)>.6?-1:0));g.fillStyle='#5a0e14';g.fillRect(x,yy+1,1,1);g.fillStyle=(x&3)?'#e04a4a':'#ff8a8a';g.fillRect(x,yy,1,1);}}
+/* (user v8.64) the loop, 20 s: the cat bats the ball about beside the H; a hard swat sends it rolling between the legs, unwinding a thread;
+   the cat follows and plays there, jumps up onto the crossbar, stretches, yawns and sleeps; wakes, stalks, pounces, and the ball rolls back to the start */
 function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL){const F="700 56px 'Pixelify Sans'";if(document.fonts&&document.fonts.check&&!document.fonts.check(F)){if(!TLC.ld){TLC.ld=1;document.fonts.load(F).catch(()=>{});}return;}TL=tlBuild();TL.t=0;}
-  TL.t+=dt;const LOOP=15,T0=TL.t%LOOP,{BL,lc:rc,mid,BY,L}=TL,g=TLG;g.clearRect(0,0,TLC.width,TLC.height);g.imageSmoothingEnabled=false;
+  TL.t+=dt;const LOOP=20,T0=TL.t%LOOP,{BL,mid,BY,L:hx0}=TL,g=TLG;g.clearRect(0,0,TLC.width,TLC.height);g.imageSmoothingEnabled=false;
   const save=ctx;ctx=g;const P=TLP,ss=u=>u*u*(3-2*u),arc=(a,b,u,h)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u)-Math.sin(u*Math.PI)*h];
-  const RX=21,RY=3.5,at=a=>[rc+Math.cos(a)*RX,BL+1+Math.sin(a)*RY]; // the little circle round the foot of the left stem (sin>0 = in front)
-  // 0-6.4 s: the cat chases the ball round and round the stem, pawing it on; each lap winds the yarn tighter
-  let ball,ba,cat,face=1,ck,behindB=false,behindC=false,sp=T0*6,coil=2,lie=false;
-  const A0=Math.PI*.55,LAPS=2,CH=6.4;
-  if(T0<CH){const u=T0/CH,a=A0-LAPS*Math.PI*2*(u+Math.sin(u*Math.PI*2*LAPS)*.03); // counter-clockwise seen from above: right to left in front, left to right behind
-    ba=a;ball=at(a);const ca=a+.95;cat=at(ca);const v=Math.cos(ca-Math.PI/2);face=Math.sin(ca)>0?1:-1;P.k=Math.abs(Math.sin(u*Math.PI*2*LAPS*2))>.92?'play':'run';P.spd=95;P.ph=TL.t*14;
-    behindB=Math.sin(a)<0;behindC=Math.sin(ca)<0;coil=2+Math.floor(u*LAPS*2);}
-  else{ba=A0-LAPS*Math.PI*2;ball=at(ba);coil=2+LAPS*2;const bx=ball[0],by=ball[1],seat=[mid,BY];
-    if(T0<7){const u=(T0-CH)/.6;cat=at(ba+.95);P.k='crouch';face=1;}                                   // eyes the crossbar
-    else if(T0<7.55){const u=(T0-7)/.55,from=at(ba+.95);cat=arc(from,seat,ss(u),14);P.k=u<.5?'up':'down';face=-1;} // jumps up onto it
-    else if(T0<8.2){cat=seat;P.k='stand';face=-1;}
-    else if(T0<11.6){cat=seat;P.k='curl';face=-1;lie=true;}                                            // curls up on the bar and sleeps
-    else if(T0<12.2){cat=seat;P.k='yawn';P.yt=(T0-11.6)/.6;face=-1;ball=[bx+Math.sin((T0-11.6)*20)*1.5,by];} // the yarn twitches, it wakes
-    else if(T0<12.6){cat=seat;P.k='crouch';face=bx<seat[0]?-1:1;ball=[bx+Math.sin((T0-11.6)*20)*1.2,by];}
-    else if(T0<13.15){const u=(T0-12.6)/.55;cat=arc(seat,[bx-10,by],ss(u),8);P.k=u<.45?'up':'down';face=bx-10<seat[0]?-1:1;}  // pounces down on the ball
-    else{const u=T0-13.15;cat=[bx-10,by];P.k=u<.9?'play':'sitwag';face=1;ball=[bx+Math.min(4,u*6),by];sp=u*8;
-      // the ball rolls back round to where the chase starts
-      if(u>1.2){const k=ss(Math.min(1,(u-1.2)/.65)),s0=at(A0);ball=[lerp(bx+4,s0[0],k),lerp(by,s0[1],k)];cat=[lerp(bx-10,at(A0+.95)[0],k),lerp(by,at(A0+.95)[1],k)];P.k='walk';P.ph=TL.t*12;face=-1;}}}
-  if(TL.cx!=null&&!/^(play|crouch|stand|curl|yawn|sitwag)$/.test(P.k)){const dx=cat[0]-TL.cx;if(Math.abs(dx)>.02)face=dx>0?1:-1;} // (user v8.62) always face the way it moves
+  const S=hx0-14,CS=S-13,BM=mid+3,CM=mid-9,seat=[mid,BY];let bx=S,cat=[CS,BL],face=1,sp=0,front=false,lie=false;P.spd=110;P.ph=TL.t*14;
+  const bat=(t,k)=>{P.k=(t%.9)<.35?'play':'crouch';return Math.max(0,Math.sin((t%.9)/.9*Math.PI*2))*k;}; // a paw-tap every 0.9 s nudges the ball
+  if(T0<3.2){bx=S+bat(T0,3);cat=[CS,BL];sp=-bx;}                                                     // batting the ball about beside the H
+  else if(T0<3.6){P.k='crouch';bx=S;cat=[CS-Math.sin((T0-3.2)*40)*.6,BL];}                           // a wiggle, then a big swat
+  else if(T0<5){const u=ss(Math.min(1,(T0-3.6)/1.2));bx=lerp(S,BM,1-(1-u)*(1-u));sp=-bx*.9;P.k=T0<3.8?'play':'run';cat=[T0<3.8?CS:lerp(CS,CM,ss((T0-3.8)/1.2)),BL];} // rolls between the legs, the cat runs after it
+  else if(T0<8){const t=T0-5;bx=BM+bat(t,2.5);sp=-bx;cat=[CM,BL];}                                    // plays with it between the legs
+  else if(T0<8.35){P.k='crouch';bx=BM;cat=[CM,BL];}
+  else if(T0<8.9){const u=(T0-8.35)/.55;bx=BM;cat=arc([CM,BL],seat,ss(u),12);P.k=u<.5?'up':'down';front=true;}   // up onto the crossbar
+  else if(T0<9.4){bx=BM;cat=seat;P.k='stand';face=1;front=true;}
+  else if(T0<10.1){bx=BM;cat=seat;P.k='stretch';face=1;front=true;}                                  // a long stretch
+  else if(T0<11.3){bx=BM;cat=seat;P.k='yawn';P.yt=(T0-10.1)/1.2;face=1;front=true;}                 // a yawn
+  else if(T0<16){bx=BM;cat=seat;P.k='curl';face=-1;front=true;lie=true;}                             // and sleeps
+  else if(T0<16.7){bx=BM;cat=seat;P.k='yawn';P.yt=(T0-16)/.7;face=1;front=true;}                    // wakes
+  else if(T0<17.7){bx=BM;cat=[mid+Math.sin((T0-16.7)*30)*.5,BY];P.k='crouch';face=1;front=true;}     // stalks the ball from up there
+  else if(T0<18.2){const u=(T0-17.7)/.5;bx=BM;cat=arc(seat,[BM-9,BL],ss(u),8);P.k=u<.45?'up':'down';face=1;front=true;} // pounce!
+  else if(T0<18.6){bx=BM+Math.sin((T0-18.2)*30)*1;cat=[BM-9,BL];P.k='play';face=1;front=true;}
+  else{const u=ss(Math.min(1,(T0-18.6)/1.1));bx=lerp(BM,S,u);sp=-bx*.9;cat=[lerp(BM-9,CS,ss(Math.min(1,(T0-18.75)/1.25))),BL];P.k='run';face=-1;} // it rolls back out to the start, the cat trots after
+  if(TL.cx!=null&&!/^(play|crouch|stand|curl|yawn|stretch|sitwag)$/.test(P.k)){const dx=cat[0]-TL.cx;if(Math.abs(dx)>.02)face=dx>0?1:-1;} // always face the way it moves
   TL.cx=cat[0];
-  const coilN=Math.min(6,coil),tail=[rc+(Math.sin(ba)<0?-1:1)*2,BL-2-coilN*2];
   const sh=(x,y,w)=>alpha(.28,()=>rect(R(x-w),R(y),w*2,1,'#000'));
-  // back layer: things behind the stems
-  tlCoil(coilN,false);if(behindB){tlThread(tail[0],tail[1],ball[0],ball[1]-3);tlBall(ball[0],ball[1],3,sp);}if(behindC)alpha(.9,()=>drawCatAt(P,gt,cat[0],cat[1],face));
+  // behind the letters: the thread on the ground, the ball, and the cat while it is on the ground (the left leg hides them as they pass)
+  if(bx>S+1)tlThread(S,bx-3,BL-1);sh(bx,BL,3);tlBall(bx,BL,3,sp);if(!front){sh(cat[0],BL,8);drawCatAt(P,gt,cat[0],cat[1],face);}
   g.drawImage(TL.c,0,0);
-  tlCoil(coilN,true);
-  if(!behindB){tlThread(tail[0],tail[1],ball[0],ball[1]-3);sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}
-  if(!behindC){if(cat[1]>=BL-1)sh(cat[0],cat[1],8);drawCatAt(P,gt,cat[0],cat[1],face);}
-  if(lie){const z=(T0-8.2)%1.6/1.6;alpha(Math.min(1,(1-z)*1.5),()=>{g.fillStyle='#fff';const zx=R(cat[0]-6-z*6),zy=R(cat[1]-14-z*10);g.fillRect(zx,zy,3,1);g.fillRect(zx+1,zy+1,1,1);g.fillRect(zx,zy+2,3,1);});}
+  if(front){if(cat[1]>=BL-1)sh(cat[0],BL,8);drawCatAt(P,gt,cat[0],cat[1],face);}
+  if(lie){const z=(T0-11.3)%1.6/1.6;alpha(Math.min(1,(1-z)*1.5),()=>{g.fillStyle='#fff';const zx=R(cat[0]-6-z*6),zy=R(cat[1]-14-z*10);g.fillRect(zx,zy,3,1);g.fillRect(zx+1,zy+1,1,1);g.fillRect(zx,zy+2,3,1);});}
   ctx=save;}
 let last=performance.now();
 let errN=0,errMsg='';
