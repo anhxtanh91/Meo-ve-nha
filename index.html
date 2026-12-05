@@ -187,7 +187,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.58</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.59</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -207,10 +207,10 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" data-a="sound">Âm thanh</button>
       <button class="mi" type="button" data-a="lang">Ngôn ngữ: Tiếng Việt</button>
       <button class="mi" type="button" data-a="album">Album</button>
-      <button class="mi" type="button" data-a="home">Quay về màn hình chính</button>
       <button class="mi" type="button" data-a="cheat">Cheat</button>
       <div id="cheatBox" hidden><input id="cheatIn" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Nhập mã"><button class="btn" type="button" id="cheatOk">OK</button></div>
       <p id="cheatMsg"></p>
+      <button class="mi" type="button" data-a="home">Quay về màn hình chính</button>
     </div>
     <div class="mlist" id="slist" hidden>
       <div class="mi vol" data-a="mus"><span class="lab">Nhạc nền</span><button type="button" data-d="-1" aria-label="Giảm">◀</button><b class="bar" id="barMus"></b><button type="button" data-d="1" aria-label="Tăng">▶</button></div>
@@ -7243,8 +7243,8 @@ function updSP4(dt){if(LV!==4||!SP4||state!=='play')return;const S=SP4,b=S.b,A=s
     if(t>1.8){if(b.hits>=3){b.st='fallOff';b.t=0;b.vy=-80;hiss(.5,.06,1800);}else{b.st='cocR';b.t=0;}}}
   else if(st==='fallOff'){b.pose='flail';b.vy+=800*dt;b.y+=b.vy*dt;b.ang+=dt*7;if(b.y>=G-12){b.y=G-12;b.z=0;b.st='out';b.t=0;b.ang=0;shakeT=.4;shakeA=3;SFX.stomp();puff(b.x,G-2,12,'#3a4a44',60,30,.5);}}
   else if(st==='out'){b.pose='down';b.ang=0;if(t>1.4&&S.dk<.05){b.st='wake2';b.t=0;hiss(.4,.05,2400);tone(300,700,.25,'sawtooth',.03);}} /* knocked out on its back until the light is back */
-  else if(st==='wake2'){if(t<.45){b.pose='flail';b.ang=Math.sin(t*30)*.2;}else{b.pose='walk';b.ang=lerp(b.ang,-Math.PI/2,dt*10);b.gait+=dt*20;}if(t>1){b.st='flee';b.t=0;SFX.growl&&SFX.growl();}}
-  else if(st==='flee'){{b.pose='walk';b.ang=-Math.PI/2;b.sc=lerp(b.sc,1,dt*3);moved=150*dt;b.x+=moved;b.gait+=moved*.3;sp4Click(b,dt,moved,.03);}
+  else if(st==='wake2'){if(t<.45){b.pose='flail';b.ang=Math.sin(t*30)*.2;}else{b.pose='walk';b.ang=lerp(b.ang,Math.PI/2,dt*10);b.gait+=dt*20;}if(t>1){b.st='flee';b.t=0;SFX.growl&&SFX.growl();}}
+  else if(st==='flee'){{b.pose='walk';b.ang=Math.PI/2; /* (user v8.59) it turns and runs head first (PI/2 = head right, as in rAim) */b.sc=lerp(b.sc,1,dt*3);moved=150*dt;b.x+=moved;b.gait+=moved*.3;sp4Click(b,dt,moved,.03);}
     if(b.x>A.x1+120){b.st='gone';b.t=0;SPD4=true;subBar(false);SFX.win();}}
 }
 
@@ -9390,7 +9390,7 @@ function winLevel(){if(!cutView)finishLevelStats();waves=[];clearK=0;sprout=null
 let drops=[]; // pigeon droppings
 const edgeAhead=(e,d)=>{const ahead=Math.floor((e.x+d*(e.hw+1))/T),below=Math.floor((e.y+1)/T);const t=tileAt(ahead,below);if(LV===6&&!SOLID.has(t)&&SOLID.has(tileAt(ahead,below+1)))return false;return !SOLID.has(t)&&t!=='p';};
 function walkStep(e,v,dt){e.wv=v;e.vy=Math.min(e.vy+G*dt,FALLMAX);moveX(e,v*dt);if(e.hitWall){e.dir*=-1;e.hit=1;}moveY(e,e.vy*dt);if(e.onGround&&edgeAhead(e,e.dir)){e.dir*=-1;e.hit=1;}}
-const SNAKE_SC=.5; // snakes are drawn at half size
+const SNAKE_SC=1; // (user v8.59) snakes back at full size, twice the old half size
 function updWalker(e,dt){if(LV===6){updJunkRat(e,dt);return;}e.t=(e.t||0)+dt;e.st=e.st||'idle';e.st_t=(e.st_t||0)+dt;const go=s=>{e.st=s;e.st_t=0;e.hit=0;};
   const dx=p.x-e.x,adx=Math.abs(dx),near=Math.abs(p.y-e.y)<24;
   if(LV===3){ // RAT: sniffs about, then tenses and bolts straight at the cat, then pants
@@ -9399,11 +9399,11 @@ function updWalker(e,dt){if(LV===6){updJunkRat(e,dt);return;}e.t=(e.t||0)+dt;e.s
     else if(e.st==='dash'){walkStep(e,165*e.dir,dt);if(e.st_t>.75||e.hit)go('rest');}
     else{walkStep(e,0,dt);if(e.st_t>1.1)go('idle');}
   }else if(LV===4){ // SNAKE: lies coiled in the grass; when the cat comes close it rears up and strikes forward
-    if(!e.small){e.small=1;e.hw=4;e.h=5;}e.hx=e.hx===undefined?e.x:e.hx;
-    if(e.st==='idle'){walkStep(e,7*e.dir,dt);if(Math.abs(e.x-e.hx)>20){e.dir=e.x>e.hx?-1:1;}if(adx<34&&near&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('rear');}}
+    if(!e.small){e.small=1;e.hw=8;e.h=10;}e.hx=e.hx===undefined?e.x:e.hx;
+    if(e.st==='idle'){walkStep(e,7*e.dir,dt);if(Math.abs(e.x-e.hx)>20){e.dir=e.x>e.hx?-1:1;}if(adx<48&&near&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('rear');}}
     else if(e.st==='rear'){walkStep(e,0,dt);if(e.st_t>.38){go('strike');e.sx=e.x;tone(700,200,.08,'sawtooth',.03);}}
-    else if(e.st==='strike'){const k=Math.min(1,e.st_t/.14);e.lunge=13*k;moveX(e,(e.sx+e.dir*e.lunge)-e.x);if(e.st_t>.3)go('back');}
-    else if(e.st==='back'){const k=Math.min(1,e.st_t/.45);moveX(e,(e.sx+e.dir*13*(1-k))-e.x);e.lunge=13*(1-k);if(k>=1){e.lunge=0;e.cd=1.1;go('idle');}}
+    else if(e.st==='strike'){const k=Math.min(1,e.st_t/.14);e.lunge=20*k;moveX(e,(e.sx+e.dir*e.lunge)-e.x);if(e.st_t>.3)go('back');}
+    else if(e.st==='back'){const k=Math.min(1,e.st_t/.45);moveX(e,(e.sx+e.dir*20*(1-k))-e.x);e.lunge=20*(1-k);if(k>=1){e.lunge=0;e.cd=1.1;go('idle');}}
     e.cd=Math.max(0,(e.cd||0)-dt);
   }else{ if(!e.small){e.small=1;e.hw=3;e.h=4;} // ROACH (half size): skitters in fits and starts, and when the cat is close it leaps at it
     if(e.st==='idle'){const burst=Math.sin(e.t*5+e.x*.1)>-.2;walkStep(e,(burst?44:0)*e.dir,dt);if(Math.random()<dt*.7)e.dir*=-1;if(adx<48&&adx>8&&near&&e.onGround&&p.onGround&&!(e.cd>0)){e.dir=Math.sign(dx)||1;go('leap');e.vy=-210;e.lx=clamp(adx/0.62,60,130)*e.dir;tone(1200,800,.05,'square',.02);}}
@@ -9656,7 +9656,7 @@ function drawBus(x,yb,door,moving,dist){
   for(const wx of [x+30,x+106]){disc(wx,yb-8,10,O);rect(wx-10,yb-8,21,3,'#1a1418');disc(wx,yb-7,7,'#1e1e24');disc(wx,yb-7,4,'#e8e6dc');disc(wx,yb-7,2,'#8a8a90');
     const sp=[[0,-3],[3,0],[0,3],[-3,0]][rot];rect(wx+sp[0],yb-7+sp[1],1,1,'#5a5a60');}
 }
-function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RAT:LV===5?ROACH:LV===3?RAT:LV===4?SNAKE:BEETLE;if(!e.alive){if(e.dead>0){if(LV===4||LV===5){ctx.save();ctx.translate(R(e.x-cx),R(e.y));ctx.scale(.5,.5);ctx.translate(-R(e.x-cx),-R(e.y));blit(SK.flat,e.x-cx,e.y,-e.dir);ctx.restore();}else blit(SK.flat,e.x-cx,e.y,-e.dir);}return;}
+function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RAT:LV===5?ROACH:LV===3?RAT:LV===4?SNAKE:BEETLE;if(!e.alive){if(e.dead>0){if(LV===4||LV===5){const ds=LV===4?SNAKE_SC:.5;ctx.save();ctx.translate(R(e.x-cx),R(e.y));ctx.scale(ds,ds);ctx.translate(-R(e.x-cx),-R(e.y));blit(SK.flat,e.x-cx,e.y,-e.dir);ctx.restore();}else blit(SK.flat,e.x-cx,e.y,-e.dir);}return;}
   if(LV===3){const st=e.st,fr=st==='dash'?RAT_RUN24[Math.floor((gt*20)*AF/5)%AF]:st==='tense'?RAT_IDLE[0]:st==='rest'?RAT_IDLE[(((gt+(e.x||0)*.013)%1.3)>.95?2+Math.floor(gt*4)%2:Math.floor(gt*6)%2)]:(Math.abs(e.wv!=null?e.wv:(e.vx||0))>1?RAT_RUN24[Math.floor(gt*(Math.abs(e.wv!=null?e.wv:(e.vx||0))<40?3.5:10)*AF/5)%AF]:RAT_IDLE[(((gt+(e.x||0)*.013)%1.3)>.95?2+Math.floor(gt*4)%2:Math.floor(gt*6)%2)]);
     const sh=st==='tense'?Math.round(Math.sin(gt*60)):0;blit(fr,e.x-cx+sh,e.y+RAT_DY,-e.dir);
     if(st==='tense')bubble(e.x-cx,e.y-12,GLY.ex);if(st==='dash'&&Math.random()<.5)puff(e.x-e.dir*6,e.y,1,'#a89878',20,6,.25);
@@ -9665,9 +9665,9 @@ function drawBeetle(e,cx){if(LV===6&&drawJunkRat(e,cx))return;const SK=LV===6?RA
     blit(ROACH.f[Math.floor((gt*(Math.abs(e.vx||0)>1||air?30:6)+e.x*.3)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
     if(air){const fl=Math.floor(gt*30)%2;alpha(.6,()=>{rect(e.x-cx-2,e.y-4-fl,2,1,'#c8b89a');rect(e.x-cx+1,e.y-4-fl,2,1,'#c8b89a');});}return;}
   if(LV===4){const st=e.st||'idle',up=st==='rear'?Math.min(1,e.st_t/.3):st==='strike'||st==='back'?1:0,S=SNAKE_SC;
-    if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-1-up*2*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,2,'#4a9a34');rect(R(xx),R(yy),1,1,'#7cc850');}}
+    if(up>0&&e.lunge>0){const bx=e.x-cx-e.dir*e.lunge;for(let i=0;i<=e.lunge;i+=1){const xx=bx+e.dir*i,yy=e.y-2-up*4*Math.sin(i/Math.max(1,e.lunge)*Math.PI*.5);rect(R(xx),R(yy),1,4,'#4a9a34');rect(R(xx),R(yy),1,2,'#7cc850');}}
     ctx.save();ctx.translate(R(e.x-cx),R(e.y+1));ctx.scale(S,S*(1+up*.35));ctx.translate(-R(e.x-cx),-R(e.y+1));blit(SNAKE.f[Math.floor((gt*9+e.x*.2)*AF/12)%AF],e.x-cx,e.y+1,-e.dir);ctx.restore();
-    if(st==='rear'||st==='strike'){const hx=e.x-cx+e.dir*6,hy=e.y-3-up*2;rect(R(hx),R(hy),1,1,'#ff3a24');if(Math.floor(gt*14)%2)rect(R(hx+e.dir),R(hy+1),e.dir*2,1,'#e8466a');}return;}
+    if(st==='rear'||st==='strike'){const hx=e.x-cx+e.dir*12,hy=e.y-6-up*4;rect(R(hx),R(hy),2,2,'#ff3a24');if(Math.floor(gt*14)%2)rect(R(hx+e.dir*2),R(hy+2),e.dir*4,1,'#e8466a');}return;}
   blit(SK.f?SK.f[Math.floor((gt*14+e.x*.3)*AF/12)%AF]:Math.floor(gt*8)%2?SK.a:SK.b,e.x-cx,e.y+1,-e.dir);}
 function drawBee(e,cx){if(!e.alive&&e.y>H+20)return;const SK=LV===6?CROW_S:LV===5?PIGEON:LV===3?CROW_S:LV===4?BAT:BEE;
   if(LV===4&&e.alive&&(e.st==='idle'||e.st==='wake'&&e.st_t<.2)){ // hanging upside down, wings folded, asleep
