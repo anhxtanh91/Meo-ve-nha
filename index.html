@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.74</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.75</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11108,7 +11108,8 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
   const jmp=(a,b,u,h)=>{const f=Math.min(23,Math.floor(u*24));P.k=f<4||f>20?'crouch':f<10?'up':f<15?'apex':'down';const v=clamp((u*24-4)/17,0,1);return arc(a,b,ss(v),h);}; // (user v8.73: it looked jerky) the pose steps through 24 frames but the body glides smoothly every display frame
   /* (user v8.74: the batting at the start looked jerky, two poses flicking) a 24-frame paw swipe: crouch a moment, then the paw swings through and taps the ball */
   const bat=(t,k)=>{const c=(t%1.1)/1.1;if(c<.3){P.k='crouch';}else{P.k='stand';P.sw=Math.min(.999,(c-.3)/.7);}const h=clamp((c-.55)/.45,0,1);return Math.sin(h*Math.PI)*k;};
-  const lap=(a0,a1,u)=>{const a=lerp(a0,a1,u);ball=at(a);ballBack=Math.sin(a)<0;const ca=a+(a1<a0?.85:-.85);cat=at(ca);catBack=Math.sin(ca)<0;P.k='run';circ=true;return a;};
+  const lap=(a0,a1,u)=>{const a=lerp(a0,a1,u);ball=at(a);ballBack=Math.sin(a)<0;const ca=a+(a1<a0?.85:-.85);cat=at(ca);catBack=Math.sin(ca)<0;P.k='run';circ=true;
+    /* (user v8.75: it jumped) the cat eases from its spot between the legs onto the circle and back off it at the end, instead of popping there */const w=ss(clamp(u/.12,0,1))*ss(clamp((1-u)/.12,0,1));if(w<1){cat=[lerp(CM,cat[0],w),lerp(BL,cat[1],w)];if(w<.5)catBack=true;}return a;};
   if(T0<3.2){ball=[S+bat(T0,3),BL];sp=-ball[0];}                                                    // batting the ball about beside the H
   else if(T0<3.6){P.k='crouch';cat=[CS-Math.sin((T0-3.2)*40)*.6,BL];}                                 // a wiggle, then a big swat
   else if(T0<5){const u=ss(Math.min(1,(T0-3.6)/1.2));ball=[lerp(S,BM,1-(1-u)*(1-u)),BL];sp=-ball[0]*.9;P.k=T0<3.8?'play':'run';cat=[T0<3.8?CS:lerp(CS,CM,ss((T0-3.8)/1.2)),BL];} // rolls in between the legs
@@ -11134,6 +11135,9 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
     else{const u=ss(Math.min(1,(T0-35.3)/1.1));wraps=0;ball=[lerp(BM,S,u),BL];sp=ball[0]*.9;cat=[lerp(CM,CS,u),BL];P.k='run';catBack=true;}} // and back out to the start
   if(!circ&&!front)catBack=true;
   if(TL.cx!=null&&!/^(play|crouch|stand|curl|yawn|stretch|sitwag)$/.test(P.k)){const dx=cat[0]-TL.cx;if(Math.abs(dx)>.02)face=dx>0?1:-1;}
+  /* (user v8.75: still jerky) the run cycle follows how far the cat really moves: legs step with its speed, slow moves use the walk, and a cat that has stopped stands */
+  if(TL.lc&&dt>0){const d=Math.hypot(cat[0]-TL.lc[0],cat[1]-TL.lc[1]);if(d<12){const v=d/dt;TL.v=lerp(TL.v||0,v,Math.min(1,dt*12));if(P.k==='run'){TL.rph=(TL.rph||0)+d*.19;P.ph=TL.rph;P.spd=Math.max(TL.v,40);if(TL.v<5)P.k='stand';}}}
+  TL.lc=[cat[0],cat[1]];
   TL.cx=cat[0];
   const sh=(x,y,w)=>alpha(.28,()=>rect(R(x-w),R(y),w*2,1,'#000')),past=ball[0]>hx0+SW||wraps>0||circ;
   // behind the letters
