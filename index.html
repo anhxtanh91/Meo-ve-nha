@@ -194,7 +194,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.78</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.80</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -11137,9 +11137,18 @@ function tlBall(x,y,r,sp){TLG.fillStyle='#000';TLG.fillRect(R(x-r),R(y-r*2),r*2,
 // the thread the ball leaves behind as it rolls away from where it started (drawn behind the letters, so the legs hide it)
 function tlThread(x0,x1,y){const g=TLG;const a=Math.min(x0,x1),b=Math.max(x0,x1);for(let x=Math.round(a);x<=b;x++){const yy=R(y+Math.sin(x*.55)*.6+(Math.sin(x*.21)>.6?-1:0));g.fillStyle='#5a0e14';g.fillRect(x,yy+1,1,1);g.fillStyle=(x&3)?'#e04a4a':'#ff8a8a';g.fillRect(x,yy,1,1);}}
 // yarn wound round a leg of the H: n turns from the foot up; the back halves (behind the leg) are drawn before the letters
-function tlWrap(cx,w,n,front,y0){const g=TLG;for(let i=0;i<n;i++){const y=R(y0-i*2.6),x0=R(cx-w/2-1),x1=R(cx+w/2+1);
-  if(front){for(let x=x0;x<=x1;x++){const yy=y+Math.round((x-x0)/(x1-x0)*-2);g.fillStyle='#5a0e14';g.fillRect(x,yy+1,1,1);g.fillStyle=(x-x0)%5?'#e04a4a':'#ff8a8a';g.fillRect(x,yy,1,1);}}
-  else{g.fillStyle='#8a1e24';g.fillRect(x0,y-2,x1-x0+1,1);}}}
+function tlWrap(cx,w,n,front,y0){const g=TLG,x0=R(cx-w/2-1),x1=R(cx+w/2+1);
+  /* (user v8.79: the winding looked wrong, like flat red planks) a single thin strand wound as a helix: each turn crosses the front of the leg on a slight slope with a curved sag,
+     the wool is lit in the middle and darker where it turns away at the edges, casts a hairline shadow on the wall, and only its turn-round shows at the edges from behind */
+  /* (user v8.80: not even and straight) the turns go on any old how: some steep, some sloping the other way, high and low, crossing over each other */
+  for(let i=0;i<n;i++){const [yl,yr]=TLWR[i%TLWR.length].map(d=>y0+d);
+    if(!front){g.fillStyle='#7a1a22';g.fillRect(x1,R(yr-1),1,1);const nx=TLWR[(i+1)%TLWR.length];g.fillRect(x0,R(y0+nx[0]-1),1,1);continue;}
+    for(let x=x0;x<=x1;x++){const u=(x-x0)/(x1-x0),yy=R(lerp(yl,yr,u)+Math.sin(u*Math.PI)*1.1);
+      if(x>x0&&x<x1){g.globalAlpha=.35;g.fillStyle='#2a1008';g.fillRect(x,yy+1,1,1);g.globalAlpha=1;}
+      g.fillStyle=u<.1||u>.9?'#9a2430':u>.28&&u<.46?'#ff9a9a':(x+i)%4?'#d8404a':'#b83038';g.fillRect(x,yy,1,1);}}}
+// where the strand leaves the wound leg: off the last turn, on the side the ball is
+const TLWR=[[0,-5],[-8,-2],[-3,-10],[-11,-7],[-6,-12]]; // each turn's front crossing: height at the left edge, at the right edge (from the lowest turn)
+function tlWrapEnd(cx,w,n,y0,bx){const t=TLWR[(n-1)%TLWR.length];return bx<cx?[cx-w/2-1,y0+t[0]]:[cx+w/2+1,y0+t[1]];}
 /* (user v8.64/v8.65) the loop, 24 s: the cat bats the ball beside the H; a hard swat sends it rolling between the legs (round behind the left leg, leaving a thread);
    the cat chases it round and round the right leg so the yarn winds on, plays a while, jumps up onto the top of the o (v8.71; was the crossbar), stretches, yawns and sleeps;
    wakes, stalks, pounces, and chases the ball back round the leg (unwinding it) and out to the start */
@@ -11187,15 +11196,16 @@ function drawTitleLogo(dt){if(state!=='title'||$('ovTitle').hidden)return;if(!TL
   // behind the letters
   tlGrass(true);
   if(ball[0]>S+1||circ){const to=circ||wraps?rc-SW/2:ball[0]-3;tlThread(S,Math.max(S,to),BL-1);}   // the thread on the ground, behind the left leg
-  tlWrap(rc,SW,wraps,false,BL-3);
+  tlWrap(rc,SW,wraps,false,BL-8);
   if(ballBack||!circ){sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}
   if(catBack&&!front){sh(cat[0],cat[1],8);drawCatAt(P,gt,cat[0],cat[1],face);}
   g.drawImage(TL.c,0,0);
   tlGrass(false);
   // in front of the letters
-  if(past)tlWrap(lc,SW,1,true,BL-3);                                                                 // the thread caught once round the left leg
-  tlWrap(rc,SW,wraps,true,BL-3);
-  if(circ){const top=[rc+(ballBack?-1:1)*(SW/2+1),BL-3-Math.max(0,wraps-1)*2.6];if(!ballBack){tlThreadLine(top,ball);sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}}
+  if(past)tlWrap(lc,SW+4,1,true,BL);                                                                 // the thread caught once round the left leg
+  tlWrap(rc,SW,wraps,true,BL-8);
+  if(wraps>0&&!ballBack)tlThreadLine(tlWrapEnd(rc,SW,wraps,BL-8,ball[0]),ball); // (user v8.79) the strand always runs on from the wound leg to the ball
+  if(circ&&!ballBack){sh(ball[0],ball[1],3);tlBall(ball[0],ball[1],3,sp);}
   if(!catBack||front){if(cat[1]>=BL-1)sh(cat[0],BL,8);drawCatAt(P,gt,cat[0],cat[1],face);}
   /* the butterfly: drifts in over the e while the cat hops on the m, then flits off when it pounces */
   if(T0>21.8&&T0<31.5){const t=T0-21.8,fl=Math.floor(gt*14)%2;let bx=TL.eMid+Math.sin(t*1.7)*5,by=TL.eTop-8+Math.sin(t*2.6)*3;
@@ -11210,7 +11220,7 @@ function tlGrass(back){const g=TLG,t=gt,BL=TL.BL;for(const b of TL.blades){if(b.
   const gust=Math.sin(t*.7-b.x*.045)*.5+.5,w=Math.sin(t*1.9+b.ph)*.6+gust*1.1;
   for(let k=0;k<b.h;k++){const f=Math.pow((k+1)/b.h,1.6),dx=Math.round(w*b.amp*f);g.fillStyle=k===b.h-1&&b.tip?b.tip:b.c;g.fillRect(b.x+dx,BL-1-k,1,1);}
   if(b.fl){const dx=Math.round(w*b.amp);g.fillStyle=b.fl;g.fillRect(b.x+dx-1,BL-b.h-1,3,1);g.fillRect(b.x+dx,BL-b.h-2,1,3);g.fillStyle='#f8d040';g.fillRect(b.x+dx,BL-b.h-1,1,1);}}}
-function tlThreadLine(a,b){const g=TLG,n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));g.fillStyle='#e04a4a';for(let i=0;i<=n;i++){const u=i/n;g.fillRect(R(lerp(a[0],b[0],u)),R(lerp(a[1],b[1]-3,u)+Math.sin(u*Math.PI)*1.2),1,1);}}
+function tlThreadLine(a,b){const g=TLG,n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])));for(let i=0;i<=n;i++){const u=i/n,x=R(lerp(a[0],b[0],u)),y=Math.min(TL.BL-1,R(lerp(a[1],b[1]-3,u)+Math.sin(u*Math.PI)*1.5));g.fillStyle=i%4?'#d8404a':'#ff8a8a';g.fillRect(x,y,1,1);}}
 let last=performance.now();
 let errN=0,errMsg='';
 function frame(now){
