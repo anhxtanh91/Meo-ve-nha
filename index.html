@@ -8399,7 +8399,8 @@ function drawCrowWarn3(cx){const S=SC3,b=boss;if(!S||!b||b.kind!=='crow2'||state
   // feathers (phase 1) or rubbish (phase 2) about to fall from her
   if(b.state==='fight'&&b.fT<.55&&Math.abs(b.x-p.x)<70)dangerCol(b.x-cx,b.y+4,G,6,1-b.fT/.55);
   if(b.state==='perch'&&b.dropT<.55&&Math.abs(b.x-p.x)<26)dangerCol(b.x-cx,b.y+4,G,6,1-b.dropT/.55);
-  /* (user) no red lane for the worker crows sweeping across */}
+  // (user) her worker crows about to sweep across, low or high: a red lane where they will fly
+  if(b.state==='call'&&b.cLow!=null){const y=b.cLow?G-6:G-28;dangerLane(ARENA_X-cx,ARENA_X+W-cx,y,7,-b.cFrom,clamp(b.t,0,1));}}
 function drawCrowHint3(cx){const S=SC3,b=boss;if(!S||!b||b.kind!=='crow2'||b.phase!==1||b.state!=='fight'||state!=='play')return;
   let any=false;for(const A of S.arms){if(A.st!=='down'||A.t>3.1)continue;any=true;
     const px=scPiv(A.s)-cx,py=SC_PY+2+R(S.slump||0),[tx,ty]=armTip(A),fade=Math.min(1,A.t*4)*(A.t>2.6?Math.max(0,(3.1-A.t)/.5):1);
