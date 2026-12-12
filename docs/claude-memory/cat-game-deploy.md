@@ -1,0 +1,22 @@
+---
+name: cat-game-deploy
+description: How Mèo Về Nhà versions ship now (git repo, PR to main = GitHub Pages) and the v88 stats/records feature
+metadata:
+  type: project
+  modified: 2026-11-27T09:02:38.562Z
+---
+
+- Source of truth is now the repo anhxtanh91/Meo-ve-nha, single file index.html (+ sw.js cache name 'meo-ve-nha-vNN' bumped each version). Merging to main deploys GitHub Pages. /mnt/project-files/game/Meo-Ve-Nha.html is an older copy, not the live game.
+- Level ids differ from display order: LEVELS n1=id1, n2=id3, n3=id4, n4=id2, n5=id5 (LV global = id). Generic enemy types 'beetle'/'bee' are re-skinned per LV (id1 ladybug/bee, id3 rat/crow, id4 snake/bat, id5 roach/pigeon, id2 frogs).
+- v88 (2026-11-27, PR #1): end-game THỐNG KÊ screen (time, kills by type, hits, deaths per level) + records in localStorage 'meo-ve-nha-records', run in 'meo-ve-nha-run'. "Chết" = hearts ran out; "Bị thương" = hearts lost.
+- v94 (2026-11-27, PR #7): new Màn 2 junkyard = LV id 6 (ORDER=[1,6,3,4,2,5], 6 levels total). Trash heaps 'J' tiles in heaps6 sink when stood on; junk rats/crows; Rat King boss kind 'rat6' bonks on steel plates PLATES6. Pond pads past col 100 drawn as plastic rafts (RAFTS).
+- v89 bosses removed from stats (user: one boss per level). v90 no fade to black when the cat steps off the bus. v91 foreground parallax strip (drawFore/buildFore, FK=1.35) themed per level; L1/L4-pond use decayAt() for stumps/dirty water near boss; night-forest burnt items from world col 116.
+- v95–v104 (2026-11-27): LV6 continuous trash ridges (chain collapses, tyres), pits under heaps (collapse = fall = lose life), trash-mountain bg with excavator/crane, one iron fence 'BÃI RÁC' at start with 3 perched crows that fly off when cat starts moving (gateFly6). Foreground uses low props over pits. Ship flow: branch reset to origin/main, merge FETCH_HEAD -X ours (force-push denied), PR + squash merge.
+- RULE (user, 2026-11-27, v105): never use floating wooden plank/pallet platforms in any level ("không bao giờ sử dụng cái này từ nay về sau"). LV6 now has zero 'p' tiles; use trash heaps/scrap instead. LV3 still has posted wooden boards (barn loft) — asked/flagged.
+- v106: small rats (RAT_RUN/RAT_IDLE, shared by LV3/LV5/LV6) redrawn from user's grey-rat reference (no outline, pink tail). Rat King = BOSS6 sprites {run[2],bite,idle} downscaled from user's mutant brown rat reference (scale .32, outlined), boss hw24/h34. Old BIGRAT removed.
+- v109: user wants NO cars in Màn 2 background ("để không còn hơn"). Pre-boss cutscene must NOT fade to black in gameplay; fade only at end of menu cutscene replay (endCutView). Boss rat animated via warp6() frames BOSS6A {run8,idle6,bite4}. Small rats drawn RAT_DY=3 lower so they sit on the ground.
+- v111: LV6 lake LAKE6=[98,112] WATER6_Y=161 with turtle6 "Cụ Rùa Lưng Lốp Xe" ferry (wait→go→arrive→leave/gone), divers6 crows dive while riding; fore strip skipped over lake. End-of-level: cat walks to bedSpot() (box LV6/5, sweater LV3/2, root hollow LV1/4) and curls there (user: never sleep on bare ground).
+- v112–v114: lake widened LAKE6=[94,115]; bed art prerendered (bedArt). v113 story signs with VN pixel font vnText(): L1 resort billboard col 221 + "THÔNG BÁO GIẢI TỎA RỪNG" col 233; L2 hazard sign col 198. v114 LV4 fire chase (chase4 wall from FIRE_X+24 to ARENA_X-70, fleeing anim4 deer/rabbit/bird, caught ones fade into bg; chaseDark4 darkness + embers before arena; enemies past FIRE_X removed). Arena fires kept for dog boss mechanic.
+- v116–v120 (2026-11-27): LV1 decay tint now a gradient (no sky seam); LV3 foreground rice lowered (9–15px); fire-chase end check was trapped in a // comment, fixed (wall stops at ARENA_X-70); cardboard box redrawn flat 2D front view, no perspective (user wants 2D objects drawn straight-on, no vanishing point).
+- v121–v126 (2026-11-27): LV3 ditches filled (user: raise sunken spots to ground level); crow boss 3.5s invuln after hit; LV2 fore water lowered; trash rafts only in last pond gap (col>=170), jittered; LV5 stray boss: claw dash + hairball attacks, slower can swaps, can-slam only stuns (must stomp while dizzy), no carton box — cat sleeps on the lid of the boss's last can; title menu "Thoát game" (goodbye screen) + one-line smaller hint.
+- v7.29 (user 2026-12-01): gamepad support via gpPoll (pad → synthetic KeyboardEvents): stick/dpad arrows, A=Space (Enter in menus), B=E (Escape in menus), X/Y=E, Start=Escape, Select=Enter.
