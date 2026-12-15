@@ -196,7 +196,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.83</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.84</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -1085,8 +1085,9 @@ function drawTrees4(cx){if(LV!==4)return;for(const t of TREES4){if(t.st===undefi
 // (user) two inserted stretches, BOTH before the log over the rubbish pond and far apart: A (22 cols) at old col 150 holds the first
 // whirlpool (current to the left); B (24 cols) at old col 187 holds the second (vortex mid-water). Old cols >= 150 shift by EXTA, >= 187 by EXTA+EXTB.
 const EXTC=36,EXTC_C=150,CPGAP2=[EXTC_C+8,EXTC_C+27]; /* v7.36 (user): water wall to wall, no banks inside the arena */ /* (user, v7.33) the carp mini-boss block, inserted first at old col 150 */
-const EXTA=22,EXTA_C=150+EXTC,EXTB=24,EXTB_C=187+EXTC+EXTA,EXT2=EXTC+EXTA+EXTB,EXT2_C=EXTB_C,KOIGAP2=[-99,-99],WHGAP2=[EXTA_C+4,EXTA_C+17],WH2GAP2=[EXTB_C+6,EXTB_C+19];
-const XA2=c=>c>=187?c+EXT2:c>=150?c+EXTC+EXTA:c; // old column -> new column // (user) EXTENDED again: a second whirlpool sits in the MIDDLE of its water, rafts drift in from both sides // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
+const EXTS2=24,EXTS2_C=150+EXTC,SF2GAP=[EXTS2_C+6,EXTS2_C+19]; /* (user, v8.84) waste drain & 30s carp flood-surf stretch inserted right after the carp mini-boss */
+const EXTA=22,EXTA_C=EXTS2_C+EXTS2,EXTB=24,EXTB_C=187+EXTC+EXTS2+EXTA,EXT2=EXTC+EXTS2+EXTA+EXTB,EXT2_C=EXTB_C,KOIGAP2=[-99,-99],WHGAP2=[EXTA_C+4,EXTA_C+17],WH2GAP2=[EXTB_C+6,EXTB_C+19];
+const XA2=c=>c>=187?c+EXT2:c>=150?c+EXTC+EXTS2+EXTA:c; // old column -> new column // (user) EXTENDED again: a second whirlpool sits in the MIDDLE of its water, rafts drift in from both sides // (user) the koi stretch was removed: a bank, then the whirlpool // (user) the pond is EXTENDED: 38 new columns after col 213 hold the koi and the whirlpool; the old map is untouched
 var KOI2=[];
 const KOI_CYC=4.6;
 function koiState(k){const u=((gt+k.ph)%KOI_CYC+KOI_CYC)%KOI_CYC,TOP=WATER_Y-36;
@@ -1110,10 +1111,10 @@ function updBolt2(dt){
   if(BOLT2){const b=BOLT2;b.t+=dt;b.y=surfY2(b.x);
     if(b.t>=BOLT_CH&&!b.hit){b.hit=1;flashT=.3;SFX.thunder();hiss(.25,.09,5200);shakeT=.2;shakeA=1;
       for(let i=0;i<14;i++)puff(b.x,b.y-1,1,i%2?'#e8f4ff':'#ffe9a0',90,120,.4);}
-    if(b.hit&&b.t<BOLT_CH+.14&&p.inv<=0&&p.ctrl&&!cp2Live()&&Math.abs(p.x-b.x)<15+p.hw&&p.y>b.y-30&&p.y<b.y+6)hurt(b.x);
+    if(b.hit&&b.t<BOLT_CH+.14&&p.inv<=0&&p.ctrl&&!cp2Live()&&!SF2&&Math.abs(p.x-b.x)<15+p.hw&&p.y>b.y-30&&p.y<b.y+6)hurt(b.x);
     if(b.t<BOLT_CH&&Math.random()<dt*9)hiss(.05,.012,6000+Math.random()*3000); // crackle
     if(b.t>BOLT_CH+2.6)BOLT2=null;return;}
-  if(state!=='play'||boss||cutView||clearK>0||!p.ctrl||cp2Live()||(CP2&&typeof cpA0==='function'&&p.x>cpA0()-W*.6&&p.x<cpA1()+W*.6))return; /* v8.21 (user): no strikes in the koi fight or in cutscenes */bolt2T-=dt;if(bolt2T>0)return;bolt2T=3+Math.random()*4; // (user) a strike every 3-7 s
+  if(state!=='play'||boss||cutView||clearK>0||!p.ctrl||cp2Live()||SF2||(CP2&&typeof cpA0==='function'&&p.x>cpA0()-W*.6&&p.x<cpA1()+W*.6))return; /* v8.21 (user): no strikes in the koi fight or in cutscenes */bolt2T-=dt;if(bolt2T>0)return;bolt2T=3+Math.random()*4; // (user) a strike every 3-7 s
   const x=p.x+(p.vx>=0?1:-1)*(10+Math.random()*90)+(Math.random()-.5)*30;if(x<40||x>(214+EXT2)*T)return;
   BOLT2={x,y:surfY2(x),t:0,seed:Math.floor(Math.random()*1e6),hit:0};}
 function boltPath2(x0,y0,x1,y1,seed,rough){const pts=[[x0,y0]];const n=Math.max(6,Math.round((y1-y0)/9));let x=x0;
@@ -3058,6 +3059,305 @@ function drawCP2(cx){const S=CP2;if(LV!==2||!S)return;const b=S.b,G=WATER_Y;
     else if(q.k==='patch')alpha(a,()=>{ctx.save();ctx.translate(R(x),R(y));ctx.rotate(q.rot);for(let i=-5;i<=5;i+=3){rect(-6,i,12,1,'#7a8a8e');rect(i,-6,1,12,'#8a9a9e');}rect(-1,-1,2,2,'#3a4448');ctx.restore();});
     else if(q.k==='ring')alpha(a,()=>{ctx.save();ctx.translate(R(x),R(y+(uw?Math.sin(q.t*3):0)));ctx.rotate(uw?0:q.rot);ctx.strokeStyle='#e8f4f4';ctx.lineWidth=1;for(const o of [-6,0,6]){ctx.beginPath();ctx.ellipse(o,0,3.4,2.2,0,0,7);ctx.stroke();}rect(-9,-3,18,1,'#ffffff');ctx.restore();});}
   if(S.st==='st'&&S.cuts<3){const kx=S.kx-cx,ky=b.y-26;ctx.save();ctx.globalAlpha*=S.onB>0?1:.5;clawBar(kx,ky-8,0,S);ctx.restore();if(S.onB>0&&Math.abs(p.x-S.kx)<20)keyHint(kx-4,ky-14,'CÀO');}}
+/* (user, v8.84) Level 2 extension: after freeing the Carp (CP2), a concrete waste drain opens behind the cat,
+   unleashing a surging flood wave. The cat flees in panic, the Carp bursts up to rescue it onto its back, and
+   for ~30 s they surf the flood together (Jump = cat leaps up while the Carp dives underneath obstacles and
+   resurfaces to catch the cat). When the water recedes, the Carp brings the cat safely onto the far shore. */
+var SF2=null,SFD2=false,SF2BYE=null;
+const SF2_DUR=30;
+const sf2PipeX=()=>EXTS2_C*T+10,sf2TrigX=()=>EXTS2_C*T+44,sf2EdgeX=()=>SF2GAP[0]*T-4,sf2ShoreX=()=>(SF2GAP[1]+1)*T+20;
+function sf2ObsList(){
+  const K=['log','drum','debris','branch','junkwave'],out=[];
+  // 18 well-paced surface obstacles spanning ~30s of surfing (~3900px total), clearing out in the last 2.8s
+  const gaps=[240,225,215,230,205,215,245,200,205,235,200,210,235,195,205,230,200,215];
+  let u=290;
+  for(let i=0;i<gaps.length;i++){
+    const k=K[(i*2+(i>>2))%K.length];
+    const hw=k==='log'?13:k==='debris'?12:k==='junkwave'?11:k==='drum'?10:8;
+    const hh=k==='branch'?18:k==='junkwave'?14:k==='drum'?13:k==='debris'?12:11;
+    out.push({u,k,hw,hh,hit:false,v:i%5,ph:i*1.7});
+    u+=gaps[i];
+  }
+  return out;
+}
+function updSF2World(dt){
+  if(LV!==2||state!=='play')return;
+  if(SF2BYE){const B=SF2BYE;B.t+=dt;B.ph+=dt*14;if(B.t>2.2)SF2BYE=null;}
+  if(!SF2&&!SFD2&&CPD2&&!cutView&&!boss&&p.x>sf2TrigX()&&p.x<sf2EdgeX()+16){
+    SF2={ph:'open',t:0,gate:0,wx:sf2PipeX()+6,wh:0,cx:104,carpX:104,ch:0,cv:0,coyote:0,jumping:false,
+      dive:0,carpAng:0,bob:0,phC:0,d:0,v:118,st:0,obs:sf2ObsList(),parts:[],bub:[],
+      rx0:0,ry0:0,cb:{x:0,y:WATER_Y+36,vis:0,ang:0}};
+    p.ctrl=false;releaseKeys();p.vx=0;p.idleT=0;
+    SFX.clank&&SFX.clank();hiss(.7,.06,520);shakeT=.5;shakeA=2.2;vib(40,.4,.25);
+    return;
+  }
+  if(!SF2)return;
+  const S=SF2;S.t+=dt;S.phC+=dt*15;p.idleT=0;
+  if(S.ph==='open'){
+    S.gate=ease(clamp(S.t/.85,0,1));
+    if(S.t>.15&&Math.random()<dt*18){shakeT=Math.max(shakeT,.1);shakeA=Math.max(shakeA,1.8);}
+    if(S.t>.25){S.wh=lerp(0,38,ease(clamp((S.t-.25)/1.1,0,1)));S.wx=sf2PipeX()+10+ease(clamp((S.t-.25)/1.3,0,1))*34;
+      if(Math.random()<dt*40)parts.push({x:sf2PipeX()+12+Math.random()*14,y:GROUND_Y-2-Math.random()*20,vx:40+Math.random()*70,vy:-25-Math.random()*45,life:.55,max:.55,c:Math.random()<.5?'#cfeef7':'#7aa89a',g:240});}
+    if(S.t>.25&&S.t<1.15){p.face=-1;if(!S.stEx){S.stEx=1;SFX.meow&&SFX.meow();}}
+    if(S.t>=1.15)p.face=1;
+    if(S.t>=1.55){S.ph='run';S.t=0;SFX.splash();hiss(1.2,.07,650);shakeT=.4;shakeA=2.4;}
+  }else if(S.ph==='run'){
+    // cat sprints right in panic; the curling flood wave surges faster behind and nearly overtakes it
+    p.face=1;p.vx=90;p.x=Math.min(sf2EdgeX()-2,p.x+p.vx*dt);p.y=GROUND_Y;p.onGround=true;p.ph+=dt*14;p.pose=poseRun(p.ph,1,0);
+    S.wx+=138*dt;S.wh=38+Math.sin(S.t*12)*3;
+    if(Math.random()<dt*45)parts.push({x:S.wx+Math.random()*10,y:GROUND_Y-Math.random()*S.wh,vx:60+Math.random()*70,vy:-40-Math.random()*60,life:.5,max:.5,c:Math.random()<.5?'#e8f8ff':'#6a9ca8',g:260});
+    if(Math.random()<dt*16)shakeT=Math.max(shakeT,.08),shakeA=Math.max(shakeA,1.6);
+    if(S.wx>=p.x-16||p.x>=sf2EdgeX()-3){
+      S.ph='rescue';S.t=0;S.rx0=p.x;S.ry0=p.y;
+      S.cb={x:p.x+26,y:WATER_Y+28,vis:1,ang:-.35};
+      SFX.splash();SFX.jump();puff(p.x+26,WATER_Y,22,'#cfeef7',80,120,.55,300);vib(30,.35,.2);
+    }
+  }else if(S.ph==='rescue'){
+    const u=clamp(S.t/.85,0,1),e=ease(u);
+    S.wx+=110*dt;
+    S.cb.x=lerp(S.rx0+26,S.rx0+54,e);S.cb.y=lerp(WATER_Y+20,WATER_Y-6,ease(clamp(u*1.6,0,1)));S.cb.ang=lerp(-.38,0,e);
+    p.x=lerp(S.rx0,S.cb.x-2,e);p.y=lerp(S.ry0,S.cb.y-12,e)-Math.sin(u*Math.PI)*34;p.face=1;p.onGround=false;p.vy=u<.5?-150:150;
+    if(Math.random()<dt*26)parts.push({x:S.cb.x+(Math.random()*2-1)*24,y:WATER_Y,vx:-20+Math.random()*40,vy:-30-Math.random()*40,life:.45,max:.45,c:'#e8f8ff',g:220});
+    if(u>=1){S.ph='surf';S.t=0;S.st=0;S.cx=104;S.carpX=104;S.ch=0;S.cv=0;S.dive=0;S.bob=4;S.d=0;S.v=118;p.ctrl=true;SFX.splash();puff(S.cb.x,WATER_Y,16,'#e8f8ff',70,80,.45,260);}
+  }
+}
+function updSurf2(dt){
+  const S=SF2;if(!S)return;
+  S.t+=dt;S.phC+=dt*(S.dive>4?20:14);if(lvS&&!cutView)lvS.t+=dt;
+  p.inv=Math.max(0,p.inv-dt);jumpPressed-=dt;
+  const wy=S.ph==='recede'?lerp(WATER_Y-7,WATER_Y,ease(clamp(S.t/1.6,0,1))):WATER_Y-7+Math.sin(gt*2.4)*1.5+Math.max(0,(S.st-26)/4)*7;
+  S.wy=wy;
+  // update splash particles & underwater bubbles
+  for(const q of S.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=260*dt;q.l-=dt;}S.parts=S.parts.filter(q=>q.l>0);
+  for(const q of S.bub){q.x-=S.v*.35*dt;q.y-=26*dt;q.l-=dt;}S.bub=S.bub.filter(q=>q.l>0);
+  if(S.ph==='surf'){
+    S.st+=dt;
+    // speed curve: ramps gently 118 -> 150, then eases down in final 3s as water calms
+    const prog=clamp(S.st/SF2_DUR,0,1);
+    S.v=prog<.82?lerp(118,150,prog/.82):lerp(150,92,(prog-.82)/.18);
+    S.d+=S.v*dt;
+    // subtle water roar ambience
+    if(Math.random()<dt*2.4)hiss(.22,.015,900+Math.random()*400);
+    // left/right micro-positioning on the flood
+    const dir=(keys.R?1:0)-(keys.L?1:0);
+    S.cx=clamp(S.cx+dir*68*dt,66,174);
+    if(S.ch<=0)S.coyote=.1;else S.coyote=Math.max(0,S.coyote-dt);
+    // Jump! Cat leaps high into the air while the Carp dives underneath obstacles and resurfaces to catch the cat
+    if(jumpPressed>0&&(S.ch<=0||S.coyote>0)){
+      S.cv=282;S.ch=Math.max(S.ch,1);S.coyote=0;S.jumping=true;jumpPressed=0;
+      SFX.jump();SFX.splash();vib(14,.18,.1);
+      for(let i=0;i<10;i++)S.parts.push({x:S.carpX+(Math.random()*2-1)*18,y:wy,vx:-S.v*.25+(Math.random()*2-1)*45,vy:-35-Math.random()*55,l:.45,c:i%2?'#e8f8ff':'#a8dce8'});
+    }
+    if(!keys.J&&S.jumping&&S.cv>95){S.cv*=.62;S.jumping=false;}
+    if(S.ch>0||S.cv>0){
+      S.cv-=730*dt;S.ch+=S.cv*dt;
+      if(S.ch<=0){
+        S.ch=0;S.cv=0;S.jumping=false;S.bob=5.5;
+        SFX.splash();vib(12,.15,.1);
+        for(let i=0;i<12;i++)S.parts.push({x:S.carpX+(Math.random()*2-1)*20,y:wy,vx:-S.v*.2+(Math.random()*2-1)*55,vy:-25-Math.random()*48,l:.4,c:i%2?'#ffffff':'#bfe6f4'});
+      }
+    }
+    // Carp tracks cat X and dives smoothly below water whenever the cat is airborne, resurfacing right under the cat!
+    S.carpX+=(S.cx-S.carpX)*Math.min(1,dt*14);
+    const targetDive=S.ch>0?Math.min(28,S.ch*.72):0;
+    const prevDive=S.dive;
+    S.dive+=(targetDive-S.dive)*Math.min(1,dt*15);
+    const dvel=(S.dive-prevDive)/Math.max(.001,dt);
+    const targetAng=S.ch>0?clamp(dvel*.0045,-.36,.42):Math.sin(gt*7)*.03;
+    S.carpAng+=(targetAng-S.carpAng)*Math.min(1,dt*12);
+    S.bob*=Math.exp(-dt*10);
+    if(S.dive>6&&Math.random()<dt*22)S.bub.push({x:S.carpX+(Math.random()*2-1)*16,y:wy+S.dive-2,l:.45});
+    if(S.dive<=4&&Math.random()<dt*26)S.parts.push({x:S.carpX-24+(Math.random()*2-1)*6,y:wy+1,vx:-S.v*.55-Math.random()*25,vy:-12-Math.random()*25,l:.3,c:'#e8f8ff'});
+    // obstacle collisions (cat must jump over; carp safely dives beneath!)
+    const catY=wy-16+S.bob-S.ch;
+    for(const o of S.obs){
+      if(o.hit)continue;
+      const sx=o.u-S.d;
+      if(sx<-40||sx>W+40)continue;
+      const oy=wy+2+Math.sin(gt*4+o.ph)*1.2;
+      if(Math.abs(S.cx-sx)<o.hw+5&&catY>oy-o.hh-1&&catY-10<oy+2){
+        o.hit=true;
+        for(let i=0;i<14;i++)S.parts.push({x:sx+(Math.random()*2-1)*10,y:oy-4,vx:(Math.random()*2-1)*75,vy:-40-Math.random()*70,l:.55,c:i%2?'#e8f8ff':'#8a7058'});
+        if(p.inv<=0&&!cheat){
+          p.lives--;p.inv=1.45;SFX.hurt();hitStop(.05);shakeT=.3;shakeA=2.8;vib(45,.5,.3);updateHud();
+          if(p.lives<=0){SF2=null;setState('over');return;}
+        }
+      }
+    }
+    if(S.st>=SF2_DUR&&S.ch<=0){S.ph='recede';S.t=0;S.rx0=S.cx;S.shX=W+44;SFX.splash();}
+  }else if(S.ph==='recede'){
+    // water calms and drops; far green bank slides into view; carp delivers cat neatly onto shore
+    const u=clamp(S.t/2.1,0,1);
+    S.v=lerp(92,0,ease(clamp(S.t/1.25,0,1)));
+    S.d+=S.v*dt;
+    S.dive*=Math.exp(-dt*10);S.bob*=Math.exp(-dt*8);S.carpAng=lerp(S.carpAng,0,Math.min(1,dt*8));
+    S.shX=lerp(W+40,214,ease(clamp(S.t/1.25,0,1)));
+    if(S.t<1.25){
+      S.carpX=lerp(S.rx0,168,ease(S.t/1.25));S.cx=S.carpX;S.ch=0;
+    }else{
+      const hu=clamp((S.t-1.25)/.7,0,1),he=ease(hu);
+      if(!S.hopSfx){S.hopSfx=1;SFX.jump();}
+      S.cx=lerp(168,238,he);
+      S.ch=Math.sin(hu*Math.PI)*28+lerp(0,4,he);
+      S.carpX=lerp(168,154,he);
+    }
+    if(u>=1){
+      // transition seamlessly back to the main world on the far bank!
+      SF2=null;SFD2=true;
+      const sx=sf2ShoreX();
+      p.x=sx;p.y=groundY(SF2GAP[1]+1);p.vx=0;p.vy=0;p.face=1;p.onGround=true;p.ctrl=true;
+      cam=clamp(p.x-W*.42,0,LW-W);
+      for(const f of flags)if(f.x<=sx+32)f.on=true;
+      lastCheck=Math.max(lastCheck,sx);saveCheck(2,lastCheck);
+      SF2BYE={x:SF2GAP[1]*T-8,y:WATER_Y-6,t:0,ph:0};
+      SFX.win();
+      puff(sx,p.y,10,'#cfeef7',50,40,.4,200);
+    }
+  }
+}
+function drawDrain2(cx){
+  if(LV!==2)return;
+  const px=sf2PipeX()-cx;if(px<-70||px>W+70)return;
+  const gy=GROUND_Y,gate=SF2?SF2.gate:SFD2?.35:0;
+  // heavy concrete headwall set into the bank
+  rect(R(px-22),gy-46,44,46,'#52585c');rect(R(px-22),gy-46,44,3,'#7c8488');rect(R(px-22),gy-46,3,46,'#3a4044');rect(R(px+19),gy-46,3,46,'#3a4044');
+  // yellow-black hazard lintel stripe above culvert
+  for(let i=0;i<10;i++)rect(R(px-18+i*3.6),gy-41,3,3,i%2?'#222226':'#c8a430');
+  // dark round culvert mouth
+  disc(R(px),gy-18,16,'#2a3034');disc(R(px),gy-18,14,'#0d1418');
+  // iron sluice gate sliding up as the drain opens
+  const gh=Math.round((1-gate)*28);
+  if(gh>0){rect(R(px-14),gy-32,28,gh,'#3e464c');for(let i=-10;i<=10;i+=5)rect(R(px+i),gy-32,1,gh,'#22282c');rect(R(px-14),gy-32+gh-2,28,2,'#6a747a');}
+  // rusty grime streaks & wastewater gushing out when open
+  rect(R(px-16),gy-10,2,10,'#5a3a22');rect(R(px+13),gy-12,2,12,'#5a3a22');
+  if(gate>.08){
+    const gw=Math.round(gate*26),flow=SFD2&&!SF2?.35:1;
+    alpha(.85*flow,()=>{rect(R(px-gw/2),gy-16,gw,16,'#386874');rect(R(px-gw/2+2),gy-15,Math.max(2,gw-4),14,'#5a9aa8');
+      for(let i=0;i<4;i++){const fy=gy-14+((Math.floor(gt*28+i*5))%14);rect(R(px-gw/2+2+i*5),fy,3,2,'#e8f8ff');}});
+  }
+}
+function drawSF2World(cx){
+  if(LV!==2)return;
+  if(SF2BYE){
+    const B=SF2BYE,X=B.x-cx;
+    if(X>-90&&X<W+90){
+      const u=clamp(B.t/2.2,0,1),by=WATER_Y-6+u*u*36-Math.sin(Math.min(1,u*1.8)*Math.PI)*18;
+      const art=koiBig(Math.floor(B.ph)%AF,0,0,3);
+      ctx.save();ctx.beginPath();ctx.rect(0,0,W,WATER_Y+1);ctx.clip();
+      ctx.save();ctx.translate(R(X),R(by));ctx.rotate(u>.4?.25:-.15);ctx.scale(-1,1);ctx.drawImage(art,-CPB_W/2,-CPB_H/2);ctx.restore();
+      ctx.restore();
+      if(B.t<1.4)bubble(X,by-28,GLY.hrt);
+    }
+  }
+  const S=SF2;if(!S||S.ph==='surf'||S.ph==='recede')return;
+  // towering curling waste-water flood wave surging from the drain
+  const wx=S.wx-cx,wh=S.wh,gy=GROUND_Y;
+  if(wh>1&&wx>-40){
+    const x0=Math.max(-20,sf2PipeX()-cx-10);
+    alpha(.88,()=>{
+      rect(R(x0),R(gy-wh*.55),Math.max(0,R(wx-x0)),R(wh*.55+36),'#2e6474');
+      rect(R(x0),R(gy-wh*.55),Math.max(0,R(wx-x0)),3,'#88c8d8');
+      // curling wave crest at the front
+      for(let dx=-18;dx<=10;dx++){
+        const k=1-Math.abs(dx)/18,h2=wh*(.45+.55*k*k)+Math.sin(gt*16+dx*.4)*2;
+        rect(R(wx+dx),R(gy-h2),2,R(h2+34),'#3a788a');
+        rect(R(wx+dx),R(gy-h2),2,3,'#e8f8ff');
+      }
+    });
+  }
+  if(S.ph==='open'&&S.t>.25&&S.t<1.25)bubble(p.x-cx,p.y-22,GLY.ex);
+  if(S.ph==='run'&&Math.floor(S.t*6)%2===0)bubble(p.x-cx,p.y-22,GLY.ex);
+  if(S.cb&&S.cb.vis){
+    const X=S.cb.x-cx,art=koiBig(Math.floor(S.phC)%AF,1,0,3);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,WATER_Y+4);ctx.clip();
+    ctx.save();ctx.translate(R(X),R(S.cb.y));ctx.rotate(S.cb.ang);ctx.drawImage(art,-CPB_W/2,-CPB_H/2);ctx.restore();
+    ctx.restore();
+  }
+}
+function drawSurf2Obs(o,sx,wy){
+  const X=R(sx),Y=R(wy+2+Math.sin(gt*4+o.ph)*1.2);
+  if(o.k==='log'){
+    rect(X-13,Y-9,26,10,'#3e2818');rect(X-13,Y-9,26,2,'#6b482c');rect(X-12,Y-5,24,1,'#2a1a0e');
+    disc(X-13,Y-4,4,'#5a3b22');disc(X-13,Y-4,2,'#8a6644');
+    rect(X-6,Y-11,7,2,'#4b8a42');rect(X+4,Y-10,5,2,'#5ea64e');
+  }else if(o.k==='drum'){
+    const C=[['#225282','#4282b8'],['#8a2822','#c44e42'],['#8a6e14','#cca628']][o.v%3];
+    rect(X-9,Y-13,18,14,C[0]);rect(X-8,Y-12,14,12,C[1]);rect(X-9,Y-9,18,2,'#1e2024');rect(X-9,Y-4,18,2,'#1e2024');
+    rect(X-5,Y-12,3,4,'#7a3a18');rect(X+2,Y-7,4,3,'#7a3a18');
+  }else if(o.k==='debris'){
+    rect(X-12,Y-10,13,11,'#1c2026');rect(X-10,Y-12,8,3,'#2e343e');
+    rect(X-1,Y-11,12,12,'#7c5630');rect(X,Y-11,10,2,'#a87a48');rect(X+2,Y-7,7,1,'#4a321a');
+    rect(X-6,Y-8,3,5,'#3a8a6a');
+  }else if(o.k==='branch'){
+    rect(X-8,Y-9,16,10,'#3a2416');rect(X-6,Y-11,12,3,'#5a3a22');
+    for(let i=0;i<11;i++)rect(X-2+Math.round(i*.35),Y-9-i,3,2,i%2?'#4c301c':'#362012');
+    rect(X+2,Y-18,5,2,'#5a3a22');rect(X-6,Y-15,5,2,'#4c301c');
+  }else{
+    for(let dx=-11;dx<=11;dx++){const h=Math.round(14*(1-(dx/12)*(dx/12)));rect(X+dx,Y-h,1,h+2,'#346e82');rect(X+dx,Y-h,1,2,'#e8f8ff');}
+    rect(X-4,Y-9,5,4,'#c84a3a');rect(X+2,Y-7,4,3,'#e8e0d0');
+  }
+  // foam ring at obstacle waterline
+  rect(X-o.hw-2,Y,o.hw*2+4,2,'#e8f8ff');
+}
+function drawSurf2(){
+  const S=SF2,wy=S.wy??(WATER_Y-7),calm=S.ph==='recede'?ease(clamp(S.t/1.4,0,1)):clamp((S.st-26)/4,0,1);
+  // reuse Level 2's lush stormy sky, misty hills & weeping willows scrolling past at flood speed!
+  drawBack(R(cam+S.d*.48));
+  alpha(.26*(1-calm),()=>rect(0,0,W,H,'#142430'));
+  SHX=SHY=0;const doShake=shakeT>0&&OPT.shake;if(doShake){SHX=R((Math.random()*2-1)*shakeA);SHY=R((Math.random()*2-1)*shakeA);ctx.save();ctx.translate(SHX,SHY);}
+  // diagonal rain streaks while the flood rages
+  if(calm<.95)alpha(.42*(1-calm),()=>{
+    for(let i=0;i<26;i++){const rx=((i*37-gt*220)%(W+40)+W+40)%(W+40)-20,ry=((i*29+gt*260)%H);rect(R(rx),R(ry),1,6,'#d8eef8');}
+  });
+  // far green shore sliding in during recede phase
+  if(S.ph==='recede'&&S.shX<W+24){
+    const sx=R(S.shX),gy=GROUND_Y;
+    rect(sx,gy,W-sx+40,H-gy,'#4a3828');rect(sx,gy,W-sx+40,4,'#4a8c3f');rect(sx,gy,W-sx+40,1,'#72b858');
+    // welcoming willow & grass tufts on shore
+    for(let i=0;i<6;i++)rect(sx+8+i*18,gy-2,3,2,'#5aa64a');
+  }
+  // back layer of rushing floodwater
+  rect(0,R(wy),W,H-R(wy),'#23566a');
+  rect(0,R(wy+10),W,H-R(wy+10),'#194254');
+  // surface wave shimmer & fast foam streaks
+  rect(0,R(wy),W,2,mixHex('#a8dce8','#c4ecf4',calm));
+  for(let i=0;i<14;i++){
+    const sx=((i*41-S.d*1.05)%(W+40)+W+40)%(W+40)-20,sy=wy+4+(i%4)*5;
+    rect(R(sx),R(sy),8+(i%3)*5,1,'#68b0c4');
+  }
+  // Carp! Above water when riding, diving smoothly underwater with translucent clip when cat jumps
+  const carpY=wy-5+S.bob+S.dive,art=koiBig(Math.floor(S.phC)%AF,S.dive>4?1:0,0,3);
+  const drawC=()=>{ctx.save();ctx.translate(R(S.carpX),R(carpY));ctx.rotate(S.carpAng);ctx.drawImage(art,-CPB_W/2,-CPB_H/2);ctx.restore();};
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,R(wy)+2);ctx.clip();drawC();ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(0,R(wy)+2,W,H);ctx.clip();alpha(.38,drawC);ctx.restore();
+  // underwater bubbles rising from the diving carp
+  for(const q of S.bub)alpha(clamp(q.l*2.5,0,1),()=>{rect(R(q.x),R(q.y),2,2,'#e8f8ff');rect(R(q.x),R(q.y),1,1,'#ffffff');});
+  // surface obstacles bobbing in the flood
+  for(const o of S.obs){if(o.hit)continue;const sx=o.u-S.d;if(sx<-36||sx>W+36)continue;drawSurf2Obs(o,sx,wy);}
+  // Cat riding on Carp's back or leaping high above obstacles
+  if(!(p.inv>0&&Math.floor(p.inv*14)%2)){
+    const cy=S.ph==='recede'&&S.t>=1.25?lerp(wy-16,GROUND_Y,clamp((S.t-1.25)/.7,0,1))-Math.sin(clamp((S.t-1.25)/.7,0,1)*Math.PI)*28:wy-15+S.bob-S.ch;
+    const pose=S.ch>2?{k:S.cv>40?'jumpup':S.cv>-50?'apex':'fall'}:S.ph==='recede'&&S.t>=1.95?{k:'stand'}:{k:'crouch'};
+    drawCatAt(pose,gt,S.cx,cy,1);
+  }
+  // roaring curling flood wave wall churning on the left edge (subsides as water recedes)
+  const wallK=1-calm;
+  if(wallK>.04){
+    const ww=Math.round(30*wallK),wh=Math.round(44*wallK);
+    alpha(.9,()=>{
+      for(let x=0;x<ww;x++){
+        const u=x/Math.max(1,ww),h2=wh*(1-u*.55)+Math.sin(gt*14+x*.35)*3*wallK;
+        rect(x,R(wy-h2),1,R(h2+H-wy),'#2c687c');
+        rect(x,R(wy-h2),1,3,'#e8f8ff');
+      }
+    });
+  }
+  // splash particles
+  for(const q of S.parts)alpha(clamp(q.l*2.5,0,1),()=>rect(R(q.x),R(q.y),2,2,q.c));
+  // subtle foreground foam streaks rushing past
+  alpha(.35*(1-calm*.6),()=>{for(let i=0;i<6;i++){const fx=((i*67-S.d*1.45)%(W+60)+W+60)%(W+60)-30;rect(R(fx),H-8+(i%3)*2,14,2,'#c8ecf4');}});
+  if(doShake)ctx.restore();
+}
 function padTop(d){return d.top0+d.dip;}
 // (user) later in the pond the lily pads give way to rusty chemical drums floating on their sides (same sink timing as the pads), five kinds
 const RAFTS=[0,1,2,3,4].map(v=>{const [c,g]=mkCanvas(32,22),rnd=mulberry(v*71+5);const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
@@ -3549,7 +3849,7 @@ function drawDockPosts(cx){
     if(t==='p'&&LV!==2&&(tileAt(c-1,r)!=='p'||tileAt(c+1,r)!=='p')){const px=tileAt(c-1,r)!=='p'?X+5:X+8;rect(px,r*T+8,3,gy-r*T-8,'#4a2a14');rect(px+1,r*T+8,1,gy-r*T-8,'#7a4a26');}
     if(t==='q'&&tileAt(c-1,r)==='q'&&tileAt(c+1,r)!=='q'){const sx=X-2,sw=Math.round(Math.sin(gt*1.4+c)*.6);for(let y=r*T+5;y<gy;y++){const o=Math.round(Math.sin((y-r*T)*.12)*1.5)+sw;rect(sx+o,y,2,1,'#3f8a3c');rect(sx+o,y,1,1,'#5aa64a');}}}
 }
-const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],CPGAP2,WHGAP2,[XA2(176),XA2(186)],WH2GAP2,[200+EXT2,213+EXT2]]; // old gaps after col 150 shifted: [198,208] the raft pond, [246,259] the rubbish pond
+const GAPS2=[[21,29],[49,60],[79,88],[103,116],[135,147],CPGAP2,SF2GAP,WHGAP2,[XA2(176),XA2(186)],WH2GAP2,[200+EXT2,213+EXT2]]; // old gaps after col 150 shifted: [198,208] the raft pond, [246,259] the rubbish pond
 function buildMap2(){
   map=[...Array(ROWS)].map(()=>Array(COLS).fill(' '));
   const ground=(c0,c1,top=9,type='G')=>{for(let c=c0;c<=c1;c++)for(let r=top;r<ROWS;r++)map[r][c]=r===top?type:'D';};
@@ -3560,7 +3860,7 @@ function buildMap2(){
   ground(89,102);ground(95,97,8);
   ground(117,134);tl(124,127,6,'q');
   tl(133,149,8,'p');
-  ground(148,CPGAP2[0]-1);ground(CPGAP2[1]+1,EXTA_C-1);ground(EXTA_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXTA_C+EXTA-1);ground(XA2(150),XA2(175)); // (user) stretch A (first whirlpool) cut into the long bank
+  ground(148,CPGAP2[0]-1);ground(CPGAP2[1]+1,SF2GAP[0]-1);ground(SF2GAP[1]+1,EXTA_C-1);ground(EXTA_C,WHGAP2[0]-1);ground(WHGAP2[1]+1,EXTA_C+EXTA-1);ground(XA2(150),XA2(175)); // (user) stretch A (first whirlpool) cut into the long bank
   // second half: longer swims, a third log, more raised lotus leaves
   ground(EXTB_C,WH2GAP2[0]-1);ground(WH2GAP2[1]+1,EXTB_C+EXTB-1); // (user) stretch B: a bank, the second whirlpool, a bank
   ground(XA2(187),XA2(199));tl(XA2(191),XA2(194),6,'q');
@@ -3573,13 +3873,14 @@ function resetLevel2(){
   const frog=(c,y)=>enemies.push({type:'frog',x:c*T+8,y:y!==undefined?y:groundY(c),vx:0,vy:0,hw:6,h:9,dir:-1,alive:true,dead:0,onGround:true,st:'sit',t:hash(c)*2,hopT:2+hash(c*3)*2,cool:.5,tg:0,ldir:-1});
   [14,34,46,66,75,93,100,122,131,XA2(155),XA2(161),XA2(190),XA2(197),218+EXT2,228+EXT2].forEach(c=>frog(c));frog(36,6*T);frog(126,6*T);frog(XA2(193),6*T);frog(217+EXT2,5*T);
   pads=[];let i=0;
-  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===CPGAP2[0]||a===KOIGAP2[0]||a===WHGAP2[0]||a===WH2GAP2[0])continue;const raft=a>=170;for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
+  for(const [a,b] of GAPS2){const x0=a*T,x1=(b+1)*T,n=Math.round((x1-x0)/52)-1;if(map[8][a+2]==='p'||a===CPGAP2[0]||a===KOIGAP2[0]||a===WHGAP2[0]||a===WH2GAP2[0])continue;const raft=a>=170&&a!==SF2GAP[0];for(let k=1;k<=n;k++){const h1=hash(a*13+k*7),h2=hash(a*5+k*11);pads.push({x:Math.round(x0+(x1-x0)*k/(n+1)+(h1-.5)*(raft?22:14)),top0:WATER_Y-2+(raft?Math.round(h2*2):0),st:'float',t:0,dip:0,v:raft?Math.floor(h2*3):(i++)%4,raft,on:false});}} // rafts of rubbish only near the boss, drifted unevenly
   for(let k=0;k<4;k++)pads.push({x:WHGAP2[0]*T+44+k*50,top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%3,raft:true,wh:1,on:false}); // (user) whirlpool: 4 evenly spaced rafts ride the current toward the vortex
   {const x0=WH2GAP2[0]*T,x1=(WH2GAP2[1]+1)*T;for(const [x,dir] of [[x0+20,1],[x0+48,1],[x0+76,1],[x1-20,-1],[x1-48,-1],[x1-76,-1]])pads.push({x,dir,top0:WATER_Y-2,st:'float',t:0,dip:0,v:(x>>3)%3,raft:true,wh:2,on:false});} // second whirlpool: three rafts from each bank drift in, packed close, so the hard part is the leap over the vortex
-  jumpers=GAPS2.filter(([a])=>a!==CPGAP2[0]&&a!==TRASH_GAP[0]&&a!==WHGAP2[0]&&a!==WH2GAP2[0]).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
+  jumpers=GAPS2.filter(([a])=>a!==CPGAP2[0]&&a!==SF2GAP[0]&&a!==TRASH_GAP[0]&&a!==WHGAP2[0]&&a!==WH2GAP2[0]).map(([a,b],k)=>({x0:a*T+12,x1:(b+1)*T-12,st:'wait',t:.3+hash(k*5)*1.2,x:0,y:0,vx:0,vy:0}));
   {const x0=CPGAP2[0]*T,pw=(CPGAP2[1]+1-CPGAP2[0])*T;for(let k=1;k<=6;k++)pads.push({x:x0+Math.round(pw*k/7),top0:WATER_Y-2,st:'float',t:0,dip:0,v:k%4,raft:k%2===0,cp:1,big:1});} // (user) the carp's pool: big lily pads and drums that sink slowly
-  CPD2=lastCheck>=(EXTA_C+1)*T||((CPD2||CPC2>=3)&&lastCheck>=(EXTC_C+3)*T);if(lastCheck<(EXTC_C+3)*T){CPI2=false;CPC2=0;} /* beaten stays beaten when the cat falls in on the way across */CP2=CPD2?{st:'gone',b:{vis:0},tr:[],waves:[],sh:[],bub:[],vk:0,cuts:3}:newCP2();if(!CPD2)CP2.cuts=CPC2;
-  flags=[62,119,EXTC_C+3,EXTA_C+1,XA2(160),EXTB_C+3,XA2(196),232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
+  CPD2=lastCheck>=(EXTS2_C+1)*T||((CPD2||CPC2>=3)&&lastCheck>=(EXTC_C+3)*T);if(lastCheck<(EXTC_C+3)*T){CPI2=false;CPC2=0;} /* beaten stays beaten when the cat falls in on the way across */CP2=CPD2?{st:'gone',b:{vis:0},tr:[],waves:[],sh:[],bub:[],vk:0,cuts:3}:newCP2();if(!CPD2)CP2.cuts=CPC2;
+  SF2=null;SF2BYE=null;SFD2=lastCheck>=(EXTS2_C+21)*T;
+  flags=[62,119,EXTC_C+3,EXTS2_C+2,EXTS2_C+21,EXTA_C+1,XA2(160),EXTB_C+3,XA2(196),232+EXT2].map(c=>({x:c*T+8,y:groundY(c),on:false}));
   stats={fish:0,total:0,stomps:0};
   p=LV===5?newPlayer(START5[0],START5[1]):newPlayer(56,144);
   bus={x:-400,door:0,vx:0,leaving:false,gone:true,dist:0};
@@ -3686,7 +3987,7 @@ function ambStep(now){if(muted||vol<=0||state!=='play'||paused||now<ambNext)retu
   else if(LV===5){hiss(.18,.007,2200);} // soft night city rain/air
 }
 let musMode='calm',musKey='calm:1';
-const bossMusicOn=()=>!!boss&&state==='play'&&!['dead','flee','intro'].includes(boss.state);
+const bossMusicOn=()=>(!!boss&&state==='play'&&!['dead','flee','intro'].includes(boss.state))||(LV===2&&state==='play'&&!!SF2&&SF2.ph!=='recede');
 function startMusic(){if(musTimer||!ac)return;let beat=60/MUS.bpm;musLT=musBT=ac.currentTime+.1;
   musTimer=setInterval(()=>{if(!ac||document.hidden||ac.state!=='running')return;const now=ac.currentTime;if(musLT<now-.5)musLT=now+.05;if(musBT<now-.5)musBT=now+.05;
     ambStep(now);
@@ -9863,7 +10164,7 @@ function decor2(c,r,X,Y){
   if(hash(c*29+r)>.88){const bx=X+2;rect(bx,Y-2,8,2,'#3f8a46');rect(bx+1,Y-3,6,1,'#5aa64a');}
 }
 // how ruined the land is at world x: 0 far from the boss, 1 in the boss arena
-function decayAt(x){if(LV>3)return 0;if(LV===2){const L0=262*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXTB_C+EXTB)*T)x-=EXT2*T;else if(x>=EXTB_C*T)x=187*T;else if(x>=(EXTA_C+EXTA)*T)x-=(EXTA+EXTC)*T;else if(x>=EXTC_C*T)x=150*T;return clamp((x-s0)/(e0-s0),0,1);} // the pond's old stretch keeps its old look
+function decayAt(x){if(LV>3)return 0;if(LV===2){const L0=262*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXTB_C+EXTB)*T)x-=EXT2*T;else if(x>=EXTB_C*T)x=187*T;else if(x>=(EXTA_C+EXTA)*T)x-=(EXTA+EXTS2+EXTC)*T;else if(x>=EXTC_C*T)x=150*T;return clamp((x-s0)/(e0-s0),0,1);} // the pond's old stretch keeps its old look
   if(LV===3){const L0=250*T,s0=L0*.38,e0=L0-W-40;if(x>=(EXT3_C+EXT3)*T)x-=(EXT3+EXTG3-CUT3)*T;else if(x>=EXT3_C*T)x=213*T;else if(x>=(GI3+EXTG3)*T)x-=(EXTG3-CUT3)*T;else if(x>=GI3*T)x=156*T;else if(x>=CUTA3*T)x+=CUT3*T;return clamp((x-s0)/(e0-s0),0,1);} // the old fields keep their old look
   const s0=LW*.38,e0=ARENA_X-40;return clamp((x-s0)/(e0-s0),0,1);}
 function witherAt(c){if(LV>3)return LV===4&&(c>FIRE_C+2||(fireK>.3&&c>FIRE_C-14))?4:0; // the camp's grass scorches as soon as the fire breaks out
@@ -10367,7 +10668,7 @@ function drawWorld(){
   drawStory(cx); // no "NHÀ" signpost before the bosses any more (user removed it)
   drawArenaTree(cx);
   if(!bus.gone)drawBus(bus.x-cx,144,bus.door,bus.leaving,bus.dist);
-  if(LV===2){drawDockPosts(cx);for(const d of pads)if(!padSolid(d)&&!(d.whirl&&d.st==='sink'))drawPad(d,cx);}else if(LV===5)drawBalc5(cx);else if(LV===6)drawGate6(cx);else drawCanopyTrees(cx);
+  if(LV===2){drawDockPosts(cx);drawDrain2(cx);for(const d of pads)if(!padSolid(d)&&!(d.whirl&&d.st==='sink'))drawPad(d,cx);}else if(LV===5)drawBalc5(cx);else if(LV===6)drawGate6(cx);else drawCanopyTrees(cx);
   if(LV===4)drawLost4(cx);
   drawLine6Back(cx);drawTiles(cx);drawSecret(cx);drawMachines6(cx);drawTrees4(cx);drawSq1(cx);drawCity5Extra(cx);
   if(LV===6){drawLake6(cx);drawTurtle6(cx);drawHeaps6(cx);drawTyres6(cx);drawSL6World(cx);}
@@ -10387,7 +10688,7 @@ function drawWorld(){
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
-  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}drawBoat2Front(cx);
+  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawSF2World(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}drawBoat2Front(cx);
   if(LV===6&&BURST6.length)drawBurst6(BURST6,cx);
   drawParts(cx);
   drawFore(cx);if(LV===4)drawLake4(cx);drawSprout2(cx); /* v7.39 (user): the frog-ending sprout sits in front of the foreground, drawn 2x so it reads */ // the lake sits in front of the foreground band so the water reads clearly
@@ -11387,9 +11688,10 @@ function update(dt){
   else if(state==='arrive'){updArrive(dt);updBus(dt);updParts(dt);}
   else if(state==='play'&&den1){updDen1(dt);}
   else if(state==='play'&&SL6&&SL6.ph!=='crack'){updSlide6(dt);updParts(dt);}
+  else if(state==='play'&&SF2&&(SF2.ph==='surf'||SF2.ph==='recede')){updSurf2(dt);updParts(dt);}
   else if(state==='play'){if(denFade>0)denFade-=dt;
     if(!p.ctrl&&LV===1&&bus.gone&&!boss)p.ctrl=true; // the cat waits until the bus has driven off screen
-    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);if(ROAR&&(ROAR.sub||!boss))updRoar(dt);updSwipe(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updSq1(dt);updFF4(dt);updEnemies(dt);updHeaps6(dt);updSL6(dt);updMB6(dt);updGH3(dt);updSP4(dt);updSP4Decor(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);updCP2(dt);}}updBus(dt);updParts(dt);
+    updCutView(dt);if(state!=='play')return;if(lvS&&!cutView)lvS.t+=dt;if(bossWarn)updBossWarn(dt);updPlayer(dt);if(state==='play'){updProps(dt);updLife(dt);updMoment(dt);updSecret(dt);if(ROAR&&(ROAR.sub||!boss))updRoar(dt);updSwipe(dt);updMachines6(dt);updTrees4(dt);updPond2(dt);updSq1(dt);updFF4(dt);updEnemies(dt);updHeaps6(dt);updSL6(dt);updMB6(dt);updGH3(dt);updSP4(dt);updSP4Decor(dt);updFish();updBoss(dt);sawSound1(dt);updFires4();updIgn4(dt);updChase4(dt);updHoppers(dt);updCity5(dt);if(LV===2){updPads(dt);updWaves(dt);updJumpers(dt);updCP2(dt);updSF2World(dt);}}updBus(dt);updParts(dt);
     const mbc=LV===3?gh3Cam():LV===4?sp4Cam():LV===2?cp2Cam():mb6Cam(),target=boss?ARENA_X:mbc!==null?mbc:LAND6?cam:ign4?FIRE_X-176:p.x-W*.42;cam+=(target-cam)*Math.min(1,dt*(boss||mbc!==null?4:7));cam=clamp(cam,LV===5?CAMMIN5:0,LW-W);
     if(bannerT>0){bannerT-=dt;if(bannerT<=0)show('banner',false);}
   }
@@ -11511,6 +11813,7 @@ function render(){
   }
   if(den1&&den1.ph!=='in'){drawDen1();return;}
   if(SL6&&SL6.ph!=='crack'&&LV===6){drawSlide6();drawPost();return;}
+  if(SF2&&(SF2.ph==='surf'||SF2.ph==='recede')&&LV===2){drawSurf2();drawPost();return;}
   drawWorld();
   drawPost();drawSlideFade6();
   if(den1)alpha(clamp(den1.t/.4,0,1),()=>rect(0,0,W,H,'#000'));if(denFade>0)alpha(denFade/.45,()=>rect(0,0,W,H,'#000'));
