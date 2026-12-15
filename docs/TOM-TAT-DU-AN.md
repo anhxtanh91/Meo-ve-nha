@@ -1,6 +1,6 @@
 # Home (Mèo về nhà) — Tóm tắt dự án & Quy tắc thiết kế
 
-_Cập nhật: 12/12/2026 — Phiên bản mới nhất: **v8.82**_
+_Cập nhật: 15/12/2026 — Phiên bản mới nhất: **v8.83**_
 
 ## 1. Tổng quan & Quy trình phát hành
 - **Tên game:** "Home" (đổi từ "Mèo về nhà" ngày 29/11; repo và URL giữ nguyên).
@@ -45,13 +45,14 @@ Thứ tự chơi trong game (`ORDER = [1, 6, 3, 4, 2, 5]` — lưu ý `LV` ID n�
 - **Lưu game (`localStorage`):**
   - `meo-ve-nha-save`: tiến độ màn đã hoàn thành (`completed`). Xong màn N mở màn N+1.
   - `meo-ve-nha-check`: cờ checkpoint gần nhất (`Chơi tiếp` chơi lại từ cờ này). Có cờ ngay trước khu boss ở màn 3, 5, 6.
-  - `meo-ve-nha-mem`, `meo-ve-nha-audio`, `meo-ve-nha-lang`, `meo-ve-nha-run`, `meo-ve-nha-records`.
+  - `meo-ve-nha-mem`, `meo-ve-nha-audio`, `meo-ve-nha-opt` (rung màn hình & đồng hồ speedrun), `meo-ve-nha-lang`, `meo-ve-nha-run`, `meo-ve-nha-records`.
 - **Menu tạm dừng:** Thứ tự gồm Tiếp tục, Chọn màn, Âm thanh, Ngôn ngữ, Album, Cheat, và "Quay về màn hình chính" ở cuối. Không có nút "Thoát game" (chỉ có ở màn hình chính).
 - **Cảm ứng (`#deep`):** Dải nền phản chiếu tối bên dưới màn chơi, các nút cảm ứng nằm trên nền đó.
 - **Tay cầm (Gamepad):** `gpPoll` gộp trong `frame()`, chỉ chạy khi có tay cầm kết nối.
 - **Credits:** Tạm để tên `"Anhxtanh"`, có nút bỏ qua ở góc trái trên, không thống kê số quái đã hạ.
 
 ## 5. Lịch sử gần đây
+- **v8.83 (15/12/2026):** Nhạc nền riêng & âm thanh môi trường nhẹ cho từng màn trong 6 màn (`LMUS`/`ambStep`) + crossfade mượt (`musFade`); thêm hit-stop khi đạp quái/đánh boss/bị thương, bụi phanh & hạt theo bề mặt (nước, tro, bụi), tư thế mèo mệt khi còn 1 tim; lazy-load sprite Ếch Chúa (`BF`/`BIGFROG`) và Vua Chuột (`RAT6`) giúp tăng tốc khởi động, rung haptic/tay cầm (`vib`), cùng 2 tùy chọn song ngữ trong Cài đặt (Rung màn hình & Đồng hồ speedrun `#spTimer`).
 - **v8.82 (12/12/2026):** Sửa lỗi đồng hồ `gt`/`st` vẫn chạy khi tạm dừng, sửa lỗi dồn nốt nhạc nền khi quay lại từ tab ẩn, sửa bóng mờ boss phụ thuộc 60Hz, sửa cache `sw.js`, xóa 21 cảnh báo Canvas2D; tối ưu `shapeSprite`/`strSprite` (bounding box + `ImageData` + lật trái lười), `bigFrogP`, `paintClumps`, cache gradient/glow/âm thanh trống — giảm thời gian tải từ ~6–6.8s xuống ~2.5s và giảm RAM JS Heap từ ~23.4 MB xuống ~10.7 MB.
 - **v8.81 (11/12/2026):** Boss Mèo Hoang tan vào bóng tối, trò đoán 3 thùng rác.
 - **v8.77–v8.80:** Làm lại logo "Home" tường vôi rêu + dây len quấn chéo.
