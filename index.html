@@ -196,7 +196,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.85</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.86</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3070,15 +3070,21 @@ const SF2_DUR=30;
 const sf2PipeX=()=>EXTS2_C*T+14,sf2TrigX=()=>EXTS2_C*T+44,sf2EdgeX=()=>SF2GAP[0]*T-4,sf2ShoreEdge=()=>(SF2GAP[1]+1)*T,sf2ShoreX=()=>sf2ShoreEdge()+20;
 const sf2CamEnd=()=>clamp(sf2ShoreX()-W*.42,0,LW-W);
 function sf2ObsList(){
-  const K=['log','drum','debris','branch','junkwave'],out=[];
-  const gaps=[240,225,215,230,205,215,245,200,205,235,200,210,235,195,205,230,200,215];
-  let u=290;
-  for(let i=0;i<gaps.length;i++){
-    const k=K[(i*2+(i>>2))%K.length];
+  // (user, v8.86) varied rhythm instead of uniform spacing: quick double/triple hops, scenic breathers, and surging junkwaves
+  const seq=[
+    [290,'log'],[285,'drum'],[195,'debris'],
+    [150,'log'],[148,'branch'],[345,'drum'], // first quick double-hop -> breather
+    [200,'junkwave'],[225,'debris'],[148,'log'],[146,'drum'],[325,'branch'], // surging wave + double -> breather
+    [154,'drum'],[146,'branch'],[152,'log'],[235,'junkwave'], // climax triple-hop rhythm
+    [150,'debris'],[148,'branch'],[330,'log'],[168,'junkwave'] // final burst before flood calms
+  ];
+  const out=[];let u=0;
+  for(let i=0;i<seq.length;i++){
+    u+=seq[i][0];
+    const k=seq[i][1];
     const hw=k==='log'?13:k==='debris'?12:k==='junkwave'?11:k==='drum'?10:8;
     const hh=k==='branch'?18:k==='junkwave'?14:k==='drum'?13:k==='debris'?12:11;
-    out.push({u,k,hw,hh,hit:false,v:i%5,ph:i*1.7});
-    u+=gaps[i];
+    out.push({u,k,hw,hh,hit:false,v:i%5,ph:i*1.7,spd:k==='junkwave'?22:0});
   }
   return out;
 }
@@ -3256,7 +3262,8 @@ function updSurf2(dt){
   const catY=wy-16+S.bob-S.ch;
   for(const o of S.obs){
     if(o.hit)continue;
-    const sx=o.u-S.d;
+    let sx=o.u-S.d;
+    if(o.spd&&sx<W+30&&sx>-50){o.u-=o.spd*dt;sx=o.u-S.d;}
     if(sx<-40||sx>W+40)continue;
     const oy=wy+2+Math.sin(gt*4+o.ph)*1.2;
     if(Math.abs(S.cx-sx)<o.hw+5&&catY>oy-o.hh-1&&catY-10<oy+2){
