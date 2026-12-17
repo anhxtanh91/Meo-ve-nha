@@ -196,7 +196,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.86</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.87</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3065,7 +3065,7 @@ function drawCP2(cx){const S=CP2;if(LV!==2||!S)return;const b=S.b,G=WATER_Y;
    in panic, the Carp bursts up to rescue it onto its back, and for ~30 s they surf the flood together
    (Jump = cat leaps up while the Carp dives underneath obstacles and resurfaces to catch the cat). When the
    flood recedes, the Carp glides smoothly to the real far shore in world space with zero camera/art jump. */
-var SF2=null,SFD2=false,SF2BYE=null;
+var SF2=null,SFD2=false,SF2BYE=null,SF2HIDEP=0;
 const SF2_DUR=30;
 const sf2PipeX=()=>EXTS2_C*T+14,sf2TrigX=()=>EXTS2_C*T+44,sf2EdgeX=()=>SF2GAP[0]*T-4,sf2ShoreEdge=()=>(SF2GAP[1]+1)*T,sf2ShoreX=()=>sf2ShoreEdge()+20;
 const sf2CamEnd=()=>clamp(sf2ShoreX()-W*.42,0,LW-W);
@@ -3158,7 +3158,7 @@ function updSF2World(dt){
       S.wh=lerp(0,38,ease(clamp((S.t-.2)/1.15,0,1)));
       S.wx=sf2PipeX()+6+ease(clamp((S.t-.25)/1.3,0,1))*38;
       // rich mist & spray bursting out of the background drain into the pond
-      if(Math.random()<dt*50)parts.push({x:sf2PipeX()+(Math.random()*2-1)*14,y:118+Math.random()*14,vx:30+Math.random()*70,vy:-20-Math.random()*45,life:.55,max:.55,c:Math.random()<.5?'#e8fbff':'#68b0c4',g:220});
+      if(Math.random()<dt*50)parts.push({x:cam+dr2Scr(cam)+(Math.random()*2-1)*4,y:118+Math.random()*3,vx:(Math.random()*2-1)*14,vy:-8-Math.random()*16,life:.4,max:.4,c:Math.random()<.5?'#e8fbff':'#9ab8b4',g:120});
     }
     if(S.t>.25&&S.t<1.15){p.face=-1;if(!S.stEx){S.stEx=1;SFX.meow&&SFX.meow();}}
     if(S.t>=1.15)p.face=1;
@@ -3188,19 +3188,23 @@ function updSF2World(dt){
     // 100% seamless shore arrival in the REAL world (drawWorld): real bank, real tiles, real background, same Carp!
     p.ctrl=false;releaseKeys();
     const ce=sf2CamEnd(),c0=S.rc0,shEdge=sf2ShoreEdge(),shLand=sf2ShoreX(),gy=groundY(SF2GAP[1]+1);
-    const carpStop=shEdge-28;
+    const carpStop=shEdge-60;
     // gently glide camera from c0 -> ce and Carp from S.rcX0 -> carpStop
     const uMove=ease(clamp(S.t/1.15,0,1));
     cam=lerp(c0,ce,uMove);
     S.cb.vis=1;S.cb.x=lerp(S.rcX0,carpStop,uMove);S.cb.y=WATER_Y-5+Math.sin(gt*5)*1.2;S.cb.ang=lerp(S.carpAng||0,0,uMove);
+    const headX=carpStop+30;
     if(S.t<1.15){
       p.x=S.cb.x;p.y=S.cb.y-11;p.vx=0;p.vy=0;p.face=1;p.onGround=true;p.pose={k:'crouch'};
       if(Math.random()<dt*16)parts.push({x:S.cb.x-22,y:WATER_Y,vx:-25,vy:-15-Math.random()*20,life:.35,max:.35,c:'#e8fbff',g:180});
-    }else if(S.t<1.85){
-      const hu=clamp((S.t-1.15)/.7,0,1),he=ease(hu);
-      if(!S.hopSfx){S.hopSfx=1;SFX.jump();puff(S.cb.x,WATER_Y,10,'#e8fbff',45,45,.35,200);}
-      p.x=lerp(carpStop,shLand,he);
-      p.y=lerp(S.cb.y-11,gy,he)-Math.sin(hu*Math.PI)*30;
+    }else if(S.t<1.6){
+      // (user v8.87) the cat trots up the Carp's back to its head, looking at the bank
+      const wu=ease(clamp((S.t-1.15)/.45,0,1));p.x=lerp(carpStop,headX,wu);p.y=S.cb.y-11-wu*2;p.face=1;p.onGround=true;p.ph=(p.ph||0)+dt*12;p.pose=wu<1?poseRun(p.ph,.6,0):{k:'crouch'};
+    }else if(S.t<2.3){
+      const hu=clamp((S.t-1.6)/.7,0,1),he=ease(hu);
+      if(!S.hopSfx){S.hopSfx=1;SFX.jump();puff(headX,WATER_Y,10,'#e8fbff',45,45,.35,200);}
+      p.x=lerp(headX,shLand,he);
+      p.y=lerp(S.cb.y-13,gy,he)-Math.sin(hu*Math.PI)*24;
       p.face=1;p.onGround=false;p.vy=hu<.5?-130:130;
       p.pose={k:hu<.35?'jumpup':hu<.65?'apex':'fall'};
     }else{
@@ -3284,49 +3288,32 @@ function updSurf2(dt){
     SFX.splash();
   }
 }
-// background waste drain built into the far pond embankment (drawn inside drawBack2 at y=118!)
+/* (user v8.87) the waste drain is small and far off, in the far bank with the people tipping rubbish and fishing (same .38 parallax),
+   placed so that it sits just behind the cat at the moment it opens */
+const DR2_P=.38,dr2X=()=>(sf2TrigX()+2-W*.42)*DR2_P+110,dr2Scr=cx=>dr2X()-cx*DR2_P;
 function drawDrain2(cx){
   if(LV!==2)return;
-  const px=sf2PipeX()-cx;if(px<-70||px>W+70)return;
-  const by=119,gate=SF2?SF2.gate:SFD2?.3:0;
-  // mossy concrete retaining wall & buttresses on the far bank
-  rect(R(px-28),by-36,56,37,'#474f54');
-  rect(R(px-28),by-36,56,3,'#6c767c');
-  rect(R(px-28),by-36,4,37,'#343b40');rect(R(px+24),by-36,4,37,'#343b40');
-  // masonry seam lines & moss patches along top
-  rect(R(px-24),by-24,48,1,'#3a4146');rect(R(px-24),by-12,48,1,'#3a4146');
-  rect(R(px-25),by-37,10,2,'#3f6e3a');rect(R(px+10),by-37,12,2,'#366034');
-  // faded yellow-black warning bar above the culvert
-  for(let i=0;i<10;i++)rect(R(px-20+i*4),by-32,3,2,i%2?'#22262a':'#b69634');
-  // recessed dark arched culvert mouth
-  disc(R(px),by-13,13,'#2a3136');disc(R(px),by-13,11,'#0c1317');
-  // iron sluice gate lifting up into the headwall
-  const gh=Math.round((1-gate)*22);
-  if(gh>0){rect(R(px-11),by-24,22,gh,'#3c444a');for(let i=-8;i<=8;i+=4)rect(R(px+i),by-24,1,gh,'#22282c');rect(R(px-11),by-24+gh-2,22,2,'#6a747a');}
-  // rust streaks down the concrete lip
-  rect(R(px-13),by-9,2,9,'#583a24');rect(R(px+11),by-10,2,10,'#583a24');
-  // detailed multi-layered torrent pouring out of the background drain into the pond!
+  const px=R(dr2Scr(cx));if(px<-20||px>W+20)return;
+  const by=118,gate=SF2?SF2.gate:SFD2?.3:0,c='#2e3a3e',d='#1e282c',l='#4a585c';
+  alpha(.92,()=>{
+    // a low concrete headwall set into the far bank, wing walls sloping down either side
+    rect(px-11,by-13,22,13,c);rect(px-11,by-13,22,1,l);rect(px-13,by-6,2,6,c);rect(px+11,by-6,2,6,c);rect(px-14,by-3,1,3,c);rect(px+13,by-3,1,3,c);
+    rect(px-11,by-13,1,13,d);rect(px+10,by-13,1,13,d);
+    rect(px-10,by-14,5,1,'#3a5a34');rect(px+3,by-14,6,1,'#365432');rect(px-8,by-15,2,1,'#3a5a34'); // moss on the cap
+    for(let i=0;i<5;i++)rect(px-9+i*4,by-11,2,1,i%2?'#1e2226':'#6e6232'); // faded hazard stripes
+    // the pipe mouth
+    disc(px,by-5,4,'#161e22');disc(px,by-5,3,'#06090b');
+    const gh=Math.round((1-gate)*7);if(gh>0){rect(px-3,by-8,6,gh,'#3a4448');rect(px-3,by-8+gh-1,6,1,'#5a6468');}
+    rect(px-5,by-2,1,2,'#3e2c1e');rect(px+4,by-2,1,2,'#3e2c1e'); // rust streaks
+  });
+  // the outflow: a thin brown-grey gush pouring into the pond, a little foam and rings where it lands
   if(gate>.06){
-    const gw=Math.max(4,Math.round(gate*20)),flow=SFD2&&!SF2?.38:1,topY=by-12;
-    alpha(.92*flow,()=>{
-      // outer dark teal torrent + mid cyan stream + animated white foam ribbons
-      rect(R(px-gw/2-1),topY,gw+2,16,'#1a4a58');
-      rect(R(px-gw/2+1),topY,Math.max(2,gw-2),16,'#2f7a8e');
-      for(let i=0;i<5;i++){
-        const sx=px-gw/2+1+(i*(gw-2))/4,sy=topY+((Math.floor(gt*34+i*5))%14);
-        rect(R(sx),sy,2,4,i%2?'#ffffff':'#a8e4f0');
-      }
-      // boiling white-foam splash mound where the torrent hits the pond surface (y=119..124)
-      const sw=gw+10+Math.sin(gt*18)*3;
-      for(let dx=-R(sw/2);dx<=R(sw/2);dx++){
-        const k=1-(dx/(sw/2+.1))*(dx/(sw/2+.1)),bh=Math.max(1,R((5+Math.sin(gt*22+dx*.6)*2)*k));
-        rect(R(px+dx),by+2-bh,1,bh+2,(Math.abs(dx)+Math.floor(gt*16))%3===0?'#ffffff':'#bfeef8');
-      }
-      // expanding shock-ripples across the pond below the outfall
-      for(let i=0;i<3;i++){
-        const q=(gt*1.5+i/3)%1,rx=gw*.6+q*34,ry=2+q*7;
-        alpha((1-q)*.75*flow,()=>{ctx.strokeStyle='#dff8ff';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(R(px),by+4+q*5,rx,ry,0,0,7);ctx.stroke();});
-      }
+    const fl=SFD2&&!SF2?.45:1,gw=Math.max(2,Math.round(gate*5));
+    alpha(.85*fl,()=>{
+      rect(px-R(gw/2),by-4,gw,6,'#4a6a6a');
+      for(let i=0;i<3;i++)rect(px-R(gw/2)+(i%gw),by-4+((Math.floor(gt*30)+i*2)%6),1,2,i%2?'#d8e8e4':'#9ab8b4');
+      const sw=gw+5+Math.round(Math.sin(gt*16)*1.5);for(let dx=-sw;dx<=sw;dx++){const k=1-Math.abs(dx)/(sw+.5),h=Math.max(1,Math.round(2*k+Math.sin(gt*20+dx)*.6));rect(px+dx,by+2-h,1,h,(dx+Math.floor(gt*14))%3?'#c8dcd8':'#ffffff');}
+      for(let i=0;i<2;i++){const q=(gt*1.2+i/2)%1;alpha((1-q)*.6,()=>{ctx.strokeStyle='#c8d6e2';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(px+.5,by+3.5+q*3,gw+q*14,1+q*2.5,0,0,7);ctx.stroke();});}
     });
   }
 }
@@ -3389,23 +3376,28 @@ function drawSurf2Obs(o,sx,wy){
 function drawSurf2(){
   const S=SF2,wy=S.wy??(WATER_Y-7),calm=clamp((S.st-26)/4,0,1);
   // scroll Level 2's exact background so it lands on sf2CamEnd()-86 at t=30s (0px jump into world!)
-  drawBack(R(S.bgX));
-  alpha(.2*(1-calm),()=>rect(0,0,W,H,'#142430'));
+  /* (user v8.87: the drop-off did not match the game) as the flood calms over the last 4 s, the real pond (bank, reeds, rubbish, far shore)
+     shows through under the floodwater, so when the Carp reaches the shore it is already the very same scene */
+  const fl=1-calm;
+  if(calm>0){const c0=cam;cam=S.bgX;SF2HIDEP=1;try{drawWorld();}finally{SF2HIDEP=0;cam=c0;}}else drawBack(R(S.bgX));
+  alpha(.2*fl,()=>rect(0,0,W,H,'#142430'));
   SHX=SHY=0;const doShake=shakeT>0&&OPT.shake;if(doShake){SHX=R((Math.random()*2-1)*shakeA);SHY=R((Math.random()*2-1)*shakeA);ctx.save();ctx.translate(SHX,SHY);}
   if(calm<.95)alpha(.4*(1-calm),()=>{
     for(let i=0;i<26;i++){const rx=((i*37-gt*220)%(W+40)+W+40)%(W+40)-20,ry=((i*29+gt*260)%H);rect(R(rx),R(ry),1,6,'#d8eef8');}
   });
-  // multi-layer rushing floodwater with rolling wave swells
+  // multi-layer rushing floodwater with rolling wave swells (thins away as it calms)
+  alpha(fl,()=>{
   rect(0,R(wy),W,H-R(wy),'#23566a');
   rect(0,R(wy+9),W,H-R(wy+9),'#183f52');
   for(let x=0;x<W;x+=2){
-    const sw=Math.round(Math.sin(x*.06+S.d*.05)*1.5*(1-calm*.7));
-    rect(x,R(wy+sw),2,2,mixHex('#a8dce8','#c4ecf4',calm));
+    const sw=Math.round(Math.sin(x*.06+S.d*.05)*1.5);
+    rect(x,R(wy+sw),2,2,'#a8dce8');
   }
   for(let i=0;i<14;i++){
     const sx=((i*41-S.d*1.05)%(W+40)+W+40)%(W+40)-20,sy=wy+5+(i%4)*5;
     rect(R(sx),R(sy),8+(i%3)*5,1,'#68b0c4');
-  }
+  }});
+  if(calm>0)for(let i=0;i<5;i++){const sx=R(S.carpX-30-i*14-((gt*40)%14));alpha(calm*(1-i/5)*.7,()=>rect(sx,R(wy),6,1,'#e8fbff'));} // the Carp's wake on the calm pond
   // Carp above water when riding, diving smoothly underwater when cat jumps
   const carpY=wy-5+S.bob+S.dive,art=koiBig(Math.floor(S.phC)%AF,S.dive>4?1:0,0,3);
   const drawC=()=>{ctx.save();ctx.translate(R(S.carpX),R(carpY));ctx.rotate(S.carpAng);ctx.drawImage(art,-CPB_W/2,-CPB_H/2);ctx.restore();};
@@ -10752,11 +10744,11 @@ function drawWorld(){
   drawFish(cx);
   for(const e of enemies){if(Math.abs(e.x-cx-W/2)>W/2+80)continue;e.type==='beetle'?drawBeetle(e,cx):e.type==='frog'?drawFrogE(e,cx):drawBee(e,cx);}
   if(LV!==4)drawBed(cx,0);drawDrops(cx);drawDog4Idle(cx);drawBoss(cx);if(LV===6)drawMB6(cx);if(LV===4)drawRescue4(cx);
-  if(state!=='title'&&!(LV===2&&p.y<=WATER_Y+1))drawPlayer(cx);
+  if(state!=='title'&&!SF2HIDEP&&!(LV===2&&p.y<=WATER_Y+1))drawPlayer(cx);
   drawBed(cx,1);
   if(LV===6){drawLakeFront6(cx);drawDivers6(cx);}
   if(LV===5)drawWalkers5(cx); // passers-by walk in front of the cat, see-through
-  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.sf2&&(SF2||SF2BYE))continue;else if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawSF2World(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&p.y<=WATER_Y+1)drawPlayer(cx);}drawBoat2Front(cx);
+  if(LV===2){drawCP2Back(cx);drawJumpers(cx);drawWaterFront(cx);drawPond2(cx);drawPollution(cx);for(const d of pads)if(d.sf2&&(SF2||SF2BYE))continue;else if(d.whirl&&d.st==='sink')drawSuck2(d,cx);else if(padSolid(d))drawPad(d,cx);drawCP2(cx);drawSF2World(cx);drawFrogFront(cx);if(!boss&&(state==='play'||state==='title'))drawFrogPreview(cx);if(state!=='title'&&!SF2HIDEP&&p.y<=WATER_Y+1)drawPlayer(cx);}drawBoat2Front(cx);
   if(LV===6&&BURST6.length)drawBurst6(BURST6,cx);
   drawParts(cx);
   drawFore(cx);if(LV===4)drawLake4(cx);drawSprout2(cx); /* v7.39 (user): the frog-ending sprout sits in front of the foreground, drawn 2x so it reads */ // the lake sits in front of the foreground band so the water reads clearly

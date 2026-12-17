@@ -1,6 +1,6 @@
 # Home (Mèo về nhà) — Tóm tắt dự án & Quy tắc thiết kế
 
-_Cập nhật: 15/12/2026 — Phiên bản mới nhất: **v8.86**_
+_Cập nhật: 17/12/2026 — Phiên bản mới nhất: **v8.87**_
 
 ## 1. Tổng quan & Quy trình phát hành
 - **Tên game:** "Home" (đổi từ "Mèo về nhà" ngày 29/11; repo và URL giữ nguyên).
@@ -52,6 +52,7 @@ Thứ tự chơi trong game (`ORDER = [1, 6, 3, 4, 2, 5]` — lưu ý `LV` ID n�
 - **Credits:** Tạm để tên `"Anhxtanh"`, có nút bỏ qua ở góc trái trên, không thống kê số quái đã hạ.
 
 ## 5. Lịch sử gần đây
+- **v8.87 (17/12/2026):** Cống xả thải Màn 5 thu nhỏ, lùi ra bờ xa cùng lớp với người vứt rác/câu cá (parallax .38, `dr2X`/`dr2Scr`, nằm giữa người vứt rác và người câu cá lúc mở). Cuối màn lướt sóng (4 giây cuối) vẽ thế giới thật dưới lớp nước lũ đang rút (`drawWorld` với `cam=S.bgX`, `SF2HIDEP` ẩn mèo thật) nên lúc cá về bờ cảnh khớp hoàn toàn; Cá Chép dừng mũi sát mép bờ (`carpStop=shEdge-60`), mèo chạy lên đầu cá rồi nhảy lên bờ.
 - **v8.86 (15/12/2026):** Đổi nhịp vật cản màn lướt sóng Cá Chép (`sf2ObsList`) từ đều nhau sang tiết tấu biến hóa (cụm nhảy đôi/nhảy ba nhanh xen khoảng nghỉ dài + sóng rác `junkwave` trôi nhanh hơn khi xuất hiện).
 - **v8.85 (15/12/2026):** Trau chuốt hình ảnh sự kiện `SF2` Màn 5: chuyển cống xả thải ra bờ đá hậu cảnh (`drawBack2`), vẽ chi tiết thác nước xả + bọt sôi + vòng sóng lan, làm lại sóng cuộn pixel-art có vòm sóng & bọt xoáy (`drawFloodWave`), và chuyển pha vào bờ (`recede`) sang chạy trực tiếp trong thế giới thật để nền trời/liễu, mặt đất, Cá Chép và mèo khớp liền mạch 100%.
 - **v8.84 (15/12/2026):** Mở rộng Màn 5 (Hồ sen, `LV===2`) thêm đoạn mới `EXTS2` ngay sau hồ Cá Chép (giữ nguyên bản đồ cũ): sau khi cứu xong Cá Chép, cống xả thải mở ra xả sóng cuộn đuổi mèo, Cá Chép lao lên cứu cho mèo nhảy lên lưng và cùng nhau lướt sóng né 5 loại vật cản trong 30 giây (ấn nhảy: mèo bật lên không còn cá lặn xuống rồi trồi lên đón mèo đáp lại) trước khi nước rút đưa mèo vào bờ tiếp tục chơi.
