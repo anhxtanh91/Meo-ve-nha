@@ -196,7 +196,7 @@ html.nofs #fs{display:none}html.nofs #menuBtn{right:11cqw}
       <button class="mi" type="button" id="btnQuit" data-a="quit">Thoát game</button>
     </div>
     <p class="keys">A D hoặc ← → để chạy · W / Space để nhảy · nhảy lên đầu để hạ kẻ địch</p>
-    <span class="ver" id="gameVer">v8.88</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
+    <span class="ver" id="gameVer">v8.89</span><!-- (user) version: a big update bumps the main number (v4), a small one the number after the dot (v3.1) -->
   </div>
   <div class="ov" id="ovBye" hidden><h2>Tạm biệt!</h2><p>Chú mèo đang đợi bạn quay lại.</p><p class="keys">Bạn có thể đóng tab này · bấm bất kỳ đâu để quay lại</p></div>
   <div class="ov" id="ovWin" hidden>
@@ -3097,7 +3097,7 @@ function drawFloodWave(wx,wy,span,wh,t){
   // a raised, churning sheet of floodwater behind a rolling front of foam (a bore), lower and choppier further back
   const H=[];
   for(let x=x0;x<=xf;x++){const u=(x-x0)/n;
-    const base=u<.15?wh*.35*(u/.15):wh*(.35+.62*Math.pow((u-.15)/.85,1.6));
+    const back=Math.min(n,Math.max(40,wh*3)),ub=clamp((x-(xf-back))/back,0,1),base=wh*(.42+.55*Math.pow(ub,1.6)); // a raised flood sheet all the way back, rising into the wave
     H.push(Math.max(0,base+Math.sin(x*.33-t*8)*1.5+Math.sin(x*.71+t*13)*.9+(hs(x+Math.floor(t*8))-.5)*1.4));}
   for(let x=x0;x<=xf;x++){const h=H[x-x0];if(h<1)continue;const top=R(wy-h),bot=R(wy)+5;
     alpha(.88,()=>{rect(x,top,1,bot-top,'#1f4048');rect(x,top,1,Math.max(1,R(h*.75)),'#2b5862');rect(x,top,1,Math.max(1,R(h*.4)),'#3d7480');rect(x,top,1,1,'#7fb4bc');});
@@ -3322,7 +3322,7 @@ function drawSF2World(cx){
   const S=SF2;if(!S||S.ph==='surf')return;
   if(S.ph!=='recede'){
     // curling pixel-art flood wave surging from the background drain across the bank!
-    const wx=S.wx-cx,wh=S.wh,span=Math.max(24,Math.min(180,S.wx-sf2PipeX()+24));
+    const wx=S.wx-cx,wh=S.wh,span=Math.max(24,wx+12); // (user v8.89) the flood fills everything behind the wave, out to the left edge of the screen
     if(wh>1&&wx>-40)drawFloodWave(wx,GROUND_Y,span,wh,gt);
     if(S.ph==='open'&&S.t>.25&&S.t<1.25)bubble(p.x-cx,p.y-22,GLY.ex);
     if(S.ph==='run'&&Math.floor(S.t*6)%2===0)bubble(p.x-cx,p.y-22,GLY.ex);
